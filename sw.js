@@ -1,12 +1,16 @@
-const CACHE_NAME = 'rui-cat-pwa-v7';
+const CACHE_NAME = 'rui-cat-pwa-v8';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './tailwindcss.min.js',
+  './tailwind.css',
   './manifest.webmanifest',
   './apple-touch-icon.png',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './sprites/boyfriend.webp',
+  './sprites/liuliu.webp',
+  './sprites/babao.webp',
+  './sprites/xiaoman.webp'
 ];
 
 self.addEventListener('install', (event) => {
@@ -25,6 +29,20 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+function refreshShellInBackground() {
+  return fetch('./index.html', { cache: 'no-cache' })
+    .then((res) => {
+      if (res && res.status === 200) {
+        const c1 = res.clone();
+        const c2 = res.clone();
+        return caches.open(CACHE_NAME).then((cache) =>
+          Promise.all([cache.put('./index.html', c1), cache.put('./', c2)])
+        );
+      }
+    })
+    .catch(() => {});
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -35,23 +53,71 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first with HTTP cache revalidation so future updates appear immediately on iPhone!
-  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html')) {
-    event.respondWith(
-      fetch(req, { cache: 'no-cache' })
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-          }
-          return res;
+  const isHtmlNav = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+
+  if (isHtmlNav) {
+    // Explicit cache-busting query (?v=...) tries fresh network first with a fast 2.2s timeout fallback to cache
+    if (url.search && url.search.length > 1) {
+      event.respondWith(
+        new Promise((resolve) => {
+          let settled = false;
+          const finish = (res) => {
+            if (!settled && res) {
+              settled = true;
+              resolve(res);
+            }
+          };
+          const timer = setTimeout(() => {
+            caches.match('./index.html').then((cached) => { if (cached) finish(cached); });
+          }, 2200);
+
+          fetch(req, { cache: 'no-cache' })
+            .then((res) => {
+              clearTimeout(timer);
+              if (res && res.status === 200) {
+                const c1 = res.clone();
+                const c2 = res.clone();
+                caches.open(CACHE_NAME).then((cache) => {
+                  cache.put('./index.html', c1);
+                  cache.put('./', c2);
+                });
+              }
+              finish(res);
+            })
+            .catch(() => {
+              clearTimeout(timer);
+              caches.match('./index.html').then((cached) => finish(cached));
+            });
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
+      );
+      return;
+    }
+
+    // Standard Home Screen PWA cold launch: INSTANT cache hit (<5ms) + silent background revalidation!
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match('./index.html').then((cached) => {
+          const bgUpdate = refreshShellInBackground();
+          if (cached) {
+            event.waitUntil(bgUpdate);
+            return cached;
+          }
+          return fetch('./index.html', { cache: 'no-cache' })
+            .then((res) => {
+              if (res && res.status === 200) {
+                cache.put('./index.html', res.clone());
+                cache.put('./', res.clone());
+              }
+              return res;
+            })
+            .catch(() => caches.match(req));
+        })
+      )
     );
     return;
   }
 
-  // Cache-first for icons, Tailwind, manifest, and full audio files
+  // Cache-first for CSS, WebP sprites, icons, manifest, and full audio files
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
