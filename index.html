@@ -1824,58 +1824,164 @@
         });
       }
 
-      // ==================== GENTLE WEB AUDIO SYNTH ====================
+      // ==================== GENTLE WEB AUDIO SYNTH (iPhone / iOS PWA AUDIO-SAFE) ====================
       let audioCtx = null;
+      let sfxBus = null;
+      let iosBridgeAudio = null;
+      let iosAudioUnlocked = false;
+
+      // Tiny 0.1s valid 8kHz mono silent PCM WAV: playing it unmuted on first touch switches
+      // iPhone Safari & Home Screen PWA from Ambient (muted by side switch) to Playback channel!
+      const SILENT_WAV_DATA_URI = (() => {
+        const samples = 800;
+        const buf = new Uint8Array(44 + samples);
+        const w = (off, s) => { for (let i = 0; i < s.length; i++) buf[off + i] = s.charCodeAt(i); };
+        const u32 = (off, v) => { buf[off] = v & 255; buf[off+1] = (v>>8)&255; buf[off+2] = (v>>16)&255; buf[off+3] = (v>>24)&255; };
+        const u16 = (off, v) => { buf[off] = v & 255; buf[off+1] = (v>>8)&255; };
+        w(0, 'RIFF'); u32(4, 36 + samples); w(8, 'WAVE');
+        w(12, 'fmt '); u32(16, 16); u16(20, 1); u16(22, 1); u32(24, 8000); u32(28, 8000); u16(32, 1); u16(34, 8);
+        w(36, 'data'); u32(40, samples);
+        buf.fill(128, 44);
+        let bin = '';
+        for (let i = 0; i < buf.length; i++) bin += String.fromCharCode(buf[i]);
+        return 'data:audio/wav;base64,' + btoa(bin);
+      })();
+
+      function ensureIosPlaybackSession() {
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+            navigator.audioSession.type = 'playback';
+          }
+        } catch (e) {}
+        if (typeof Audio === 'undefined') return;
+        if (!iosBridgeAudio) {
+          iosBridgeAudio = new Audio(SILENT_WAV_DATA_URI);
+          iosBridgeAudio.loop = true;
+          iosBridgeAudio.preload = 'auto';
+          iosBridgeAudio.setAttribute('playsinline', '');
+          iosBridgeAudio.setAttribute('webkit-playsinline', '');
+          iosBridgeAudio.muted = false;
+        }
+        if (soundEnabled && iosBridgeAudio.paused) {
+          try {
+            const p = iosBridgeAudio.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } catch (e) {}
+        }
+      }
+
+      function ensureSfxBus(ctx) {
+        if (sfxBus && sfxBus.context === ctx) return sfxBus;
+        const gain = ctx.createGain();
+        // Comfortable clear speaker volume for iPhone without clipping
+        gain.gain.value = 2.6;
+        if (typeof ctx.createDynamicsCompressor === 'function') {
+          const comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -10;
+          comp.knee.value = 18;
+          comp.ratio.value = 4;
+          comp.attack.value = 0.005;
+          comp.release.value = 0.12;
+          gain.connect(comp);
+          comp.connect(ctx.destination);
+        } else {
+          gain.connect(ctx.destination);
+        }
+        sfxBus = gain;
+        return sfxBus;
+      }
 
       function getAudio() {
         if (!soundEnabled) return null;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
-        if (!audioCtx) audioCtx = new AC();
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
+        if (!audioCtx) {
+          audioCtx = new AC();
         }
+        if (audioCtx.state !== 'running') {
+          try { audioCtx.resume().catch(() => {}); } catch (e) {}
+        }
+        ensureSfxBus(audioCtx);
         return audioCtx;
       }
 
-      function playTone(freq, delay, duration, type = 'sine', volume = 0.08) {
+      function unlockAllIosAudio() {
+        if (!soundEnabled) return;
+        ensureIosPlaybackSession();
+        const ctx = getAudio();
+        if (ctx) {
+          try {
+            if (!iosAudioUnlocked) {
+              const b = ctx.createBuffer(1, 1, 22050);
+              const src = ctx.createBufferSource();
+              src.buffer = b;
+              src.connect(ctx.destination);
+              src.start(0);
+              iosAudioUnlocked = true;
+            }
+            if (ctx.state !== 'running') {
+              ctx.resume().catch(() => {});
+            }
+          } catch (e) {}
+        }
+        if (typeof ruthBgm !== 'undefined' && ruthBgm && typeof ruthBgm.unlock === 'function') {
+          ruthBgm.unlock();
+        }
+      }
+
+      function withRunningAudio(fn) {
         const ctx = getAudio();
         if (!ctx) return;
-        const now = ctx.currentTime + delay;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + duration + 0.03);
+        const dest = ensureSfxBus(ctx);
+        if (ctx.state === 'running') {
+          fn(ctx, dest);
+        } else {
+          try {
+            ctx.resume().then(() => {
+              if (soundEnabled && ctx.state === 'running') fn(ctx, dest);
+            }).catch(() => {});
+          } catch (e) {}
+        }
+      }
+
+      function playTone(freq, delay, duration, type = 'sine', volume = 0.08) {
+        withRunningAudio((ctx, dest) => {
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(Math.max(0.001, volume), now + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(dest);
+          osc.start(now);
+          osc.stop(now + duration + 0.03);
+        });
       }
 
       function playOpenEnvelopeSound() {
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, i * 0.085, 0.42, 'triangle', 0.075));
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, i * 0.085, 0.42, 'triangle', 0.085));
       }
 
       function playMeowChime(pitchShift = 1) {
-        const ctx = getAudio();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(600 * pitchShift, now);
-        osc.frequency.exponentialRampToValueAtTime(840 * pitchShift, now + 0.09);
-        osc.frequency.exponentialRampToValueAtTime(680 * pitchShift, now + 0.24);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.07, now + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.28);
+        withRunningAudio((ctx, dest) => {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600 * pitchShift, now);
+          osc.frequency.exponentialRampToValueAtTime(840 * pitchShift, now + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(680 * pitchShift, now + 0.24);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.085, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+          osc.connect(gain);
+          gain.connect(dest);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        });
       }
 
       function playWarmBoyfriendChime() {
@@ -3082,14 +3188,15 @@
           start() {
             if (playing) return;
             playing = true;
+            ensureIosPlaybackSession();
             // Priority 1: Play original Kate Bush MP3 (pre-unlocked for iOS Safari / Home Screen PWA!)
             const el = ensureMp3El();
             if (el) {
               try {
-                el.muted = false;
+                el.muted = !soundEnabled;
                 el.loop = true;
                 el.currentTime = 0;
-                el.volume = soundEnabled ? 0.80 : 0;
+                el.volume = soundEnabled ? 0.85 : 0;
                 mp3Active = true;
                 const p = el.play();
                 if (p && typeof p.catch === 'function') {
@@ -3122,9 +3229,15 @@
             }
           },
           syncMute() {
+            if (iosBridgeAudio) {
+              try {
+                if (!soundEnabled) iosBridgeAudio.pause();
+                else if (!document.hidden) ensureIosPlaybackSession();
+              } catch (e) {}
+            }
             if (mp3Audio && mp3Active) {
               mp3Audio.muted = !soundEnabled;
-              mp3Audio.volume = soundEnabled && playing ? 0.80 : 0;
+              mp3Audio.volume = soundEnabled && playing ? 0.85 : 0;
             }
             if (masterGain && audioCtx) {
               try {
@@ -7112,10 +7225,27 @@
         document.getElementById('garden-screen').classList.remove('hidden');
       }
 
+      // Global iPhone / iOS PWA audio unlock on EVERY first touch/click (bypasses iOS Silent Switch!)
+      ['touchstart', 'touchend', 'pointerdown', 'click'].forEach((evtName) => {
+        window.addEventListener(evtName, unlockAllIosAudio, { capture: true, passive: true });
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (iosBridgeAudio) { try { iosBridgeAudio.pause(); } catch (e) {} }
+        } else if (soundEnabled) {
+          if (audioCtx && audioCtx.state !== 'running') {
+            try { audioCtx.resume().catch(() => {}); } catch (e) {}
+          }
+          if (iosBridgeAudio && iosAudioUnlocked) ensureIosPlaybackSession();
+        }
+      });
+
       // Register Service Worker for native-app instant & offline launch on iPhone
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
+          navigator.serviceWorker.register('./sw.js').then((reg) => {
+            try { reg.update(); } catch (e) {}
+          }).catch(() => {});
         });
       }
     })();
