@@ -44,9 +44,26 @@
       padding-top: max(0.75rem, env(safe-area-inset-top));
       padding-bottom: max(2.25rem, env(safe-area-inset-bottom));
     }
+    html.runner-scroll-lock,
+    html.runner-scroll-lock body {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+      position: fixed !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none !important;
+    }
     #runner-modal {
-      padding-top: max(0.5rem, env(safe-area-inset-top));
-      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+      height: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      padding-top: max(0.375rem, env(safe-area-inset-top));
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
     }
   </style>
   <script src="./tailwindcss.min.js"></script>
@@ -1170,19 +1187,18 @@
     </div>
 
     <!-- ==================== 3-LANE BOTANICAL SUBWAY RUNNER MODAL ==================== -->
-    <div id="runner-modal" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center p-2 sm:p-4 select-none" style="background: radial-gradient(circle at 50% 15%, #234736 0%, #142b21 100%);" role="dialog" aria-modal="true" aria-label="森屿地铁大跑酷小游戏">
-      <div class="w-full max-w-md flex flex-col gap-2.5">
-        <!-- Runner HUD Header -->
-        <div class="flex items-center justify-between gap-2 bg-white/12 border border-white/18 rounded-2xl px-3 py-2 text-[#eef9ee] backdrop-blur-md">
-          <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold tabular-nums flex-wrap">
-            <span id="runner-hearts" class="tracking-tight" aria-label="生命值">💚💚💚</span>
-            <span class="text-white/30">|</span>
-            <span>分 <strong id="runner-score" class="text-[#fef0a4]">0</strong></span>
-            <span><span id="runner-item-icon">✨</span> <strong id="runner-fish">0</strong></span>
-            <span class="text-white/85"><strong id="runner-dist">0</strong>m</span>
-            <span id="runner-shield-pill" class="hidden text-xs bg-[#7fd49a]/25 border border-[#9be3b1]/50 text-[#d8ffe4] px-2 py-0.5 rounded-full">🛡️ 护盾</span>
+    <div id="runner-modal" class="hidden fixed inset-0 z-50 flex flex-col items-center px-1.5 sm:px-3 select-none overflow-hidden" style="background: radial-gradient(circle at 50% 15%, #234736 0%, #142b21 100%);" role="dialog" aria-modal="true" aria-label="森屿地铁大跑酷小游戏">
+      <div class="w-full max-w-[460px] h-full flex flex-col gap-1.5 min-h-0">
+        <!-- Runner HUD Header (Strict Single-Row Fixed Height -> Zero Vertical Jitter!) -->
+        <div class="shrink-0 h-11 flex items-center justify-between gap-1.5 bg-white/12 border border-white/18 rounded-2xl px-2.5 text-[#eef9ee] backdrop-blur-md">
+          <div class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold tabular-nums flex-nowrap whitespace-nowrap overflow-hidden min-w-0">
+            <span id="runner-hearts" class="tracking-tight shrink-0" aria-label="生命值">💚💚💚</span>
+            <span class="text-white/30 shrink-0">|</span>
+            <span class="shrink-0">分 <strong id="runner-score" class="text-[#fef0a4]">0</strong></span>
+            <span class="shrink-0"><span id="runner-item-icon">✨</span> <strong id="runner-fish">0</strong></span>
+            <span class="text-white/85 shrink-0"><strong id="runner-dist">0</strong>m</span>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-1 shrink-0">
             <button id="runner-audio-btn" type="button" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-[#eef9ee] text-xs font-semibold border border-white/25 cursor-pointer transition" title="调节背景音乐与音效" aria-label="调节背景音乐与音效">
               <span id="runner-audio-icon">🔊</span>
             </button>
@@ -1195,13 +1211,18 @@
           </div>
         </div>
 
-        <!-- Game Viewport Frame -->
-        <div class="relative w-full aspect-[9/12] max-h-[62vh] rounded-[26px] overflow-hidden border-2 border-[#a7d8af]/70 shadow-2xl bg-[#dff2de]">
+        <!-- Giant Full-Height Game Viewport Frame -->
+        <div class="relative flex-1 min-h-0 w-full rounded-[24px] overflow-hidden border-2 border-[#a7d8af]/70 shadow-2xl bg-[#dff2de]">
           <canvas id="runner-canvas" class="w-full h-full block touch-none"></canvas>
 
-          <!-- Current World Pill (top-left) -->
-          <div id="runner-world-badge" class="pointer-events-none absolute top-2.5 left-2.5 bg-[#1b4e44]/82 text-[#effff6] border border-white/25 text-[11px] font-semibold px-2.5 py-1 rounded-full shadow backdrop-blur-xs">
-            🐾 妖灵会馆
+          <!-- Current World & Active Shield Pills (top-left inside viewport so HUD bar never shifts!) -->
+          <div class="pointer-events-none absolute top-2.5 left-2.5 flex items-center gap-1.5">
+            <div id="runner-world-badge" class="bg-[#1b4e44]/82 text-[#effff6] border border-white/25 text-[11px] font-semibold px-2.5 py-1 rounded-full shadow backdrop-blur-xs">
+              🐾 妖灵会馆
+            </div>
+            <div id="runner-shield-pill" class="hidden bg-[#226649]/88 border border-[#9be3b1]/70 text-[#dcffe7] text-[10px] font-semibold px-2 py-1 rounded-full shadow backdrop-blur-xs">
+              🛡️ 护盾
+            </div>
           </div>
 
           <!-- Active World BGM Pill (top-right, shown while running) -->
@@ -1219,18 +1240,15 @@
           <div id="runner-banner" class="pointer-events-none hidden absolute top-11 left-1/2 -translate-x-1/2 text-[#fff9d6] border border-[#9be3b1]/70 text-xs font-bold px-3.5 py-1.5 rounded-full shadow-lg whitespace-nowrap max-w-[92%] truncate" style="background: rgba(20, 54, 42, 0.90); backdrop-filter: blur(4px);"></div>
 
           <!-- Start / Character Select Overlay (Single Spoiler-Free Entry!) -->
-          <div id="runner-start-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-3.5 text-center overflow-y-auto" style="background: linear-gradient(180deg, rgba(238, 250, 244, 0.88) 0%, rgba(218, 242, 232, 0.94) 100%); backdrop-filter: blur(4px);">
-            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2a6b58] bg-white/90 border border-[#bfe2d4] px-3 py-1 rounded-full mb-2">
+          <div id="runner-start-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center overflow-y-auto" style="background: linear-gradient(180deg, rgba(238, 250, 244, 0.88) 0%, rgba(218, 242, 232, 0.94) 100%); backdrop-filter: blur(4px);">
+            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2a6b58] bg-white/90 border border-[#bfe2d4] px-3 py-1 rounded-full mb-2.5">
               <span>🐾</span>
               <span>妖灵会馆大跑酷 · 最高纪录 <strong id="runner-best-start">0</strong></span>
             </div>
-            <h3 class="text-lg sm:text-xl font-bold text-[#1f3b32] tracking-tight">选一位主角出发吧！</h3>
-            <p class="text-[11px] sm:text-xs text-[#4b6f63] mt-1 mb-3.5 max-w-xs leading-relaxed">
-              ←/→/AD 切道 · ↑/W/空格 跳（顺梯子上车顶）· ↓/S 下滑钻杆 · E/Shift/点击 放专属技能 ✨
-            </p>
+            <h3 class="text-xl font-bold text-[#1f3b32] tracking-tight mb-4">选一位主角出发吧！</h3>
 
             <!-- Playable Character Picker with Unique Skills -->
-            <div id="runner-char-grid" class="grid grid-cols-4 gap-2 w-full max-w-sm mb-4">
+            <div id="runner-char-grid" class="grid grid-cols-4 gap-2 w-full max-w-sm mb-5">
               <button type="button" data-rchar="boyfriend" class="rchar-btn flex flex-col items-center p-1.5 rounded-2xl border-2 border-[#cde4cd] bg-white/92 cursor-pointer transition">
                 <img id="rpick-boyfriend" alt="陪着你的我" class="h-12 sm:h-14 w-auto object-contain mb-0.5">
                 <span class="text-xs font-bold text-[#244030]">我 💚</span>
@@ -1337,24 +1355,9 @@
           </div>
         </div>
 
-        <!-- Tactile Mobile & Desktop Arcade Control Bar (Left / Jump / Slide / Right + 10s Skill!) -->
-        <div class="grid grid-cols-4 gap-1.5">
-          <button id="runner-left-btn" type="button" class="h-11 rounded-2xl bg-white/14 hover:bg-white/22 active:scale-95 text-[#f2fbf2] border border-white/20 text-xs sm:text-sm font-bold cursor-pointer transition">
-            ⬅️ 左
-          </button>
-          <button id="runner-jump-btn" type="button" class="h-11 rounded-2xl bg-[#5aa874] hover:bg-[#4c9665] active:scale-95 text-white border border-[#9be3b1]/60 text-xs sm:text-sm font-bold cursor-pointer transition shadow-md">
-            ⬆️ 跳
-          </button>
-          <button id="runner-slide-btn" type="button" class="h-11 rounded-2xl bg-[#3c8e99] hover:bg-[#317983] active:scale-95 text-white border border-[#8ce2ec]/55 text-xs sm:text-sm font-bold cursor-pointer transition shadow-md">
-            ⬇️ 滑(S)
-          </button>
-          <button id="runner-right-btn" type="button" class="h-11 rounded-2xl bg-white/14 hover:bg-white/22 active:scale-95 text-[#f2fbf2] border border-white/20 text-xs sm:text-sm font-bold cursor-pointer transition">
-            右 ➡️
-          </button>
-        </div>
-
-        <button id="runner-skill-btn" type="button" class="w-full h-11 rounded-2xl bg-gradient-to-r from-[#f5b942] via-[#f29f38] to-[#eb7f43] hover:brightness-105 active:scale-[0.99] text-[#2b1a07] border border-[#ffe8a3]/80 text-xs sm:text-sm font-extrabold cursor-pointer transition shadow-lg flex items-center justify-center gap-2">
-          <span id="runner-skill-btn-text">⚡ 发动技能：嘴遁·哎嘿嘿嘿护盾 (E键 · 已就绪)</span>
+        <!-- Dedicated Bottom Character Skill Button (All Other Space Given to Game Viewport!) -->
+        <button id="runner-skill-btn" type="button" class="shrink-0 w-full h-12 px-3 rounded-2xl bg-gradient-to-r from-[#f5b942] via-[#f29f38] to-[#eb7f43] hover:brightness-105 active:scale-[0.99] text-[#2b1a07] border border-[#ffe8a3]/80 text-xs sm:text-sm font-extrabold cursor-pointer transition shadow-lg flex items-center justify-center gap-2 whitespace-nowrap overflow-hidden">
+          <span id="runner-skill-btn-text" class="truncate">⚡ 发动技能：嘴遁·哎嘿嘿嘿护盾 (已就绪)</span>
         </button>
       </div>
     </div>
@@ -4126,8 +4129,12 @@
         const rect = canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(rect.width * dpr);
-        canvas.height = Math.round(rect.height * dpr);
+        const nextW = Math.round(rect.width * dpr);
+        const nextH = Math.round(rect.height * dpr);
+        if (Math.abs(canvas.width - nextW) > 2 || Math.abs(canvas.height - nextH) > 2) {
+          canvas.width = nextW;
+          canvas.height = nextH;
+        }
       }
 
       function seedScenicProps(worldIdx = runner.worldIdx) {
@@ -7545,7 +7552,24 @@
         runner.rafId = requestAnimationFrame(runnerLoop);
       }
 
+      let savedRunnerScrollY = 0;
+
+      function lockRunnerPageScroll() {
+        if (document.documentElement.classList.contains('runner-scroll-lock')) return;
+        savedRunnerScrollY = window.scrollY || window.pageYOffset || 0;
+        document.body.style.top = `-${savedRunnerScrollY}px`;
+        document.documentElement.classList.add('runner-scroll-lock');
+      }
+
+      function unlockRunnerPageScroll() {
+        if (!document.documentElement.classList.contains('runner-scroll-lock')) return;
+        document.documentElement.classList.remove('runner-scroll-lock');
+        document.body.style.top = '';
+        window.scrollTo(0, savedRunnerScrollY);
+      }
+
       function openRunnerModal() {
+        lockRunnerPageScroll();
         const modal = document.getElementById('runner-modal');
         modal.classList.remove('hidden');
         document.getElementById('runner-best-start').textContent = state.runnerBest || 0;
@@ -7577,6 +7601,7 @@
         runner.active = true;
         runner.lastTs = 0;
         resizeRunnerCanvas();
+        requestAnimationFrame(resizeRunnerCanvas);
         cancelAnimationFrame(runner.rafId);
         runner.rafId = requestAnimationFrame(runnerLoop);
       }
@@ -7594,6 +7619,7 @@
         ruthBgm.stop();
         cancelAnimationFrame(runner.rafId);
         document.getElementById('runner-modal').classList.add('hidden');
+        unlockRunnerPageScroll();
       }
 
       // ==================== AMBIENT CLOVER & SUNBEAM CANVAS ====================
@@ -7903,25 +7929,24 @@
           });
         });
 
-        document.getElementById('runner-left-btn').addEventListener('click', () => runnerSwitchLane(-1));
-        document.getElementById('runner-right-btn').addEventListener('click', () => runnerSwitchLane(1));
-        document.getElementById('runner-jump-btn').addEventListener('click', runnerJump);
-        document.getElementById('runner-slide-btn').addEventListener('click', runnerSlide);
         document.getElementById('runner-skill-btn').addEventListener('click', activateRunnerSkill);
 
-        // Touch swipe controls on runner canvas
+        // Prevent iOS Safari vertical rubber-band bounce anywhere inside the runner modal!
+        const rModal = document.getElementById('runner-modal');
+        rModal.addEventListener('touchmove', (e) => {
+          const target = e.target;
+          if (target && target.tagName === 'INPUT' && target.type === 'range') return;
+          if (e.cancelable) e.preventDefault();
+        }, { passive: false });
+
+        // Ultra-responsive zero-bounce swipe controls on runner canvas (Touch for iPhone + Mouse drag for desktop)
         const rCanvas = document.getElementById('runner-canvas');
         let swipeStart = null;
         let swipeHandled = false;
-        rCanvas.addEventListener('pointerdown', (e) => {
-          swipeStart = { x: e.clientX, y: e.clientY };
-          swipeHandled = false;
-        });
-        rCanvas.addEventListener('pointermove', (e) => {
-          if (!swipeStart || swipeHandled || !runner.running || runner.paused || runner.audioMixerFreeze) return;
-          const dx = e.clientX - swipeStart.x;
-          const dy = e.clientY - swipeStart.y;
-          if (Math.abs(dx) > 26 || Math.abs(dy) > 26) {
+        let mouseDragging = false;
+
+        function handleSwipeDelta(dx, dy) {
+          if (Math.abs(dx) > 22 || Math.abs(dy) > 22) {
             swipeHandled = true;
             if (Math.abs(dx) > Math.abs(dy)) {
               runnerSwitchLane(dx > 0 ? 1 : -1);
@@ -7931,9 +7956,47 @@
               runnerSlide();
             }
           }
+        }
+
+        rCanvas.addEventListener('touchstart', (e) => {
+          if (!e.touches || !e.touches.length) return;
+          const t = e.touches[0];
+          swipeStart = { x: t.clientX, y: t.clientY };
+          swipeHandled = false;
+        }, { passive: true });
+
+        rCanvas.addEventListener('touchmove', (e) => {
+          if (e.cancelable) e.preventDefault();
+          if (!swipeStart || swipeHandled || !runner.running || runner.paused || runner.audioMixerFreeze) return;
+          if (!e.touches || !e.touches.length) return;
+          const t = e.touches[0];
+          handleSwipeDelta(t.clientX - swipeStart.x, t.clientY - swipeStart.y);
+        }, { passive: false });
+
+        rCanvas.addEventListener('touchend', () => { swipeStart = null; swipeHandled = false; }, { passive: true });
+        rCanvas.addEventListener('touchcancel', () => { swipeStart = null; swipeHandled = false; }, { passive: true });
+
+        rCanvas.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          mouseDragging = true;
+          swipeStart = { x: e.clientX, y: e.clientY };
+          swipeHandled = false;
         });
-        rCanvas.addEventListener('pointerup', () => { swipeStart = null; });
+        rCanvas.addEventListener('pointermove', (e) => {
+          if (!mouseDragging || e.pointerType !== 'mouse') return;
+          if (!swipeStart || swipeHandled || !runner.running || runner.paused || runner.audioMixerFreeze) return;
+          handleSwipeDelta(e.clientX - swipeStart.x, e.clientY - swipeStart.y);
+        });
+        rCanvas.addEventListener('pointerup', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          mouseDragging = false;
+          swipeStart = null;
+          swipeHandled = false;
+        });
         window.addEventListener('resize', () => { if (runner.active) resizeRunnerCanvas(); });
+        window.addEventListener('orientationchange', () => {
+          if (runner.active) setTimeout(resizeRunnerCanvas, 120);
+        });
 
         // Surprise Modal
         document.getElementById('close-surprise-modal').addEventListener('click', closeSurpriseModal);
