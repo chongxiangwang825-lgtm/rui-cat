@@ -434,6 +434,60 @@
       border-bottom: 1px solid #cce4ce;
     }
 
+    /* Botanical touch-friendly volume sliders (BGM & SFX) */
+    .audio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      background: linear-gradient(90deg, #5da772 0%, #7ec98f var(--pct, 72%), #d9ecda var(--pct, 72%), #d9ecda 100%);
+      transition: filter 0.15s ease;
+    }
+
+    .audio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2.5px solid #4e9863;
+      box-shadow: 0 2px 8px rgba(45, 92, 60, 0.28);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .audio-slider:active::-webkit-slider-thumb {
+      transform: scale(1.14);
+      box-shadow: 0 3px 12px rgba(45, 92, 60, 0.38);
+    }
+
+    .audio-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2.5px solid #4e9863;
+      box-shadow: 0 2px 8px rgba(45, 92, 60, 0.28);
+    }
+
+    .audio-slider.compact {
+      height: 7px;
+    }
+
+    .audio-slider.compact::-webkit-slider-thumb {
+      width: 19px;
+      height: 19px;
+    }
+
+    .audio-slider.compact::-moz-range-thumb {
+      width: 19px;
+      height: 19px;
+    }
+
     .btn-primary {
       background: linear-gradient(180deg, #599c6e 0%, #458359 100%);
       color: #ffffff;
@@ -565,9 +619,9 @@
             <span>🎮</span>
             <span class="hidden sm:inline">跑酷</span>
           </button>
-          <button id="sound-toggle-btn" type="button" class="btn-soft h-9 px-2.5 rounded-xl text-xs font-medium flex items-center gap-1 cursor-pointer" title="开关治愈音效" aria-label="开关治愈音效">
+          <button id="sound-toggle-btn" type="button" class="btn-soft h-9 px-2.5 rounded-xl text-xs font-medium flex items-center gap-1 cursor-pointer" title="调节背景音乐与音效音量" aria-label="调节背景音乐与音效音量">
             <span id="sound-icon">🔊</span>
-            <span class="hidden sm:inline" id="sound-label">音效</span>
+            <span class="hidden sm:inline" id="sound-label">声音</span>
           </button>
           <button id="replay-cover-btn" type="button" class="btn-soft h-9 px-2.5 rounded-xl text-xs font-medium flex items-center gap-1 cursor-pointer" title="再看一遍小信封" aria-label="再看一遍小信封">
             <span>💌</span>
@@ -1129,10 +1183,13 @@
             <span id="runner-shield-pill" class="hidden text-xs bg-[#7fd49a]/25 border border-[#9be3b1]/50 text-[#d8ffe4] px-2 py-0.5 rounded-full">🛡️ 护盾</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
+            <button id="runner-audio-btn" type="button" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-[#eef9ee] text-xs font-semibold border border-white/25 cursor-pointer transition" title="调节背景音乐与音效" aria-label="调节背景音乐与音效">
+              <span id="runner-audio-icon">🔊</span>
+            </button>
             <button id="runner-pause-btn" type="button" class="hidden px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-[#eef9ee] text-xs font-semibold border border-white/25 cursor-pointer transition">
               ⏸ 暂停
             </button>
-            <button id="close-runner-btn" type="button" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[#eef9ee] text-xs font-medium border border-white/20 cursor-pointer">
+            <button id="close-runner-btn" type="button" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[#eef9ee] text-xs font-medium border border-white/20 cursor-pointer">
               退出 ✕
             </button>
           </div>
@@ -1206,19 +1263,36 @@
             </div>
           </div>
 
-          <!-- Pause Overlay (frosted glass, freezes run + BGM cleanly!) -->
-          <div id="runner-pause-overlay" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center p-5 text-center" style="background: rgba(18, 42, 32, 0.54); backdrop-filter: blur(6px);">
-            <div class="w-full max-w-[276px] rounded-[24px] border-2 border-[#b9e1bf] shadow-2xl px-5 py-6 flex flex-col items-center" style="background: rgba(249, 253, 248, 0.96);">
-              <div class="w-12 h-12 rounded-2xl bg-[#e4f6e5] border border-[#b9e1bf] flex items-center justify-center text-2xl mb-2.5 shadow-2xs">
+          <!-- Pause Overlay (frosted glass, freezes run + BGM + inline volume mixer!) -->
+          <div id="runner-pause-overlay" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center p-4 text-center overflow-y-auto" style="background: rgba(18, 42, 32, 0.54); backdrop-filter: blur(6px);">
+            <div class="w-full max-w-[288px] rounded-[24px] border-2 border-[#b9e1bf] shadow-2xl px-4 py-5 flex flex-col items-center" style="background: rgba(249, 253, 248, 0.97);">
+              <div class="w-11 h-11 rounded-2xl bg-[#e4f6e5] border border-[#b9e1bf] flex items-center justify-center text-xl mb-2 shadow-2xs">
                 ⏸
               </div>
-              <h3 class="text-lg font-bold text-[#1f3b32]">暂时歇会儿～</h3>
-              <p id="runner-pause-stats" class="text-xs font-medium text-[#3d6352] mt-1 mb-5">已奔跑 0m · 当前得分 0</p>
-              <div class="flex flex-col gap-2.5 w-full">
+              <h3 class="text-base font-bold text-[#1f3b32]">暂时歇会儿～</h3>
+              <p id="runner-pause-stats" class="text-[11px] font-medium text-[#3d6352] mt-0.5 mb-3">已奔跑 0m · 当前得分 0</p>
+
+              <!-- Compact Inline BGM & SFX Sliders -->
+              <div class="w-full rounded-2xl border border-[#cde5cf] px-3 py-2.5 mb-3.5 text-left flex flex-col gap-2" style="background: rgba(235, 248, 235, 0.85);">
+                <div class="flex items-center gap-2">
+                  <button id="pause-bgm-mute-btn" type="button" class="w-6 h-6 rounded-lg bg-white border border-[#cde5cf] flex items-center justify-center text-xs cursor-pointer shrink-0" title="开关背景音乐">🎵</button>
+                  <span class="text-[11px] font-semibold text-[#2a5039] w-8 shrink-0">音乐</span>
+                  <input id="pause-bgm-slider" type="range" min="0" max="100" step="1" value="72" class="audio-slider compact flex-1" aria-label="背景音乐音量">
+                  <span id="pause-bgm-pct" class="text-[11px] font-bold text-[#3f7553] w-8 text-right tabular-nums shrink-0">72%</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="pause-sfx-mute-btn" type="button" class="w-6 h-6 rounded-lg bg-white border border-[#cde5cf] flex items-center justify-center text-xs cursor-pointer shrink-0" title="开关互动音效">🔔</button>
+                  <span class="text-[11px] font-semibold text-[#2a5039] w-8 shrink-0">音效</span>
+                  <input id="pause-sfx-slider" type="range" min="0" max="100" step="1" value="100" class="audio-slider compact flex-1" aria-label="音效音量">
+                  <span id="pause-sfx-pct" class="text-[11px] font-bold text-[#3f7553] w-8 text-right tabular-nums shrink-0">100%</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-2 w-full">
                 <button id="runner-resume-btn" type="button" class="btn-primary w-full py-2.5 rounded-full text-sm font-bold cursor-pointer shadow-md">
                   ▶ 继续奔跑
                 </button>
-                <button id="runner-pause-restart-btn" type="button" class="btn-soft w-full py-2.5 rounded-full text-xs font-semibold cursor-pointer">
+                <button id="runner-pause-restart-btn" type="button" class="btn-soft w-full py-2 rounded-full text-xs font-semibold cursor-pointer">
                   🔄 重新开跑
                 </button>
                 <button id="runner-pause-menu-btn" type="button" class="w-full py-2 rounded-full text-xs font-semibold text-[#3f6450] hover:text-[#1f3b32] border border-[#c4e0c8] cursor-pointer" style="background: rgba(255, 255, 255, 0.92);">
@@ -1491,6 +1565,67 @@
             </button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Floating Audio Mixer Modal (Independent BGM & SFX Volume Controls) -->
+    <div id="audio-mixer-modal" class="hidden fixed inset-0 z-[65] flex items-center justify-center p-4 select-none" style="background: rgba(18, 42, 32, 0.46); backdrop-filter: blur(5px);" role="dialog" aria-modal="true" aria-labelledby="audio-mixer-heading">
+      <div class="w-full max-w-[336px] rounded-[26px] border-2 border-[#b9e1bf] shadow-2xl px-5 py-5 text-[#1f3b32]" style="background: rgba(249, 253, 248, 0.98);">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-[#e4f6e5] border border-[#b9e1bf] flex items-center justify-center text-base">🎵</span>
+            <h3 id="audio-mixer-heading" class="text-base font-bold text-[#1f3b32]">声音小调音台</h3>
+          </div>
+          <button id="close-audio-mixer-btn" type="button" class="w-8 h-8 rounded-full bg-[#eef8ee] hover:bg-[#ddf0df] text-[#456c55] text-sm font-bold flex items-center justify-center cursor-pointer transition" aria-label="关闭声音调节">
+            ✕
+          </button>
+        </div>
+        <p id="audio-mixer-hint" class="text-[11px] text-[#5c7c69] mb-4">背景音乐和互动音效可以分开调节音量大小哦～</p>
+
+        <div class="flex flex-col gap-3.5 mb-4">
+          <!-- BGM Row -->
+          <div class="rounded-2xl border border-[#d2e9d4] px-3.5 py-3" style="background: rgba(238, 250, 238, 0.78);">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <button id="mixer-bgm-mute-btn" type="button" class="w-7 h-7 rounded-xl bg-white border border-[#c8e4cb] flex items-center justify-center text-sm cursor-pointer shadow-2xs active:scale-95 transition" title="静音/恢复背景音乐">🎵</button>
+                <div>
+                  <div class="text-xs font-bold text-[#214231] leading-tight">背景音乐</div>
+                  <div class="text-[10px] text-[#60826d] leading-tight mt-0.5">跑酷专属循环背景音乐</div>
+                </div>
+              </div>
+              <span id="mixer-bgm-pct" class="text-xs font-bold text-[#3b7752] bg-white/90 border border-[#cde5cf] px-2 py-0.5 rounded-full tabular-nums">72%</span>
+            </div>
+            <input id="mixer-bgm-slider" type="range" min="0" max="100" step="1" value="72" class="audio-slider" aria-label="背景音乐音量">
+          </div>
+
+          <!-- SFX Row -->
+          <div class="rounded-2xl border border-[#d2e9d4] px-3.5 py-3" style="background: rgba(238, 250, 238, 0.78);">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <button id="mixer-sfx-mute-btn" type="button" class="w-7 h-7 rounded-xl bg-white border border-[#c8e4cb] flex items-center justify-center text-sm cursor-pointer shadow-2xs active:scale-95 transition" title="静音/恢复互动音效">🔔</button>
+                <div>
+                  <div class="text-xs font-bold text-[#214231] leading-tight">互动与拾取音效</div>
+                  <div class="text-[10px] text-[#60826d] leading-tight mt-0.5">摸小猫、吃灵珠/小鱼干、跳与技能</div>
+                </div>
+              </div>
+              <span id="mixer-sfx-pct" class="text-xs font-bold text-[#3b7752] bg-white/90 border border-[#cde5cf] px-2 py-0.5 rounded-full tabular-nums">100%</span>
+            </div>
+            <input id="mixer-sfx-slider" type="range" min="0" max="100" step="1" value="100" class="audio-slider" aria-label="音效音量">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mb-2.5">
+          <button id="mixer-test-sfx-btn" type="button" class="btn-soft py-2 rounded-full text-xs font-semibold cursor-pointer">
+            🔔 试听音效
+          </button>
+          <button id="mixer-mute-all-btn" type="button" class="btn-soft py-2 rounded-full text-xs font-semibold cursor-pointer">
+            🔇 全部静音
+          </button>
+        </div>
+
+        <button id="mixer-done-btn" type="button" class="btn-primary w-full py-2.5 rounded-full text-sm font-bold cursor-pointer shadow-md">
+          完成 🐾
+        </button>
       </div>
     </div>
 
@@ -1772,6 +1907,11 @@
         return mergeConfig(DEFAULT_CONFIG, null);
       }
 
+      function clamp01(v, fallback) {
+        if (typeof v !== 'number' || !isFinite(v)) return fallback;
+        return Math.max(0, Math.min(1, v));
+      }
+
       function loadState() {
         try {
           const saved = localStorage.getItem(STATE_KEY);
@@ -1782,18 +1922,49 @@
               claimedIds: Array.isArray(p.claimedIds) ? p.claimedIds : [],
               purr: typeof p.purr === 'number' ? p.purr : 66,
               runnerBest: typeof p.runnerBest === 'number' ? p.runnerBest : 0,
-              openedIntro: Boolean(p.openedIntro)
+              openedIntro: Boolean(p.openedIntro),
+              bgmVolume: clamp01(p.bgmVolume, 0.72),
+              sfxVolume: clamp01(p.sfxVolume, 1.0),
+              bgmMuted: Boolean(p.bgmMuted),
+              sfxMuted: Boolean(p.sfxMuted)
             };
           }
         } catch (e) {}
-        return { openedIds: [], claimedIds: [], purr: 66, runnerBest: 0, openedIntro: false };
+        return {
+          openedIds: [],
+          claimedIds: [],
+          purr: 66,
+          runnerBest: 0,
+          openedIntro: false,
+          bgmVolume: 0.72,
+          sfxVolume: 1.0,
+          bgmMuted: false,
+          sfxMuted: false
+        };
       }
 
       let config = loadConfig();
       let state = loadState();
       let customStrangerBgmUrl = config.strangerBgmDataUrl || '';
       let customStrangerBgmName = config.strangerBgmName || '';
-      let soundEnabled = true;
+
+      function getEffectiveBgmVolume() {
+        if (state.bgmMuted) return 0;
+        const v = clamp01(state.bgmVolume, 0.72);
+        return v <= 0.004 ? 0 : v;
+      }
+
+      function getEffectiveSfxVolume() {
+        if (state.sfxMuted) return 0;
+        const v = clamp01(state.sfxVolume, 1.0);
+        return v <= 0.004 ? 0 : v;
+      }
+
+      function hasAnyAudioEnabled() {
+        return getEffectiveBgmVolume() > 0 || getEffectiveSfxVolume() > 0;
+      }
+
+      let soundEnabled = hasAnyAudioEnabled();
       let activeSurpriseId = null;
       const quoteCounters = { liuliu: 1, babao: 0, xiaoman: 0, family: 0, boyfriend: 0 };
 
@@ -1889,7 +2060,7 @@
           iosBridgeAudio.setAttribute('webkit-playsinline', '');
           iosBridgeAudio.muted = false;
         }
-        if (soundEnabled && iosBridgeAudio.paused) {
+        if (hasAnyAudioEnabled() && iosBridgeAudio.paused) {
           try {
             const p = iosBridgeAudio.play();
             if (p && typeof p.catch === 'function') p.catch(() => {});
@@ -1900,8 +2071,8 @@
       function ensureSfxBus(ctx) {
         if (sfxBus && sfxBus.context === ctx) return sfxBus;
         const gain = ctx.createGain();
-        // Crisp mobile-speaker gain so SFX cut cleanly through looping MP3 BGM on iPhone without clipping
-        gain.gain.value = 3.6;
+        // Crisp mobile-speaker gain scaled by user's SFX slider (0..1 -> 0..3.6)
+        gain.gain.value = getEffectiveSfxVolume() * 3.6;
         if (typeof ctx.createDynamicsCompressor === 'function') {
           const comp = ctx.createDynamicsCompressor();
           comp.threshold.value = -6;
@@ -1918,7 +2089,18 @@
         return sfxBus;
       }
 
+      function syncSfxBusGain() {
+        if (sfxBus && audioCtx) {
+          try {
+            const target = getEffectiveSfxVolume() * 3.6;
+            sfxBus.gain.cancelScheduledValues(audioCtx.currentTime);
+            sfxBus.gain.setTargetAtTime(target, audioCtx.currentTime, 0.018);
+          } catch (e) {}
+        }
+      }
+
       function getAudio() {
+        soundEnabled = hasAnyAudioEnabled();
         if (!soundEnabled) return null;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
@@ -1933,6 +2115,7 @@
       }
 
       function unlockAllIosAudio() {
+        soundEnabled = hasAnyAudioEnabled();
         if (!soundEnabled) return;
         ensureIosPlaybackSession();
         const ctx = getAudio();
@@ -1944,10 +2127,12 @@
               src.buffer = b;
               src.connect(ctx.destination);
               src.start(0);
-              iosAudioUnlocked = true;
+              if (ctx.state === 'running') iosAudioUnlocked = true;
             }
             if (ctx.state !== 'running') {
-              ctx.resume().catch(() => {});
+              ctx.resume().then(() => {
+                if (ctx.state === 'running') iosAudioUnlocked = true;
+              }).catch(() => {});
             }
           } catch (e) {}
         }
@@ -1957,15 +2142,17 @@
       }
 
       function withRunningAudio(fn) {
+        if (getEffectiveSfxVolume() <= 0) return;
         const ctx = getAudio();
         if (!ctx) return;
         const dest = ensureSfxBus(ctx);
+        syncSfxBusGain();
         if (ctx.state === 'running') {
           fn(ctx, dest);
         } else {
           try {
             ctx.resume().then(() => {
-              if (soundEnabled && ctx.state === 'running') fn(ctx, dest);
+              if (getEffectiveSfxVolume() > 0 && ctx.state === 'running') fn(ctx, dest);
             }).catch(() => {});
           } catch (e) {}
         }
@@ -3037,7 +3224,8 @@
         function ensureNodes(ctx) {
           if (!masterGain || masterGain.context !== ctx) {
             masterGain = ctx.createGain();
-            masterGain.gain.setValueAtTime(soundEnabled ? 0.62 : 0.0001, ctx.currentTime);
+            const bgmEff = getEffectiveBgmVolume();
+            masterGain.gain.setValueAtTime(bgmEff > 0 ? Math.max(0.0001, bgmEff * 0.62) : 0.0001, ctx.currentTime);
             masterGain.connect(ctx.destination);
           }
           if (!noiseBuf || noiseBuf.sampleRate !== ctx.sampleRate) {
@@ -3210,7 +3398,7 @@
         }
 
         function tick() {
-          if (!playing || mp3Active) return;
+          if (!playing || mode !== 'synth' || pausedForBg) return;
           const ctx = getAudio();
           if (!ctx) return;
           ensureNodes(ctx);
@@ -3224,12 +3412,146 @@
 
         let mp3Unlocked = false;
         let mp3Active = false;
-
         let activeWorld = null;
         let pendingRetryPlay = false;
+        let pausedForBg = false;
+        let mode = 'none'; // 'none' | 'buffer' | 'mp3' | 'synth'
+
+        // Web Audio BGM gain bus + decoded track cache: enables genuine 0%-100% volume control on iPhone Safari!
+        let bgmBus = null;
+        let bufSource = null;
+        let bufUrl = null;
+        let bufOffset = 0;
+        let bufStartCtxTime = 0;
+        const rawBytesCache = {};
+        const fetchPromises = {};
+        const decodedCache = {};
+        const decodePromises = {};
 
         function getWorldBgmUrl(worldIdx) {
           return worldIdx === 0 ? './bgm_lxh.mp3' : (customStrangerBgmUrl || './bgm.mp3');
+        }
+
+        function bgmGainTarget() {
+          return getEffectiveBgmVolume() * 0.85;
+        }
+
+        function ensureBgmBus(ctx) {
+          if (bgmBus && bgmBus.context === ctx) return bgmBus;
+          const g = ctx.createGain();
+          g.gain.value = bgmGainTarget();
+          g.connect(ctx.destination);
+          bgmBus = g;
+          return bgmBus;
+        }
+
+        function prefetchTrackBytes(url) {
+          if (!url) return Promise.resolve(null);
+          if (rawBytesCache[url]) return Promise.resolve(rawBytesCache[url]);
+          if (fetchPromises[url]) return fetchPromises[url];
+          if (location.protocol === 'file:' && !url.startsWith('data:') && !url.startsWith('blob:')) {
+            return Promise.resolve(null);
+          }
+          fetchPromises[url] = fetch(url)
+            .then((res) => (res && res.ok ? res.arrayBuffer() : null))
+            .then((ab) => {
+              if (ab && ab.byteLength > 0) rawBytesCache[url] = ab;
+              delete fetchPromises[url];
+              return ab || null;
+            })
+            .catch(() => {
+              delete fetchPromises[url];
+              return null;
+            });
+          return fetchPromises[url];
+        }
+
+        function ensureDecodedBuffer(url) {
+          if (!url) return Promise.resolve(null);
+          if (decodedCache[url]) return Promise.resolve(decodedCache[url]);
+          if (decodePromises[url]) return decodePromises[url];
+          const ctx = getAudio();
+          if (!ctx || typeof ctx.decodeAudioData !== 'function') return Promise.resolve(null);
+          decodePromises[url] = prefetchTrackBytes(url)
+            .then((ab) => {
+              if (!ab) return null;
+              return new Promise((resolve) => {
+                try {
+                  const p = ctx.decodeAudioData(ab.slice(0), (buf) => resolve(buf), () => resolve(null));
+                  if (p && typeof p.then === 'function') p.then(resolve).catch(() => resolve(null));
+                } catch (e) {
+                  resolve(null);
+                }
+              });
+            })
+            .then((audioBuf) => {
+              if (audioBuf) decodedCache[url] = audioBuf;
+              delete decodePromises[url];
+              return audioBuf || null;
+            })
+            .catch(() => {
+              delete decodePromises[url];
+              return null;
+            });
+          return decodePromises[url];
+        }
+
+        function stopBufferSource(savePos) {
+          if (bufSource) {
+            if (savePos && audioCtx && bufSource.buffer && bufSource.buffer.duration > 0) {
+              const elapsed = Math.max(0, audioCtx.currentTime - bufStartCtxTime);
+              bufOffset = (bufOffset + elapsed) % bufSource.buffer.duration;
+            }
+            try { bufSource.onended = null; bufSource.stop(); bufSource.disconnect(); } catch (e) {}
+            bufSource = null;
+          }
+        }
+
+        function startBufferPlayback(url, audioBuf, offsetSec, fadeSec) {
+          const ctx = getAudio();
+          if (!ctx || ctx.state !== 'running' || !audioBuf) return false;
+          const bus = ensureBgmBus(ctx);
+          stopBufferSource(false);
+          stopSynthOnly();
+          if (mp3Audio) {
+            try { mp3Audio.pause(); } catch (e) {}
+          }
+          mp3Active = false;
+
+          const dur = audioBuf.duration || 1;
+          const safeOffset = ((offsetSec % dur) + dur) % dur;
+          const src = ctx.createBufferSource();
+          src.buffer = audioBuf;
+          src.loop = true;
+          src.connect(bus);
+
+          const target = bgmGainTarget();
+          const now = ctx.currentTime;
+          bus.gain.cancelScheduledValues(now);
+          if (fadeSec && fadeSec > 0 && target > 0) {
+            bus.gain.setValueAtTime(0.0001, now);
+            bus.gain.linearRampToValueAtTime(target, now + fadeSec);
+          } else {
+            bus.gain.setValueAtTime(target, now);
+          }
+
+          src.start(0, safeOffset);
+          bufSource = src;
+          bufUrl = url;
+          bufOffset = safeOffset;
+          bufStartCtxTime = now;
+          mode = 'buffer';
+          ensureIosPlaybackSession();
+          return true;
+        }
+
+        function tryUpgradeMp3ToBuffer(targetWorld, url) {
+          ensureDecodedBuffer(url).then((audioBuf) => {
+            if (!audioBuf || !playing || pausedForBg || activeWorld !== targetWorld || mode !== 'mp3') return;
+            if (!audioCtx || audioCtx.state !== 'running') return;
+            const pos = (mp3Audio && isFinite(mp3Audio.currentTime)) ? mp3Audio.currentTime : 0;
+            startBufferPlayback(url, audioBuf, pos, 0.05);
+          });
         }
 
         function ensureMp3El(url) {
@@ -3264,13 +3586,15 @@
 
         function startSynthFallback() {
           mp3Active = false;
+          mode = 'synth';
           step = 0;
           const ctx = getAudio();
           if (ctx) {
             ensureNodes(ctx);
+            const target = getEffectiveBgmVolume() * 0.62;
             masterGain.gain.cancelScheduledValues(ctx.currentTime);
             masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-            masterGain.gain.linearRampToValueAtTime(soundEnabled ? 0.62 : 0.0001, ctx.currentTime + 0.35);
+            masterGain.gain.linearRampToValueAtTime(target > 0 ? target : 0.0001, ctx.currentTime + 0.35);
             startDrone(ctx);
             nextTime = ctx.currentTime + 0.05;
           }
@@ -3279,12 +3603,26 @@
         }
 
         return {
+          prefetchDefault() {
+            prefetchTrackBytes(getWorldBgmUrl(0));
+          },
           unlock() {
-            getAudio();
-            if (pendingRetryPlay && playing && mp3Audio && mp3Active && mp3Audio.paused) {
+            const ctx = getAudio();
+            if (ctx && ctx.state === 'running' && !decodedCache[getWorldBgmUrl(0)] && rawBytesCache[getWorldBgmUrl(0)]) {
+              ensureDecodedBuffer(getWorldBgmUrl(0));
+            }
+            if (playing && !pausedForBg && mode === 'buffer' && !bufSource && ctx && ctx.state === 'running') {
+              const url = getWorldBgmUrl(activeWorld);
+              if (decodedCache[url]) {
+                startBufferPlayback(url, decodedCache[url], bufOffset, 0.04);
+                return;
+              }
+            }
+            if (pendingRetryPlay && playing && !pausedForBg && mp3Audio && mp3Active && mp3Audio.paused) {
               pendingRetryPlay = false;
-              mp3Audio.muted = !soundEnabled;
-              mp3Audio.volume = soundEnabled ? 0.65 : 0;
+              const eff = getEffectiveBgmVolume();
+              mp3Audio.muted = (eff <= 0);
+              mp3Audio.volume = bgmGainTarget();
               try { mp3Audio.play().catch(() => {}); } catch (e) {}
               return;
             }
@@ -3302,44 +3640,80 @@
                     el.pause();
                     el.currentTime = 0;
                   }
-                  el.muted = !soundEnabled;
-                  el.volume = soundEnabled && playing ? 0.65 : 0;
+                  const eff = getEffectiveBgmVolume();
+                  el.muted = (eff <= 0);
+                  el.volume = playing ? bgmGainTarget() : 0;
                 }).catch(() => {
-                  el.muted = !soundEnabled;
+                  el.muted = (getEffectiveBgmVolume() <= 0);
                 });
               }
             } catch (e) {}
           },
           playWorld(worldIdx) {
             const target = worldIdx === 1 ? 1 : 0;
-            if (playing && activeWorld === target && mp3Active && mp3Audio && !mp3Audio.paused) return;
+            const url = getWorldBgmUrl(target);
+            if (
+              playing && activeWorld === target && !pausedForBg &&
+              ((mode === 'buffer' && bufSource) || (mode === 'mp3' && mp3Active && mp3Audio && !mp3Audio.paused))
+            ) {
+              return;
+            }
             playing = true;
             activeWorld = target;
+            pausedForBg = false;
             pendingRetryPlay = false;
+            bufOffset = 0;
             stopSynthOnly();
-            ensureIosPlaybackSession();
+            stopBufferSource(false);
 
-            const url = getWorldBgmUrl(target);
+            const eff = getEffectiveBgmVolume();
+            if (eff <= 0) {
+              if (mp3Audio) { try { mp3Audio.pause(); } catch (e) {} }
+              mp3Active = false;
+              mode = 'none';
+              // Still warm-decode in background so unmuting mid-run is instant!
+              prefetchTrackBytes(url);
+              return;
+            }
+
+            ensureIosPlaybackSession();
+            const ctx = getAudio();
+
+            // Path A: Decoded Web Audio Buffer ready & AudioContext running -> true 0%-100% iPhone volume!
+            if (ctx && ctx.state === 'running' && decodedCache[url]) {
+              if (startBufferPlayback(url, decodedCache[url], 0, 0.04)) {
+                // Warm-fetch the other world's bytes gently for seamless 1500m portal transition
+                prefetchTrackBytes(getWorldBgmUrl(target === 0 ? 1 : 0));
+                return;
+              }
+            }
+
+            // Path B: Instant HTMLAudio fallback while MP3 fetches/decodes, then seamless handoff to buffer!
             const el = ensureMp3El(url);
             if (el) {
               try {
-                el.muted = !soundEnabled;
+                el.muted = false;
                 el.loop = true;
                 try { el.currentTime = 0; } catch (e) {}
-                el.volume = soundEnabled ? 0.65 : 0;
+                el.volume = bgmGainTarget();
                 mp3Active = true;
+                mode = 'mp3';
                 const p = el.play();
                 if (p && typeof p.then === 'function') {
                   p.then(() => {
                     mp3Unlocked = true;
+                    tryUpgradeMp3ToBuffer(target, url);
                   }).catch(() => {
-                    if (!playing) return;
+                    if (!playing || pausedForBg) return;
                     if (target === 1) {
                       startSynthFallback();
                     } else {
                       pendingRetryPlay = true;
+                      tryUpgradeMp3ToBuffer(target, url);
                     }
                   });
+                } else {
+                  tryUpgradeMp3ToBuffer(target, url);
                 }
                 return;
               } catch (e) {
@@ -3354,49 +3728,124 @@
           stop() {
             playing = false;
             activeWorld = null;
+            pausedForBg = false;
             mp3Active = false;
+            mode = 'none';
             pendingRetryPlay = false;
+            bufOffset = 0;
+            stopBufferSource(false);
             stopSynthOnly();
             if (mp3Audio) {
               try { mp3Audio.pause(); mp3Audio.currentTime = 0; } catch (e) {}
             }
           },
           pauseForBackground() {
+            pausedForBg = true;
+            if (mode === 'buffer') {
+              stopBufferSource(true);
+            }
             if (mp3Audio && !mp3Audio.paused) {
               try { mp3Audio.pause(); } catch (e) {}
             }
-          },
-          resumeFromBackground() {
-            if (playing && soundEnabled && mp3Audio && mp3Active && mp3Audio.paused) {
-              mp3Audio.muted = false;
-              mp3Audio.volume = 0.65;
-              try { mp3Audio.play().catch(() => { pendingRetryPlay = true; }); } catch (e) {}
+            if (mode === 'synth') {
+              stopSynthOnly();
             }
           },
-          syncMute() {
+          resumeFromBackground() {
+            pausedForBg = false;
+            if (!playing) return;
+            const eff = getEffectiveBgmVolume();
+            if (eff <= 0) return;
+            const url = getWorldBgmUrl(activeWorld);
+            if (mode === 'none') {
+              this.playWorld(activeWorld);
+              return;
+            }
+            if (mode === 'buffer') {
+              const ctx = getAudio();
+              if (ctx && decodedCache[url]) {
+                if (ctx.state === 'running') {
+                  startBufferPlayback(url, decodedCache[url], bufOffset, 0.05);
+                } else {
+                  ctx.resume().then(() => {
+                    if (playing && !pausedForBg && mode === 'buffer' && !bufSource && ctx.state === 'running') {
+                      startBufferPlayback(url, decodedCache[url], bufOffset, 0.05);
+                    }
+                  }).catch(() => {});
+                }
+              } else {
+                this.playWorld(activeWorld);
+              }
+              return;
+            }
+            if (mode === 'mp3' && mp3Audio && mp3Active && mp3Audio.paused) {
+              mp3Audio.muted = false;
+              mp3Audio.volume = bgmGainTarget();
+              try {
+                mp3Audio.play().then(() => {
+                  tryUpgradeMp3ToBuffer(activeWorld, url);
+                }).catch(() => { pendingRetryPlay = true; });
+              } catch (e) {}
+              return;
+            }
+            if (mode === 'synth' && activeWorld === 1) {
+              startSynthFallback();
+            }
+          },
+          syncVolumes() {
+            soundEnabled = hasAnyAudioEnabled();
+            syncSfxBusGain();
+            const bgmEff = getEffectiveBgmVolume();
+            const targetGain = bgmGainTarget();
+
             if (iosBridgeAudio) {
               try {
                 if (!soundEnabled) iosBridgeAudio.pause();
                 else if (!document.hidden) ensureIosPlaybackSession();
               } catch (e) {}
+            } else if (soundEnabled && !document.hidden) {
+              ensureIosPlaybackSession();
             }
-            if (mp3Audio && mp3Active) {
-              mp3Audio.muted = !soundEnabled;
-              mp3Audio.volume = soundEnabled && playing ? 0.65 : 0;
-              if (soundEnabled && playing && mp3Audio.paused && !document.hidden) {
+
+            if (bgmBus && audioCtx) {
+              try {
+                bgmBus.gain.cancelScheduledValues(audioCtx.currentTime);
+                bgmBus.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.02);
+              } catch (e) {}
+            }
+
+            if (playing && !pausedForBg && bgmEff > 0 && mode === 'none' && activeWorld !== null) {
+              this.playWorld(activeWorld);
+              return;
+            }
+
+            if (mp3Audio && mp3Active && mode === 'mp3') {
+              mp3Audio.muted = (bgmEff <= 0);
+              mp3Audio.volume = playing ? targetGain : 0;
+              if (bgmEff > 0 && playing && !pausedForBg && mp3Audio.paused && !document.hidden) {
                 try { mp3Audio.play().catch(() => {}); } catch (e) {}
               }
+              if (bgmEff > 0 && playing && !pausedForBg && activeWorld !== null) {
+                tryUpgradeMp3ToBuffer(activeWorld, getWorldBgmUrl(activeWorld));
+              }
             }
+
             if (masterGain && audioCtx) {
               try {
                 masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-                masterGain.gain.setTargetAtTime(soundEnabled && playing && !mp3Active ? 0.62 : 0.0001, audioCtx.currentTime, 0.05);
+                const synthTarget = (bgmEff > 0 && playing && !pausedForBg && mode === 'synth') ? Math.max(0.0001, bgmEff * 0.62) : 0.0001;
+                masterGain.gain.setTargetAtTime(synthTarget, audioCtx.currentTime, 0.04);
               } catch (e) {}
             }
-            if (playing && soundEnabled && !mp3Active && activeWorld === 1 && !timerId) {
+            if (playing && !pausedForBg && bgmEff > 0 && mode === 'synth' && activeWorld === 1 && !timerId) {
               timerId = setInterval(tick, 55);
             }
           },
+          syncMute() {
+            this.syncVolumes();
+          },
+          getPlaybackMode() { return mode; },
+          getBgmGain() { return bgmBus ? bgmBus.gain.value : (mp3Audio ? mp3Audio.volume : 0); },
           getActiveWorld() { return activeWorld; },
           isPlaying() { return playing; }
         };
@@ -4026,6 +4475,7 @@
 
         runner.running = true;
         runner.paused = false;
+        runner.audioMixerFreeze = false;
         runner.lastTs = 0;
         runner.worldIdx = 0;
         runner.worldDist = 0;
@@ -4081,8 +4531,10 @@
       }
 
       function finishRunnerGame() {
+        closeAudioMixer(true);
         runner.running = false;
         runner.paused = false;
+        runner.audioMixerFreeze = false;
         const pauseBtn = document.getElementById('runner-pause-btn');
         if (pauseBtn) pauseBtn.classList.add('hidden');
         const pauseOv = document.getElementById('runner-pause-overlay');
@@ -6901,8 +7353,147 @@
         document.getElementById('wardrobe-modal').classList.add('hidden');
       }
 
+      // ==================== AUDIO MIXER CONTROLLER (INDEPENDENT BGM & SFX) ====================
+      let audioMixerOpen = false;
+
+      function setSliderVisual(el, pct) {
+        if (!el) return;
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        el.value = String(clamped);
+        el.style.setProperty('--pct', clamped + '%');
+      }
+
+      function syncAudioMixerUI() {
+        const bgmEff = getEffectiveBgmVolume();
+        const sfxEff = getEffectiveSfxVolume();
+        const bgmPct = Math.round(bgmEff * 100);
+        const sfxPct = Math.round(sfxEff * 100);
+        const anyOn = hasAnyAudioEnabled();
+
+        // Main header & runner top-bar icon
+        const icon = !anyOn ? '🔇' : ((bgmPct === 0 || sfxPct === 0 || (bgmPct < 45 && sfxPct < 45)) ? '🔉' : '🔊');
+        const hIcon = document.getElementById('sound-icon');
+        const hLabel = document.getElementById('sound-label');
+        const rIcon = document.getElementById('runner-audio-icon');
+        if (hIcon) hIcon.textContent = icon;
+        if (hLabel) hLabel.textContent = anyOn ? '声音' : '静音';
+        if (rIcon) rIcon.textContent = icon;
+
+        // Floating mixer modal controls
+        setSliderVisual(document.getElementById('mixer-bgm-slider'), bgmPct);
+        setSliderVisual(document.getElementById('mixer-sfx-slider'), sfxPct);
+        const mBgmPct = document.getElementById('mixer-bgm-pct');
+        const mSfxPct = document.getElementById('mixer-sfx-pct');
+        const mBgmMute = document.getElementById('mixer-bgm-mute-btn');
+        const mSfxMute = document.getElementById('mixer-sfx-mute-btn');
+        const mMuteAll = document.getElementById('mixer-mute-all-btn');
+        if (mBgmPct) mBgmPct.textContent = bgmPct + '%';
+        if (mSfxPct) mSfxPct.textContent = sfxPct + '%';
+        if (mBgmMute) mBgmMute.textContent = bgmPct === 0 ? '🔇' : '🎵';
+        if (mSfxMute) mSfxMute.textContent = sfxPct === 0 ? '🔇' : '🔔';
+        if (mMuteAll) mMuteAll.textContent = anyOn ? '🔇 全部静音' : '🔊 恢复声音';
+
+        // Pause overlay inline sliders (kept 100% two-way synced)
+        setSliderVisual(document.getElementById('pause-bgm-slider'), bgmPct);
+        setSliderVisual(document.getElementById('pause-sfx-slider'), sfxPct);
+        const pBgmPct = document.getElementById('pause-bgm-pct');
+        const pSfxPct = document.getElementById('pause-sfx-pct');
+        const pBgmMute = document.getElementById('pause-bgm-mute-btn');
+        const pSfxMute = document.getElementById('pause-sfx-mute-btn');
+        if (pBgmPct) pBgmPct.textContent = bgmPct + '%';
+        if (pSfxPct) pSfxPct.textContent = sfxPct + '%';
+        if (pBgmMute) pBgmMute.textContent = bgmPct === 0 ? '🔇' : '🎵';
+        if (pSfxMute) pSfxMute.textContent = sfxPct === 0 ? '🔇' : '🔔';
+      }
+
+      function applyAudioSettings(persist = true) {
+        soundEnabled = hasAnyAudioEnabled();
+        ruthBgm.syncVolumes();
+        syncAudioMixerUI();
+        if (persist) saveState();
+      }
+
+      function setBgmPercent(pct, persist = true) {
+        const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+        state.bgmVolume = clamped / 100;
+        state.bgmMuted = clamped === 0;
+        applyAudioSettings(persist);
+      }
+
+      function setSfxPercent(pct, persist = true) {
+        const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+        state.sfxVolume = clamped / 100;
+        state.sfxMuted = clamped === 0;
+        applyAudioSettings(persist);
+      }
+
+      function toggleBgmMute() {
+        if (getEffectiveBgmVolume() > 0) {
+          state.bgmMuted = true;
+        } else {
+          state.bgmMuted = false;
+          if (state.bgmVolume <= 0.02) state.bgmVolume = 0.72;
+        }
+        applyAudioSettings(true);
+      }
+
+      function toggleSfxMute() {
+        if (getEffectiveSfxVolume() > 0) {
+          state.sfxMuted = true;
+        } else {
+          state.sfxMuted = false;
+          if (state.sfxVolume <= 0.02) state.sfxVolume = 1.0;
+        }
+        applyAudioSettings(true);
+        if (getEffectiveSfxVolume() > 0) playPickupSound('coin');
+      }
+
+      function toggleMuteAll() {
+        if (hasAnyAudioEnabled()) {
+          state.bgmMuted = true;
+          state.sfxMuted = true;
+          applyAudioSettings(true);
+          showToast('🔇 已全部静音');
+        } else {
+          state.bgmMuted = false;
+          state.sfxMuted = false;
+          if (state.bgmVolume <= 0.02) state.bgmVolume = 0.72;
+          if (state.sfxVolume <= 0.02) state.sfxVolume = 1.0;
+          applyAudioSettings(true);
+          playPickupSound('coin');
+          showToast('🔊 已恢复背景音乐与互动音效');
+        }
+      }
+
+      function openAudioMixer() {
+        audioMixerOpen = true;
+        // If opened mid-run, freeze runner physics WITHOUT pausing BGM so user can hear live volume changes!
+        const liveRunFreeze = Boolean(runner.active && runner.running && !runner.paused);
+        runner.audioMixerFreeze = liveRunFreeze;
+        const hintEl = document.getElementById('audio-mixer-hint');
+        if (hintEl) {
+          hintEl.textContent = liveRunFreeze
+            ? '跑酷画面已自动定格，拖动背景音乐滑块可实时听音量变化哦～'
+            : '背景音乐和互动音效可以分开调节音量大小哦～';
+        }
+        syncAudioMixerUI();
+        document.getElementById('audio-mixer-modal').classList.remove('hidden');
+      }
+
+      function closeAudioMixer(silent = false) {
+        if (!audioMixerOpen) return;
+        audioMixerOpen = false;
+        document.getElementById('audio-mixer-modal').classList.add('hidden');
+        if (runner.audioMixerFreeze) {
+          runner.audioMixerFreeze = false;
+          runner.lastTs = 0;
+        }
+        if (!silent) saveState();
+      }
+
       function pauseRunnerGame() {
         if (!runner.active || !runner.running || runner.paused) return;
+        closeAudioMixer(true);
         runner.paused = true;
         ruthBgm.pauseForBackground();
         const statsEl = document.getElementById('runner-pause-stats');
@@ -6910,6 +7501,7 @@
           const curW = RUNNER_WORLDS[runner.worldIdx] || RUNNER_WORLDS[0];
           statsEl.textContent = `${curW.shortName} · 已奔跑 ${Math.floor(runner.distance)}m · 得分 ${Math.floor(runner.score)}`;
         }
+        syncAudioMixerUI();
         const pauseBtn = document.getElementById('runner-pause-btn');
         if (pauseBtn) pauseBtn.textContent = '▶ 继续';
         document.getElementById('runner-pause-overlay').classList.remove('hidden');
@@ -6919,6 +7511,7 @@
       function resumeRunnerGame() {
         if (!runner.active || !runner.running || !runner.paused) return;
         runner.paused = false;
+        runner.audioMixerFreeze = false;
         runner.lastTs = 0;
         const pauseBtn = document.getElementById('runner-pause-btn');
         if (pauseBtn) pauseBtn.textContent = '⏸ 暂停';
@@ -6936,7 +7529,7 @@
 
       function runnerLoop(ts) {
         if (!runner.active) return;
-        if (runner.paused) {
+        if (runner.paused || runner.audioMixerFreeze) {
           runner.lastTs = ts;
           runner.rafId = requestAnimationFrame(runnerLoop);
           return;
@@ -6965,6 +7558,7 @@
           pauseBtn.textContent = '⏸ 暂停';
         }
         ruthBgm.stop();
+        ruthBgm.prefetchDefault();
         runner.worldIdx = 0;
         runner.activeCameo = null;
         runner.skillTimer = 0;
@@ -6973,6 +7567,7 @@
         runner.liuliuTapCd = 0;
         runner.slowRipple = 0;
         runner.paused = false;
+        runner.audioMixerFreeze = false;
         runner.running = false;
         selectRunnerChar(runner.charKey);
         seedScenicProps(0);
@@ -6987,10 +7582,12 @@
       }
 
       function closeRunnerModal() {
+        closeAudioMixer(true);
         closeWardrobeModal();
         runner.active = false;
         runner.running = false;
         runner.paused = false;
+        runner.audioMixerFreeze = false;
         const pauseBtn = document.getElementById('runner-pause-btn');
         if (pauseBtn) pauseBtn.classList.add('hidden');
         document.getElementById('runner-pause-overlay').classList.add('hidden');
@@ -7119,13 +7716,41 @@
         // Header actions
         document.getElementById('header-runner-btn').addEventListener('click', openRunnerModal);
         document.getElementById('open-runner-btn').addEventListener('click', openRunnerModal);
-        document.getElementById('sound-toggle-btn').addEventListener('click', () => {
-          soundEnabled = !soundEnabled;
-          ruthBgm.syncMute();
-          document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
-          document.getElementById('sound-label').textContent = soundEnabled ? '音效' : '静音';
-          if (soundEnabled) playTone(783.99, 0, 0.16, 'sine', 0.06);
-          showToast(soundEnabled ? '🔊 已开启治愈小音效' : '🔇 已静音');
+        document.getElementById('sound-toggle-btn').addEventListener('click', openAudioMixer);
+        document.getElementById('runner-audio-btn').addEventListener('click', openAudioMixer);
+        document.getElementById('close-audio-mixer-btn').addEventListener('click', () => closeAudioMixer(false));
+        document.getElementById('mixer-done-btn').addEventListener('click', () => closeAudioMixer(false));
+        document.getElementById('audio-mixer-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'audio-mixer-modal') closeAudioMixer(false);
+        });
+        document.getElementById('mixer-bgm-mute-btn').addEventListener('click', toggleBgmMute);
+        document.getElementById('mixer-sfx-mute-btn').addEventListener('click', toggleSfxMute);
+        document.getElementById('pause-bgm-mute-btn').addEventListener('click', toggleBgmMute);
+        document.getElementById('pause-sfx-mute-btn').addEventListener('click', toggleSfxMute);
+        document.getElementById('mixer-mute-all-btn').addEventListener('click', toggleMuteAll);
+        document.getElementById('mixer-test-sfx-btn').addEventListener('click', () => {
+          if (getEffectiveSfxVolume() <= 0) {
+            state.sfxMuted = false;
+            if (state.sfxVolume <= 0.02) state.sfxVolume = 0.8;
+            applyAudioSettings(true);
+          }
+          playPickupSound('coin');
+          showToast(`🔔 当前音效音量 ${Math.round(getEffectiveSfxVolume() * 100)}%`);
+        });
+        ['mixer-bgm-slider', 'pause-bgm-slider'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('input', (e) => setBgmPercent(e.target.value, false));
+          el.addEventListener('change', (e) => setBgmPercent(e.target.value, true));
+        });
+        ['mixer-sfx-slider', 'pause-sfx-slider'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('input', (e) => setSfxPercent(e.target.value, false));
+          el.addEventListener('change', (e) => {
+            setSfxPercent(e.target.value, true);
+            if (getEffectiveSfxVolume() > 0) playPickupSound('coin');
+          });
         });
         document.getElementById('replay-cover-btn').addEventListener('click', showCoverAgain);
         document.getElementById('open-editor-btn').addEventListener('click', () => openEditor('basic'));
@@ -7293,7 +7918,7 @@
           swipeHandled = false;
         });
         rCanvas.addEventListener('pointermove', (e) => {
-          if (!swipeStart || swipeHandled || !runner.running || runner.paused) return;
+          if (!swipeStart || swipeHandled || !runner.running || runner.paused || runner.audioMixerFreeze) return;
           const dx = e.clientX - swipeStart.x;
           const dy = e.clientY - swipeStart.y;
           if (Math.abs(dx) > 26 || Math.abs(dy) > 26) {
@@ -7385,7 +8010,18 @@
           customStrangerBgmUrl = '';
           customStrangerBgmName = '';
           ruthBgm.stop();
-          state = { openedIds: [], claimedIds: [], purr: 66, runnerBest: 0 };
+          state = {
+            openedIds: [],
+            claimedIds: [],
+            purr: 66,
+            runnerBest: 0,
+            openedIntro: false,
+            bgmVolume: 0.72,
+            sfxVolume: 1.0,
+            bgmMuted: false,
+            sfxMuted: false
+          };
+          applyAudioSettings(false);
           renderTextContent();
           applyActiveCat(config.activeCat, false);
           applyCatAccessory(config.catAccessory);
@@ -7398,7 +8034,7 @@
 
         // Keyboard controls (Runner gameplay + Escape modal close)
         window.addEventListener('keydown', (e) => {
-          if (runner.active && runner.running && !wardrobeUI.open) {
+          if (runner.active && runner.running && !wardrobeUI.open && !audioMixerOpen) {
             if (e.key === 'p' || e.key === 'P') {
               e.preventDefault();
               toggleRunnerPause();
@@ -7439,6 +8075,10 @@
             }
           }
           if (e.key === 'Escape') {
+            if (audioMixerOpen) {
+              closeAudioMixer(false);
+              return;
+            }
             if (wardrobeUI.open) {
               closeWardrobeModal();
               return;
@@ -7467,6 +8107,7 @@
       document.getElementById('speech-speaker').textContent = `${initProf.name}说：`;
       document.getElementById('speech-text').textContent = getQuotesFor(config.activeCat)[0];
       renderSurprises();
+      syncAudioMixerUI();
       bindEvents();
       initAmbientCanvas();
 
@@ -7489,7 +8130,7 @@
           } else {
             ruthBgm.pauseForBackground();
           }
-        } else if (soundEnabled) {
+        } else if (hasAnyAudioEnabled()) {
           if (audioCtx && audioCtx.state !== 'running') {
             try { audioCtx.resume().catch(() => {}); } catch (e) {}
           }
@@ -7498,13 +8139,14 @@
         }
       });
 
-      // Register Service Worker for native-app instant & offline launch on iPhone
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        window.addEventListener('load', () => {
+      // Pre-fetch World 0 BGM bytes gently after load for instant iPhone Web Audio volume control
+      window.addEventListener('load', () => {
+        ruthBgm.prefetchDefault();
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
           navigator.serviceWorker.register('./sw.js').then((reg) => {
             try { reg.update(); } catch (e) {}
           }).catch(() => {});
-        });
-      }
+        }
+      });
     })();
   </script></body></html>

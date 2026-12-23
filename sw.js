@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rui-cat-pwa-v4';
+const CACHE_NAME = 'rui-cat-pwa-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -35,10 +35,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML documents so future copy updates appear automatically on iPhone!
+  // Network-first with HTTP cache revalidation so future updates appear immediately on iPhone!
   if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html')) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
