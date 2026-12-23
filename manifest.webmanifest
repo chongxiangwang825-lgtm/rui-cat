@@ -1,0 +1,25 @@
+{
+  "name": "蕊の猫",
+  "short_name": "蕊の猫",
+  "description": "六六、八宝、小满和一直在的崇宝一起送给蕊宝的专属绿意小花园",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eaf7e8",
+  "theme_color": "#eaf7e8",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
