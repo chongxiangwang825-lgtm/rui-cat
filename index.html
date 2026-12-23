@@ -1873,15 +1873,15 @@
       function ensureSfxBus(ctx) {
         if (sfxBus && sfxBus.context === ctx) return sfxBus;
         const gain = ctx.createGain();
-        // Comfortable clear speaker volume for iPhone without clipping
-        gain.gain.value = 2.6;
+        // Crisp mobile-speaker gain so SFX cut cleanly through looping MP3 BGM on iPhone without clipping
+        gain.gain.value = 3.6;
         if (typeof ctx.createDynamicsCompressor === 'function') {
           const comp = ctx.createDynamicsCompressor();
-          comp.threshold.value = -10;
-          comp.knee.value = 18;
-          comp.ratio.value = 4;
-          comp.attack.value = 0.005;
-          comp.release.value = 0.12;
+          comp.threshold.value = -6;
+          comp.knee.value = 14;
+          comp.ratio.value = 8;
+          comp.attack.value = 0.003;
+          comp.release.value = 0.10;
           gain.connect(comp);
           comp.connect(ctx.destination);
         } else {
@@ -1989,21 +1989,92 @@
       }
 
       function playTreatSound() {
-        [587.33, 739.99, 880].forEach((f, i) => playTone(f, i * 0.07, 0.25, 'sine', 0.07));
+        [587.33, 739.99, 880, 1174.66].forEach((f, i) => playTone(f, i * 0.06, 0.24, 'triangle', 0.14));
       }
 
       function playGiftPopSound() {
-        [523.25, 659.25, 987.77, 1318.5].forEach((f, i) => playTone(f, i * 0.065, 0.34, 'triangle', 0.065));
+        [523.25, 659.25, 987.77, 1318.5].forEach((f, i) => playTone(f, i * 0.065, 0.34, 'triangle', 0.14));
       }
 
       function playStampSound() {
-        playTone(190, 0, 0.09, 'triangle', 0.12);
-        playTone(783.99, 0.05, 0.25, 'sine', 0.06);
+        playTone(190, 0, 0.09, 'triangle', 0.16);
+        playTone(783.99, 0.05, 0.25, 'triangle', 0.12);
       }
 
       function playFinaleChime() {
         const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1318.5];
-        notes.forEach((f, i) => playTone(f, i * 0.09, 0.65, 'sine', 0.065));
+        notes.forEach((f, i) => playTone(f, i * 0.09, 0.65, 'triangle', 0.12));
+      }
+
+      // Crisp iPhone-audible pickup chime with combo streak climb (cuts cleanly over BGM!)
+      let lastPickupMs = 0;
+      let pickupStreak = 0;
+      function playPickupSound(kind = 'coin') {
+        withRunningAudio((ctx, dest) => {
+          const nowMs = performance.now();
+          if (kind === 'coin') {
+            pickupStreak = (nowMs - lastPickupMs < 720) ? Math.min(7, pickupStreak + 1) : 0;
+            lastPickupMs = nowMs;
+            // Happy pentatonic climb on consecutive pickups: B5 -> E6 sparkle bell ("叮-铃!")
+            const semiOffsets = [0, 2, 4, 7, 9, 12, 14, 16];
+            const ratio = Math.pow(2, semiOffsets[pickupStreak] / 12);
+            const f1 = 987.77 * ratio;
+            const f2 = 1318.51 * ratio;
+            const t0 = ctx.currentTime;
+            // Crisp dual-note coin ping + bright upper harmonic shimmer
+            [
+              { f: f1, d: 0,     dur: 0.075, type: 'triangle', vol: 0.24 },
+              { f: f2, d: 0.052, dur: 0.19,  type: 'triangle', vol: 0.28 },
+              { f: f2 * 2, d: 0.052, dur: 0.13, type: 'sine',  vol: 0.11 }
+            ].forEach(n => {
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = n.type;
+              osc.frequency.setValueAtTime(n.f, t0 + n.d);
+              g.gain.setValueAtTime(0.0001, t0 + n.d);
+              g.gain.exponentialRampToValueAtTime(n.vol, t0 + n.d + 0.008);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + n.d + n.dur);
+              osc.connect(g);
+              g.connect(dest);
+              osc.start(t0 + n.d);
+              osc.stop(t0 + n.d + n.dur + 0.02);
+            });
+          } else if (kind === 'lucky66') {
+            // Sparkling 4-note golden jackpot arpeggio (+66 幸运六 / 磁带)
+            const t0 = ctx.currentTime;
+            [1046.5, 1318.5, 1567.98, 2093.0].forEach((f, i) => {
+              const d = i * 0.055;
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(f, t0 + d);
+              g.gain.setValueAtTime(0.0001, t0 + d);
+              g.gain.exponentialRampToValueAtTime(0.27, t0 + d + 0.01);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.24);
+              osc.connect(g);
+              g.connect(dest);
+              osc.start(t0 + d);
+              osc.stop(t0 + d + 0.26);
+            });
+          } else {
+            // Shimmering shield / heart powerup chord flourish
+            const t0 = ctx.currentTime;
+            [698.46, 880.0, 1046.5, 1396.91, 1760.0].forEach((f, i) => {
+              const d = i * 0.05;
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(f, t0 + d);
+              g.gain.setValueAtTime(0.0001, t0 + d);
+              g.gain.exponentialRampToValueAtTime(0.24, t0 + d + 0.012);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.28);
+              osc.connect(g);
+              g.connect(dest);
+              osc.start(t0 + d);
+              osc.stop(t0 + d + 0.30);
+            });
+          }
+        });
       }
 
       // ==================== FLOATING PARTICLES & TOAST ====================
@@ -3127,8 +3198,15 @@
         let mp3Unlocked = false;
         let mp3Active = false;
 
-        function ensureMp3El() {
-          if (!customStrangerBgmUrl || typeof Audio === 'undefined') return null;
+        let activeWorld = null;
+        let pendingRetryPlay = false;
+
+        function getWorldBgmUrl(worldIdx) {
+          return worldIdx === 0 ? './bgm_lxh.mp3' : (customStrangerBgmUrl || './bgm.mp3');
+        }
+
+        function ensureMp3El(url) {
+          if (!url || typeof Audio === 'undefined') return null;
           if (!mp3Audio) {
             mp3Audio = new Audio();
             mp3Audio.preload = 'auto';
@@ -3136,12 +3214,25 @@
             mp3Audio.setAttribute('playsinline', '');
             mp3Audio.setAttribute('webkit-playsinline', '');
           }
-          if (mp3Audio.dataset.srcUrl !== customStrangerBgmUrl) {
-            mp3Audio.src = customStrangerBgmUrl;
-            mp3Audio.dataset.srcUrl = customStrangerBgmUrl;
+          if (mp3Audio.dataset.srcUrl !== url) {
+            try { mp3Audio.pause(); } catch (e) {}
+            mp3Audio.src = url;
+            mp3Audio.dataset.srcUrl = url;
             try { mp3Audio.load(); } catch (e) {}
           }
           return mp3Audio;
+        }
+
+        function stopSynthOnly() {
+          clearInterval(timerId);
+          timerId = null;
+          stopDrone();
+          if (masterGain && audioCtx) {
+            try {
+              masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+              masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.06);
+            } catch (e) {}
+          }
         }
 
         function startSynthFallback() {
@@ -3163,8 +3254,15 @@
         return {
           unlock() {
             getAudio();
-            if (mp3Unlocked || !customStrangerBgmUrl) return;
-            const el = ensureMp3El();
+            if (pendingRetryPlay && playing && mp3Audio && mp3Active && mp3Audio.paused) {
+              pendingRetryPlay = false;
+              mp3Audio.muted = !soundEnabled;
+              mp3Audio.volume = soundEnabled ? 0.65 : 0;
+              try { mp3Audio.play().catch(() => {}); } catch (e) {}
+              return;
+            }
+            if (mp3Unlocked || playing) return;
+            const el = ensureMp3El(getWorldBgmUrl(0));
             if (!el) return;
             try {
               el.muted = true;
@@ -3177,31 +3275,43 @@
                     el.pause();
                     el.currentTime = 0;
                   }
-                  el.muted = false;
-                  el.volume = soundEnabled && playing ? 0.80 : 0;
+                  el.muted = !soundEnabled;
+                  el.volume = soundEnabled && playing ? 0.65 : 0;
                 }).catch(() => {
-                  el.muted = false;
+                  el.muted = !soundEnabled;
                 });
               }
             } catch (e) {}
           },
-          start() {
-            if (playing) return;
+          playWorld(worldIdx) {
+            const target = worldIdx === 1 ? 1 : 0;
+            if (playing && activeWorld === target && mp3Active && mp3Audio && !mp3Audio.paused) return;
             playing = true;
+            activeWorld = target;
+            pendingRetryPlay = false;
+            stopSynthOnly();
             ensureIosPlaybackSession();
-            // Priority 1: Play original Kate Bush MP3 (pre-unlocked for iOS Safari / Home Screen PWA!)
-            const el = ensureMp3El();
+
+            const url = getWorldBgmUrl(target);
+            const el = ensureMp3El(url);
             if (el) {
               try {
                 el.muted = !soundEnabled;
                 el.loop = true;
-                el.currentTime = 0;
-                el.volume = soundEnabled ? 0.85 : 0;
+                try { el.currentTime = 0; } catch (e) {}
+                el.volume = soundEnabled ? 0.65 : 0;
                 mp3Active = true;
                 const p = el.play();
-                if (p && typeof p.catch === 'function') {
-                  p.catch(() => {
-                    if (playing) startSynthFallback();
+                if (p && typeof p.then === 'function') {
+                  p.then(() => {
+                    mp3Unlocked = true;
+                  }).catch(() => {
+                    if (!playing) return;
+                    if (target === 1) {
+                      startSynthFallback();
+                    } else {
+                      pendingRetryPlay = true;
+                    }
                   });
                 }
                 return;
@@ -3209,23 +3319,31 @@
                 mp3Active = false;
               }
             }
-            // Priority 2: Built-in faithful Kate Bush Fairlight + LinnDrum synth loop
-            startSynthFallback();
+            if (target === 1) startSynthFallback();
+          },
+          start() {
+            this.playWorld(1);
           },
           stop() {
             playing = false;
+            activeWorld = null;
             mp3Active = false;
-            clearInterval(timerId);
-            timerId = null;
-            stopDrone();
+            pendingRetryPlay = false;
+            stopSynthOnly();
             if (mp3Audio) {
               try { mp3Audio.pause(); mp3Audio.currentTime = 0; } catch (e) {}
             }
-            if (masterGain && audioCtx) {
-              try {
-                masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-                masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
-              } catch (e) {}
+          },
+          pauseForBackground() {
+            if (mp3Audio && !mp3Audio.paused) {
+              try { mp3Audio.pause(); } catch (e) {}
+            }
+          },
+          resumeFromBackground() {
+            if (playing && soundEnabled && mp3Audio && mp3Active && mp3Audio.paused) {
+              mp3Audio.muted = false;
+              mp3Audio.volume = 0.65;
+              try { mp3Audio.play().catch(() => { pendingRetryPlay = true; }); } catch (e) {}
             }
           },
           syncMute() {
@@ -3237,7 +3355,10 @@
             }
             if (mp3Audio && mp3Active) {
               mp3Audio.muted = !soundEnabled;
-              mp3Audio.volume = soundEnabled && playing ? 0.85 : 0;
+              mp3Audio.volume = soundEnabled && playing ? 0.65 : 0;
+              if (soundEnabled && playing && mp3Audio.paused && !document.hidden) {
+                try { mp3Audio.play().catch(() => {}); } catch (e) {}
+              }
             }
             if (masterGain && audioCtx) {
               try {
@@ -3245,10 +3366,11 @@
                 masterGain.gain.setTargetAtTime(soundEnabled && playing && !mp3Active ? 0.62 : 0.0001, audioCtx.currentTime, 0.05);
               } catch (e) {}
             }
-            if (playing && soundEnabled && !mp3Active && !timerId) {
+            if (playing && soundEnabled && !mp3Active && activeWorld === 1 && !timerId) {
               timerId = setInterval(tick, 55);
             }
           },
+          getActiveWorld() { return activeWorld; },
           isPlaying() { return playing; }
         };
       })();
@@ -3426,8 +3548,18 @@
           badge.style.background = idx === 1 ? 'rgba(42, 20, 68, 0.86)' : 'rgba(26, 76, 68, 0.84)';
         }
         if (bgmPill) {
-          bgmPill.classList.toggle('hidden', idx !== 1);
-          bgmPill.textContent = customStrangerBgmUrl ? '🎵 Running Up That Hill · 原唱' : '🎵 Running Up That Hill';
+          bgmPill.classList.toggle('hidden', !runner.running);
+          if (idx === 1) {
+            bgmPill.textContent = '🎵 Running Up That Hill';
+            bgmPill.style.background = 'rgba(50, 22, 78, 0.86)';
+            bgmPill.style.color = '#ffd8e8';
+            bgmPill.style.borderColor = 'rgba(255, 122, 162, 0.55)';
+          } else {
+            bgmPill.textContent = '🎵 晚安喵';
+            bgmPill.style.background = 'rgba(22, 72, 58, 0.84)';
+            bgmPill.style.color = '#e6fff3';
+            bgmPill.style.borderColor = 'rgba(134, 239, 172, 0.50)';
+          }
         }
         if (itemIcon) {
           itemIcon.textContent = w.itemIcon;
@@ -3572,7 +3704,7 @@
         const inAir = runner.posY > runner.supportY + 0.05;
         runner.laneVel += dir * (inAir ? 4.2 : 3.2);
         runner.airRoll = Math.max(-0.42, Math.min(0.42, runner.airRoll + dir * (inAir ? 0.32 : 0.16)));
-        playTone(next > 0 ? 587.33 : 523.25, 0, 0.08, 'triangle', 0.045);
+        playTone(next > 0 ? 587.33 : 523.25, 0, 0.085, 'triangle', 0.11);
       }
 
       function executeJump() {
@@ -3584,8 +3716,8 @@
         runner.velY = isLiuliuSlow ? 3.38 : 3.22;
         runner.squashY = 1.15;
         runner.squashVel = 0;
-        playTone(440, 0, 0.09, 'sine', 0.06);
-        playTone(659.25, 0.04, 0.12, 'sine', 0.055);
+        playTone(440, 0, 0.095, 'triangle', 0.13);
+        playTone(659.25, 0.04, 0.13, 'triangle', 0.13);
       }
 
       function runnerJump() {
@@ -3609,8 +3741,8 @@
         } else {
           runner.slideTimer = 0.82;
           runner.squashY = 0.82;
-          playTone(320, 0, 0.07, 'triangle', 0.05);
-          playTone(230, 0.04, 0.09, 'triangle', 0.045);
+          playTone(320, 0, 0.075, 'triangle', 0.12);
+          playTone(230, 0.04, 0.095, 'triangle', 0.11);
         }
       }
 
@@ -3647,13 +3779,13 @@
               life: 1.05
             });
             showRunnerBanner(`⚡ 极限反应！时间瞬间放慢（剩余 ${runner.liuliuCharges}/${runner.liuliuMaxCharges} 次）`);
-            playTone(587.33, 0, 0.14, 'sine', 0.08);
-            playTone(220, 0.02, 0.24, 'triangle', 0.07);
-            playTone(1046.5, 0.04, 0.18, 'sine', 0.075);
+            playTone(587.33, 0, 0.14, 'triangle', 0.17);
+            playTone(220, 0.02, 0.24, 'triangle', 0.15);
+            playTone(1046.5, 0.04, 0.18, 'triangle', 0.18);
           } else {
             showRunnerBanner(`⚡ 瞬时慢动作！快调整方向闪避（剩余 ${runner.liuliuCharges}/${runner.liuliuMaxCharges} 次）`);
-            playTone(659.25, 0, 0.12, 'sine', 0.07);
-            playTone(329.63, 0.04, 0.22, 'triangle', 0.065);
+            playTone(659.25, 0, 0.12, 'triangle', 0.15);
+            playTone(329.63, 0.04, 0.22, 'triangle', 0.14);
           }
 
           addRunnerParticles(p.x, p.y - 36, '#fde047', isClutch ? 18 : 12);
@@ -3669,7 +3801,7 @@
         runner.pendingSlide = false;
         showRunnerBanner(meta.skillBanner);
         playGiftPopSound();
-        playTone(880, 0.08, 0.22, 'triangle', 0.075);
+        playTone(880, 0.08, 0.22, 'triangle', 0.15);
 
         addRunnerParticles(p.x, p.y - 36, key === 'xiaoman' ? '#ffffff' : '#86efac', 14);
         updateSkillUI();
@@ -3693,16 +3825,16 @@
         seedScenicProps(targetWorld);
         updateWorldBadge(targetWorld);
 
-        playTone(220, 0, 0.25, 'sawtooth', 0.06);
-        playTone(329.63, 0.08, 0.28, 'triangle', 0.07);
-        playTone(523.25, 0.16, 0.36, 'sine', 0.08);
+        playTone(220, 0, 0.25, 'sawtooth', 0.11);
+        playTone(329.63, 0.08, 0.28, 'triangle', 0.14);
+        playTone(523.25, 0.16, 0.36, 'triangle', 0.16);
 
         if (targetWorld === 1) {
-          ruthBgm.start();
+          ruthBgm.playWorld(1);
           showRunnerBanner('⚡ 坠入怪奇裂缝 · 欢迎来到霍金斯逆世界！🎵 Running Up That Hill');
         } else {
-          ruthBgm.stop();
-          showRunnerBanner('🐾 穿过妖灵空间黑洞 · 回到「罗小黑战记 · 妖灵会馆」！');
+          ruthBgm.playWorld(0);
+          showRunnerBanner('🐾 穿过妖灵空间黑洞 · 回到罗小黑世界！🎵 晚安喵');
         }
       }
 
@@ -3908,12 +4040,14 @@
         seedScenicProps(0);
         updateWorldBadge(0);
         updateRunnerHUD();
+        ruthBgm.playWorld(0);
         playOpenEnvelopeSound();
       }
 
       function finishRunnerGame() {
         runner.running = false;
         ruthBgm.stop();
+        updateWorldBadge(runner.worldIdx);
         const finalScore = Math.floor(runner.score);
         if (finalScore > (state.runnerBest || 0)) {
           state.runnerBest = finalScore;
@@ -6416,7 +6550,7 @@
               if (obj.type === 'coin') {
                 runner.fish++;
                 runner.score += 10;
-                playTone(783.99, 0, 0.1, 'sine', 0.055);
+                playPickupSound('coin');
                 addRunnerParticles(playerPt.x, playerPt.y - 30, runner.worldIdx === 1 ? '#fde047' : '#6ee7b7', 6);
                 runner.popups.push({
                   x: playerPt.x, y: playerPt.y - 54,
@@ -6427,8 +6561,7 @@
               } else if (obj.type === 'lucky66') {
                 runner.clovers++;
                 runner.score += 66;
-                playTone(659.25, 0, 0.12, 'triangle', 0.065);
-                playTone(987.77, 0.06, 0.18, 'triangle', 0.065);
+                playPickupSound('lucky66');
                 addRunnerParticles(playerPt.x, playerPt.y - 30, '#fde047', 10);
                 runner.popups.push({
                   x: playerPt.x, y: playerPt.y - 64,
@@ -6437,7 +6570,7 @@
                   life: 0.90
                 });
               } else if (obj.type === 'powerup') {
-                playGiftPopSound();
+                playPickupSound('powerup');
                 if (runner.hearts < 3) {
                   runner.hearts++;
                   runner.popups.push({ x: playerPt.x, y: playerPt.y - 66, text: '+1 💚 满血复活!', color: '#15803d', life: 0.9 });
@@ -7232,11 +7365,13 @@
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           if (iosBridgeAudio) { try { iosBridgeAudio.pause(); } catch (e) {} }
+          ruthBgm.pauseForBackground();
         } else if (soundEnabled) {
           if (audioCtx && audioCtx.state !== 'running') {
             try { audioCtx.resume().catch(() => {}); } catch (e) {}
           }
           if (iosBridgeAudio && iosAudioUnlocked) ensureIosPlaybackSession();
+          ruthBgm.resumeFromBackground();
         }
       });
 
