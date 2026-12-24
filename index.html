@@ -548,13 +548,13 @@
       box-shadow: 0 4px 12px -4px rgba(56, 110, 74, 0.45);
     }
 
-    /* ==================== STARDEW VALLEY PIXEL COTTAGE & MINI FARM (v11 FULL-BLEED) ==================== */
+    /* ==================== STARDEW VALLEY PIXEL COTTAGE (v12 HARMONIOUS ADAPTIVE) ==================== */
     #cottage-modal {
       height: 100%;
       height: 100dvh;
       max-height: 100dvh;
       overscroll-behavior: contain;
-      background: #1b2817;
+      background: #23160e;
     }
 
     /* 1-Tap Forced Fullscreen Landscape (works even with iPhone Rotation Lock ON!) */
@@ -580,84 +580,135 @@
       overflow: hidden;
     }
 
+    #cottage-top-hud {
+      position: relative;
+      z-index: 25;
+      flex: 0 0 auto;
+      padding: max(0.35rem, env(safe-area-inset-top)) 0.4rem 0.35rem;
+      background: linear-gradient(180deg, #4b2b13 0%, #371e0c 100%);
+      border-bottom: 2px solid #a86f33;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.25rem;
+    }
+
     #cottage-stage {
       position: relative;
       flex: 1 1 auto;
       min-height: 0;
+      min-width: 0;
       width: 100%;
       overflow: hidden;
-      background: #5d8c4d;
-    }
-
-    #cottage-top-hud {
-      position: absolute;
-      top: max(0.45rem, env(safe-area-inset-top));
-      left: max(0.5rem, env(safe-area-inset-left));
-      right: max(0.5rem, env(safe-area-inset-right));
-      z-index: 25;
-      pointer-events: none;
-    }
-
-    #cottage-top-hud button,
-    #cottage-top-hud .sdv-pill-interactive {
-      pointer-events: auto;
+      background: #2b1b12;
     }
 
     #cottage-bottom-wrap {
       position: relative;
       z-index: 25;
+      flex: 0 0 auto;
       width: 100%;
       padding: 0.35rem 0.45rem max(0.45rem, env(safe-area-inset-bottom));
-      background: linear-gradient(180deg, #2b3c25 0%, #1d2b18 100%);
-      border-top: 2px solid #965c29;
+      background: linear-gradient(180deg, #3c220f 0%, #29160a 100%);
+      border-top: 2px solid #a86f33;
       display: flex;
       flex-direction: column;
       gap: 0.35rem;
     }
 
-    /* FULLSCREEN LANDSCAPE MODE (both 1-tap forced & native hardware rotation!) */
+    /* HARMONIOUS LANDSCAPE SIDE-BY-SIDE SPLIT (100% complete map on left, ZERO UI covering the art!) */
+    #cottage-modal.sdv-is-landscape #cottage-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 274px;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
     #cottage-modal.sdv-is-landscape #cottage-stage {
-      position: absolute;
-      inset: 0;
-      width: 100%;
+      grid-column: 1;
+      grid-row: 1 / 3;
       height: 100%;
     }
 
     #cottage-modal.sdv-is-landscape #cottage-top-hud {
-      top: 0.45rem;
-      left: max(0.6rem, env(safe-area-inset-top));
-      right: max(0.6rem, env(safe-area-inset-bottom));
-    }
-
-    /* Keep ALL 6 farm plots, stone well & indoor bed on the right 100% unobstructed! */
-    #cottage-modal.sdv-is-landscape #cottage-bottom-wrap {
-      position: absolute;
-      left: max(0.55rem, env(safe-area-inset-top));
-      right: auto;
-      bottom: 0.45rem;
-      width: min(358px, 44%);
-      padding: 0;
-      background: transparent;
-      border-top: 0;
+      grid-column: 2;
+      grid-row: 1;
+      padding: 0.4rem max(0.45rem, env(safe-area-inset-bottom)) 0.35rem 0.45rem;
+      border-left: 2.5px solid #a86f33;
+      border-bottom: 1.5px solid #7d4c20;
       flex-direction: column;
       align-items: stretch;
       gap: 0.3rem;
-      pointer-events: none;
     }
 
-    #cottage-modal.sdv-is-landscape #cottage-dialog-bar {
-      pointer-events: auto;
-      background: rgba(255, 246, 222, 0.90);
-      padding: 0.3rem 0.55rem;
+    #cottage-modal.sdv-is-landscape #cottage-hud-left,
+    #cottage-modal.sdv-is-landscape #cottage-hud-right {
+      justify-content: space-between;
+      width: 100%;
     }
 
-    #cottage-modal.sdv-is-landscape #cottage-controls-box {
-      pointer-events: auto;
-      background: rgba(255, 245, 220, 0.92);
+    #cottage-modal.sdv-is-landscape #cottage-bottom-wrap {
+      grid-column: 2;
+      grid-row: 2;
+      height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 0.4rem max(0.45rem, env(safe-area-inset-bottom)) 0.45rem 0.45rem;
+      border-top: 0;
+      border-left: 2.5px solid #a86f33;
+      justify-content: space-between;
+      gap: 0.4rem;
     }
 
+    /* Spacious non-truncating action grids in 274px landscape sidebar! */
+    #cottage-modal.sdv-is-landscape #cottage-awake-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.3rem;
+    }
+
+    #cottage-modal.sdv-is-landscape #cottage-btn-sleep {
+      grid-column: span 2;
+    }
+
+    #cottage-modal.sdv-is-landscape #cottage-sleep-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.3rem;
+    }
+
+    #cottage-modal.sdv-is-landscape #cottage-play-rps-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.3rem;
+    }
+
+    /* Pure-screen view (👁️ hides bottom controls/sidebar cleanly) */
     #cottage-modal.sdv-clean-hud #cottage-bottom-wrap {
       display: none !important;
+    }
+
+    #cottage-modal.sdv-is-landscape.sdv-clean-hud #cottage-stage {
+      grid-column: 1 / 3;
+      grid-row: 1 / 3;
+    }
+
+    #cottage-modal.sdv-is-landscape.sdv-clean-hud #cottage-top-hud {
+      position: absolute;
+      top: 0.4rem;
+      right: max(0.5rem, env(safe-area-inset-bottom));
+      left: auto;
+      width: auto;
+      flex-direction: row;
+      background: rgba(58, 32, 13, 0.86);
+      border: 1.5px solid #c98c44;
+      border-radius: 999px;
+      padding: 0.22rem 0.35rem;
+    }
+
+    #cottage-modal.sdv-is-landscape.sdv-clean-hud #cottage-hud-left {
+      display: none;
+    }
+
+    #cottage-modal.sdv-is-landscape.sdv-clean-hud #cottage-hud-right {
+      width: auto;
+      justify-content: flex-end;
     }
 
     /* Landscape compact side-by-side Bed Smirk card so it fits 402px height effortlessly! */
@@ -692,11 +743,16 @@
     }
 
     .sdv-hud-pill {
-      background: rgba(68, 37, 15, 0.86);
+      background: rgba(88, 50, 21, 0.92);
       border: 1.5px solid #d4984c;
       color: #fff6dc;
-      box-shadow: 0 2px 8px rgba(12, 8, 2, 0.42);
-      backdrop-filter: blur(4px);
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: inset 0 1px 0 rgba(255, 228, 175, 0.25), 0 1px 4px rgba(12, 8, 2, 0.35);
     }
 
     .sdv-frame {
@@ -1927,10 +1983,46 @@
       </div>
     </div>
 
-    <!-- Standalone Stardew Valley 16-Bit Pixel Cottage (v11 Full-Bleed Portrait & Fullscreen Landscape!) -->
+    <!-- Standalone Stardew Valley 16-Bit Pixel Cottage (v12 Harmonious Adaptive Full-Scene!) -->
     <div id="cottage-modal" class="hidden fixed inset-0 z-50 select-none overflow-hidden" role="dialog" aria-modal="true" aria-label="崇宝的像素木屋">
       <div id="cottage-shell">
-        <!-- FULL-BLEED LIVE 16-BIT PIXEL CANVAS STAGE -->
+        <!-- Crisp Non-Wrapping Stardew Wooden HUD Bar (Top strip in Portrait; Top of Right Sidebar in Landscape!) -->
+        <div id="cottage-top-hud">
+          <!-- Left resource + map/wardrobe pills -->
+          <div id="cottage-hud-left" class="flex items-center gap-1 flex-nowrap min-w-0">
+            <span class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-extrabold tabular-nums">
+              🍃<span id="cottage-leaves-count">66</span>
+            </span>
+            <span class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-extrabold tabular-nums">
+              💚<span id="cottage-bond-val">100</span>
+            </span>
+            <button id="cottage-map-toggle-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition">
+              🏡院子
+            </button>
+            <button id="cottage-stage-wardrobe-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition">
+              👔<span id="cottage-outfit-badge">执事</span>
+            </button>
+          </div>
+
+          <!-- Right system pills: Day/Night, Pure View, Portrait/Landscape, Sound, Exit -->
+          <div id="cottage-hud-right" class="flex items-center gap-1 flex-nowrap shrink-0">
+            <button id="cottage-daytime-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-bold cursor-pointer active:scale-95 transition" title="切换白天/落日/萤火虫夜" aria-label="切换昼夜">
+              ☀️
+            </button>
+            <button id="cottage-hud-toggle-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-bold cursor-pointer active:scale-95 transition" title="纯净画面（隐藏/显示操作栏）" aria-label="隐藏或显示操作栏">
+              👁️
+            </button>
+            <button id="cottage-orient-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition" title="切换竖屏/横屏" aria-label="切换竖屏或横屏">
+              🔄横屏
+            </button>
+            <button id="cottage-sound-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] cursor-pointer active:scale-95 transition" title="音量" aria-label="音量">🔊</button>
+            <button id="close-cottage-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition" aria-label="退出">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- 100% COMPLETE-SCENE LIVE 16-BIT PIXEL CANVAS STAGE (ZERO cropping, ZERO UI overlap!) -->
         <div id="cottage-stage">
           <canvas id="stardew-canvas" class="sdv-canvas w-full h-full block"></canvas>
 
@@ -1938,45 +2030,9 @@
             <span class="text-2xl animate-bounce">🌾</span>
             <span>加载像素木屋…</span>
           </div>
-
-          <!-- Ultra-Slim Floating Top HUD Overlay (Zero extra header bar!) -->
-          <div id="cottage-top-hud" class="flex items-center justify-between gap-1">
-            <!-- Left compact resource + map toggle pills -->
-            <div class="flex items-center gap-1 min-w-0">
-              <span class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] font-extrabold tabular-nums">
-                🍃<span id="cottage-leaves-count">66</span>
-              </span>
-              <span class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] font-extrabold tabular-nums">
-                💚<span id="cottage-bond-val">100</span>
-              </span>
-              <button id="cottage-map-toggle-btn" type="button" class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer active:scale-95 transition">
-                🏡院子
-              </button>
-              <button id="cottage-stage-wardrobe-btn" type="button" class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer active:scale-95 transition">
-                👔<span id="cottage-outfit-badge">执事</span>
-              </button>
-            </div>
-
-            <!-- Right compact system pills: Day/Night, Portrait/Landscape Fullscreen, Sound, Exit -->
-            <div class="flex items-center gap-1 shrink-0">
-              <button id="cottage-daytime-btn" type="button" class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] font-bold cursor-pointer active:scale-95 transition" title="切换白天/落日/萤火虫夜" aria-label="切换昼夜">
-                ☀️
-              </button>
-              <button id="cottage-hud-toggle-btn" type="button" class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] font-bold cursor-pointer active:scale-95 transition" title="纯净画面（隐藏/显示底部栏）" aria-label="隐藏或显示底部栏">
-                👁️
-              </button>
-              <button id="cottage-orient-btn" type="button" class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer active:scale-95 transition" title="切换竖屏/横屏全屏" aria-label="切换竖屏或横屏全屏">
-                🔄横屏
-              </button>
-              <button id="cottage-sound-btn" type="button" class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] cursor-pointer active:scale-95 transition" title="音量" aria-label="音量">🔊</button>
-              <button id="close-cottage-btn" type="button" class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer active:scale-95 transition" aria-label="退出">
-                ✕
-              </button>
-            </div>
-          </div>
         </div>
 
-        <!-- COMPACT BOTTOM DIALOGUE + ACTION DOCK (Floats transparently in Landscape Fullscreen!) -->
+        <!-- HARMONIOUS DIALOGUE + ACTION DOCK (Bottom strip in Portrait; Clean Right Sidebar in Landscape!) -->
         <div id="cottage-bottom-wrap">
           <!-- Compact 1-2 Line Stardew Speech Pill + Crisp Portrait -->
           <div id="cottage-dialog-bar" class="sdv-frame rounded-2xl px-2.5 py-1.5 flex items-center gap-2">
@@ -1986,7 +2042,7 @@
                 <span id="cottage-mood-badge" class="px-1.5 py-0.5 rounded-full bg-[#4a8b5f] text-white text-[9px] font-bold shrink-0 leading-none">开心</span>
               </div>
               <p id="cottage-dialog-text" class="text-[11px] text-[#3e2410] leading-snug font-medium mt-0.5">
-                欢迎蕊蕊回家～点地板可以让我走过去哦 💚
+                欢迎蕊蕊回家～点地板走动、点我互动、点床睡觉还能掀被子哦 💚
               </p>
             </div>
             <div id="cottage-avatar-ring" class="w-11 h-11 rounded-xl border-2 border-[#8c5222] bg-[#fffaf0] overflow-hidden flex items-center justify-center shrink-0">
@@ -2066,7 +2122,7 @@
             <!-- DECK 4: KITCHEN DIY & MINI ENTERTAINMENT -->
             <div id="cottage-deck-play" class="hidden flex flex-col gap-1.5">
               <div id="cottage-kitchen-grid" class="grid grid-cols-4 gap-1"></div>
-              <div class="grid grid-cols-4 gap-1">
+              <div id="cottage-play-rps-row" class="grid grid-cols-4 gap-1">
                 <button id="cottage-fortune-btn" type="button" class="sdv-btn-emerald py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">🎋幸运签</button>
                 <button type="button" data-rps="rock" class="cottage-rps-btn sdv-btn-wood py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">✊石头</button>
                 <button type="button" data-rps="scissors" class="cottage-rps-btn sdv-btn-wood py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">✌️剪刀</button>
@@ -9076,7 +9132,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js';
+            s.src = './stardew_cottage.js?v=12';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -9897,7 +9953,7 @@
 
           const act = ACTIVITIES[activity] || ACTIVITIES.writing;
           const outfit = getOutfitObj(c.outfit);
-          setDialogue(`崇宝 · ${act.label}中`, `欢迎蕊蕊回家～滑动屏幕可看全屋，点我或点被子试试看 💚`, getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+          setDialogue(`崇宝 · ${act.label}中`, `欢迎蕊蕊回家～点地板走动、点我互动、点床睡觉还能掀被子哦 💚`, getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
           setMode('room', true);
           playOpenEnvelopeSound();
           startTimers();

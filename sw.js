@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rui-cat-pwa-v11';
+const CACHE_NAME = 'rui-cat-pwa-v12';
 const CORE_ASSETS = [
   './',
   './index.html',

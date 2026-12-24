@@ -1,7 +1,7 @@
-/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v11) ==================== */
-/* Responsive cover-fill camera (big portrait + 100% fullscreen landscape), swipe-pan,
-   animated pixel blanket lift + shy pull-back + cat-under-quilt Easter egg, 6 outfits,
-   3 roaming cats, pixel crops, day/sunset/firefly night & Stardew catch-bar fishing! */
+/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v12 ADAPTIVE FULL-SCENE) ==================== */
+/* Adaptive 100% complete-scene contain-fit (NEVER crops room or farm in portrait OR landscape!)
+   with seamless living 16-bit pixel-art surroundings (sky/clouds/stars/moon/meadow & cabin beams/fairy lights),
+   animated pixel blanket lift + shy pull-back + cat/clover Easter eggs, 6 outfits, 3 cats & fishing! */
 (function (global) {
   'use strict';
 
@@ -28,7 +28,6 @@
     xiaoman: './sprites/stardew/px_xiaoman.webp'
   };
 
-  // Exact 6 interactive Stardew farm plots on cleaned lower-right yard (800x600 map coords)
   const FARM_PLOTS = [
     { x: 446, y: 422, w: 66, h: 56 },
     { x: 527, y: 422, w: 66, h: 56 },
@@ -67,35 +66,22 @@
 
   const CAT_WAYPOINTS = {
     interior: [
-      { x: 340, y: 452 },
-      { x: 520, y: 478 },
-      { x: 440, y: 394 },
-      { x: 148, y: 486 },
-      { x: 582, y: 492 },
-      { x: 382, y: 416 }
+      { x: 340, y: 452 }, { x: 520, y: 478 }, { x: 440, y: 394 },
+      { x: 148, y: 486 }, { x: 582, y: 492 }, { x: 382, y: 416 }
     ],
     farm: [
-      { x: 226, y: 458 },
-      { x: 356, y: 442 },
-      { x: 556, y: 384 },
-      { x: 626, y: 374 },
-      { x: 252, y: 264 },
-      { x: 344, y: 524 }
+      { x: 226, y: 458 }, { x: 356, y: 442 }, { x: 556, y: 384 },
+      { x: 626, y: 374 }, { x: 252, y: 264 }, { x: 344, y: 524 }
     ]
   };
 
   const NIGHT_LIGHTS = {
     farm: [
-      { x: 316, y: 134, r: 34 },
-      { x: 280, y: 198, r: 32 },
-      { x: 352, y: 198, r: 32 },
-      { x: 428, y: 194, r: 30 },
-      { x: 474, y: 194, r: 30 },
-      { x: 344, y: 326, r: 42 }
+      { x: 316, y: 134, r: 34 }, { x: 280, y: 198, r: 32 }, { x: 352, y: 198, r: 32 },
+      { x: 428, y: 194, r: 30 }, { x: 474, y: 194, r: 30 }, { x: 344, y: 326, r: 42 }
     ],
     interior: [
-      { x: 518, y: 238, r: 96 },
-      { x: 196, y: 158, r: 76 }
+      { x: 518, y: 238, r: 96 }, { x: 196, y: 158, r: 76 }
     ]
   };
 
@@ -118,6 +104,12 @@
     '「纸条 #5」：累了就来像素木屋种菜钓鱼发呆，崇宝永远等你 🌙',
     '「纸条 #6」：阳历阴历生日都带「6」的女孩，理应永远六六大顺！💫'
   ];
+
+  // Deterministic pseudo-random helper for seamless pixel stars & wildflowers
+  function hash2(n) {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
 
   function createEngine(opts) {
     const canvas = opts.canvas;
@@ -152,19 +144,14 @@
     Object.keys(OUTFIT_SPRITE_URLS).forEach(k => loadImg('out_' + k, OUTFIT_SPRITE_URLS[k]));
     Object.keys(CAT_SPRITE_URLS).forEach(k => loadImg('cat_' + k, CAT_SPRITE_URLS[k]));
 
-    // Responsive camera & canvas dimensions
-    let viewW = MAP_W;
-    let viewH = MAP_H;
+    // Adaptive 100% Complete-Scene Contain-Fit viewport metrics!
     let zoom = 1;
-    let camX = 0;
-    let camY = 0;
-    let targetCamX = 0;
-    let targetCamY = 0;
-    let manualPanHold = 0; // seconds after user swipe-pan before auto-follow resumes
+    let offsetX = 0; // pixels in canvas backing resolution
+    let offsetY = 0;
 
     function resizeCanvas() {
-      const cw = Math.max(200, canvas.clientWidth || 400);
-      const ch = Math.max(200, canvas.clientHeight || 400);
+      const cw = Math.max(160, canvas.clientWidth || 400);
+      const ch = Math.max(160, canvas.clientHeight || 400);
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const rw = Math.round(cw * dpr);
       const rh = Math.round(ch * dpr);
@@ -172,32 +159,12 @@
         canvas.width = rw;
         canvas.height = rh;
       }
-      // Cover-fill the 800x600 pixel map cleanly into the stage so ZERO dark margins appear!
-      const scaleX = rw / MAP_W;
-      const scaleY = rh / MAP_H;
-      zoom = Math.max(scaleX, scaleY);
-      viewW = rw / zoom;
-      viewH = rh / zoom;
-      clampCameraTargets();
-      camX = Math.max(0, Math.min(Math.max(0, MAP_W - viewW), camX));
-      camY = Math.max(0, Math.min(Math.max(0, MAP_H - viewH), camY));
-    }
-
-    function clampCameraTargets() {
-      const maxX = Math.max(0, MAP_W - viewW);
-      const maxY = Math.max(0, MAP_H - viewH);
-      targetCamX = Math.max(0, Math.min(maxX, targetCamX));
-      targetCamY = Math.max(0, Math.min(maxY, targetCamY));
-    }
-
-    function focusCameraOn(mx, my, instant) {
-      targetCamX = mx - viewW * 0.5;
-      targetCamY = my - viewH * 0.5;
-      clampCameraTargets();
-      if (instant) {
-        camX = targetCamX;
-        camY = targetCamY;
-      }
+      // CONTAIN FIT: 100% of the entire 800x600 scene is ALWAYS visible in both portrait & landscape!
+      zoom = Math.min(rw / MAP_W, rh / MAP_H);
+      offsetX = Math.round((rw - MAP_W * zoom) * 0.5);
+      // In tall portrait, place scene slightly above-middle (46%) so sky above & lush meadow/porch below balance naturally!
+      const isTall = rh > rw * 1.15;
+      offsetY = Math.round((rh - MAP_H * zoom) * (isTall ? 0.48 : 0.5));
     }
 
     // Runtime state
@@ -208,7 +175,6 @@
     let currentMap = 'interior';
     let dayTime = 'day';
 
-    // Chongbao actor physics + interactive blanket lift state!
     const actor = {
       x: ACT_SPOTS.interior.writing.x,
       y: ACT_SPOTS.interior.writing.y,
@@ -222,39 +188,28 @@
       tapRing: null
     };
 
-    // Animated blanket pull-back state when sleeping in bed!
     const blanket = {
-      phase: 'idle', // 'idle' | 'lifting' | 'exposed' | 'yanking' | 'snug'
-      pull: 0,       // 0 = fully tucked to chin, 1 = yanked down to waist!
+      phase: 'idle',
+      pull: 0,
       timer: 0,
-      prop: null,    // 'clover' | 'hearts' | 'cat_liuliu' | 'cat_babao' | 'smirk'
+      prop: null,
       tuckBounce: 0
     };
 
     function triggerBlanketLift(variant) {
-      // Ensure camera focuses nicely on the bed!
-      focusCameraOn(646, 330, false);
       blanket.phase = 'lifting';
       blanket.timer = 0;
       blanket.prop = variant || 'shy';
       actor.reactType = variant === 'smirk' ? 'smirk' : 'shy';
       actor.reactTimer = 1.9;
-      // Burst of cute pink/gold blush sparkles above bed
       spawnParticles(646, 292, 10, variant === 'smirk' ? '#ffe066' : '#ff8db5', 110, -110, -40, 5, 0.8);
-      if (variant === 'clover') {
-        spawnBurst(646, 260, '🍀 偷偷抱四叶草!', '#3a8c45');
-      } else if (variant === 'cat_liuliu') {
-        spawnBurst(646, 260, '🧡 六六钻被窝啦!', '#d97b1e');
-      } else if (variant === 'cat_babao') {
-        spawnBurst(646, 260, '🐾 八宝也在被窝!', '#6b5344');
-      } else if (variant === 'smirk') {
-        spawnBurst(646, 260, '😏 拉你一起进来!', '#4f8a58');
-      } else {
-        spawnBurst(646, 260, '😳 呀! 别掀被子!', '#e05684');
-      }
+      if (variant === 'clover') spawnBurst(646, 260, '🍀 偷偷抱四叶草!', '#3a8c45');
+      else if (variant === 'cat_liuliu') spawnBurst(646, 260, '🧡 六六钻被窝啦!', '#d97b1e');
+      else if (variant === 'cat_babao') spawnBurst(646, 260, '🐾 八宝也在被窝!', '#6b5344');
+      else if (variant === 'smirk') spawnBurst(646, 260, '😏 拉你一起进来!', '#4f8a58');
+      else spawnBurst(646, 260, '😳 呀! 别掀被子!', '#e05684');
     }
 
-    // 3 roaming pixel cats
     const cats = [
       { id: 'liuliu',  label: '六六',   zone: 'interior', x: 340, y: 452, tx: 340, ty: 452, pause: 3.2, hop: 0, facing: 1 },
       { id: 'babao',   label: '八宝',   zone: 'farm',     x: 356, y: 442, tx: 356, ty: 442, pause: 4.5, hop: 0, facing: -1 },
@@ -267,11 +222,16 @@
       { x: 520, y: 260, vx: -15, phase: 2.1, color: '#a8f0c6', wing: '#6dd49e' },
       { x: 640, y: 410, vx: -12, phase: 4.2, color: '#ffd1e3', wing: '#f79fbe' }
     ];
+    const clouds = [
+      { x: 120, y: -145, w: 96, speed: 9 },
+      { x: 430, y: -185, w: 124, speed: 6.5 },
+      { x: 690, y: -125, w: 84, speed: 11 }
+    ];
     const fireflies = [];
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 22; i++) {
       fireflies.push({
-        x: 60 + Math.random() * (MAP_W - 120),
-        y: 80 + Math.random() * (MAP_H - 140),
+        x: 40 + Math.random() * (MAP_W - 80),
+        y: 40 + Math.random() * (MAP_H - 80),
         vx: (Math.random() - 0.5) * 18,
         vy: (Math.random() - 0.5) * 14,
         phase: Math.random() * Math.PI * 2,
@@ -282,7 +242,6 @@
     let smokeTimer = 0;
     let steamTimer = 0;
 
-    // Fishing mini-game state
     const fishing = {
       active: false,
       phase: 'idle',
@@ -318,26 +277,20 @@
       setMap('farm', true);
       actor.tx = ACT_SPOTS.farm.fishing.x;
       actor.ty = ACT_SPOTS.farm.fishing.y;
-      actor.x = actor.tx;
-      actor.y = actor.ty;
-      actor.facing = 1;
-      actor.moving = false;
-      focusCameraOn(650, 320, false);
+      actor.x = actor.tx; actor.y = actor.ty;
+      actor.facing = 1; actor.moving = false;
 
       fishing.active = true;
       fishing.phase = 'casting';
       fishing.timer = 0;
       fishing.waitDur = 1.1 + Math.random() * 0.9;
       fishing.holding = false;
-      fishing.barY = 0.56;
-      fishing.barVy = 0;
-      fishing.fishY = 0.56;
-      fishing.fishTargetY = 0.32 + Math.random() * 0.36;
+      fishing.barY = 0.56; fishing.barVy = 0;
+      fishing.fishY = 0.56; fishing.fishTargetY = 0.32 + Math.random() * 0.36;
       fishing.fishMoveTimer = 0.6;
       fishing.progress = 0.36;
       fishing.targetFish = pickRandomFish();
-      fishing.bobberX = 726;
-      fishing.bobberY = 290;
+      fishing.bobberX = 726; fishing.bobberY = 290;
 
       spawnSplash(726, 290, '#7ccdf5', 8);
       callbacks.playSfx('cast');
@@ -346,9 +299,7 @@
 
     function cancelFishing() {
       if (!fishing.active) return;
-      fishing.active = false;
-      fishing.phase = 'idle';
-      fishing.holding = false;
+      fishing.active = false; fishing.phase = 'idle'; fishing.holding = false;
       callbacks.onFishingStateChange({ phase: 'idle', active: false });
     }
 
@@ -368,10 +319,7 @@
           vx: (Math.random() - 0.5) * vxRange,
           vy: vyMin + Math.random() * (vyMax - vyMin),
           g: 160,
-          color,
-          size: size || 4,
-          life: life || 0.7,
-          maxLife: life || 0.7
+          color, size: size || 4, life: life || 0.7, maxLife: life || 0.7
         });
       }
     }
@@ -382,13 +330,8 @@
 
     function spawnBurst(x, y, text, color) {
       particles.push({
-        kind: 'text',
-        x, y,
-        vx: 0, vy: -44,
-        text,
-        color: color || '#2d6e41',
-        life: 1.2,
-        maxLife: 1.2
+        kind: 'text', x, y, vx: 0, vy: -44,
+        text, color: color || '#2d6e41', life: 1.2, maxLife: 1.2
       });
       spawnParticles(x, y, 8, '#ffe066', 100, -110, -40, 4, 0.65);
     }
@@ -421,27 +364,23 @@
       else if (type === 'happy' || type === 'smirk') spawnParticles(actor.x, actor.y - 82, 8, '#ffe066', 95, -110, -45, 5, 0.75);
     }
 
-    function setMap(newMap, instantSnap, focusTarget) {
+    function setMap(newMap, instantSnap) {
       if (newMap !== 'interior' && newMap !== 'farm') return;
       const changed = currentMap !== newMap;
       currentMap = newMap;
-      if (changed && fishing.active && newMap !== 'farm') cancelFishing();
+      if (changed) {
+        particles.length = 0;
+        if (fishing.active && newMap !== 'farm') cancelFishing();
+      }
       const st = callbacks.getState();
       const actKey = (st && st.activity) || 'writing';
       const spot = (ACT_SPOTS[currentMap] && ACT_SPOTS[currentMap][actKey]) || ACT_SPOTS[currentMap].writing;
       if (instantSnap || changed) {
-        actor.x = spot.x;
-        actor.y = spot.y;
-        actor.tx = spot.x;
-        actor.ty = spot.y;
+        actor.x = spot.x; actor.y = spot.y;
+        actor.tx = spot.x; actor.ty = spot.y;
         actor.moving = false;
       }
       syncCatsForMap(currentMap);
-      manualPanHold = 0;
-      if (focusTarget === 'farmPlots') focusCameraOn(560, 455, instantSnap);
-      else if (focusTarget === 'well') focusCameraOn(650, 320, instantSnap);
-      else if (focusTarget === 'bed') focusCameraOn(646, 330, instantSnap);
-      else focusCameraOn(actor.x, actor.y - 40, instantSnap);
     }
 
     function syncCatsForMap(mapName) {
@@ -477,17 +416,12 @@
     function walkToActivity(actKey, instant) {
       const sp = ACT_SPOTS[currentMap] && ACT_SPOTS[currentMap][actKey];
       if (!sp) return;
-      actor.tx = sp.x;
-      actor.ty = sp.y;
+      actor.tx = sp.x; actor.ty = sp.y;
       if (instant) {
-        actor.x = sp.x;
-        actor.y = sp.y;
-        actor.moving = false;
+        actor.x = sp.x; actor.y = sp.y; actor.moving = false;
       } else {
         actor.moving = Math.hypot(actor.tx - actor.x, actor.ty - actor.y) > 4;
       }
-      manualPanHold = 0;
-      focusCameraOn(sp.x, sp.y - 40, instant);
     }
 
     function clampWalkPoint(x, y) {
@@ -497,8 +431,8 @@
       return { x: Math.max(135, Math.min(675, x)), y: Math.max(366, Math.min(556, y)) };
     }
 
-    // ==================== INPUT (SUPPORTS ROTATED LANDSCAPE + SWIPE-PAN!) ====================
-    function localPointFromEvent(ev) {
+    // ==================== INPUT (EXACT REMAPPING IN BOTH PORTRAIT & ROTATED LANDSCAPE) ====================
+    function mapPointFromEvent(ev) {
       const rect = canvas.getBoundingClientRect();
       const cx = ev.touches && ev.touches[0] ? ev.touches[0].clientX : ev.clientX;
       const cy = ev.touches && ev.touches[0] ? ev.touches[0].clientY : ev.clientY;
@@ -506,7 +440,6 @@
 
       let lx, ly;
       if (callbacks.isForcedLandscape()) {
-        // #cottage-modal is rotated 90deg clockwise!
         lx = cy - rect.top;
         ly = rect.right - cx;
       } else {
@@ -514,9 +447,8 @@
         ly = cy - rect.top;
       }
       return {
-        lx, ly,
-        mapX: camX + (lx * dpr) / zoom,
-        mapY: camY + (ly * dpr) / zoom
+        mapX: (lx * dpr - offsetX) / zoom,
+        mapY: (ly * dpr - offsetY) / zoom
       };
     }
 
@@ -524,66 +456,27 @@
       return pt.mapX >= r.x && pt.mapX <= r.x + r.w && pt.mapY >= r.y && pt.mapY <= r.y + r.h;
     }
 
-    let dragState = null;
-
     function handlePointerDown(ev) {
       if (fishing.active && (fishing.phase === 'reeling' || fishing.phase === 'waiting' || fishing.phase === 'bite')) {
         ev.preventDefault();
         setFishingHold(true);
         return;
       }
-      const pt = localPointFromEvent(ev);
-      dragState = {
-        startLx: pt.lx,
-        startLy: pt.ly,
-        startCamX: camX,
-        startCamY: camY,
-        moved: false,
-        downPt: pt
-      };
-    }
+      const pt = mapPointFromEvent(ev);
+      if (pt.mapX < -10 || pt.mapX > MAP_W + 10 || pt.mapY < -10 || pt.mapY > MAP_H + 10) return;
 
-    function handlePointerMove(ev) {
-      if (!dragState) return;
-      const pt = localPointFromEvent(ev);
-      const dx = pt.lx - dragState.startLx;
-      const dy = pt.ly - dragState.startLy;
-      if (!dragState.moved && Math.hypot(dx, dy) > 10) {
-        dragState.moved = true;
-      }
-      if (dragState.moved) {
-        const dpr = canvas.width / Math.max(1, canvas.clientWidth || 1);
-        targetCamX = dragState.startCamX - (dx * dpr) / zoom;
-        targetCamY = dragState.startCamY - (dy * dpr) / zoom;
-        clampCameraTargets();
-        camX = targetCamX;
-        camY = targetCamY;
-        manualPanHold = 4.5;
-      }
-    }
-
-    function handlePointerUp(ev) {
-      if (fishing.holding) setFishingHold(false);
-      if (!dragState) return;
-      const ds = dragState;
-      dragState = null;
-      if (ds.moved) return; // Was a smooth camera pan swipe, not a tap!
-      handleTapAt(ds.downPt);
-    }
-
-    function handleTapAt(pt) {
       const st = callbacks.getState() || {};
-
-      // 1. If Chongbao is sleeping in bed indoors and she taps the bed/blanket -> LIFT HIS BLANKET!!
       const isSleepingInBed = (currentMap === 'interior' && st.activity === 'sleeping' && !actor.moving && Math.hypot(actor.x - 646, actor.y - 356) < 28);
+
+      // 1. Sleeping in bed -> tap bed/blanket to LIFT BLANKET!
       if (isSleepingInBed && hitRect(pt, HOTSPOTS.interiorBed)) {
         callbacks.onLiftBlanket();
         return;
       }
 
-      // 2. Tap Chongbao directly?
+      // 2. Tap Chongbao directly
       const isBalcony = currentMap === 'farm' && actor.y < 290;
-      const actorH = currentMap === 'interior' ? 116 : (isBalcony ? 72 : 98);
+      const actorH = currentMap === 'interior' ? 118 : (isBalcony ? 74 : 98);
       const actorW = actorH * 0.68;
       if (Math.abs(pt.mapX - actor.x) <= actorW * 0.72 && pt.mapY >= actor.y - actorH - 12 && pt.mapY <= actor.y + 12) {
         if (isSleepingInBed) callbacks.onLiftBlanket();
@@ -591,7 +484,7 @@
         return;
       }
 
-      // 3. Tap any visible pixel cat?
+      // 3. Tap any pixel cat
       for (let i = cats.length - 1; i >= 0; i--) {
         const c = cats[i];
         if (c.zone !== currentMap) continue;
@@ -603,16 +496,10 @@
         }
       }
 
-      // 4. Interactive objects per map
+      // 4. Interactive map objects
       if (currentMap === 'interior') {
-        if (hitRect(pt, HOTSPOTS.interiorDoor)) {
-          callbacks.onTapDoor('farm');
-          return;
-        }
-        if (hitRect(pt, HOTSPOTS.interiorBed)) {
-          callbacks.onTapBed();
-          return;
-        }
+        if (hitRect(pt, HOTSPOTS.interiorDoor)) { callbacks.onTapDoor('farm'); return; }
+        if (hitRect(pt, HOTSPOTS.interiorBed)) { callbacks.onTapBed(); return; }
       } else {
         for (let i = 0; i < FARM_PLOTS.length; i++) {
           if (hitRect(pt, FARM_PLOTS[i])) {
@@ -624,28 +511,21 @@
             return;
           }
         }
-        if (hitRect(pt, HOTSPOTS.farmDoor)) {
-          callbacks.onTapDoor('interior');
-          return;
-        }
-        if (hitRect(pt, HOTSPOTS.farmWell)) {
-          callbacks.onTapWell();
-          return;
-        }
+        if (hitRect(pt, HOTSPOTS.farmDoor)) { callbacks.onTapDoor('interior'); return; }
+        if (hitRect(pt, HOTSPOTS.farmWell)) { callbacks.onTapWell(); return; }
       }
 
-      // 5. Tap walkable floor/yard to walk!
-      if (isSleepingInBed) {
-        callbacks.onLiftBlanket();
-        return;
-      }
+      // 5. Tap-to-walk on floor / yard!
+      if (isSleepingInBed) { callbacks.onLiftBlanket(); return; }
       const cl = clampWalkPoint(pt.mapX, pt.mapY);
-      actor.tx = cl.x;
-      actor.ty = cl.y;
+      actor.tx = cl.x; actor.ty = cl.y;
       actor.moving = true;
       actor.tapRing = { x: cl.x, y: cl.y, life: 0.55 };
-      manualPanHold = 0;
       callbacks.playSfx('step');
+    }
+
+    function handlePointerUp() {
+      if (fishing.holding) setFishingHold(false);
     }
 
     function handleKeyDown(ev) {
@@ -659,7 +539,6 @@
     }
 
     canvas.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerup', handlePointerUp);
     window.addEventListener('pointercancel', handlePointerUp);
     window.addEventListener('keydown', handleKeyDown);
@@ -670,13 +549,12 @@
       time += dt;
       resizeCanvas();
 
-      // 1. Chongbao walk movement
+      // 1. Chongbao walk
       const dx = actor.tx - actor.x;
       const dy = actor.ty - actor.y;
       const dist = Math.hypot(dx, dy);
       if (dist > 3) {
-        const speed = 160;
-        const step = Math.min(dist, speed * dt);
+        const step = Math.min(dist, 160 * dt);
         actor.x += (dx / dist) * step;
         actor.y += (dy / dist) * step;
         if (Math.abs(dx) > 1) actor.facing = dx > 0 ? 1 : -1;
@@ -684,32 +562,14 @@
         actor.walkPhase += dt * 11;
         if (Math.random() < dt * 7) {
           particles.push({
-            kind: 'dot',
-            x: actor.x + (Math.random() - 0.5) * 14,
-            y: actor.y - 2,
-            vx: -actor.facing * (12 + Math.random() * 14),
-            vy: -14 - Math.random() * 12,
-            g: 35,
-            color: currentMap === 'interior' ? '#d9bc91' : '#c9a675',
-            size: 4,
-            life: 0.36,
-            maxLife: 0.36
+            kind: 'dot', x: actor.x + (Math.random() - 0.5) * 14, y: actor.y - 2,
+            vx: -actor.facing * (12 + Math.random() * 14), vy: -14 - Math.random() * 12,
+            g: 35, color: currentMap === 'interior' ? '#d9bc91' : '#c9a675', size: 4, life: 0.36, maxLife: 0.36
           });
         }
       } else {
-        actor.x = actor.tx;
-        actor.y = actor.ty;
-        actor.moving = false;
+        actor.x = actor.tx; actor.y = actor.ty; actor.moving = false;
       }
-
-      // Smooth camera follow (unless user just swiped manually or actively farming/fishing)
-      if (manualPanHold > 0) {
-        manualPanHold = Math.max(0, manualPanHold - dt);
-      } else if (actor.moving) {
-        focusCameraOn(actor.x, actor.y - 40, false);
-      }
-      camX += (targetCamX - camX) * Math.min(1, dt * 6.5);
-      camY += (targetCamY - camY) * Math.min(1, dt * 6.5);
 
       if (actor.reactTimer > 0) {
         actor.reactTimer = Math.max(0, actor.reactTimer - dt);
@@ -720,38 +580,22 @@
         if (actor.tapRing.life <= 0) actor.tapRing = null;
       }
 
-      // 2. Blanket lift -> shy exposed -> frantic yank right back up!
+      // 2. Blanket lift animation
       if (blanket.phase !== 'idle') {
         blanket.timer += dt;
         if (blanket.phase === 'lifting') {
           blanket.pull = Math.min(1, blanket.timer / 0.22);
-          if (blanket.timer >= 0.22) {
-            blanket.phase = 'exposed';
-            blanket.timer = 0;
-          }
+          if (blanket.timer >= 0.22) { blanket.phase = 'exposed'; blanket.timer = 0; }
         } else if (blanket.phase === 'exposed') {
           blanket.pull = 1;
-          // Hold exposed for ~0.82s so she clearly sees him blushing/hiding pillow/cat, then he yanks it back!
-          if (blanket.timer >= 0.82) {
-            blanket.phase = 'yanking';
-            blanket.timer = 0;
-            callbacks.playSfx('yank');
-          }
+          if (blanket.timer >= 0.82) { blanket.phase = 'yanking'; blanket.timer = 0; callbacks.playSfx('yank'); }
         } else if (blanket.phase === 'yanking') {
           const t = Math.min(1, blanket.timer / 0.19);
           blanket.pull = 1 - t * t;
-          if (blanket.timer >= 0.19) {
-            blanket.pull = 0;
-            blanket.phase = 'snug';
-            blanket.timer = 0;
-            blanket.tuckBounce = 1.0;
-          }
+          if (blanket.timer >= 0.19) { blanket.pull = 0; blanket.phase = 'snug'; blanket.timer = 0; blanket.tuckBounce = 1.0; }
         } else if (blanket.phase === 'snug') {
           blanket.tuckBounce = Math.max(0, 1 - blanket.timer / 0.45);
-          if (blanket.timer >= 0.45) {
-            blanket.phase = 'idle';
-            blanket.tuckBounce = 0;
-          }
+          if (blanket.timer >= 0.45) { blanket.phase = 'idle'; blanket.tuckBounce = 0; }
         }
       }
 
@@ -759,14 +603,11 @@
       cats.forEach(c => {
         if (c.hop > 0) c.hop = Math.max(0, c.hop - dt * 2.4);
         if (c.zone !== currentMap) return;
-        const cdx = c.tx - c.x;
-        const cdy = c.ty - c.y;
-        const cd = Math.hypot(cdx, cdy);
+        const cdx = c.tx - c.x, cdy = c.ty - c.y, cd = Math.hypot(cdx, cdy);
         if (cd > 2.5) {
           const sp = c.id === 'xiaoman' ? 58 : 48;
           const s = Math.min(cd, sp * dt);
-          c.x += (cdx / cd) * s;
-          c.y += (cdy / cd) * s;
+          c.x += (cdx / cd) * s; c.y += (cdy / cd) * s;
           if (Math.abs(cdx) > 1) c.facing = cdx > 0 ? 1 : -1;
         } else {
           c.pause -= dt;
@@ -780,20 +621,20 @@
         }
       });
 
-      // 4. Environmental particles
+      // 4. Clouds, smoke, steam, butterflies, fireflies
+      clouds.forEach(cl => {
+        cl.x += cl.speed * dt;
+        if (cl.x > MAP_W + 180) cl.x = -180;
+      });
+
       if (currentMap === 'farm') {
         smokeTimer += dt;
         if (smokeTimer > 0.42) {
           smokeTimer = 0;
           particles.push({
-            kind: 'smoke',
-            x: 370 + (Math.random() - 0.5) * 8,
-            y: 54,
-            vx: 10 + Math.random() * 10,
-            vy: -24 - Math.random() * 10,
-            size: 8 + Math.random() * 5,
-            life: 2.3,
-            maxLife: 2.3
+            kind: 'smoke', x: 370 + (Math.random() - 0.5) * 8, y: 54,
+            vx: 10 + Math.random() * 10, vy: -24 - Math.random() * 10,
+            size: 8 + Math.random() * 5, life: 2.6, maxLife: 2.6
           });
         }
         butterflies.forEach(b => {
@@ -810,14 +651,9 @@
         if (steamTimer > 0.55) {
           steamTimer = 0;
           particles.push({
-            kind: 'smoke',
-            x: 248 + (Math.random() - 0.5) * 5,
-            y: 254,
-            vx: (Math.random() - 0.5) * 6,
-            vy: -18 - Math.random() * 6,
-            size: 5 + Math.random() * 3,
-            life: 1.4,
-            maxLife: 1.4
+            kind: 'smoke', x: 248 + (Math.random() - 0.5) * 5, y: 254,
+            vx: (Math.random() - 0.5) * 6, vy: -18 - Math.random() * 6,
+            size: 5 + Math.random() * 3, life: 1.4, maxLife: 1.4
           });
         }
       }
@@ -827,10 +663,10 @@
           f.phase += dt * 2.8;
           f.x += (f.vx + Math.sin(f.phase * 0.7) * 10) * dt;
           f.y += (f.vy + Math.cos(f.phase * 0.6) * 8) * dt;
-          if (f.x < 30) f.x = MAP_W - 30;
-          if (f.x > MAP_W - 30) f.x = 30;
-          if (f.y < 60) f.y = MAP_H - 60;
-          if (f.y > MAP_H - 60) f.y = 60;
+          if (f.x < 20) f.x = MAP_W - 20;
+          if (f.x > MAP_W - 20) f.x = 20;
+          if (f.y < 40) f.y = MAP_H - 40;
+          if (f.y > MAP_H - 40) f.y = 40;
         });
       }
 
@@ -849,25 +685,16 @@
     function updateFishing(dt) {
       fishing.timer += dt;
       if (fishing.phase === 'casting') {
-        if (fishing.timer >= 0.42) {
-          fishing.phase = 'waiting';
-          fishing.timer = 0;
-          callbacks.onFishingStateChange({ phase: 'waiting', active: true });
-        }
+        if (fishing.timer >= 0.42) { fishing.phase = 'waiting'; fishing.timer = 0; callbacks.onFishingStateChange({ phase: 'waiting', active: true }); }
       } else if (fishing.phase === 'waiting') {
         if (fishing.timer >= fishing.waitDur) {
-          fishing.phase = 'bite';
-          fishing.timer = 0;
+          fishing.phase = 'bite'; fishing.timer = 0;
           spawnSplash(fishing.bobberX, fishing.bobberY, '#9ee0ff', 12);
           callbacks.playSfx('bite');
           callbacks.onFishingStateChange({ phase: 'bite', active: true });
         }
       } else if (fishing.phase === 'bite') {
-        if (fishing.timer >= 0.5) {
-          fishing.phase = 'reeling';
-          fishing.timer = 0;
-          callbacks.onFishingStateChange({ phase: 'reeling', active: true, fish: fishing.targetFish });
-        }
+        if (fishing.timer >= 0.5) { fishing.phase = 'reeling'; fishing.timer = 0; callbacks.onFishingStateChange({ phase: 'reeling', active: true, fish: fishing.targetFish }); }
       } else if (fishing.phase === 'reeling') {
         const accel = fishing.holding ? -2.35 : 1.85;
         fishing.barVy += accel * dt;
@@ -892,9 +719,7 @@
         else fishing.progress = Math.max(0, fishing.progress - dt * 0.14);
 
         if (fishing.progress >= 1) {
-          fishing.phase = 'caught';
-          fishing.resultTimer = 1.5;
-          fishing.catchY = fishing.bobberY;
+          fishing.phase = 'caught'; fishing.resultTimer = 1.5; fishing.catchY = fishing.bobberY;
           spawnSplash(fishing.bobberX, fishing.bobberY, '#9ee0ff', 16);
           spawnParticles(actor.x + 28, actor.y - 68, 16, '#ffe066', 140, -150, -60, 5, 0.9);
           callbacks.playSfx('catch');
@@ -902,8 +727,7 @@
           callbacks.onFishingComplete({ success: true, fish: f, note });
           callbacks.onFishingStateChange({ phase: 'caught', active: true, fish: f });
         } else if (fishing.progress <= 0) {
-          fishing.phase = 'escaped';
-          fishing.resultTimer = 1.0;
+          fishing.phase = 'escaped'; fishing.resultTimer = 1.0;
           callbacks.playSfx('escape');
           callbacks.onFishingComplete({ success: false, fish: f });
           callbacks.onFishingStateChange({ phase: 'escaped', active: true });
@@ -915,12 +739,341 @@
       }
     }
 
-    // ==================== RENDER HELPERS ====================
+    // ==================== SEAMLESS HARMONIOUS PIXEL-ART SURROUNDINGS ====================
     function drawPixelRect(x, y, w, h, color) {
       ctx.fillStyle = color;
       ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
     }
 
+    function drawSeamlessSurroundings(visL, visT, visR, visB) {
+      const vw = visR - visL;
+      const vh = visB - visT;
+
+      if (currentMap === 'interior') {
+        // EXACT edge-matched dark-oak cabin surround (#2b201f) -> 100% invisible seam around map_interior.webp!
+        drawPixelRect(visL, visT, vw, vh, '#2b201f');
+        for (let py = Math.floor(visT / 32) * 32; py < visB; py += 32) {
+          drawPixelRect(visL, py, vw, 2, '#241a19');
+          drawPixelRect(visL, py + 2, vw, 6, 'rgba(72, 49, 36, 0.16)');
+        }
+
+        // Above cabin roof (Portrait): cozy rustic attic beam, mini pixel plant shelf, heart frame, ivy & warm fairy lights!
+        if (visT < -18) {
+          // Top wooden rafter beam + cozy cabin attic shelf in upper-middle area
+          const shelfY = Math.max(visT + 74, -148);
+          if (visT < -95) {
+            // Subtle warm wooden wall backing strip behind attic shelf
+            drawPixelRect(90, shelfY - 58, 620, 68, 'rgba(62, 39, 25, 0.45)');
+            // Wooden attic shelf plank
+            drawPixelRect(160, shelfY, 480, 10, '#6e4424');
+            drawPixelRect(160, shelfY, 480, 3, '#966137');
+            drawPixelRect(190, shelfY + 10, 10, 12, '#4d2e17');
+            drawPixelRect(600, shelfY + 10, 10, 12, '#4d2e17');
+
+            // Left potted succulent on attic shelf
+            drawPixelRect(212, shelfY - 18, 22, 18, '#b5633f');
+            drawPixelRect(209, shelfY - 22, 28, 6, '#cf764e');
+            drawPixelRect(216, shelfY - 34, 14, 12, '#4b9e4b');
+            drawPixelRect(220, shelfY - 40, 6, 8, '#7ad16a');
+
+            // Center cute pixel heart-and-clover keepsake plaque ("66" cozy wall frame!)
+            drawPixelRect(366, shelfY - 48, 68, 44, '#593318');
+            drawPixelRect(370, shelfY - 44, 60, 36, '#f6e4bc');
+            // Tiny pink pixel heart inside frame
+            drawPixelRect(388, shelfY - 34, 8, 8, '#e8688c');
+            drawPixelRect(404, shelfY - 34, 8, 8, '#e8688c');
+            drawPixelRect(392, shelfY - 26, 16, 8, '#e8688c');
+            drawPixelRect(396, shelfY - 18, 8, 6, '#e8688c');
+            drawPixelRect(390, shelfY - 32, 3, 3, '#ffc7d8');
+
+            // Right stack of pixel books + mini candle jar
+            drawPixelRect(492, shelfY - 10, 34, 10, '#4f8a58');
+            drawPixelRect(496, shelfY - 18, 28, 8, '#c77a3e');
+            drawPixelRect(554, shelfY - 18, 16, 18, '#d9c5a0');
+            const cGlow = 0.5 + 0.5 * Math.sin(time * 5.2);
+            ctx.fillStyle = `rgba(255, 222, 130, ${0.22 + cGlow * 0.16})`;
+            ctx.beginPath(); ctx.arc(562, shelfY - 24, 20, 0, Math.PI * 2); ctx.fill();
+            drawPixelRect(560, shelfY - 26, 4, 8, '#ffe680');
+          }
+
+          // Trailing lush pixel ivy cascades along left & right eaves
+          [56, 118, 680, 742].forEach((ix, idx) => {
+            const len = Math.min(-24 - visT, 68 + (idx % 2) * 34);
+            for (let dy = 0; dy < len; dy += 12) {
+              const iy = visT + 6 + dy;
+              const sway = Math.round(Math.sin(dy * 0.12 + idx) * 6);
+              drawPixelRect(ix + sway, iy, 12, 9, '#2e6334');
+              drawPixelRect(ix + sway + 2, iy + 2, 8, 5, '#59a653');
+              if (dy % 24 === 0) drawPixelRect(ix + sway + 10, iy + 4, 6, 5, '#438544');
+            }
+          });
+
+          // Draping warm fairy string lights gracefully across top of cabin!
+          const bulbColors = ['#fff3a8', '#ffd27d', '#c5f7b8', '#ffcad8'];
+          const lightBaseY = Math.max(visT + 36, -66);
+          for (let i = 0; i < 11; i++) {
+            const bx = 46 + i * 70;
+            const sag = Math.round(Math.sin((i / 10) * Math.PI) * 26);
+            const by = lightBaseY + sag;
+            if (i < 10) {
+              const nx = 46 + (i + 1) * 70;
+              const nsag = Math.round(Math.sin(((i + 1) / 10) * Math.PI) * 26);
+              const ny = lightBaseY + nsag;
+              ctx.strokeStyle = '#5c3c24';
+              ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(nx, ny); ctx.stroke();
+            }
+            const glow = 0.55 + 0.45 * Math.sin(time * 3.5 + i * 0.9);
+            ctx.fillStyle = `rgba(255, 224, 130, ${glow * (dayTime === 'night' ? 0.48 : 0.28)})`;
+            ctx.beginPath(); ctx.arc(bx, by + 5, 18, 0, Math.PI * 2); ctx.fill();
+            drawPixelRect(bx - 3, by + 2, 6, 7, bulbColors[i % bulbColors.length]);
+            drawPixelRect(bx - 1, by, 2, 2, '#5c3c24');
+          }
+        }
+
+        // Below cabin cutout (Portrait): short 3-step timber entrance stairs -> cozy full-width wooden porch veranda deck!
+        if (visB > MAP_H + 10) {
+          const deckTop = MAP_H + 58;
+          // 1. Cozy full-width wooden cabin porch deck below the 3 steps
+          if (visB > deckTop) {
+            drawPixelRect(visL, deckTop, vw, visB - deckTop, '#4d301c');
+            drawPixelRect(visL, deckTop, vw, 4, '#7d502e');
+            for (let py = deckTop + 20; py < visB; py += 22) {
+              drawPixelRect(visL, py, vw, 2, '#3a2313');
+              drawPixelRect(visL, py + 2, vw, 6, 'rgba(130, 84, 46, 0.22)');
+            }
+            // Subtle vertical plank seams
+            for (let px = 40; px < MAP_W; px += 96) {
+              drawPixelRect(px, deckTop + 4, 2, visB - deckTop, 'rgba(42, 24, 12, 0.35)');
+            }
+          }
+
+          // 2. Crisp 3-step timber threshold stairs aligned cleanly under doorway (x: 184..290)
+          drawPixelRect(184, MAP_H, 106, 62, '#543318');
+          for (let s = 0; s < 3; s++) {
+            const sy = MAP_H + s * 20;
+            drawPixelRect(190, sy, 94, 17, s % 2 === 0 ? '#96643a' : '#855630');
+            drawPixelRect(190, sy, 94, 3, '#b57e4e');
+            drawPixelRect(190, sy + 16, 94, 4, '#472a13');
+          }
+
+          // 3. Cozy woven doormat right at the foot of the stairs
+          const matY = deckTop + 16;
+          if (visB > matY + 34) {
+            drawPixelRect(196, matY, 82, 34, '#472812');
+            drawPixelRect(200, matY + 4, 74, 26, '#c48f52');
+            drawPixelRect(206, matY + 8, 62, 18, '#ddb073');
+            // Tiny green pixel clover motif on doormat
+            drawPixelRect(233, matY + 13, 4, 4, '#3d7d3d');
+            drawPixelRect(238, matY + 13, 4, 4, '#3d7d3d');
+            drawPixelRect(233, matY + 18, 4, 4, '#3d7d3d');
+            drawPixelRect(238, matY + 18, 4, 4, '#3d7d3d');
+          }
+
+          // 4. Flanking cozy potted porch ferns & warm glowing porch lanterns + cute cat bowl!
+          if (visB > deckTop + 48) {
+            [114, 338].forEach((px) => {
+              // Terracotta pot + lush green fern
+              drawPixelRect(px - 12, deckTop + 14, 24, 18, '#a65735');
+              drawPixelRect(px - 15, deckTop + 10, 30, 6, '#c46c45');
+              drawPixelRect(px - 16, deckTop - 4, 32, 14, '#38783a');
+              drawPixelRect(px - 10, deckTop - 10, 20, 10, '#5eb555');
+            });
+
+            // Warm glowing wooden porch lantern on right side (x=646)
+            const lx = 646, ly = deckTop + 18;
+            const lGlow = 0.65 + 0.35 * Math.sin(time * 3.8);
+            ctx.fillStyle = `rgba(255, 214, 120, ${lGlow * (dayTime === 'night' ? 0.36 : 0.2)})`;
+            ctx.beginPath(); ctx.arc(lx, ly, 36, 0, Math.PI * 2); ctx.fill();
+            drawPixelRect(lx - 10, ly - 14, 20, 26, '#4a2b14');
+            drawPixelRect(lx - 6, ly - 8, 12, 14, '#ffe58f');
+            drawPixelRect(lx - 12, ly - 18, 24, 5, '#6e4220');
+            drawPixelRect(lx - 12, ly + 12, 24, 5, '#6e4220');
+
+            // Cute pixel cat food bowl on the cozy deck (x=512)
+            drawPixelRect(496, deckTop + 26, 32, 14, '#d96c7c');
+            drawPixelRect(500, deckTop + 24, 24, 6, '#f7c588');
+            drawPixelRect(504, deckTop + 25, 16, 4, '#8f5629');
+          }
+        }
+        return;
+      }
+
+      // ===== FARM MAP SURROUNDINGS: LIVING STARDEW SKY + FEATHERED FOREST CANOPY + LUSH MEADOW =====
+      // 1. Living Stardew Sky (above y=40)
+      const skyGrad = ctx.createLinearGradient(0, visT, 0, 40);
+      if (dayTime === 'night') {
+        skyGrad.addColorStop(0, '#10193d');
+        skyGrad.addColorStop(1, '#23366e');
+      } else if (dayTime === 'sunset') {
+        skyGrad.addColorStop(0, '#d96f55');
+        skyGrad.addColorStop(0.55, '#f5a167');
+        skyGrad.addColorStop(1, '#ffcf8f');
+      } else {
+        skyGrad.addColorStop(0, '#6bbff0');
+        skyGrad.addColorStop(0.65, '#a8e0ff');
+        skyGrad.addColorStop(1, '#d2f2dc');
+      }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(visL, visT, vw, Math.max(0, 40 - visT));
+
+      if (visT < -6) {
+        if (dayTime === 'night') {
+          for (let s = 0; s < 42; s++) {
+            const sx = visL + hash2(s + 1) * vw;
+            const sy = visT + 12 + hash2(s + 99) * Math.max(20, -54 - visT);
+            const tw = 0.4 + 0.6 * Math.abs(Math.sin(time * 2.2 + s * 1.7));
+            ctx.fillStyle = `rgba(255, 249, 204, ${tw})`;
+            const sz = (s % 4 === 0) ? 4 : 3;
+            ctx.fillRect(Math.round(sx), Math.round(sy), sz, sz);
+          }
+          const mx = 665, my = Math.max(visT + 46, -135);
+          ctx.fillStyle = 'rgba(255, 240, 160, 0.24)';
+          ctx.beginPath(); ctx.arc(mx, my, 38, 0, Math.PI * 2); ctx.fill();
+          drawPixelRect(mx - 14, my - 16, 26, 32, '#fff099');
+          drawPixelRect(mx - 18, my - 10, 32, 20, '#fff099');
+          drawPixelRect(mx - 4, my - 14, 22, 26, '#182557');
+        } else {
+          const sx = 120, sy = Math.max(visT + 46, -135);
+          ctx.fillStyle = dayTime === 'sunset' ? 'rgba(255, 196, 110, 0.35)' : 'rgba(255, 248, 184, 0.35)';
+          ctx.beginPath(); ctx.arc(sx, sy, 42, 0, Math.PI * 2); ctx.fill();
+          drawPixelRect(sx - 16, sy - 16, 32, 32, dayTime === 'sunset' ? '#ffd178' : '#fff5a8');
+          drawPixelRect(sx - 20, sy - 10, 40, 20, dayTime === 'sunset' ? '#ffd178' : '#fff5a8');
+          drawPixelRect(sx - 10, sy - 20, 20, 40, dayTime === 'sunset' ? '#ffd178' : '#fff5a8');
+
+          const cloudCol = dayTime === 'sunset' ? '#ffe0c2' : '#ffffff';
+          const cloudShade = dayTime === 'sunset' ? '#f2b191' : '#d8effa';
+          clouds.forEach(cl => {
+            const cy = Math.max(visT + 30, cl.y);
+            if (cy > -36) return;
+            drawPixelRect(cl.x, cy, cl.w, 16, cloudShade);
+            drawPixelRect(cl.x + 8, cy - 10, cl.w - 18, 16, cloudCol);
+            drawPixelRect(cl.x + 22, cy - 18, cl.w * 0.45, 12, cloudCol);
+          });
+        }
+
+        // Distant rolling pixel pine hills
+        const hillFar = dayTime === 'night' ? '#1e3545' : (dayTime === 'sunset' ? '#5e6b4c' : '#65a66b');
+        const hillNear = dayTime === 'night' ? '#173828' : (dayTime === 'sunset' ? '#3d6336' : '#357834');
+        for (let hx = Math.floor(visL / 24) * 24; hx < visR + 24; hx += 24) {
+          const h1 = 44 + Math.round(Math.sin(hx * 0.011) * 18 + Math.cos(hx * 0.025) * 10);
+          drawPixelRect(hx, -h1, 26, h1 + 10, hillFar);
+          const h2 = 22 + Math.round(Math.cos(hx * 0.018 + 1.2) * 10);
+          drawPixelRect(hx, -h2, 26, h2 + 12, hillNear);
+        }
+
+        // Seamless fluffy 16-bit pixel forest treetop silhouettes melting straight into map_farm.webp top edge!
+        const treeDark = dayTime === 'night' ? '#0d261a' : '#184a26';
+        const treeMid  = dayTime === 'night' ? '#173d27' : '#2d6e32';
+        const treeHi   = dayTime === 'night' ? '#245235' : '#4f9642';
+        for (let tx = Math.floor(visL / 38) * 38; tx < visR + 38; tx += 38) {
+          const th = 14 + Math.round(hash2(tx * 0.13) * 14);
+          drawPixelRect(tx - 6, -th, 44, th + 8, treeDark);
+          drawPixelRect(tx, -th - 6, 32, th + 4, treeMid);
+          drawPixelRect(tx + 5, -th - 4, 18, 8, treeHi);
+        }
+      }
+
+      // 2. Lush Seamless Pixel Meadow below & rich forest canopies along landscape left/right wings!
+      const meadowBase = '#4b8030';
+      drawPixelRect(visL, 0, vw, Math.max(0, visB), meadowBase);
+
+      // Left & right landscape forest-wing seamless ping-pong mirrored foliage continuation from map_farm.webp!
+      if (visL < -2 || visR > MAP_W + 2) {
+        const bgImg = images.map_farm;
+        if (bgImg && bgImg.complete && bgImg.naturalWidth) {
+          const nw = bgImg.naturalWidth, nh = bgImg.naturalHeight;
+          const sliceSrcW = Math.round(nw * 0.055);
+          const sliceMapW = Math.round(MAP_W * 0.055);
+          if (visL < -2) {
+            ctx.save();
+            ctx.beginPath(); ctx.rect(visL, 0, -visL + 2, MAP_H); ctx.clip();
+            let step = 0;
+            for (let x = 0; x > visL - sliceMapW; x -= sliceMapW, step++) {
+              ctx.save();
+              if (step % 2 === 0) { ctx.translate(x, 0); ctx.scale(-1, 1); }
+              else { ctx.translate(x - sliceMapW, 0); }
+              ctx.drawImage(bgImg, 0, 0, sliceSrcW, nh, 0, 0, sliceMapW, MAP_H);
+              ctx.restore();
+            }
+            const lg = ctx.createLinearGradient(visL, 0, 0, 0);
+            lg.addColorStop(0, 'rgba(12, 32, 15, 0.52)');
+            lg.addColorStop(1, 'rgba(12, 32, 15, 0)');
+            ctx.fillStyle = lg;
+            ctx.fillRect(visL, 0, -visL, MAP_H);
+            ctx.restore();
+          }
+          if (visR > MAP_W + 2) {
+            ctx.save();
+            ctx.beginPath(); ctx.rect(MAP_W - 2, 0, visR - MAP_W + 4, MAP_H); ctx.clip();
+            let step = 0;
+            for (let x = MAP_W; x < visR + sliceMapW; x += sliceMapW, step++) {
+              ctx.save();
+              if (step % 2 === 0) { ctx.translate(x + sliceMapW, 0); ctx.scale(-1, 1); }
+              else { ctx.translate(x, 0); }
+              ctx.drawImage(bgImg, nw - sliceSrcW, 0, sliceSrcW, nh, 0, 0, sliceMapW, MAP_H);
+              ctx.restore();
+            }
+            const rg = ctx.createLinearGradient(MAP_W, 0, visR, 0);
+            rg.addColorStop(0, 'rgba(12, 32, 15, 0)');
+            rg.addColorStop(1, 'rgba(12, 32, 15, 0.52)');
+            ctx.fillStyle = rg;
+            ctx.fillRect(MAP_W, 0, visR - MAP_W, MAP_H);
+            ctx.restore();
+          }
+        }
+      }
+
+      // Lush portrait meadow below farmstead (y >= MAP_H): rich sunlit grass tufts, bushes, wildflowers & aligned path!
+      if (visB > MAP_H) {
+        // Subtle shade gradient on left matching map_farm.webp's shady bottom-left forest corner
+        drawPixelRect(visL, MAP_H, 165, visB - MAP_H, '#2e5e27');
+        for (let gy = MAP_H + 4; gy < visB; gy += 28) {
+          for (let gx = Math.floor(visL / 36) * 36; gx < visR; gx += 36) {
+            if (gx >= 242 && gx <= 332) continue; // keep dirt path clear
+            const h = hash2(gx * 0.37 + gy * 0.71);
+            drawPixelRect(gx + 4, gy + 6, 14, 6, h > 0.5 ? '#5c963b' : '#3d7029');
+            drawPixelRect(gx + 8, gy + 4, 6, 4, '#73ad49');
+            if (h > 0.66) {
+              // Colorful pixel wildflowers (daisy white, buttercup gold, petal pink)
+              const fc = h > 0.88 ? '#ffb8cc' : (h > 0.77 ? '#fff078' : '#ffffff');
+              drawPixelRect(gx + 18, gy + 14, 6, 6, fc);
+              drawPixelRect(gx + 20, gy + 16, 2, 2, '#f0a630');
+            }
+          }
+        }
+
+        // Cozy pixel bushes framing the bottom corners
+        [[56, MAP_H + 34], [136, MAP_H + 74], [430, MAP_H + 42], [690, MAP_H + 54], [748, MAP_H + 108]].forEach(([bx, by]) => {
+          if (by > visB - 12) return;
+          drawPixelRect(bx - 18, by - 4, 36, 18, '#1e4d23');
+          drawPixelRect(bx - 14, by - 12, 28, 16, '#347533');
+          drawPixelRect(bx - 8, by - 14, 16, 8, '#58a349');
+          drawPixelRect(bx + 4, by - 8, 4, 4, '#ffcad8');
+        });
+
+        // Pixel-aligned continuing sandy dirt path (exact match to map_farm bottom exit x: 266..305!)
+        drawPixelRect(256, MAP_H - 2, 62, visB - MAP_H + 4, '#bd8c44');
+        drawPixelRect(264, MAP_H - 2, 46, visB - MAP_H + 4, '#d9ab5d');
+        for (let py = MAP_H + 12; py < visB; py += 26) {
+          // Warm pixel stepping stones & pebble texture along the path
+          const sx = 272 + ((py / 26) % 2 === 0 ? 0 : 12);
+          drawPixelRect(sx, py, 16, 10, '#bfa06e');
+          drawPixelRect(sx + 2, py + 2, 12, 6, '#e6cd9e');
+        }
+
+        // Cute wooden picket fence posts flanking the garden exit path
+        for (let fy = MAP_H + 22; fy < Math.min(visB - 10, MAP_H + 120); fy += 34) {
+          [242, 324].forEach((fx) => {
+            drawPixelRect(fx, fy, 10, 22, '#5c3618');
+            drawPixelRect(fx + 2, fy + 2, 6, 16, '#9c6638');
+            drawPixelRect(fx + 2, fy + 2, 6, 4, '#ba814e');
+          });
+        }
+      }
+    }
+
+    // ==================== GAMEPLAY RENDERERS ====================
     function drawStardewCrops() {
       const st = callbacks.getState();
       if (!st || !st.plots) return;
@@ -980,9 +1133,7 @@
             drawPixelRect(cx - 6, cy - 18, 12, 8, '#84e874');
             drawPixelRect(cx + 2, cy - 12, 4, 4, '#fff299');
           }
-          const barW = box.w - 14;
-          const barX = box.x + 7;
-          const barY = box.y + box.h - 10;
+          const barW = box.w - 14, barX = box.x + 7, barY = box.y + box.h - 10;
           drawPixelRect(barX, barY, barW, 6, '#361f0d');
           drawPixelRect(barX + 1, barY + 1, Math.max(2, (barW - 2) * prog.pct), 4, plot.watered ? '#68d5ff' : '#89e86b');
         } else {
@@ -992,13 +1143,8 @@
           ctx.lineWidth = 2.5;
           ctx.strokeRect(box.x + 3, box.y + 5, box.w - 6, box.h - 10);
           const spOn = Math.floor(time * 4 + i) % 2 === 0;
-          if (spOn) {
-            drawPixelRect(box.x + box.w - 14, box.y + 6, 8, 2, '#fff6a6');
-            drawPixelRect(box.x + box.w - 11, box.y + 3, 2, 8, '#fff6a6');
-          } else {
-            drawPixelRect(box.x + 8, box.y + 8, 6, 2, '#fff6a6');
-            drawPixelRect(box.x + 10, box.y + 6, 2, 6, '#fff6a6');
-          }
+          if (spOn) { drawPixelRect(box.x + box.w - 14, box.y + 6, 8, 2, '#fff6a6'); drawPixelRect(box.x + box.w - 11, box.y + 3, 2, 8, '#fff6a6'); }
+          else { drawPixelRect(box.x + 8, box.y + 8, 6, 2, '#fff6a6'); drawPixelRect(box.x + 10, box.y + 6, 2, 6, '#fff6a6'); }
         }
       }
     }
@@ -1053,16 +1199,13 @@
 
     function drawEmoteBubble(x, y, mood, activity) {
       const bob = Math.round(Math.sin(time * 5.2) * 2);
-      const bx = Math.round(x - 18);
-      const by = Math.round(y - 42 + bob);
-
+      const bx = Math.round(x - 18), by = Math.round(y - 42 + bob);
       drawPixelRect(bx, by, 36, 30, '#4a2a14');
       drawPixelRect(bx + 2, by + 2, 32, 26, '#fff8e7');
       drawPixelRect(bx + 14, by + 30, 8, 4, '#4a2a14');
       drawPixelRect(bx + 16, by + 28, 4, 4, '#fff8e7');
 
-      const mx = bx + 18;
-      const my = by + 15;
+      const mx = bx + 18, my = by + 15;
       if (mood === 'shy' || blanket.phase === 'lifting' || blanket.phase === 'exposed') {
         drawPixelRect(mx - 7, my - 5, 6, 6, '#f25c84');
         drawPixelRect(mx + 1, my - 5, 6, 6, '#f25c84');
@@ -1075,30 +1218,19 @@
         drawPixelRect(mx - 3, my + 4, 6, 3, '#3b8ad1');
         drawPixelRect(mx - 3, my - 2, 2, 3, '#d9f2ff');
       } else if (mood === 'angry') {
-        drawPixelRect(mx - 8, my - 7, 6, 3, '#e84338');
-        drawPixelRect(mx - 5, my - 7, 3, 6, '#e84338');
-        drawPixelRect(mx + 2, my - 7, 6, 3, '#e84338');
-        drawPixelRect(mx + 2, my - 7, 3, 6, '#e84338');
-        drawPixelRect(mx - 8, my + 4, 6, 3, '#e84338');
-        drawPixelRect(mx - 5, my + 1, 3, 6, '#e84338');
-        drawPixelRect(mx + 2, my + 4, 6, 3, '#e84338');
-        drawPixelRect(mx + 2, my + 1, 3, 6, '#e84338');
+        drawPixelRect(mx - 8, my - 7, 6, 3, '#e84338'); drawPixelRect(mx - 5, my - 7, 3, 6, '#e84338');
+        drawPixelRect(mx + 2, my - 7, 6, 3, '#e84338'); drawPixelRect(mx + 2, my - 7, 3, 6, '#e84338');
+        drawPixelRect(mx - 8, my + 4, 6, 3, '#e84338'); drawPixelRect(mx - 5, my + 1, 3, 6, '#e84338');
+        drawPixelRect(mx + 2, my + 4, 6, 3, '#e84338'); drawPixelRect(mx + 2, my + 1, 3, 6, '#e84338');
       } else if (mood === 'smirk') {
-        ctx.font = 'bold 18px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('😏', mx, my + 1);
       } else if (activity === 'sleeping') {
-        ctx.fillStyle = '#4772b8';
-        ctx.font = 'bold 16px monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#4772b8'; ctx.font = 'bold 16px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(Math.floor(time * 2) % 2 === 0 ? 'Zz' : 'Zzz', mx, my + 1);
       } else {
         const icons = { writing: '✍️', working: '💻', studying: '📖', daydream: '☁️', resting: '🍵' };
-        ctx.font = '16px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(fishing.active ? '🎣' : (icons[activity] || '💚'), mx, my + 1);
       }
     }
@@ -1109,7 +1241,6 @@
       const activity = (st && st.activity) || 'writing';
       const isSleepingInBed = (currentMap === 'interior' && activity === 'sleeping' && !actor.moving && Math.hypot(actor.x - 646, actor.y - 356) < 28);
 
-      // When sleeping in bed, show him in cute pajamas if exposed by blanket lift, or current outfit!
       const sleepSpriteKey = (isSleepingInBed && blanket.pull > 0.15) ? 'out_pajama' : ('out_' + outfitId);
       const sprite = images[sleepSpriteKey] || images['out_' + outfitId] || images.out_butler;
       if (!sprite || !sprite.complete || !sprite.naturalWidth) return;
@@ -1120,43 +1251,26 @@
       const drawW = Math.round(sprite.naturalWidth * scale);
       const drawH = Math.round(targetH);
 
-      let ox = 0;
-      let oy = 0;
-      let rot = 0;
-
-      if (actor.moving) {
-        oy = -Math.abs(Math.sin(actor.walkPhase)) * 7;
-        rot = Math.sin(actor.walkPhase) * 0.055;
-      } else if (isSleepingInBed && blanket.pull > 0.2) {
-        // Flustered shy wiggle when blanket gets pulled back!
-        ox = Math.sin(time * 28) * 3.5;
-        oy = -Math.abs(Math.sin(time * 16)) * 3;
-      } else if (actor.reactType === 'angry') {
-        ox = Math.sin(time * 42) * 4;
-      } else if (actor.reactType === 'shy') {
-        rot = Math.sin(time * 16) * 0.08;
-      } else if (actor.reactType === 'pout') {
-        oy = Math.abs(Math.sin(time * 8)) * 4;
-      } else if (!isSleepingInBed) {
-        oy = Math.sin(time * 3.1) * 2;
-      }
+      let ox = 0, oy = 0, rot = 0;
+      if (actor.moving) { oy = -Math.abs(Math.sin(actor.walkPhase)) * 7; rot = Math.sin(actor.walkPhase) * 0.055; }
+      else if (isSleepingInBed && blanket.pull > 0.2) { ox = Math.sin(time * 28) * 3.5; oy = -Math.abs(Math.sin(time * 16)) * 3; }
+      else if (actor.reactType === 'angry') ox = Math.sin(time * 42) * 4;
+      else if (actor.reactType === 'shy') rot = Math.sin(time * 16) * 0.08;
+      else if (actor.reactType === 'pout') oy = Math.abs(Math.sin(time * 8)) * 4;
+      else if (!isSleepingInBed) oy = Math.sin(time * 3.1) * 2;
 
       if (!isSleepingInBed) {
         ctx.fillStyle = 'rgba(26, 38, 22, 0.34)';
-        ctx.beginPath();
-        ctx.ellipse(actor.x, actor.y - 2, drawW * 0.36, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(actor.x, actor.y - 2, drawW * 0.36, 7, 0, 0, Math.PI * 2); ctx.fill();
       }
 
       ctx.save();
       ctx.translate(Math.round(actor.x + ox), Math.round(actor.y + oy));
       if (rot !== 0) ctx.rotate(rot);
       if (actor.facing < 0 && !isSleepingInBed) ctx.scale(-1, 1);
-
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(sprite, Math.round(-drawW / 2), Math.round(-drawH), drawW, drawH);
 
-      // Extra rosy blush cheeks when shy or when blanket is lifted!
       const isFlustered = mood === 'shy' || actor.reactType === 'shy' || (isSleepingInBed && blanket.pull > 0.15);
       if (isFlustered) {
         ctx.fillStyle = (isSleepingInBed && blanket.pull > 0.25) ? 'rgba(255, 84, 132, 0.78)' : 'rgba(255, 110, 150, 0.55)';
@@ -1165,38 +1279,29 @@
       }
       ctx.restore();
 
-      // Secret Easter-egg prop revealed right under the lifted quilt!
       if (isSleepingInBed && blanket.pull > 0.35) {
         if (blanket.prop === 'clover') {
-          // Cute glowing pixel clover pillow tucked in his arms!
           drawRipePixelCrop('clover', 648, 326);
         } else if (blanket.prop === 'cat_liuliu' || blanket.prop === 'cat_babao') {
           const catImg = images[blanket.prop === 'cat_liuliu' ? 'cat_liuliu' : 'cat_babao'];
           if (catImg && catImg.complete && catImg.naturalWidth) {
-            const ch = 40;
-            const cw = Math.round(catImg.naturalWidth * (ch / catImg.naturalHeight));
+            const ch = 40, cw = Math.round(catImg.naturalWidth * (ch / catImg.naturalHeight));
             ctx.imageSmoothingEnabled = false;
             ctx.drawImage(catImg, Math.round(672 - cw / 2), Math.round(338 - ch), cw, ch);
           }
         }
       }
 
-      // Animated pixel sage-green plaid quilt (slides down smoothly when lifted, then snaps right back up!)
       if (isSleepingInBed) {
         const pullPx = Math.round(blanket.pull * 46);
         const snapUp = blanket.tuckBounce > 0 ? Math.round(-Math.sin(blanket.tuckBounce * Math.PI) * 8) : 0;
-        const qx = 594;
-        const qy = 304 + pullPx + snapUp;
-        const qw = 114;
-        const qh = Math.max(26, 72 - pullPx - snapUp);
+        const qx = 594, qy = 304 + pullPx + snapUp, qw = 114, qh = Math.max(26, 72 - pullPx - snapUp);
 
         drawPixelRect(qx - 2, qy - 4, qw + 4, 12, '#3d5a3e');
         drawPixelRect(qx, qy - 2, qw, 9, '#f6efda');
         drawPixelRect(qx + 2, qy, qw - 4, 3, '#fffaf0');
         drawPixelRect(qx, qy + 7, qw, qh - 7, '#7ead7d');
-        for (let px = qx + 12; px < qx + qw - 6; px += 22) {
-          drawPixelRect(px, qy + 7, 6, qh - 7, '#649264');
-        }
+        for (let px = qx + 12; px < qx + qw - 6; px += 22) drawPixelRect(px, qy + 7, 6, qh - 7, '#649264');
         for (let py = qy + 19; py < qy + qh - 4; py += 20) {
           drawPixelRect(qx, py, qw, 5, '#649264');
           drawPixelRect(qx, py + 5, qw, 2, '#b9dbb2');
@@ -1204,42 +1309,30 @@
         drawPixelRect(qx, qy + 7, 5, qh - 7, 'rgba(46, 70, 44, 0.28)');
         drawPixelRect(qx + qw - 5, qy + 7, 5, qh - 7, 'rgba(46, 70, 44, 0.28)');
         drawPixelRect(qx, qy + qh - 5, qw, 5, 'rgba(46, 70, 44, 0.35)');
-
-        // Cute hands gripping top edge when he yanks the quilt back up!
         if (blanket.phase === 'yanking' || blanket.phase === 'snug') {
           drawPixelRect(qx + 28, qy - 4, 10, 7, '#f7d2b5');
           drawPixelRect(qx + 76, qy - 4, 10, 7, '#f7d2b5');
         }
       }
 
-      // Bamboo fishing rod + bobber when fishing
       if (fishing.active && currentMap === 'farm') {
-        const handX = Math.round(actor.x + 18);
-        const handY = Math.round(actor.y - 48);
+        const handX = Math.round(actor.x + 18), handY = Math.round(actor.y - 48);
         const tipX = Math.round(actor.x + 56);
         const tipY = Math.round(actor.y - 84 + Math.sin(time * (fishing.phase === 'reeling' ? 18 : 3)) * (fishing.phase === 'reeling' ? 4 : 1.5));
 
-        ctx.strokeStyle = '#6e4219';
-        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#6e4219'; ctx.lineWidth = 5;
         ctx.beginPath(); ctx.moveTo(handX, handY); ctx.lineTo(tipX, tipY); ctx.stroke();
-        ctx.strokeStyle = '#c48d46';
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#c48d46'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(handX, handY); ctx.lineTo(tipX, tipY); ctx.stroke();
 
         const bobY = fishing.bobberY + (fishing.phase === 'bite' ? 6 : Math.sin(time * 4.5) * 2.5);
-        ctx.strokeStyle = 'rgba(240, 250, 255, 0.85)';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(tipX, tipY);
-        ctx.quadraticCurveTo((tipX + fishing.bobberX) * 0.5, tipY + 12, fishing.bobberX, bobY);
-        ctx.stroke();
+        ctx.strokeStyle = 'rgba(240, 250, 255, 0.85)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(tipX, tipY);
+        ctx.quadraticCurveTo((tipX + fishing.bobberX) * 0.5, tipY + 12, fishing.bobberX, bobY); ctx.stroke();
 
         const ripR = 6 + ((time * 18) % 14);
-        ctx.strokeStyle = `rgba(170, 232, 255, ${Math.max(0, 1 - ripR / 22)})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(fishing.bobberX, fishing.bobberY + 2, ripR, ripR * 0.45, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.strokeStyle = `rgba(170, 232, 255, ${Math.max(0, 1 - ripR / 22)})`; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(fishing.bobberX, fishing.bobberY + 2, ripR, ripR * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
 
         drawPixelRect(fishing.bobberX - 4, bobY - 4, 8, 5, '#e84338');
         drawPixelRect(fishing.bobberX - 4, bobY + 1, 8, 4, '#ffffff');
@@ -1263,23 +1356,18 @@
       const isBalcony = currentMap === 'farm' && c.y < 290;
       const targetH = currentMap === 'interior' ? 56 : (isBalcony ? 42 : 50);
       const scale = targetH / im.naturalHeight;
-      const dw = Math.round(im.naturalWidth * scale);
-      const dh = Math.round(targetH);
+      const dw = Math.round(im.naturalWidth * scale), dh = Math.round(targetH);
 
       const floatY = c.id === 'xiaoman' ? (Math.sin(time * 3.4) * 5 - 4) : 0;
       const hopY = c.hop > 0 ? -Math.sin(c.hop * Math.PI) * 18 : 0;
       const walkBob = (Math.hypot(c.tx - c.x, c.ty - c.y) > 3) ? -Math.abs(Math.sin(time * 12)) * 4 : 0;
 
       ctx.fillStyle = c.id === 'xiaoman' ? 'rgba(255, 224, 120, 0.45)' : 'rgba(26, 38, 22, 0.30)';
-      ctx.beginPath();
-      ctx.ellipse(c.x, c.y - 1, dw * 0.38, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(c.x, c.y - 1, dw * 0.38, 5, 0, 0, Math.PI * 2); ctx.fill();
 
       if (c.id === 'xiaoman') {
-        const sx = c.x + Math.cos(time * 2.5) * 20;
-        const sy = c.y - dh * 0.55 + Math.sin(time * 3.2) * 10;
-        drawPixelRect(sx - 3, sy, 6, 2, '#fff5a8');
-        drawPixelRect(sx - 1, sy - 2, 2, 6, '#fff5a8');
+        const sx = c.x + Math.cos(time * 2.5) * 20, sy = c.y - dh * 0.55 + Math.sin(time * 3.2) * 10;
+        drawPixelRect(sx - 3, sy, 6, 2, '#fff5a8'); drawPixelRect(sx - 1, sy - 2, 2, 6, '#fff5a8');
       }
 
       ctx.save();
@@ -1290,37 +1378,32 @@
       ctx.restore();
 
       const tagW = c.id === 'xiaoman' ? 44 : 32;
-      const tx = Math.round(c.x - tagW / 2);
-      const ty = Math.round(c.y + 3);
+      const tx = Math.round(c.x - tagW / 2), ty = Math.round(c.y + 3);
       drawPixelRect(tx, ty, tagW, 14, 'rgba(66, 38, 17, 0.80)');
       drawPixelRect(tx + 1, ty + 1, tagW - 2, 12, '#fff7e2');
-      ctx.fillStyle = '#4a2c14';
-      ctx.font = 'bold 10px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#4a2c14'; ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(c.label, c.x, ty + 7.5);
     }
 
-    function drawDayNightLighting() {
+    function drawDayNightLighting(visL, visT, visR, visB) {
       if (dayTime === 'day') {
         if (currentMap === 'interior') {
           ctx.save();
           ctx.fillStyle = 'rgba(255, 246, 196, 0.11)';
           ctx.beginPath();
-          ctx.moveTo(145, 110); ctx.lineTo(255, 110);
-          ctx.lineTo(340, 440); ctx.lineTo(150, 440);
-          ctx.closePath(); ctx.fill();
-          ctx.restore();
+          ctx.moveTo(145, 110); ctx.lineTo(255, 110); ctx.lineTo(340, 440); ctx.lineTo(150, 440);
+          ctx.closePath(); ctx.fill(); ctx.restore();
         }
         return;
       }
 
       if (dayTime === 'sunset') {
-        ctx.fillStyle = 'rgba(255, 134, 58, 0.21)';
-        ctx.fillRect(0, 0, MAP_W, MAP_H);
+        ctx.fillStyle = 'rgba(255, 134, 58, 0.18)';
+        ctx.fillRect(visL, Math.max(0, visT), visR - visL, visB - Math.max(0, visT));
       } else if (dayTime === 'night') {
-        ctx.fillStyle = currentMap === 'farm' ? 'rgba(18, 28, 68, 0.46)' : 'rgba(22, 28, 64, 0.34)';
-        ctx.fillRect(0, 0, MAP_W, MAP_H);
+        ctx.fillStyle = currentMap === 'farm' ? 'rgba(16, 26, 66, 0.44)' : 'rgba(20, 26, 60, 0.32)';
+        ctx.fillRect(visL, Math.max(0, visT), visR - visL, visB - Math.max(0, visT));
       }
 
       const lights = NIGHT_LIGHTS[currentMap] || [];
@@ -1332,9 +1415,7 @@
         gr.addColorStop(0, dayTime === 'night' ? 'rgba(255, 224, 132, 0.72)' : 'rgba(255, 214, 128, 0.38)');
         gr.addColorStop(1, 'rgba(255, 190, 90, 0)');
         ctx.fillStyle = gr;
-        ctx.beginPath();
-        ctx.arc(l.x, l.y, l.r * flicker, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(l.x, l.y, l.r * flicker, 0, Math.PI * 2); ctx.fill();
       });
       ctx.restore();
 
@@ -1343,12 +1424,57 @@
           const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(f.phase));
           if (dayTime === 'sunset' && a < 0.65) return;
           ctx.fillStyle = `rgba(255, 240, 120, ${a * 0.32})`;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r * 3.2, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 3.2, 0, Math.PI * 2); ctx.fill();
           drawPixelRect(f.x - 2, f.y - 2, 4, 4, `rgba(255, 250, 175, ${a})`);
         });
       }
+    }
+
+    function drawFishingMapOverlay() {
+      if (!fishing.active) return;
+
+      if (fishing.phase === 'caught' && fishing.targetFish) {
+        const cx = actor.x + 28, cy = Math.max(120, fishing.catchY - 40);
+        drawPixelRect(cx - 28, cy - 28, 56, 56, '#4f2b11');
+        drawPixelRect(cx - 25, cy - 25, 50, 50, '#fff5d1');
+        ctx.font = '32px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(fishing.targetFish.icon, cx, cy + 2);
+        return;
+      }
+
+      if (fishing.phase !== 'reeling') return;
+
+      // Iconic Stardew vertical gauge cleanly framed right inside the 800x600 complete scene!
+      const gx = 524, gy = 114, gw = 88, gh = 348;
+      drawPixelRect(gx - 6, gy - 6, gw + 12, gh + 12, '#47240d');
+      drawPixelRect(gx - 3, gy - 3, gw + 6, gh + 6, '#c78942');
+      drawPixelRect(gx, gy, gw, gh, '#7a471e');
+
+      const wx = gx + 10, wy = gy + 14, ww = 42, wh = gh - 28;
+      const grad = ctx.createLinearGradient(0, wy, 0, wy + wh);
+      grad.addColorStop(0, '#4bb3e8'); grad.addColorStop(1, '#1d5d96');
+      ctx.fillStyle = grad; ctx.fillRect(wx, wy, ww, wh);
+      ctx.strokeStyle = '#381e0b'; ctx.lineWidth = 3; ctx.strokeRect(wx, wy, ww, wh);
+
+      const by = Math.round(wy + fishing.barY * wh);
+      const bh = Math.round(fishing.barH * wh);
+      const fishInBar = (fishing.fishY >= fishing.barY - 0.035) && (fishing.fishY <= fishing.barY + fishing.barH + 0.035);
+      drawPixelRect(wx + 3, by, ww - 6, bh, fishInBar ? '#4ad44a' : '#7ac97a');
+      drawPixelRect(wx + 5, by + 3, ww - 10, bh - 6, fishInBar ? '#8cff66' : '#a8e89e');
+
+      const fy = Math.round(wy + fishing.fishY * wh);
+      const f = fishing.targetFish;
+      drawPixelRect(wx + 8, fy - 9, 24, 18, '#381e0b');
+      drawPixelRect(wx + 10, fy - 7, 20, 14, f.color);
+      drawPixelRect(wx + 24, fy - 11, 7, 22, f.fin);
+      drawPixelRect(wx + 13, fy - 3, 4, 4, '#ffffff');
+      drawPixelRect(wx + 14, fy - 2, 2, 2, '#1f160c');
+
+      const px = gx + 62, py = wy, pw = 16, ph = wh;
+      drawPixelRect(px, py, pw, ph, '#29170b');
+      const fillH = Math.round((ph - 4) * fishing.progress);
+      const progColor = fishing.progress > 0.72 ? '#ffe047' : (fishing.progress > 0.35 ? '#75e657' : '#f28c38');
+      drawPixelRect(px + 2, py + ph - 2 - fillH, pw - 4, fillH, progColor);
     }
 
     function drawParticles() {
@@ -1361,13 +1487,10 @@
           drawPixelRect(p.x - sz / 2, p.y - sz / 2, sz, sz, 'rgba(255, 252, 244, 0.72)');
         } else if (p.kind === 'text') {
           ctx.font = 'bold 17px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.lineWidth = 4;
-          ctx.strokeStyle = 'rgba(255, 250, 236, 0.96)';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255, 250, 236, 0.96)';
           ctx.strokeText(p.text, p.x, p.y);
-          ctx.fillStyle = p.color;
-          ctx.fillText(p.text, p.x, p.y);
+          ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y);
         } else {
           drawPixelRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size, p.color);
         }
@@ -1375,88 +1498,34 @@
       });
     }
 
-    // Screen-space Stardew fishing gauge so it's ALWAYS 100% visible in both portrait & fullscreen landscape!
-    function drawFishingScreenOverlay() {
-      if (!fishing.active) return;
-      const rw = canvas.width;
-      const rh = canvas.height;
-      const unit = Math.min(rw, rh) / 600;
-
-      if (fishing.phase === 'caught' && fishing.targetFish) {
-        const cx = rw * 0.5;
-        const cy = rh * 0.42;
-        const sz = Math.round(88 * unit);
-        drawPixelRect(cx - sz / 2, cy - sz / 2, sz, sz, '#4f2b11');
-        drawPixelRect(cx - sz / 2 + 4, cy - sz / 2 + 4, sz - 8, sz - 8, '#fff5d1');
-        ctx.font = `${Math.round(46 * unit)}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(fishing.targetFish.icon, cx, cy + 2);
-        return;
-      }
-
-      if (fishing.phase !== 'reeling') return;
-
-      const isWide = rw > rh;
-      const gh = Math.round(isWide ? rh * 0.68 : Math.min(rh * 0.58, 420 * unit));
-      const gw = Math.round(gh * 0.26);
-      const gx = Math.round((isWide ? rw * 0.56 : rw * 0.62) - gw * 0.5);
-      const gy = Math.round((isWide ? rh * 0.53 : rh * 0.49) - gh * 0.5);
-
-      const pad = Math.max(4, Math.round(5 * unit));
-      drawPixelRect(gx - pad, gy - pad, gw + pad * 2, gh + pad * 2, '#47240d');
-      drawPixelRect(gx - Math.round(pad / 2), gy - Math.round(pad / 2), gw + pad, gh + pad, '#c78942');
-      drawPixelRect(gx, gy, gw, gh, '#7a471e');
-
-      const wx = gx + Math.round(gw * 0.11);
-      const wy = gy + Math.round(gh * 0.04);
-      const ww = Math.round(gw * 0.48);
-      const wh = Math.round(gh * 0.92);
-
-      const grad = ctx.createLinearGradient(0, wy, 0, wy + wh);
-      grad.addColorStop(0, '#4bb3e8');
-      grad.addColorStop(1, '#1d5d96');
-      ctx.fillStyle = grad;
-      ctx.fillRect(wx, wy, ww, wh);
-      ctx.strokeStyle = '#381e0b';
-      ctx.lineWidth = Math.max(2, Math.round(3 * unit));
-      ctx.strokeRect(wx, wy, ww, wh);
-
-      const by = Math.round(wy + fishing.barY * wh);
-      const bh = Math.round(fishing.barH * wh);
-      const fishInBar = (fishing.fishY >= fishing.barY - 0.035) && (fishing.fishY <= fishing.barY + fishing.barH + 0.035);
-      drawPixelRect(wx + 3, by, ww - 6, bh, fishInBar ? '#4ad44a' : '#7ac97a');
-      drawPixelRect(wx + 5, by + 3, ww - 10, bh - 6, fishInBar ? '#8cff66' : '#a8e89e');
-
-      const fy = Math.round(wy + fishing.fishY * wh);
-      const f = fishing.targetFish;
-      const fw = Math.round(ww * 0.58);
-      const fh = Math.round(fw * 0.72);
-      drawPixelRect(wx + Math.round((ww - fw) * 0.42), fy - Math.round(fh / 2), fw, fh, '#381e0b');
-      drawPixelRect(wx + Math.round((ww - fw) * 0.42) + 2, fy - Math.round(fh / 2) + 2, fw - 4, fh - 4, f.color);
-      drawPixelRect(wx + Math.round((ww - fw) * 0.42) + fw - 4, fy - Math.round(fh * 0.6), Math.round(fw * 0.28), Math.round(fh * 1.2), f.fin);
-
-      const px = gx + Math.round(gw * 0.70);
-      const pw = Math.round(gw * 0.19);
-      drawPixelRect(px, wy, pw, wh, '#29170b');
-      const fillH = Math.round((wh - 4) * fishing.progress);
-      const progColor = fishing.progress > 0.72 ? '#ffe047' : (fishing.progress > 0.35 ? '#75e657' : '#f28c38');
-      drawPixelRect(px + 2, wy + wh - 2 - fillH, pw - 4, fillH, progColor);
-    }
-
     function render() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const visL = -offsetX / zoom;
+      const visT = -offsetY / zoom;
+      const visR = (canvas.width - offsetX) / zoom;
+      const visB = (canvas.height - offsetY) / zoom;
+
       ctx.save();
+      ctx.translate(offsetX, offsetY);
       ctx.scale(zoom, zoom);
-      ctx.translate(-Math.round(camX), -Math.round(camY));
       ctx.imageSmoothingEnabled = false;
 
+      // 1. Seamless pixel-art surroundings (sky/clouds/stars/hills/meadow or warm cabin attic/fairy lights/porch)
+      drawSeamlessSurroundings(visL, visT, visR, visB);
+
+      // 2. Complete 100% 800x600 playable Stardew pixel map (NEVER cropped!)
       const bg = images['map_' + currentMap];
       if (bg && bg.complete && bg.naturalWidth) {
         ctx.drawImage(bg, 0, 0, MAP_W, MAP_H);
-      } else {
-        ctx.fillStyle = '#5d8c4d';
-        ctx.fillRect(0, 0, MAP_W, MAP_H);
+      }
+
+      // Subtle horizon feather on farm top/bottom so surroundings blend seamlessly!
+      if (currentMap === 'farm' && visT < -2) {
+        const fg = ctx.createLinearGradient(0, -14, 0, 14);
+        fg.addColorStop(0, 'rgba(54, 102, 46, 0.45)');
+        fg.addColorStop(1, 'rgba(54, 102, 46, 0)');
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, -14, MAP_W, 28);
       }
 
       const st = callbacks.getState() || {};
@@ -1469,11 +1538,8 @@
 
       if (actor.tapRing) {
         const a = actor.tapRing.life / 0.55;
-        ctx.strokeStyle = `rgba(142, 235, 128, ${a})`;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.ellipse(actor.tapRing.x, actor.tapRing.y, 18 * (1.3 - a * 0.4), 8 * (1.3 - a * 0.4), 0, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.strokeStyle = `rgba(142, 235, 128, ${a})`; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(actor.tapRing.x, actor.tapRing.y, 18 * (1.3 - a * 0.4), 8 * (1.3 - a * 0.4), 0, 0, Math.PI * 2); ctx.stroke();
       }
 
       const drawables = [{ y: actor.y, draw: () => drawChongbao(st) }];
@@ -1490,12 +1556,10 @@
         });
       }
 
-      drawDayNightLighting();
+      drawDayNightLighting(visL, visT, visR, visB);
       drawParticles();
+      drawFishingMapOverlay();
       ctx.restore();
-
-      // Screen-space Stardew fishing gauge
-      drawFishingScreenOverlay();
     }
 
     function loop(ts) {
@@ -1510,8 +1574,7 @@
 
     function start() {
       if (running) return;
-      running = true;
-      lastTs = 0;
+      running = true; lastTs = 0;
       resizeCanvas();
       rafId = requestAnimationFrame(loop);
     }
@@ -1524,30 +1587,13 @@
     }
 
     return {
-      start,
-      stop,
-      resize: resizeCanvas,
-      setMap,
-      setDayTime,
-      walkToActivity,
-      focusCameraOn,
-      triggerReaction,
-      triggerBlanketLift,
-      spawnPlotFx,
-      spawnBurst,
-      roamCatsShuffle,
-      startFishing,
-      cancelFishing,
-      setFishingHold,
-      isFishing: () => fishing.active,
-      getMap: () => currentMap,
-      FISH_POOL
+      start, stop, resize: resizeCanvas, setMap, setDayTime,
+      walkToActivity, focusCameraOn: function () {},
+      triggerReaction, triggerBlanketLift, spawnPlotFx, spawnBurst,
+      roamCatsShuffle, startFishing, cancelFishing, setFishingHold,
+      isFishing: () => fishing.active, getMap: () => currentMap, FISH_POOL
     };
   }
 
-  global.StardewCottageEngine = {
-    create: createEngine,
-    FISH_POOL,
-    BOTTLE_NOTES
-  };
+  global.StardewCottageEngine = { create: createEngine, FISH_POOL, BOTTLE_NOTES };
 })(window);
