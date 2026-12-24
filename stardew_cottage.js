@@ -1,4 +1,4 @@
-/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v14 NATIVE PORTRAIT + LANDSCAPE + INDOOR GREENERY PACK) ==================== */
+/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v15 TOUCH FEEL + BED EXIT + GREENERY PACK) ==================== */
 /* Landscape: 100% preserved v12 complete-scene contain-fit with seamless mirrored woodland/cabin wings.
    Portrait: Native full-bleed 1:1 Stardew portrait maps (ZERO fake extension strips, ZERO floating props,
    ZERO tiled grass or cut-off roads — 100% real Stardew pixel art with every key element visible!) */
@@ -48,8 +48,8 @@
 
   const HOTSPOTS = {
     interiorDoor:      { x: 185, y: 524, w: 108, h: 72 },
-    interiorBed:       { x: 562, y: 218, w: 180, h: 212 },
-    interiorLamp:      { x: 556, y: 170, w: 186, h: 42 }, // strictly above interiorBed (y>=218)
+    interiorBed:       { x: 572, y: 222, w: 168, h: 196 },
+    interiorLamp:      { x: 556, y: 170, w: 186, h: 42 }, // strictly above interiorBed (y>=222)
     interiorSill:      { x: 144, y: 182, w: 118, h: 46 }, // windowsill pot row
     interiorTerrarium: { x: 108, y: 204, w: 35,  h: 46 }, // glass terrarium on desk
     interiorPothos:    { x: 278, y: 132, w: 134, h: 98 }, // shelf pothos vines
@@ -164,6 +164,7 @@
       onTapDoor: opts.onTapDoor || function () {},
       onTapBed: opts.onTapBed || function () {},
       onLiftBlanket: opts.onLiftBlanket || function () {},
+      onWakeUp: opts.onWakeUp || function () {},
       onTapWell: opts.onTapWell || function () {},
       onFishingStateChange: opts.onFishingStateChange || function () {},
       onFishingComplete: opts.onFishingComplete || function () {},
@@ -264,8 +265,17 @@
       walkPhase: 0,
       reactType: null,
       reactTimer: 0,
-      tapRing: null
+      tapRing: null,
+      walkElapsed: 0,
+      stuckTimer: 0,
+      lastX: ACT_SPOTS.interior.writing.x,
+      lastY: ACT_SPOTS.interior.writing.y
     };
+    const tapRipples = [];
+    function spawnTapRipple(x, y, color) {
+      tapRipples.push({ x, y, color: color || '#8eeb80', life: 0.48, maxLife: 0.48 });
+      if (tapRipples.length > 8) tapRipples.shift();
+    }
 
     const blanket = {
       phase: 'idle',
@@ -431,8 +441,7 @@
       }
       const sp = ACT_SPOTS.interior['water_' + id];
       if (!sp) return;
-      actor.tx = sp.x; actor.ty = sp.y;
-      actor.moving = Math.hypot(actor.tx - actor.x, actor.ty - actor.y) > 4;
+      startWalkTo(sp.x, sp.y);
       actor.tapRing = { x: sp.x, y: sp.y, life: 0.55 };
       pendingWater = { id, t: 0 };
       callbacks.playSfx('step');
@@ -933,7 +942,10 @@
     function walkToActivity(actKey, instant) {
       const sp = ACT_SPOTS[currentMap] && ACT_SPOTS[currentMap][actKey];
       if (!sp) return;
+      pendingWater = null;
       actor.tx = sp.x; actor.ty = sp.y;
+      actor.walkElapsed = 0; actor.stuckTimer = 0;
+      actor.lastX = actor.x; actor.lastY = actor.y;
       if (instant) {
         actor.x = sp.x; actor.y = sp.y; actor.moving = false;
       } else {
@@ -944,7 +956,14 @@
     function clampWalkPoint(x, y) {
       if (currentMap === 'interior') {
         const maxY = isPortraitView() ? 632 : 532;
-        return { x: Math.max(118, Math.min(620, x)), y: Math.max(376, Math.min(maxY, y)) };
+        let cx = Math.max(118, Math.min(620, x));
+        let cy = Math.max(376, Math.min(maxY, y));
+        // Keep floor walk targets outside the bed mattress footprint (x > 552, y < 442)
+        if (cx > 552 && cy < 442) {
+          if ((cx - 552) <= (442 - cy)) cx = 548;
+          else cy = 446;
+        }
+        return { x: cx, y: cy };
       }
       return { x: Math.max(135, Math.min(675, x)), y: Math.max(366, Math.min(556, y)) };
     }
@@ -954,19 +973,22 @@
       const rect = canvas.getBoundingClientRect();
       const cx = ev.touches && ev.touches[0] ? ev.touches[0].clientX : ev.clientX;
       const cy = ev.touches && ev.touches[0] ? ev.touches[0].clientY : ev.clientY;
-      const dpr = canvas.width / Math.max(1, canvas.clientWidth || 1);
 
-      let lx, ly;
+      let lx, ly, scaleX, scaleY;
       if (callbacks.isForcedLandscape()) {
         lx = cy - rect.top;
         ly = rect.right - cx;
+        scaleX = canvas.width / Math.max(1, rect.height);
+        scaleY = canvas.height / Math.max(1, rect.width);
       } else {
         lx = cx - rect.left;
         ly = cy - rect.top;
+        scaleX = canvas.width / Math.max(1, rect.width);
+        scaleY = canvas.height / Math.max(1, rect.height);
       }
       return {
-        mapX: (lx * dpr - offsetX) / zoom,
-        mapY: (ly * dpr - offsetY) / zoom
+        mapX: (lx * scaleX - offsetX) / zoom,
+        mapY: (ly * scaleY - offsetY) / zoom
       };
     }
 
@@ -974,80 +996,217 @@
       return pt.mapX >= r.x && pt.mapX <= r.x + r.w && pt.mapY >= r.y && pt.mapY <= r.y + r.h;
     }
 
-    let dragState = null;
+    function distToRect(pt, r) {
+      const dx = Math.max(r.x - pt.mapX, 0, pt.mapX - (r.x + r.w));
+      const dy = Math.max(r.y - pt.mapY, 0, pt.mapY - (r.y + r.h));
+      return Math.hypot(dx, dy);
+    }
 
-    function handleTapAt(pt) {
-      const b = getActiveBounds();
-      if (pt.mapX < b.x - 10 || pt.mapX > b.x + b.w + 10 || pt.mapY < b.y - 10 || pt.mapY > b.y + b.h + 10) return;
+    function rectCenter(r) {
+      return { x: r.x + r.w * 0.5, y: r.y + r.h * 0.5 };
+    }
 
-      const st = callbacks.getState() || {};
-      const isSleepingInBed = (currentMap === 'interior' && st.activity === 'sleeping' && !actor.moving && Math.hypot(actor.x - 646, actor.y - 356) < 28);
-
-      // 1. Sleeping in bed -> tap bed/blanket to LIFT BLANKET!
-      if (isSleepingInBed && hitRect(pt, HOTSPOTS.interiorBed)) {
-        callbacks.onLiftBlanket();
-        return;
+    function exitBedIfSleeping(isSleepingInBed) {
+      if (!isSleepingInBed) return;
+      blanket.phase = 'idle';
+      blanket.pull = 0;
+      blanket.tuckBounce = 0;
+      if (actor.x > 552 && actor.y < 442) {
+        actor.x = 548;
+        actor.y = 398;
       }
+      callbacks.onWakeUp();
+    }
 
-      // 2. Tap Chongbao directly (use tight sprite bounds if tap is over an interior decor hotspot so outer halo won't steal plant/light taps)
+    function startWalkTo(tx, ty) {
+      actor.tx = tx;
+      actor.ty = ty;
+      actor.walkElapsed = 0;
+      actor.stuckTimer = 0;
+      actor.lastX = actor.x;
+      actor.lastY = actor.y;
+      actor.moving = Math.hypot(tx - actor.x, ty - actor.y) > 4;
+    }
+
+    function getActorRect(tight) {
       const isBalcony = currentMap === 'farm' && actor.y < 290;
       const actorH = currentMap === 'interior' ? 118 : (isBalcony ? 74 : 98);
       const actorW = actorH * 0.68;
-      const overDecor = currentMap === 'interior' && hitDecor(pt);
-      const hitActor = overDecor
-        ? (Math.abs(pt.mapX - actor.x) <= 28 && pt.mapY >= actor.y - 96 && pt.mapY <= actor.y + 8)
-        : (Math.abs(pt.mapX - actor.x) <= actorW * 0.72 && pt.mapY >= actor.y - actorH - 12 && pt.mapY <= actor.y + 12);
-      if (hitActor) {
-        if (isSleepingInBed) callbacks.onLiftBlanket();
-        else callbacks.onPokeChongbao();
-        return;
+      if (tight) {
+        return { x: actor.x - 28, y: actor.y - 96, w: 56, h: 104 };
+      }
+      const hw = actorW * 0.72;
+      return { x: actor.x - hw, y: actor.y - actorH - 10, w: hw * 2, h: actorH + 22 };
+    }
+
+    function getCatRect(c) {
+      return { x: c.x - 34, y: c.y - 62, w: 68, h: 76 };
+    }
+
+    // Two-stage hotspot resolver: exact hit first, then magnetic snap to nearest hotspot within mobile touch radius
+    function resolveTapTarget(pt, isSleepingInBed) {
+      // Stage 1: Exact hits (strict priority)
+      if (isSleepingInBed && hitRect(pt, HOTSPOTS.interiorBed)) {
+        return { kind: 'bed_lift', rx: pt.mapX, ry: pt.mapY };
+      }
+      if (currentMap === 'interior' && hitRect(pt, HOTSPOTS.interiorLamp)) {
+        return { kind: 'decor', id: 'lamp', rx: pt.mapX, ry: pt.mapY };
       }
 
-      // 3. Tap any pixel cat
+      const overDecor = currentMap === 'interior' && hitDecor(pt);
+      if (hitRect(pt, getActorRect(!!overDecor))) {
+        return { kind: isSleepingInBed ? 'bed_lift' : 'actor', rx: actor.x, ry: actor.y - 44 };
+      }
+
       for (let i = cats.length - 1; i >= 0; i--) {
         const c = cats[i];
         if (c.zone !== currentMap) continue;
-        if (Math.abs(pt.mapX - c.x) <= 34 && pt.mapY >= c.y - 62 && pt.mapY <= c.y + 14) {
+        if (hitRect(pt, getCatRect(c))) {
+          return { kind: 'cat', cat: c, rx: c.x, ry: c.y - 24 };
+        }
+      }
+
+      if (currentMap === 'interior') {
+        const did = hitDecor(pt);
+        if (did) {
+          const dc = DECOR_CENTER[did] || { x: pt.mapX, y: pt.mapY };
+          return { kind: 'decor', id: did, rx: dc.x, ry: dc.y };
+        }
+        const doorRect = isPortraitView() ? { x: 185, y: 634, w: 108, h: 78 } : HOTSPOTS.interiorDoor;
+        if (hitRect(pt, doorRect)) {
+          const c = rectCenter(doorRect);
+          return { kind: 'door', target: 'farm', rx: c.x, ry: c.y };
+        }
+        if (hitRect(pt, HOTSPOTS.interiorBed)) {
+          return { kind: 'bed', rx: pt.mapX, ry: pt.mapY };
+        }
+      } else {
+        for (let i = 0; i < FARM_PLOTS.length; i++) {
+          if (hitRect(pt, FARM_PLOTS[i])) {
+            const c = rectCenter(FARM_PLOTS[i]);
+            return { kind: 'plot', idx: i, rx: c.x, ry: c.y };
+          }
+        }
+        if (hitRect(pt, HOTSPOTS.farmDoor)) {
+          const c = rectCenter(HOTSPOTS.farmDoor);
+          return { kind: 'door', target: 'interior', rx: c.x, ry: c.y };
+        }
+        if (hitRect(pt, HOTSPOTS.farmWell)) {
+          const c = rectCenter(HOTSPOTS.farmWell);
+          return { kind: 'well', rx: c.x, ry: c.y };
+        }
+      }
+
+      // Stage 2: Magnetic near-hit (generous mobile touch padding; pick strictly nearest target!)
+      // Note: interiorBed has NO outward snap so tapping floor/rug near bed never traps the user on the bed.
+      const candidates = [];
+      const addCand = (dist, maxPad, prio, payload) => {
+        if (dist <= maxPad) candidates.push({ dist, prio, payload });
+      };
+
+      if (!isSleepingInBed) {
+        addCand(distToRect(pt, getActorRect(false)), 16, 2, { kind: 'actor', rx: actor.x, ry: actor.y - 44 });
+      }
+      cats.forEach(c => {
+        if (c.zone !== currentMap) return;
+        addCand(distToRect(pt, getCatRect(c)), 20, 1, { kind: 'cat', cat: c, rx: c.x, ry: c.y - 24 });
+      });
+
+      if (currentMap === 'interior') {
+        if (pt.mapY <= 220) {
+          const lc = rectCenter(HOTSPOTS.interiorLamp);
+          addCand(distToRect(pt, HOTSPOTS.interiorLamp), 24, 1, { kind: 'decor', id: 'lamp', rx: lc.x, ry: lc.y });
+        }
+        DECOR_IDS.forEach(id => {
+          const r = HOTSPOTS[DECOR_HOTSPOT_KEY[id]];
+          const pad = id === 'terrarium' ? 26 : 22;
+          const dc = DECOR_CENTER[id] || rectCenter(r);
+          addCand(distToRect(pt, r), pad, 1, { kind: 'decor', id, rx: dc.x, ry: dc.y });
+        });
+        const doorRect = isPortraitView() ? { x: 185, y: 634, w: 108, h: 78 } : HOTSPOTS.interiorDoor;
+        const dc = rectCenter(doorRect);
+        addCand(distToRect(pt, doorRect), 22, 3, { kind: 'door', target: 'farm', rx: dc.x, ry: dc.y });
+      } else {
+        FARM_PLOTS.forEach((r, idx) => {
+          const c = rectCenter(r);
+          addCand(distToRect(pt, r), 14, 1, { kind: 'plot', idx, rx: c.x, ry: c.y });
+        });
+        const dc = rectCenter(HOTSPOTS.farmDoor);
+        addCand(distToRect(pt, HOTSPOTS.farmDoor), 20, 2, { kind: 'door', target: 'interior', rx: dc.x, ry: dc.y });
+        const wc = rectCenter(HOTSPOTS.farmWell);
+        addCand(distToRect(pt, HOTSPOTS.farmWell), 22, 2, { kind: 'well', rx: wc.x, ry: wc.y });
+      }
+
+      if (candidates.length > 0) {
+        candidates.sort((a, b) => (a.dist - b.dist) || (a.prio - b.prio));
+        return candidates[0].payload;
+      }
+      return null;
+    }
+
+    let dragState = null;
+
+    function handleTapAt(pt) {
+      const st = callbacks.getState() || {};
+      const isSleepingInBed = (currentMap === 'interior' && st.activity === 'sleeping' && !actor.moving && Math.hypot(actor.x - 646, actor.y - 356) < 28);
+
+      const hit = resolveTapTarget(pt, isSleepingInBed);
+      if (hit) {
+        spawnTapRipple(hit.rx, hit.ry, '#ffe27a');
+        if (hit.kind === 'bed_lift') {
+          callbacks.onLiftBlanket();
+          return;
+        }
+        if (hit.kind === 'actor') {
+          callbacks.onPokeChongbao();
+          return;
+        }
+        if (hit.kind === 'cat') {
+          const c = hit.cat;
           c.hop = 1.0;
           spawnBurst(c.x, c.y - 54, c.id === 'xiaoman' ? '✨ 喵～' : '💚 呼噜~', '#3c8052');
           callbacks.onTapCat(c.id);
           return;
         }
-      }
-
-      // 4. Interactive map objects
-      if (currentMap === 'interior') {
-        const did = hitDecor(pt);
-        if (did && (!isSleepingInBed || did === 'lamp')) { onDecorTap(did); return; }
-        const doorRect = isPortraitView() ? { x: 185, y: 634, w: 108, h: 78 } : HOTSPOTS.interiorDoor;
-        if (hitRect(pt, doorRect)) { callbacks.onTapDoor('farm'); return; }
-        if (hitRect(pt, HOTSPOTS.interiorBed)) { callbacks.onTapBed(); return; }
-      } else {
-        for (let i = 0; i < FARM_PLOTS.length; i++) {
-          if (hitRect(pt, FARM_PLOTS[i])) {
-            actor.tx = 396;
-            actor.ty = Math.min(525, Math.max(430, FARM_PLOTS[i].y + 24));
-            actor.facing = 1;
-            actor.moving = Math.hypot(actor.tx - actor.x, actor.ty - actor.y) > 6;
-            callbacks.onTapFarmPlot(i);
-            return;
-          }
+        if (hit.kind === 'decor') {
+          if (hit.id !== 'lamp') exitBedIfSleeping(isSleepingInBed);
+          onDecorTap(hit.id);
+          return;
         }
-        if (hitRect(pt, HOTSPOTS.farmDoor)) { callbacks.onTapDoor('interior'); return; }
-        if (hitRect(pt, HOTSPOTS.farmWell)) { callbacks.onTapWell(); return; }
+        if (hit.kind === 'door') {
+          exitBedIfSleeping(isSleepingInBed);
+          callbacks.onTapDoor(hit.target);
+          return;
+        }
+        if (hit.kind === 'bed') {
+          callbacks.onTapBed();
+          return;
+        }
+        if (hit.kind === 'plot') {
+          const r = FARM_PLOTS[hit.idx];
+          actor.facing = 1;
+          startWalkTo(396, Math.min(525, Math.max(430, r.y + 24)));
+          callbacks.onTapFarmPlot(hit.idx);
+          return;
+        }
+        if (hit.kind === 'well') {
+          callbacks.onTapWell();
+          return;
+        }
       }
 
-      // 5. Tap-to-walk on floor / yard!
-      if (isSleepingInBed) { callbacks.onLiftBlanket(); return; }
+      // Tap-to-walk on floor / yard (if sleeping in bed, tapping floor gets Chongbao out of bed and walks there!)
+      exitBedIfSleeping(isSleepingInBed);
       pendingWater = null;
       const cl = clampWalkPoint(pt.mapX, pt.mapY);
-      actor.tx = cl.x; actor.ty = cl.y;
-      actor.moving = true;
+      startWalkTo(cl.x, cl.y);
       actor.tapRing = { x: cl.x, y: cl.y, life: 0.55 };
+      spawnTapRipple(cl.x, cl.y, '#8eeb80');
       callbacks.playSfx('step');
     }
 
     function handlePointerDown(ev) {
+      if (ev.isPrimary === false) return;
       if (fishing.active && (fishing.phase === 'reeling' || fishing.phase === 'waiting' || fishing.phase === 'bite')) {
         ev.preventDefault();
         setFishingHold(true);
@@ -1058,7 +1217,7 @@
         const b = getActiveBounds();
         const visW = canvas.width / zoom;
         if (b.w - visW > 18) {
-          dragState = { startX: ev.clientX, startPan: portraitPanX, moved: false, pt };
+          dragState = { id: ev.pointerId, startX: ev.clientX, startY: ev.clientY, startPan: portraitPanX, moved: false, pt };
           return;
         }
       }
@@ -1066,23 +1225,33 @@
     }
 
     function handlePointerMove(ev) {
-      if (!dragState) return;
+      if (!dragState || (dragState.id != null && ev.pointerId !== dragState.id)) return;
       const dx = ev.clientX - dragState.startX;
-      if (Math.abs(dx) > 7) dragState.moved = true;
+      const dy = ev.clientY - dragState.startY;
+      // Generous 14px drag threshold so natural iPhone finger tap jitter never swallows a tap
+      if (!dragState.moved && Math.hypot(dx, dy) > 14 && Math.abs(dx) >= Math.abs(dy) * 0.8) {
+        dragState.moved = true;
+      }
       if (dragState.moved) {
-        const dpr = canvas.width / Math.max(1, canvas.clientWidth || 1);
-        portraitPanX = dragState.startPan - (dx * dpr) / zoom;
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / Math.max(1, rect.width);
+        portraitPanX = dragState.startPan - (dx * scaleX) / zoom;
         resizeCanvas();
       }
     }
 
-    function handlePointerUp() {
+    function handlePointerUp(ev) {
       if (fishing.holding) setFishingHold(false);
-      if (dragState) {
+      if (dragState && (dragState.id == null || !ev || ev.pointerId === dragState.id)) {
         const d = dragState;
         dragState = null;
         if (!d.moved) handleTapAt(d.pt);
       }
+    }
+
+    function handlePointerCancel() {
+      if (fishing.holding) setFishingHold(false);
+      dragState = null;
     }
 
     function handleKeyDown(ev) {
@@ -1098,7 +1267,7 @@
     canvas.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerup', handlePointerUp);
-    window.addEventListener('pointercancel', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerCancel);
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
 
@@ -1107,18 +1276,29 @@
       time += dt;
       resizeCanvas();
 
-      // 1. Chongbao walk
+      // 1. Chongbao walk (with anti-stuck watchdog so he never twitches or locks up)
       const dx = actor.tx - actor.x;
       const dy = actor.ty - actor.y;
       const dist = Math.hypot(dx, dy);
       if (dist > 3) {
+        actor.walkElapsed += dt;
         const step = Math.min(dist, 160 * dt);
         actor.x += (dx / dist) * step;
         actor.y += (dy / dist) * step;
         if (Math.abs(dx) > 1) actor.facing = dx > 0 ? 1 : -1;
         actor.moving = true;
         actor.walkPhase += dt * 11;
-        if (Math.random() < dt * 7) {
+        const moved = Math.hypot(actor.x - actor.lastX, actor.y - actor.lastY);
+        actor.lastX = actor.x; actor.lastY = actor.y;
+        if (moved < 0.4) actor.stuckTimer += dt;
+        else actor.stuckTimer = 0;
+
+        if (actor.walkElapsed > 4.5 || actor.stuckTimer > 0.6) {
+          actor.tx = actor.x; actor.ty = actor.y;
+          actor.moving = false;
+          actor.walkElapsed = 0; actor.stuckTimer = 0;
+          pendingWater = null;
+        } else if (Math.random() < dt * 7) {
           particles.push({
             kind: 'dot', x: actor.x + (Math.random() - 0.5) * 14, y: actor.y - 2,
             vx: -actor.facing * (12 + Math.random() * 14), vy: -14 - Math.random() * 12,
@@ -1127,6 +1307,7 @@
         }
       } else {
         actor.x = actor.tx; actor.y = actor.ty; actor.moving = false;
+        actor.walkElapsed = 0; actor.stuckTimer = 0;
       }
 
       if (actor.reactTimer > 0) {
@@ -1136,6 +1317,10 @@
       if (actor.tapRing) {
         actor.tapRing.life -= dt;
         if (actor.tapRing.life <= 0) actor.tapRing = null;
+      }
+      for (let i = tapRipples.length - 1; i >= 0; i--) {
+        tapRipples[i].life -= dt;
+        if (tapRipples[i].life <= 0) tapRipples.splice(i, 1);
       }
 
       // 2. Blanket lift animation
@@ -2141,6 +2326,25 @@
       drawDayNightLighting(visL, visT, visR, visB);
       drawDecorGlow();
       drawParticles();
+      if (tapRipples.length) {
+        tapRipples.forEach(rp => {
+          const p = 1 - rp.life / rp.maxLife;
+          const a = Math.max(0, 1 - p);
+          ctx.save();
+          ctx.globalAlpha = a * 0.85;
+          ctx.strokeStyle = rp.color;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, 6 + p * 18, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = rp.color;
+          ctx.globalAlpha = a * 0.45;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, 3.2 * (1 - p * 0.5), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
       drawFishingMapOverlay();
       ctx.restore();
     }
