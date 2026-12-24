@@ -1,4 +1,4 @@
-/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v15 TOUCH FEEL + BED EXIT + GREENERY PACK) ==================== */
+/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v16 STATE RESET + TOUCH FEEL + GREENERY PACK) ==================== */
 /* Landscape: 100% preserved v12 complete-scene contain-fit with seamless mirrored woodland/cabin wings.
    Portrait: Native full-bleed 1:1 Stardew portrait maps (ZERO fake extension strips, ZERO floating props,
    ZERO tiled grass or cut-off roads — 100% real Stardew pixel art with every key element visible!) */
@@ -165,6 +165,7 @@
       onTapBed: opts.onTapBed || function () {},
       onLiftBlanket: opts.onLiftBlanket || function () {},
       onWakeUp: opts.onWakeUp || function () {},
+      onLeaveActivity: opts.onLeaveActivity || function () {},
       onTapWell: opts.onTapWell || function () {},
       onFishingStateChange: opts.onFishingStateChange || function () {},
       onFishingComplete: opts.onFishingComplete || function () {},
@@ -286,6 +287,7 @@
     };
 
     function triggerBlanketLift(variant) {
+      pendingWater = null;
       blanket.phase = 'lifting';
       blanket.timer = 0;
       blanket.prop = variant || 'shy';
@@ -363,6 +365,8 @@
 
     function startFishing() {
       if (fishing.active && fishing.phase !== 'idle') return;
+      pendingWater = null;
+      resetBlanketState();
       setMap('farm', true);
       actor.tx = ACT_SPOTS.farm.fishing.x;
       actor.ty = ACT_SPOTS.farm.fishing.y;
@@ -889,6 +893,14 @@
       else if (type === 'happy' || type === 'smirk') spawnParticles(actor.x, actor.y - 82, 8, '#ffe066', 95, -110, -45, 5, 0.75);
     }
 
+    function resetBlanketState() {
+      blanket.phase = 'idle';
+      blanket.pull = 0;
+      blanket.timer = 0;
+      blanket.prop = null;
+      blanket.tuckBounce = 0;
+    }
+
     function setMap(newMap, instantSnap) {
       if (newMap !== 'interior' && newMap !== 'farm') return;
       const changed = currentMap !== newMap;
@@ -896,7 +908,13 @@
       if (changed) {
         particles.length = 0;
         portraitPanX = 0;
+        pendingWater = null;
         if (fishing.active && newMap !== 'farm') cancelFishing();
+        if (newMap !== 'interior') {
+          resetBlanketState();
+          actor.reactType = null;
+          actor.reactTimer = 0;
+        }
       }
       const st = callbacks.getState();
       const actKey = (st && st.activity) || 'writing';
@@ -905,6 +923,7 @@
         actor.x = spot.x; actor.y = spot.y;
         actor.tx = spot.x; actor.ty = spot.y;
         actor.moving = false;
+        actor.walkElapsed = 0; actor.stuckTimer = 0;
       }
       syncCatsForMap(currentMap);
     }
@@ -943,6 +962,11 @@
       const sp = ACT_SPOTS[currentMap] && ACT_SPOTS[currentMap][actKey];
       if (!sp) return;
       pendingWater = null;
+      if (actKey !== 'sleeping') {
+        resetBlanketState();
+        actor.reactType = null;
+        actor.reactTimer = 0;
+      }
       actor.tx = sp.x; actor.ty = sp.y;
       actor.walkElapsed = 0; actor.stuckTimer = 0;
       actor.lastX = actor.x; actor.lastY = actor.y;
@@ -1006,16 +1030,16 @@
       return { x: r.x + r.w * 0.5, y: r.y + r.h * 0.5 };
     }
 
-    function exitBedIfSleeping(isSleepingInBed) {
-      if (!isSleepingInBed) return;
-      blanket.phase = 'idle';
-      blanket.pull = 0;
-      blanket.tuckBounce = 0;
-      if (actor.x > 552 && actor.y < 442) {
+    function exitBedIfSleeping(isSleepingState, silent) {
+      if (!isSleepingState) return;
+      resetBlanketState();
+      actor.reactType = null;
+      actor.reactTimer = 0;
+      if (currentMap === 'interior' && actor.x > 552 && actor.y < 442) {
         actor.x = 548;
         actor.y = 398;
       }
-      callbacks.onWakeUp();
+      callbacks.onWakeUp(!!silent);
     }
 
     function startWalkTo(tx, ty) {
@@ -1148,7 +1172,8 @@
 
     function handleTapAt(pt) {
       const st = callbacks.getState() || {};
-      const isSleepingInBed = (currentMap === 'interior' && st.activity === 'sleeping' && !actor.moving && Math.hypot(actor.x - 646, actor.y - 356) < 28);
+      const isSleepingState = (st.activity === 'sleeping');
+      const isSleepingInBed = (currentMap === 'interior' && isSleepingState && !actor.moving && Math.hypot(actor.x - 646, actor.y - 356) < 28);
 
       const hit = resolveTapTarget(pt, isSleepingInBed);
       if (hit) {
@@ -1158,6 +1183,7 @@
           return;
         }
         if (hit.kind === 'actor') {
+          if (isSleepingState) exitBedIfSleeping(true, true);
           callbacks.onPokeChongbao();
           return;
         }
@@ -1169,12 +1195,12 @@
           return;
         }
         if (hit.kind === 'decor') {
-          if (hit.id !== 'lamp') exitBedIfSleeping(isSleepingInBed);
+          if (hit.id !== 'lamp') exitBedIfSleeping(isSleepingState, true);
           onDecorTap(hit.id);
           return;
         }
         if (hit.kind === 'door') {
-          exitBedIfSleeping(isSleepingInBed);
+          exitBedIfSleeping(isSleepingState, true);
           callbacks.onTapDoor(hit.target);
           return;
         }
@@ -1183,6 +1209,7 @@
           return;
         }
         if (hit.kind === 'plot') {
+          exitBedIfSleeping(isSleepingState, true);
           const r = FARM_PLOTS[hit.idx];
           actor.facing = 1;
           startWalkTo(396, Math.min(525, Math.max(430, r.y + 24)));
@@ -1190,13 +1217,23 @@
           return;
         }
         if (hit.kind === 'well') {
+          exitBedIfSleeping(isSleepingState, true);
           callbacks.onTapWell();
           return;
         }
       }
 
-      // Tap-to-walk on floor / yard (if sleeping in bed, tapping floor gets Chongbao out of bed and walks there!)
-      exitBedIfSleeping(isSleepingInBed);
+      // Tap-to-walk on floor / yard: cleanly leave bed (if sleeping) or any desk/rest/fishing/watering state!
+      if (fishing.active && (fishing.phase === 'caught' || fishing.phase === 'escaped')) {
+        cancelFishing();
+      }
+      if (isSleepingState) {
+        exitBedIfSleeping(true, false);
+      } else if (st.activity && st.activity !== 'daydream') {
+        actor.reactType = null;
+        actor.reactTimer = 0;
+        callbacks.onLeaveActivity();
+      }
       pendingWater = null;
       const cl = clampWalkPoint(pt.mapX, pt.mapY);
       startWalkTo(cl.x, cl.y);
@@ -2370,6 +2407,9 @@
       running = false;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = null;
+      pendingWater = null;
+      resetBlanketState();
+      tapRipples.length = 0;
       cancelFishing();
     }
 

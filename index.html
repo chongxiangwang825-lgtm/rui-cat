@@ -9224,7 +9224,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=15';
+            s.src = './stardew_cottage.js?v=16';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -9393,6 +9393,12 @@
 
         function setMap(newMap, instantSnap = false, focusTarget = null) {
           currentMap = newMap === 'farm' ? 'farm' : 'interior';
+          if (currentMap === 'farm' && activity === 'sleeping') {
+            activity = 'daydream';
+            mood = 'happy';
+            pokeCount = 0;
+            closeBedModal();
+          }
           if (engine) engine.setMap(currentMap, instantSnap, focusTarget);
           renderHud();
         }
@@ -10038,12 +10044,21 @@
               },
               onTapBed: suggestSleep,
               onLiftBlanket: () => liftBlanket(false),
-              onWakeUp: () => {
+              onWakeUp: (silent = false) => {
                 if (activity !== 'sleeping') return;
                 activity = 'daydream';
-                if (mood === 'smirk') mood = 'happy';
+                mood = 'happy';
+                pokeCount = 0;
                 closeBedModal();
-                setDialogue('崇宝 · 下床啦', '伸个懒腰下床啦～我过来找蕊蕊玩 💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                if (!silent) {
+                  setDialogue('崇宝 · 下床啦', '伸个懒腰下床啦～我过来找蕊蕊玩 💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                }
+                renderHud();
+              },
+              onLeaveActivity: () => {
+                if (activity === 'daydream' || activity === 'sleeping') return;
+                activity = 'daydream';
+                if (mood === 'smirk') mood = 'happy';
                 renderHud();
               },
               onTapWell: () => {
