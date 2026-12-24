@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rui-cat-pwa-v8';
+const CACHE_NAME = 'rui-cat-pwa-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,8 @@ const CORE_ASSETS = [
   './sprites/boyfriend.webp',
   './sprites/liuliu.webp',
   './sprites/babao.webp',
-  './sprites/xiaoman.webp'
+  './sprites/xiaoman.webp',
+  './sprites/cottage/exterior_thumb.webp'
 ];
 
 self.addEventListener('install', (event) => {
