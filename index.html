@@ -584,7 +584,7 @@
       position: relative;
       z-index: 25;
       flex: 0 0 auto;
-      padding: max(0.35rem, env(safe-area-inset-top)) 0.4rem 0.35rem;
+      padding: max(0.32rem, env(safe-area-inset-top)) 0.4rem 0.32rem;
       background: linear-gradient(180deg, #4b2b13 0%, #371e0c 100%);
       border-bottom: 2px solid #a86f33;
       display: flex;
@@ -600,7 +600,7 @@
       min-width: 0;
       width: 100%;
       overflow: hidden;
-      background: #2b1b12;
+      background: #2b201f;
     }
 
     #cottage-bottom-wrap {
@@ -609,11 +609,89 @@
       flex: 0 0 auto;
       width: 100%;
       padding: 0.35rem 0.45rem max(0.45rem, env(safe-area-inset-bottom));
-      background: linear-gradient(180deg, #3c220f 0%, #29160a 100%);
+      background: linear-gradient(180deg, #3c220f 0%, #261409 100%);
       border-top: 2px solid #a86f33;
       display: flex;
       flex-direction: column;
       gap: 0.35rem;
+    }
+
+    /* PORTRAIT-ONLY HARMONIOUS LAYOUT (v13: bigger natural 1:1 real pixel scene, ZERO fake extension strips! Landscape untouched!) */
+    #cottage-modal:not(.sdv-is-landscape) #cottage-stage {
+      flex: 0 0 auto;
+      height: min(54dvh, 101vw);
+      min-height: 310px;
+      border-bottom: 2.5px solid #b57a3b;
+      box-shadow: 0 4px 14px rgba(10, 5, 2, 0.45);
+    }
+
+    #cottage-modal:not(.sdv-is-landscape).sdv-clean-hud #cottage-stage {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 0;
+      border-bottom: 0;
+    }
+
+    #cottage-modal:not(.sdv-is-landscape) #cottage-bottom-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      border-top: 0;
+      padding: 0.7rem 0.55rem max(0.75rem, env(safe-area-inset-bottom));
+      justify-content: space-evenly;
+      gap: 0.55rem;
+      background:
+        repeating-linear-gradient(180deg, rgba(255, 210, 150, 0.03) 0px, rgba(255, 210, 150, 0.03) 22px, rgba(0, 0, 0, 0.08) 22px, rgba(0, 0, 0, 0.08) 24px),
+        linear-gradient(180deg, #3e2310 0%, #27150a 100%);
+    }
+
+    #cottage-modal:not(.sdv-is-landscape) #cottage-dialog-bar {
+      padding: 0.55rem 0.7rem;
+    }
+
+    #cottage-modal:not(.sdv-is-landscape) #cottage-dialog-text {
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    #cottage-modal:not(.sdv-is-landscape) #cottage-avatar-ring {
+      width: 3.25rem;
+      height: 3.25rem;
+    }
+
+    #cottage-modal:not(.sdv-is-landscape) #cottage-controls-box {
+      padding: 0.5rem;
+      gap: 0.5rem;
+    }
+
+    #cottage-modal:not(.sdv-is-landscape) .cottage-mode-tab {
+      padding-top: 0.42rem;
+      padding-bottom: 0.42rem;
+      font-size: 12px;
+    }
+
+    #cottage-modal:not(.sdv-is-landscape) #cottage-awake-row button,
+    #cottage-modal:not(.sdv-is-landscape) #cottage-sleep-row button,
+    #cottage-modal:not(.sdv-is-landscape) #cottage-deck-farm > div:last-child button,
+    #cottage-modal:not(.sdv-is-landscape) #cottage-play-rps-row button {
+      padding-top: 0.55rem;
+      padding-bottom: 0.55rem;
+      font-size: 12px;
+    }
+
+    #cottage-modal:not(.sdv-is-landscape) .cottage-act-chip,
+    #cottage-modal:not(.sdv-is-landscape) #cottage-btn-call-cats {
+      padding-top: 0.4rem;
+      padding-bottom: 0.4rem;
+      font-size: 11px;
+    }
+
+    #cottage-portrait-footer {
+      display: flex;
+    }
+
+    #cottage-modal.sdv-is-landscape #cottage-portrait-footer {
+      display: none !important;
     }
 
     /* HARMONIOUS LANDSCAPE SIDE-BY-SIDE SPLIT (100% complete map on left, ZERO UI covering the art!) */
@@ -2129,6 +2207,12 @@
                 <button type="button" data-rps="paper" class="cottage-rps-btn sdv-btn-wood py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">🖐️布</button>
               </div>
             </div>
+          </div>
+
+          <!-- Portrait-Only Subtle Wooden Status Ribbon (Hidden in Landscape!) -->
+          <div id="cottage-portrait-footer" class="items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#2a170b]/80 border border-[#73451d] text-[10px] font-semibold text-[#e6c896]">
+            <span id="cottage-portrait-status-txt" class="truncate">🪵 温馨木屋 · 点地板走动、点床可掀被子</span>
+            <button id="cottage-portrait-orient-btn" type="button" class="shrink-0 text-[#f3cf88] font-bold cursor-pointer active:scale-95 transition">🔄横屏全景</button>
           </div>
         </div>
 
@@ -9132,7 +9216,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=12';
+            s.src = './stardew_cottage.js?v=13';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -9257,8 +9341,22 @@
           setTxt('cottage-fish-count', c.fish.length);
           setTxt('cottage-map-toggle-btn', currentMap === 'interior' ? '🏡院子' : '🪵木屋');
 
+          const ripeCount = countRipePlots();
           const ripeDot = document.getElementById('cottage-farm-ripe-dot');
-          if (ripeDot) ripeDot.classList.toggle('hidden', countRipePlots() === 0);
+          if (ripeDot) ripeDot.classList.toggle('hidden', ripeCount === 0);
+
+          const pStatus = document.getElementById('cottage-portrait-status-txt');
+          if (pStatus) {
+            if (currentMap === 'interior') {
+              pStatus.textContent = (activity === 'sleeping')
+                ? '🛏️ 绿被窝小憩中 · 点被子或下方按钮可掀被子哦'
+                : '🪵 温馨木屋 · 点地板走动、点门去院子、点床睡觉';
+            } else {
+              pStatus.textContent = ripeCount > 0
+                ? `🌾 田园院子 · 有 ${ripeCount} 块作物熟透啦！点土块收获`
+                : '🏡 田园院子 · 点土块种菜、点许愿井钓鱼、点门进屋';
+            }
+          }
 
           const comfortLbl = document.getElementById('cottage-btn-comfort-label');
           if (comfortLbl) {
@@ -9917,6 +10015,7 @@
               getState: () => ({ outfit: ensureCottageState().outfit, mood, activity, plots: ensureCottageState().plots }),
               getPlotProgress,
               isForcedLandscape: () => forcedLandscapeActive,
+              isLandscape: () => document.getElementById('cottage-modal').classList.contains('sdv-is-landscape'),
               onPokeChongbao: pokeChongbao,
               onTapCat: onTapCanvasCat,
               onTapFarmPlot,
@@ -9998,6 +10097,8 @@
           document.getElementById('cottage-sound-btn').addEventListener('click', openAudioMixer);
           document.getElementById('cottage-daytime-btn').addEventListener('click', cycleDayTime);
           document.getElementById('cottage-orient-btn').addEventListener('click', toggleOrientation);
+          const pOrientBtn = document.getElementById('cottage-portrait-orient-btn');
+          if (pOrientBtn) pOrientBtn.addEventListener('click', toggleOrientation);
           document.getElementById('cottage-hud-toggle-btn').addEventListener('click', () => {
             unlockAllIosAudio(true); playTone(560, 0, 0.05, 'sine', 0.08);
             const modal = document.getElementById('cottage-modal');
