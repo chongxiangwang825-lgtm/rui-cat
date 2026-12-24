@@ -1,4 +1,4 @@
-/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v13 NATIVE PORTRAIT + LANDSCAPE) ==================== */
+/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v14 NATIVE PORTRAIT + LANDSCAPE + INDOOR GREENERY PACK) ==================== */
 /* Landscape: 100% preserved v12 complete-scene contain-fit with seamless mirrored woodland/cabin wings.
    Portrait: Native full-bleed 1:1 Stardew portrait maps (ZERO fake extension strips, ZERO floating props,
    ZERO tiled grass or cut-off roads — 100% real Stardew pixel art with every key element visible!) */
@@ -47,20 +47,29 @@
   ];
 
   const HOTSPOTS = {
-    interiorDoor: { x: 185, y: 524, w: 108, h: 72 },
-    interiorBed:  { x: 562, y: 218, w: 180, h: 212 },
-    farmDoor:     { x: 248, y: 288, w: 92, h: 98 },
-    farmWell:     { x: 682, y: 242, w: 96, h: 112 }
+    interiorDoor:      { x: 185, y: 524, w: 108, h: 72 },
+    interiorBed:       { x: 562, y: 218, w: 180, h: 212 },
+    interiorLamp:      { x: 556, y: 170, w: 186, h: 42 }, // strictly above interiorBed (y>=218)
+    interiorSill:      { x: 144, y: 182, w: 118, h: 46 }, // windowsill pot row
+    interiorTerrarium: { x: 108, y: 204, w: 35,  h: 46 }, // glass terrarium on desk
+    interiorPothos:    { x: 278, y: 132, w: 134, h: 98 }, // shelf pothos vines
+    interiorMonstera:  { x: 320, y: 236, w: 84,  h: 114 }, // corner monstera between desk & basket
+    farmDoor:          { x: 248, y: 288, w: 92,  h: 98 },
+    farmWell:          { x: 682, y: 242, w: 96,  h: 112 }
   };
 
   const ACT_SPOTS = {
     interior: {
-      writing:  { x: 204, y: 396 },
-      working:  { x: 256, y: 390 },
-      studying: { x: 146, y: 410 },
-      daydream: { x: 428, y: 446 },
-      resting:  { x: 498, y: 454 },
-      sleeping: { x: 646, y: 356 }
+      writing:         { x: 204, y: 396 },
+      working:         { x: 256, y: 390 },
+      studying:        { x: 146, y: 410 },
+      daydream:        { x: 428, y: 446 },
+      resting:         { x: 498, y: 454 },
+      sleeping:        { x: 646, y: 356 },
+      water_sill:      { x: 204, y: 396 },
+      water_terrarium: { x: 146, y: 396 },
+      water_pothos:    { x: 326, y: 396 },
+      water_monstera:  { x: 426, y: 414 }
     },
     farm: {
       writing:  { x: 424, y: 392 },
@@ -93,6 +102,26 @@
       { x: 518, y: 238, r: 96 }, { x: 196, y: 158, r: 76 }
     ]
   };
+
+  // ---- v14 室内绿意包 (overlay-only; canonical 800x600 original-map coords) ----
+  const DECOR_STAGE_AT = [3, 8]; // waterings needed for growth stage 2 / 3
+  const DECOR_IDS = ['sill', 'terrarium', 'pothos', 'monstera'];
+  const DECOR_HOTSPOT_KEY = {
+    sill: 'interiorSill',
+    terrarium: 'interiorTerrarium',
+    pothos: 'interiorPothos',
+    monstera: 'interiorMonstera'
+  };
+  const DECOR_CENTER = {
+    sill:      { x: 202, y: 208 },
+    terrarium: { x: 128, y: 228 },
+    pothos:    { x: 344, y: 186 },
+    monstera:  { x: 360, y: 288 }
+  };
+  const CAT_REST_SPOTS = [
+    { x: 362, y: 388, id: 'monstera' },   // 龟背竹脚边
+    { x: 256, y: 416, id: 'sill' }        // 窗边阳光地板
+  ];
 
   const FISH_POOL = [
     { id: 'gold_crucian',   name: '小金鲫鱼',   icon: '🐟', rarity: '常见', color: '#f4a836', fin: '#d6781c', reward: 14, speed: 0.9,  weight: 28, desc: '游得慢悠悠的金橘色小鱼，六六最爱盯着看！' },
@@ -138,6 +167,8 @@
       onTapWell: opts.onTapWell || function () {},
       onFishingStateChange: opts.onFishingStateChange || function () {},
       onFishingComplete: opts.onFishingComplete || function () {},
+      onWaterPlant: opts.onWaterPlant || function () {},
+      onToggleLamp: opts.onToggleLamp || function () {},
       playSfx: opts.playSfx || function () {}
     };
 
@@ -357,6 +388,443 @@
       fishing.holding = !!isDown;
     }
 
+    // ==================== v14 INDOOR GREENERY PACK (overlay layers, interior only) ====================
+    const decor = { water: { sill: 0, terrarium: 0, pothos: 0, monstera: 0 }, lampOn: true };
+    const decorSway = { sill: 0, terrarium: 0, pothos: 0, monstera: 0 };
+    let pendingWater = null;
+    const decorTimers = [];
+
+    function decorStage(id) {
+      const n = decor.water[id] || 0;
+      return n >= DECOR_STAGE_AT[1] ? 3 : (n >= DECOR_STAGE_AT[0] ? 2 : 1);
+    }
+    function hitDecor(pt) {
+      if (hitRect(pt, HOTSPOTS.interiorLamp)) return 'lamp';
+      for (let i = 0; i < DECOR_IDS.length; i++) {
+        const id = DECOR_IDS[i];
+        if (hitRect(pt, HOTSPOTS[DECOR_HOTSPOT_KEY[id]])) return id;
+      }
+      return null;
+    }
+
+    function setDecorState(o) {
+      if (!o || typeof o !== 'object') return;
+      if (o.water && typeof o.water === 'object') {
+        DECOR_IDS.forEach(id => {
+          const n = Number(o.water[id]);
+          if (isFinite(n) && n >= 0) decor.water[id] = Math.floor(n);
+        });
+      }
+      if (typeof o.lampOn === 'boolean') decor.lampOn = o.lampOn;
+    }
+    function getDecorState() { return { water: Object.assign({}, decor.water), lampOn: decor.lampOn }; }
+
+    function decorSchedule(delay, fn) { decorTimers.push({ t: delay, fn }); }
+
+    function onDecorTap(id) {
+      if (id === 'lamp') {
+        decor.lampOn = !decor.lampOn;
+        spawnParticles(650, 196, decor.lampOn ? 14 : 6, decor.lampOn ? '#ffe27a' : '#cfc4a2', 150, -90, -20, 4, 0.8);
+        spawnBurst(650, 168, decor.lampOn ? '💡 亮啦' : '🌙 晚安', decor.lampOn ? '#c98a10' : '#5a6a96');
+        if (callbacks.onToggleLamp) callbacks.onToggleLamp(decor.lampOn);
+        return;
+      }
+      const sp = ACT_SPOTS.interior['water_' + id];
+      if (!sp) return;
+      actor.tx = sp.x; actor.ty = sp.y;
+      actor.moving = Math.hypot(actor.tx - actor.x, actor.ty - actor.y) > 4;
+      actor.tapRing = { x: sp.x, y: sp.y, life: 0.55 };
+      pendingWater = { id, t: 0 };
+      callbacks.playSfx('step');
+    }
+
+    function performWater(id) {
+      const c = DECOR_CENTER[id];
+      const before = decorStage(id);
+      decor.water[id] = (decor.water[id] || 0) + 1;
+      const after = decorStage(id);
+      decorSway[id] = 1;
+      actor.facing = c.x >= actor.x ? 1 : -1;
+      const topY = id === 'monstera' ? 256 : (id === 'sill' ? 196 : (id === 'terrarium' ? 210 : 162));
+      const wide = id === 'sill' ? 96 : (id === 'pothos' ? 92 : (id === 'monstera' ? 56 : 28));
+      for (let k = 0; k < 3; k++) {
+        decorSchedule(k * 0.18, () => {
+          spawnParticles(c.x, topY - 4, 6, k % 2 ? '#84d8ff' : '#c4efff', wide, 35, 105, 4, 0.72);
+          callbacks.playSfx(k === 0 ? 'water' : 'water_drop');
+        });
+      }
+      const heart = Math.random() < 0.38 || after > before;
+      if (heart) decorSchedule(0.5, () => spawnBurst(c.x + (Math.random() - 0.5) * 18, topY - 16, '💚', '#d6577a'));
+      if (after > before) {
+        decorSchedule(0.75, () => {
+          spawnParticles(c.x, topY + 8, 18, '#92db68', 150, -135, -45, 4, 0.9);
+          spawnBurst(c.x, topY - 32, '🌱 长大啦!', '#2d7a3e');
+        });
+      }
+      if (callbacks.onWaterPlant) callbacks.onWaterPlant({ id, count: decor.water[id], stage: after, grew: after > before, heart });
+    }
+
+    function updateDecor(dt) {
+      DECOR_IDS.forEach(id => { if (decorSway[id] > 0) decorSway[id] = Math.max(0, decorSway[id] - dt * 0.75); });
+      for (let i = decorTimers.length - 1; i >= 0; i--) {
+        decorTimers[i].t -= dt;
+        if (decorTimers[i].t <= 0) { const f = decorTimers[i].fn; decorTimers.splice(i, 1); f(); }
+      }
+      if (pendingWater) {
+        pendingWater.t += dt;
+        const sp = ACT_SPOTS.interior['water_' + pendingWater.id];
+        if (currentMap !== 'interior' || !sp) pendingWater = null;
+        else if (Math.hypot(actor.x - sp.x, actor.y - sp.y) < 6) { const id = pendingWater.id; pendingWater = null; performWater(id); }
+        else if (pendingWater.t > 7) pendingWater = null;
+      }
+    }
+
+    // --- Stardew warm pixel-art helpers (matching cabin outline & olive-moss palette) ---
+    const OUT_LEAF = '#2a3d1c';
+    const OUT_POT  = '#4a2812';
+    const PAL_OLIVE = ['#3f6127', '#618a39', '#8cb552', '#b3d474'];
+    const PAL_DEEP  = ['#315223', '#4b7832', '#73a349', '#99c466'];
+    const PAL_SAGE  = ['#466b38', '#689151', '#91b873', '#b8d99a'];
+
+    function pxEll(cx, cy, rx, ry, color, u) {
+      u = u || 2;
+      ctx.fillStyle = color;
+      for (let j = -ry; j <= ry + 0.01; j += u) {
+        const k = 1 - (j / ry) * (j / ry);
+        const hw = Math.max(u * 0.5, Math.round(rx * Math.sqrt(Math.max(0, k)) / u) * u);
+        ctx.fillRect(Math.round(cx - hw), Math.round(cy + j), Math.round(hw * 2), u);
+      }
+    }
+    function leafBlob(cx, cy, rx, ry, pal) {
+      pxEll(cx, cy, rx + 1.5, ry + 1.5, OUT_LEAF, 2);
+      pxEll(cx, cy, rx, ry, pal[0], 2);
+      pxEll(cx - 0.5, cy - 1, Math.max(2, rx - 2), Math.max(2, ry - 2), pal[1], 2);
+      pxEll(cx - rx * 0.25, cy - ry * 0.3, Math.max(1.5, rx * 0.36), Math.max(1.5, ry * 0.32), pal[2], 2);
+    }
+    function swayOf(id, ph) {
+      return Math.sin(time * 1.5 + ph) * 0.65 + (decorSway[id] > 0 ? Math.sin(time * 20 + ph) * decorSway[id] * 2.4 : 0);
+    }
+    function drawTerraPot(cx, baseY, w, h) {
+      const lx = Math.round(cx - w / 2), ty = Math.round(baseY - h);
+      // Outer dark brown pixel outline matching existing cabin pots
+      drawPixelRect(lx - 2, ty - 1, w + 4, 6, OUT_POT);
+      drawPixelRect(lx, ty + 4, w, h - 3, OUT_POT);
+      drawPixelRect(lx + 2, baseY - 2, w - 4, 3, OUT_POT);
+      // Rim & body fill
+      drawPixelRect(lx - 1, ty, w + 2, 4, '#cf7948');
+      drawPixelRect(lx, ty, w, 1, '#e69b6c');
+      drawPixelRect(lx + 1, ty + 5, w - 2, h - 6, '#b86137');
+      // Warm left highlight + right shade
+      drawPixelRect(lx + 2, ty + 5, 2, h - 7, '#d98454');
+      drawPixelRect(lx + w - 4, ty + 5, 3, h - 6, '#8f4422');
+      // Soil rim line
+      drawPixelRect(lx + 1, ty + 3, w - 2, 1, '#63371d');
+    }
+
+    // --- 1. Windowsill row of terracotta potted plants (grounded cleanly on sill top y=226, clear of laptop y=228) ---
+    function drawSillPlants() {
+      const st = decorStage('sill');
+      const s = [1, 1.15, 1.3][st - 1];
+      const xs = [154, 184, 214, 245], baseY = 226, ph = 11;
+      drawPixelRect(142, 226, 114, 2, 'rgba(58, 32, 12, 0.28)');
+      xs.forEach((cx, i) => {
+        const top = baseY - ph;
+        const px = cx + swayOf('sill', i * 1.3) * 0.7;
+        if (i === 0) {
+          // Rosette echeveria succulent
+          leafBlob(px - 6 * s, top - 3 * s, 4.5 * s, 3.5 * s, PAL_SAGE);
+          leafBlob(px + 6 * s, top - 3 * s, 4.5 * s, 3.5 * s, PAL_SAGE);
+          leafBlob(px, top - 6 * s, 5.5 * s, 5 * s, PAL_OLIVE);
+          drawPixelRect(px - 2, top - 7 * s, 4, 3, PAL_OLIVE[3]);
+          if (st >= 3) { drawPixelRect(px - 2, top - 12 * s - 2, 4, 4, '#f28ca6'); drawPixelRect(px - 1, top - 12 * s - 1, 2, 2, '#ffe07d'); }
+        } else if (i === 1) {
+          // Bushy jade / small leafy green
+          leafBlob(px - 5 * s, top - 6 * s, 4 * s, 5.5 * s, PAL_DEEP);
+          leafBlob(px + 5 * s, top - 6 * s, 4 * s, 5.5 * s, PAL_OLIVE);
+          leafBlob(px, top - 10 * s, 4.5 * s, 6 * s, PAL_OLIVE);
+          if (st >= 2) leafBlob(px + 2, top - 14 * s, 3 * s, 3.5 * s, PAL_OLIVE);
+        } else if (i === 2) {
+          // Cute pixel saguaro/mini cactus
+          const h = Math.round(13 * s), cw = Math.round(7 * s);
+          drawPixelRect(px - cw / 2 - 1, top - h - 1, cw + 2, h + 2, OUT_LEAF);
+          drawPixelRect(px - cw / 2, top - h, cw, h, PAL_DEEP[1]);
+          drawPixelRect(px - cw / 2 + 1, top - h + 1, 2, h - 2, PAL_OLIVE[2]);
+          // Tiny side arms
+          drawPixelRect(px - cw / 2 - 4, top - h * 0.62 - 5, 5, 8, OUT_LEAF);
+          drawPixelRect(px - cw / 2 - 3, top - h * 0.62 - 4, 3, 6, PAL_OLIVE[1]);
+          drawPixelRect(px + cw / 2, top - h * 0.45 - 4, 5, 7, OUT_LEAF);
+          drawPixelRect(px + cw / 2 + 1, top - h * 0.45 - 3, 3, 5, PAL_OLIVE[1]);
+          drawPixelRect(px - 1, top - h + 4, 2, 2, '#f5ecc4');
+          if (st >= 2) {
+            drawPixelRect(px - 3, top - h - 4, 6, 4, '#e86f8c');
+            drawPixelRect(px - 1, top - h - 5, 2, 2, '#ffe07d');
+          }
+        } else {
+          // Plump trailing sedum
+          leafBlob(px - 5 * s, top - 4 * s, 4.5 * s, 4 * s, PAL_DEEP);
+          leafBlob(px + 5 * s, top - 5 * s, 4.5 * s, 4.5 * s, PAL_OLIVE);
+          leafBlob(px, top - 8 * s, 4 * s, 4.5 * s, PAL_SAGE);
+          if (st >= 3) {
+            drawPixelRect(px - 3, top - 12 * s, 3, 3, '#ffad5c');
+            drawPixelRect(px + 2, top - 11 * s, 3, 3, '#f28ca6');
+          }
+        }
+        drawTerraPot(cx, baseY, 14, ph);
+      });
+    }
+
+    // --- 2. Pothos vines cascading from the wall shelf ---
+    function drawPothosVine(x0, y0, len, ph) {
+      const n = Math.max(3, Math.floor(len / 9));
+      let px = x0, py = y0;
+      for (let i = 0; i <= n; i++) {
+        const t = i / n;
+        const x = x0 + Math.sin(i * 1.65 + ph) * 2.8 + (Math.sin(time * 1.35 + ph + i * 0.5) * 1.1 + swayOf('pothos', ph) * 1.1) * t;
+        const y = y0 + i * 9;
+        drawPixelRect(Math.min(px, x), py, 2, y - py + 2, OUT_LEAF);
+        drawPixelRect(Math.min(px, x) + 1, py, 1, y - py + 1, PAL_OLIVE[1]);
+        if (i > 0) {
+          const lx = x + (i % 2 ? 4.5 : -4.5);
+          leafBlob(lx, y, 4.2, 3.6, i % 3 === 0 ? PAL_OLIVE : PAL_DEEP);
+        }
+        px = x; py = y;
+      }
+      leafBlob(px, py + 6, 3.8, 4.5, PAL_OLIVE);
+    }
+    function drawPothos() {
+      const st = decorStage('pothos');
+      const lenL = [36, 52, 68][st - 1], lenR = [30, 46, 62][st - 1];
+      // Leafy crowns resting right along the shelf corners so vines anchor naturally
+      leafBlob(286, 148, 6.5, 4.5, PAL_DEEP);
+      leafBlob(291, 146, 5, 3.5, PAL_OLIVE);
+      leafBlob(402, 148, 6.5, 4.5, PAL_DEEP);
+      leafBlob(397, 146, 5, 3.5, PAL_OLIVE);
+      drawPothosVine(288, 152, lenL, 0.4);
+      drawPothosVine(402, 152, lenR, 2.2);
+      if (st >= 2) {
+        leafBlob(319, 150, 4.5, 3.2, PAL_OLIVE);
+        drawPothosVine(319, 154, st >= 3 ? 34 : 22, 3.6);
+      }
+      if (st >= 3) {
+        drawPothosVine(281, 154, 28, 4.8);
+      }
+    }
+
+    // --- 3. Big corner Monstera (龟背竹) tucked between desk & wicker basket, depth-sorted at y=344 ---
+    const MON_LEAVES = [
+      { dx: -16, dy: -22, rx: 12, ry: 11, flip: -1, st: 1 },
+      { dx:  17, dy: -26, rx: 12, ry: 11, flip:  1, st: 1 },
+      { dx:  -4, dy: -46, rx: 14, ry: 13, flip: -1, st: 1 },
+      { dx:  15, dy: -54, rx: 11, ry: 10, flip:  1, st: 1 },
+      { dx: -21, dy: -50, rx: 11, ry: 10, flip: -1, st: 2 },
+      { dx:   3, dy: -70, rx: 13, ry: 12, flip:  1, st: 2 },
+      { dx: -13, dy: -76, rx: 11, ry: 10, flip: -1, st: 3 },
+      { dx:  20, dy: -74, rx: 10, ry:  9, flip:  1, st: 3 }
+    ];
+    // Pixel-art heart-shaped split monstera leaf with REAL side cutouts (wood shows through slits!)
+    function drawMonsteraLeaf(lx, ly, rx, ry, pal) {
+      const u = 2;
+      const fillHeart = (rX, rY, col, cutSlits) => {
+        ctx.fillStyle = col;
+        for (let j = -rY; j <= rY; j += u) {
+          const ny = j / rY; // -1 (top) to +1 (bottom tip)
+          // Taper gracefully toward bottom tip, heart-lobed at top
+          const taper = ny > 0 ? (1 - ny * 0.42) : (1 + ny * 0.12);
+          const k = Math.max(0, 1 - ny * ny);
+          const hw = Math.round((rX * Math.sqrt(k) * taper) / u) * u;
+          if (hw < u) continue;
+          // Top heart notch
+          if (ny < -0.58 && hw > 4) {
+            const gap = Math.max(2, Math.round(((-ny - 0.52) * rX * 0.55) / u) * u);
+            ctx.fillRect(Math.round(lx - hw), Math.round(ly + j), Math.max(2, hw - gap), u);
+            ctx.fillRect(Math.round(lx + gap), Math.round(ly + j), Math.max(2, hw - gap), u);
+            continue;
+          }
+          // Authentic Monstera side fenestration slits (leave warm background visible!)
+          const isSlit = cutSlits && (Math.abs(ny + 0.16) < 0.13 || Math.abs(ny - 0.34) < 0.12);
+          if (isSlit) {
+            const inner = Math.max(4, Math.round((hw * 0.46) / u) * u);
+            ctx.fillRect(Math.round(lx - inner), Math.round(ly + j), inner * 2, u);
+          } else {
+            ctx.fillRect(Math.round(lx - hw), Math.round(ly + j), hw * 2, u);
+          }
+        }
+      };
+      // Crisp dark outline -> dark leaf body -> mid leaf -> warm top-left highlight -> central midrib
+      fillHeart(rx + 2, ry + 2, OUT_LEAF, true);
+      fillHeart(rx, ry, pal[0], true);
+      fillHeart(Math.max(4, rx - 2), Math.max(4, ry - 2), pal[1], true);
+      // Warm sunlit top-left lobe highlight
+      drawPixelRect(lx - rx * 0.48, ly - ry * 0.48, Math.max(4, rx * 0.36), Math.max(3, ry * 0.25), pal[2]);
+      drawPixelRect(lx + rx * 0.14, ly - ry * 0.44, Math.max(3, rx * 0.24), Math.max(2, ry * 0.2), pal[2]);
+      // Central vein
+      drawPixelRect(lx - 1, ly - ry * 0.45, 2, Math.round(ry * 1.2), pal[2]);
+    }
+
+    function drawMonstera() {
+      const st = decorStage('monstera');
+      const s = [0.95, 1.08, 1.2][st - 1];
+      const cx = 360, baseY = 344;
+      const potW = Math.round(30 * Math.min(1.12, s)), potH = Math.round(22 * Math.min(1.12, s));
+      const topY = baseY - potH;
+      // Ground shadow on wooden floorboards
+      ctx.fillStyle = 'rgba(42, 24, 10, 0.32)';
+      ctx.beginPath(); ctx.ellipse(cx, baseY + 1, potW * 0.68, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+      const leaves = MON_LEAVES.filter(l => l.st <= st);
+      // Draw stems first
+      leaves.forEach((l, i) => {
+        const lx = cx + l.dx * s + swayOf('monstera', i * 0.9) * (-l.dy / 34);
+        const ly = topY + l.dy * s;
+        for (let k = 1; k <= 9; k++) {
+          const t = k / 9;
+          const sx = cx + (lx - cx) * t, sy = topY + 2 + (ly - topY) * t;
+          drawPixelRect(sx - 2, sy - 2, 4, 4, OUT_LEAF);
+          drawPixelRect(sx - 1, sy - 1, 2, 2, PAL_OLIVE[1]);
+        }
+      });
+      // Draw leaves back-to-front (highest first)
+      leaves.slice().sort((a, b) => a.dy - b.dy).forEach((l, i) => {
+        const idx = MON_LEAVES.indexOf(l);
+        const lx = Math.round(cx + l.dx * s + swayOf('monstera', idx * 0.9) * (-l.dy / 34));
+        const ly = Math.round(topY + l.dy * s);
+        drawMonsteraLeaf(lx, ly, Math.round(l.rx * s), Math.round(l.ry * s), i % 2 ? PAL_OLIVE : PAL_DEEP);
+      });
+      // Terracotta floor pot with decorative warm clay stripe
+      drawTerraPot(cx, baseY, potW, potH);
+      drawPixelRect(cx - potW / 2 + 3, topY + 10, potW - 6, 2, '#e3aa78');
+    }
+
+    // --- 4. Bed-head string lights wrapped with vine leaves ---
+    const LIGHT_X0 = 566, LIGHT_X1 = 732, LIGHT_Y = 188, LIGHT_SAG = 12, LIGHT_N = 10;
+    function lightY(x) { return LIGHT_Y + LIGHT_SAG * Math.sin(Math.PI * (x - LIGHT_X0) / (LIGHT_X1 - LIGHT_X0)); }
+    function drawStringLights() {
+      // Wall mounting pins anchored cleanly on cabin wood planks
+      drawPixelRect(LIGHT_X0 - 4, LIGHT_Y - 3, 5, 6, '#3d220f');
+      drawPixelRect(LIGHT_X0 - 3, LIGHT_Y - 2, 3, 4, '#8c5d36');
+      drawPixelRect(LIGHT_X1 - 1, LIGHT_Y - 3, 5, 6, '#3d220f');
+      drawPixelRect(LIGHT_X1,     LIGHT_Y - 2, 3, 4, '#8c5d36');
+      // Cord
+      for (let x = LIGHT_X0; x < LIGHT_X1; x += 3) drawPixelRect(x, lightY(x), 3, 2, '#3d2816');
+      // Entwined vine leaves along cord
+      for (let i = 0; i < LIGHT_N * 2; i++) {
+        const x = LIGHT_X0 + 6 + (i + 0.5) * ((LIGHT_X1 - LIGHT_X0 - 12) / (LIGHT_N * 2));
+        const y = lightY(x);
+        const up = i % 2 === 0;
+        leafBlob(Math.round(x), Math.round(y + (up ? -3 : 3)), 3.2, 2.5, i % 3 === 0 ? PAL_OLIVE : PAL_DEEP);
+      }
+      // Small fairy bulbs
+      for (let i = 0; i < LIGHT_N; i++) {
+        const x = LIGHT_X0 + 11 + i * ((LIGHT_X1 - LIGHT_X0 - 22) / (LIGHT_N - 1));
+        const y = lightY(x);
+        const tw = 0.5 + 0.5 * Math.sin(time * 3.1 + i * 1.65);
+        drawPixelRect(x - 1, y + 1, 3, 3, '#3a2414');
+        if (decor.lampOn) {
+          drawPixelRect(x - 3, y + 4, 7, 7, 'rgba(255, 224, 128, 0.35)');
+          drawPixelRect(x - 2, y + 4, 5, 6, i % 3 === 0 ? '#fff3b8' : (tw > 0.5 ? '#ffe382' : '#ffcf54'));
+          drawPixelRect(x - 1, y + 5, 2, 2, '#ffffff');
+        } else {
+          drawPixelRect(x - 2, y + 4, 5, 6, '#4a3a2a');
+          drawPixelRect(x - 1, y + 5, 3, 4, '#a69a82');
+        }
+      }
+    }
+
+    // --- 5. Glass terrarium (生态瓶) with mini plants & mushrooms grounded on the desk book stack ---
+    function drawTerrarium() {
+      const cx = 128, base = 247, st = decorStage('terrarium');
+      const dx = swayOf('terrarium', 0.5) * 0.45;
+      // Soft contact shadow on the green book cover
+      ctx.fillStyle = 'rgba(32, 24, 12, 0.34)';
+      ctx.fillRect(cx - 13, base - 1, 26, 3);
+      // Outer glass bottle pixel outline (warm slate-teal so it blends with Stardew wood)
+      pxEll(cx, base - 16, 14, 16, '#435852', 2);
+      pxEll(cx, base - 16, 12, 14, 'rgba(178, 220, 212, 0.62)', 2);
+      pxEll(cx, base - 16, 10, 12, 'rgba(222, 246, 238, 0.52)', 2);
+      // Bottle neck & warm cork stopper
+      drawPixelRect(cx - 6, base - 34, 12, 5, '#435852');
+      drawPixelRect(cx - 5, base - 33, 10, 3, '#b8ddd4');
+      drawPixelRect(cx - 5, base - 38, 10, 6, OUT_POT);
+      drawPixelRect(cx - 4, base - 37, 8, 4, '#b8824d');
+      drawPixelRect(cx - 4, base - 37, 8, 1, '#d8a670');
+      // Layered soil + mossy bed inside jar
+      drawPixelRect(cx - 10, base - 9, 20, 7, '#5c3c22');
+      drawPixelRect(cx - 10, base - 9, 20, 2, '#4d7332');
+      drawPixelRect(cx - 8, base - 5, 4, 2, '#3d2716');
+      drawPixelRect(cx + 3, base - 6, 4, 2, '#7d5938');
+      drawPixelRect(cx - 11, base - 2, 22, 2, '#435852');
+      // Tiny plants inside jar (1 -> 2 -> 3 stems)
+      const plants = [[-5, 9], [4, 12], [0, 15]].slice(0, st);
+      plants.forEach((p, i) => {
+        const px = cx + p[0] + dx * (p[1] / 14);
+        drawPixelRect(px, base - 9 - p[1], 2, p[1], OUT_LEAF);
+        leafBlob(px - 2.5, base - 10 - p[1], 3, 2.5, PAL_DEEP);
+        leafBlob(px + 3, base - 11 - p[1], 3, 2.5, PAL_OLIVE);
+        if (i === 2) leafBlob(px, base - 14 - p[1], 2.5, 2.5, PAL_OLIVE);
+      });
+      // Cute mini red-cap mushrooms (1 -> 2 -> 3 across stages)
+      const shrooms = [[-7, 0], [6, 0], [1, 0]].slice(0, st);
+      shrooms.forEach((m) => {
+        const mx = cx + m[0], my = base - 9;
+        drawPixelRect(mx - 1, my - 4, 3, 4, '#f3e8ce');
+        drawPixelRect(mx - 4, my - 7, 9, 4, '#5e1e1e');
+        drawPixelRect(mx - 3, my - 7, 7, 3, '#d94848');
+        drawPixelRect(mx - 2, my - 7, 2, 1, '#fff8eb');
+        drawPixelRect(mx + 1, my - 6, 2, 1, '#fff8eb');
+      });
+      // Crisp pixel glass highlight reflection
+      drawPixelRect(cx - 9, base - 25, 2, 9, 'rgba(255, 255, 255, 0.72)');
+      drawPixelRect(cx - 9, base - 14, 2, 2, 'rgba(255, 255, 255, 0.55)');
+      // Stage 3 twilight firefly sparkle inside terrarium
+      if (st >= 3 && dayTime !== 'day') {
+        const a = 0.45 + 0.55 * Math.sin(time * 2.6);
+        drawPixelRect(cx + Math.sin(time * 1.4) * 4, base - 20 + Math.cos(time * 1.7) * 3, 2, 2, `rgba(255, 246, 158, ${a})`);
+      }
+    }
+
+    function drawInteriorDecorBack() {
+      drawSillPlants();
+      drawPothos();
+      drawStringLights();
+      drawTerrarium();
+    }
+
+    function drawDecorGlow() {
+      if (currentMap !== 'interior' || !decor.lampOn) return;
+      const k = dayTime === 'night' ? 1 : (dayTime === 'sunset' ? 0.65 : 0.24);
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      // Broad warm cabin glow around bed-head & upper room (especially cozy at night)
+      let gr = ctx.createRadialGradient(649, 224, 12, 649, 224, dayTime === 'night' ? 210 : 155);
+      gr.addColorStop(0, `rgba(255, 212, 128, ${0.46 * k})`);
+      gr.addColorStop(0.55, `rgba(255, 192, 96, ${0.20 * k})`);
+      gr.addColorStop(1, 'rgba(255, 180, 80, 0)');
+      ctx.fillStyle = gr;
+      ctx.fillRect(420, 40, 380, 380);
+      // Individual warm fairy-bulb halos
+      for (let i = 0; i < LIGHT_N; i++) {
+        const x = LIGHT_X0 + 11 + i * ((LIGHT_X1 - LIGHT_X0 - 22) / (LIGHT_N - 1));
+        const y = lightY(x) + 7;
+        const tw = 0.86 + 0.14 * Math.sin(time * 3.1 + i * 1.65);
+        const r = (15 + 16 * k) * tw;
+        gr = ctx.createRadialGradient(x, y, 1, x, y, r);
+        gr.addColorStop(0, `rgba(255, 236, 158, ${0.36 + 0.54 * k})`);
+        gr.addColorStop(1, 'rgba(255, 198, 96, 0)');
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function catRestIndex(c) {
+      if (currentMap !== 'interior' || c.zone !== 'interior') return -1;
+      if (Math.hypot(c.tx - c.x, c.ty - c.y) > 2.5) return -1;
+      for (let i = 0; i < CAT_REST_SPOTS.length; i++) {
+        if (Math.hypot(c.x - CAT_REST_SPOTS[i].x, c.y - CAT_REST_SPOTS[i].y) < 12) return i;
+      }
+      return -1;
+    }
+
     // ==================== PARTICLES ====================
     function spawnParticles(x, y, count, color, vxRange, vyMin, vyMax, size, life) {
       for (let i = 0; i < count; i++) {
@@ -521,11 +989,15 @@
         return;
       }
 
-      // 2. Tap Chongbao directly
+      // 2. Tap Chongbao directly (use tight sprite bounds if tap is over an interior decor hotspot so outer halo won't steal plant/light taps)
       const isBalcony = currentMap === 'farm' && actor.y < 290;
       const actorH = currentMap === 'interior' ? 118 : (isBalcony ? 74 : 98);
       const actorW = actorH * 0.68;
-      if (Math.abs(pt.mapX - actor.x) <= actorW * 0.72 && pt.mapY >= actor.y - actorH - 12 && pt.mapY <= actor.y + 12) {
+      const overDecor = currentMap === 'interior' && hitDecor(pt);
+      const hitActor = overDecor
+        ? (Math.abs(pt.mapX - actor.x) <= 28 && pt.mapY >= actor.y - 96 && pt.mapY <= actor.y + 8)
+        : (Math.abs(pt.mapX - actor.x) <= actorW * 0.72 && pt.mapY >= actor.y - actorH - 12 && pt.mapY <= actor.y + 12);
+      if (hitActor) {
         if (isSleepingInBed) callbacks.onLiftBlanket();
         else callbacks.onPokeChongbao();
         return;
@@ -545,6 +1017,8 @@
 
       // 4. Interactive map objects
       if (currentMap === 'interior') {
+        const did = hitDecor(pt);
+        if (did && (!isSleepingInBed || did === 'lamp')) { onDecorTap(did); return; }
         const doorRect = isPortraitView() ? { x: 185, y: 634, w: 108, h: 78 } : HOTSPOTS.interiorDoor;
         if (hitRect(pt, doorRect)) { callbacks.onTapDoor('farm'); return; }
         if (hitRect(pt, HOTSPOTS.interiorBed)) { callbacks.onTapBed(); return; }
@@ -565,6 +1039,7 @@
 
       // 5. Tap-to-walk on floor / yard!
       if (isSleepingInBed) { callbacks.onLiftBlanket(); return; }
+      pendingWater = null;
       const cl = clampWalkPoint(pt.mapX, pt.mapY);
       actor.tx = cl.x; actor.ty = cl.y;
       actor.moving = true;
@@ -694,12 +1169,26 @@
           if (Math.abs(cdx) > 1) c.facing = cdx > 0 ? 1 : -1;
         } else {
           c.pause -= dt;
+          if (catRestIndex(c) >= 0) {
+            c.zzz = (c.zzz || 0) - dt;
+            if (c.zzz <= 0) {
+              c.zzz = 1.8;
+              particles.push({ kind: 'text', x: c.x + 16, y: c.y - 52, vx: 6, vy: -16, text: c.id === 'xiaoman' ? '✨' : 'z', color: '#6a8fb8', life: 1.6, maxLife: 1.6 });
+            }
+          }
           if (c.pause <= 0) {
             const wps = CAT_WAYPOINTS[currentMap];
-            const wp = wps[Math.floor(Math.random() * wps.length)];
-            c.tx = wp.x + (Math.random() - 0.5) * 26;
-            c.ty = wp.y + (Math.random() - 0.5) * 16;
-            c.pause = 4.2 + Math.random() * 5.2;
+            const free = CAT_REST_SPOTS.filter(r => currentMap === 'interior' && !cats.some(o => o !== c && o.zone === 'interior' && Math.hypot(o.tx - r.x, o.ty - r.y) < 30));
+            if (free.length && Math.random() < 0.3) {
+              const r = free[Math.floor(Math.random() * free.length)];
+              c.tx = r.x; c.ty = r.y;
+              c.pause = 9 + Math.random() * 7;
+            } else {
+              const wp = wps[Math.floor(Math.random() * wps.length)];
+              c.tx = wp.x + (Math.random() - 0.5) * 26;
+              c.ty = wp.y + (Math.random() - 0.5) * 16;
+              c.pause = 4.2 + Math.random() * 5.2;
+            }
           }
         }
       });
@@ -753,6 +1242,7 @@
         });
       }
 
+      if (currentMap === 'interior' || pendingWater || decorTimers.length) updateDecor(dt);
       if (fishing.active) updateFishing(dt);
 
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -1454,8 +1944,10 @@
       }
 
       ctx.save();
+      const restPose = catRestIndex(c) >= 0 && !(c.hop > 0);
       ctx.translate(Math.round(c.x), Math.round(c.y + floatY + hopY + walkBob));
       if (c.facing < 0) ctx.scale(-1, 1);
+      if (restPose) ctx.scale(1.06, 0.86 + Math.sin(time * 1.8) * 0.015);
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(im, Math.round(-dw / 2), Math.round(-dh), dw, dh);
       ctx.restore();
@@ -1623,6 +2115,7 @@
       }
 
       if (currentMap === 'farm') drawStardewCrops();
+      if (currentMap === 'interior') drawInteriorDecorBack();
 
       if (actor.tapRing) {
         const a = actor.tapRing.life / 0.55;
@@ -1632,6 +2125,7 @@
 
       const drawables = [{ y: actor.y, draw: () => drawChongbao(st) }];
       cats.forEach(c => { if (c.zone === currentMap) drawables.push({ y: c.y, draw: () => drawSingleCat(c) }); });
+      if (currentMap === 'interior') drawables.push({ y: 344, draw: drawMonstera });
       drawables.sort((a, b) => a.y - b.y);
       drawables.forEach(d => d.draw());
 
@@ -1645,6 +2139,7 @@
       }
 
       drawDayNightLighting(visL, visT, visR, visB);
+      drawDecorGlow();
       drawParticles();
       drawFishingMapOverlay();
       ctx.restore();
@@ -1678,6 +2173,7 @@
       start, stop, resize: resizeCanvas, setMap, setDayTime,
       walkToActivity, focusCameraOn: function () {},
       triggerReaction, triggerBlanketLift, spawnPlotFx, spawnBurst,
+      setDecorState, getDecorState,
       roamCatsShuffle, startFishing, cancelFishing, setFishingHold,
       isFishing: () => fishing.active, getMap: () => currentMap, FISH_POOL
     };

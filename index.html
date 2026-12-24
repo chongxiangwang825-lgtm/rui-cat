@@ -9180,7 +9180,8 @@
           if (!state.cottage || typeof state.cottage !== 'object') {
             state.cottage = {
               outfit: 'butler', leaves: 66, bond: 100, plots: defaultPlots(),
-              basket: [], fish: [], fishDex: [], dayTime: 'day', fortuneCount: 0
+              basket: [], fish: [], fishDex: [], dayTime: 'day', fortuneCount: 0,
+              decor: { water: { sill: 0, terrarium: 0, pothos: 0, monstera: 0 }, lampOn: true }
             };
           }
           const c = state.cottage;
@@ -9193,6 +9194,13 @@
           if (!Array.isArray(c.fishDex)) c.fishDex = [];
           if (!DAYTIME_META[c.dayTime]) c.dayTime = 'day';
           if (typeof c.fortuneCount !== 'number') c.fortuneCount = 0;
+          if (!c.decor || typeof c.decor !== 'object') c.decor = {};
+          if (!c.decor.water || typeof c.decor.water !== 'object') c.decor.water = {};
+          ['sill', 'terrarium', 'pothos', 'monstera'].forEach(k => {
+            const n = Number(c.decor.water[k]);
+            c.decor.water[k] = (isFinite(n) && n >= 0) ? Math.floor(n) : 0;
+          });
+          if (typeof c.decor.lampOn !== 'boolean') c.decor.lampOn = true;
           return c;
         }
 
@@ -9216,7 +9224,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=13';
+            s.src = './stardew_cottage.js?v=14';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -9285,6 +9293,9 @@
           else if (kind === 'cast') { playTone(520, 0, 0.07, 'sine', 0.09); playTone(380, 0.06, 0.1, 'sine', 0.08); }
           else if (kind === 'bite') { playTone(880, 0, 0.07, 'square', 0.07); playTone(1174, 0.07, 0.11, 'sine', 0.11); }
           else if (kind === 'catch') playGiftPopSound();
+          else if (kind === 'water') { playTone(920, 0, 0.05, 'sine', 0.07); playTone(1240, 0.05, 0.06, 'sine', 0.06); playTone(1040, 0.1, 0.07, 'sine', 0.05); }
+          else if (kind === 'water_drop') { playTone(1120, 0, 0.04, 'sine', 0.045); }
+          else if (kind === 'lamp') { playTone(660, 0, 0.06, 'triangle', 0.08); playTone(990, 0.06, 0.09, 'sine', 0.08); }
           else if (kind === 'escape') { playTone(390, 0, 0.08, 'triangle', 0.09); playTone(310, 0.08, 0.12, 'triangle', 0.09); }
         }
 
@@ -10034,8 +10045,29 @@
               },
               onFishingStateChange: syncFishingUI,
               onFishingComplete: handleFishingComplete,
+              onWaterPlant: (info) => {
+                unlockAllIosAudio(true);
+                const c = ensureCottageState();
+                c.decor.water[info.id] = info.count;
+                c.bond += 1; c.leaves += (info.grew ? 3 : 0);
+                const names = { sill: '窗台的小盆栽', terrarium: '桌上的生态瓶', pothos: '书架上的绿萝', monstera: '墙角的龟背竹' };
+                const lines = info.grew
+                  ? `${names[info.id]}喝饱水，长大一号啦！蕊蕊真是绿手指 🌱`
+                  : (info.heart ? `${names[info.id]}开心地晃了晃叶子，冒出一颗小爱心 💚` : `给${names[info.id]}浇了点水，咕嘟咕嘟～`);
+                playEngineSfx('water');
+                setDialogue('崇宝 · 浇花', lines, getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                saveState(); renderHud();
+              },
+              onToggleLamp: (on) => {
+                unlockAllIosAudio(true);
+                ensureCottageState().decor.lampOn = on;
+                playEngineSfx('lamp');
+                setDialogue('崇宝 · 串灯', on ? '小串灯亮起来啦，暖暖的～' : '串灯关掉啦，晚安～', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                saveState();
+              },
               playSfx: playEngineSfx
             });
+            engine.setDecorState(ensureCottageState().decor);
             engine.setDayTime(ensureCottageState().dayTime);
             return engine;
           });
@@ -10059,6 +10091,7 @@
 
           ensureEngineInitialized().then((eng) => {
             if (!isOpen) return;
+            eng.setDecorState(c.decor);
             eng.setDayTime(c.dayTime);
             eng.setMap(currentMap, true);
             eng.start();

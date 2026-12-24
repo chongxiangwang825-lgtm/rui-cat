@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rui-cat-pwa-v13';
+const CACHE_NAME = 'rui-cat-pwa-v14';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,8 @@ const CORE_ASSETS = [
   './sprites/liuliu.webp',
   './sprites/babao.webp',
   './sprites/xiaoman.webp',
-  './sprites/stardew/promo_thumb.webp'
+  './sprites/stardew/promo_thumb.webp',
+  './stardew_cottage.js?v=14'
 ];
 
 self.addEventListener('install', (event) => {
