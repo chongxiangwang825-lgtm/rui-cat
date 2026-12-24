@@ -548,43 +548,170 @@
       box-shadow: 0 4px 12px -4px rgba(56, 110, 74, 0.45);
     }
 
-    /* ==================== STARDEW VALLEY PIXEL COTTAGE & MINI FARM ==================== */
+    /* ==================== STARDEW VALLEY PIXEL COTTAGE & MINI FARM (v11 FULL-BLEED) ==================== */
     #cottage-modal {
       height: 100%;
       height: 100dvh;
       max-height: 100dvh;
-      padding-top: max(0.5rem, env(safe-area-inset-top));
-      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
       overscroll-behavior: contain;
+      background: #1b2817;
     }
 
-    .sdv-wood-bar {
-      background: linear-gradient(180deg, #6b3e1b 0%, #4d2a10 100%);
-      border: 2px solid #c98c44;
-      box-shadow: inset 0 1px 0 rgba(255, 224, 170, 0.35), 0 4px 12px rgba(15, 10, 4, 0.45);
+    /* 1-Tap Forced Fullscreen Landscape (works even with iPhone Rotation Lock ON!) */
+    #cottage-modal.sdv-force-landscape {
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      right: auto !important;
+      bottom: auto !important;
+      width: 100dvh !important;
+      height: 100dvw !important;
+      max-height: none !important;
+      transform: translate(-50%, -50%) rotate(90deg);
+      transform-origin: center center;
+    }
+
+    #cottage-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #cottage-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      background: #5d8c4d;
+    }
+
+    #cottage-top-hud {
+      position: absolute;
+      top: max(0.45rem, env(safe-area-inset-top));
+      left: max(0.5rem, env(safe-area-inset-left));
+      right: max(0.5rem, env(safe-area-inset-right));
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    #cottage-top-hud button,
+    #cottage-top-hud .sdv-pill-interactive {
+      pointer-events: auto;
+    }
+
+    #cottage-bottom-wrap {
+      position: relative;
+      z-index: 25;
+      width: 100%;
+      padding: 0.35rem 0.45rem max(0.45rem, env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, #2b3c25 0%, #1d2b18 100%);
+      border-top: 2px solid #965c29;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    /* FULLSCREEN LANDSCAPE MODE (both 1-tap forced & native hardware rotation!) */
+    #cottage-modal.sdv-is-landscape #cottage-stage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #cottage-modal.sdv-is-landscape #cottage-top-hud {
+      top: 0.45rem;
+      left: max(0.6rem, env(safe-area-inset-top));
+      right: max(0.6rem, env(safe-area-inset-bottom));
+    }
+
+    /* Keep ALL 6 farm plots, stone well & indoor bed on the right 100% unobstructed! */
+    #cottage-modal.sdv-is-landscape #cottage-bottom-wrap {
+      position: absolute;
+      left: max(0.55rem, env(safe-area-inset-top));
+      right: auto;
+      bottom: 0.45rem;
+      width: min(358px, 44%);
+      padding: 0;
+      background: transparent;
+      border-top: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.3rem;
+      pointer-events: none;
+    }
+
+    #cottage-modal.sdv-is-landscape #cottage-dialog-bar {
+      pointer-events: auto;
+      background: rgba(255, 246, 222, 0.90);
+      padding: 0.3rem 0.55rem;
+    }
+
+    #cottage-modal.sdv-is-landscape #cottage-controls-box {
+      pointer-events: auto;
+      background: rgba(255, 245, 220, 0.92);
+    }
+
+    #cottage-modal.sdv-clean-hud #cottage-bottom-wrap {
+      display: none !important;
+    }
+
+    /* Landscape compact side-by-side Bed Smirk card so it fits 402px height effortlessly! */
+    #cottage-modal.sdv-is-landscape #cottage-bed-card {
+      max-width: 560px;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+    }
+
+    #cottage-modal.sdv-is-landscape #cottage-bed-img-wrap {
+      width: 48%;
+      aspect-ratio: auto;
+      border-bottom: 0;
+      border-right: 2px solid #9e642d;
+    }
+
+    #cottage-modal.sdv-is-landscape #cottage-bed-body {
+      width: 52%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0.85rem;
+    }
+
+    #cottage-modal.sdv-is-landscape #cottage-wardrobe-card {
+      max-width: 660px;
+    }
+
+    #cottage-modal.sdv-is-landscape #cottage-outfits-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .sdv-hud-pill {
+      background: rgba(68, 37, 15, 0.86);
+      border: 1.5px solid #d4984c;
+      color: #fff6dc;
+      box-shadow: 0 2px 8px rgba(12, 8, 2, 0.42);
+      backdrop-filter: blur(4px);
     }
 
     .sdv-frame {
-      background: linear-gradient(180deg, #fff5dc 0%, #f8e4b7 100%);
-      border: 3px solid #75421b;
+      background: linear-gradient(180deg, #fff6df 0%, #f7e2b3 100%);
+      border: 2.5px solid #75421b;
       box-shadow:
-        inset 0 0 0 2px #d99f57,
-        inset 0 2px 0 rgba(255, 252, 240, 0.7),
-        0 6px 16px rgba(18, 12, 4, 0.38);
-    }
-
-    .sdv-stage-frame {
-      border: 3px solid #78451d;
-      box-shadow:
-        0 0 0 2px #cfa05e,
-        0 10px 24px rgba(12, 18, 10, 0.55);
+        inset 0 0 0 1.5px #d99f57,
+        0 4px 12px rgba(16, 10, 4, 0.36);
     }
 
     .sdv-tab-active {
       background: linear-gradient(180deg, #fff3d1 0%, #f3d28e 100%) !important;
       color: #4f2a0e !important;
       border-color: #d69847 !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 6px rgba(24, 12, 4, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 4px rgba(24, 12, 4, 0.3);
     }
 
     .sdv-canvas {
@@ -601,34 +728,46 @@
     }
 
     .sdv-btn-wood {
-      background: linear-gradient(180deg, #fff9ea 0%, #f5dfb2 100%);
-      border: 2px solid #965c29;
+      background: linear-gradient(180deg, #fff9ea 0%, #f4ddb0 100%);
+      border: 1.5px solid #965c29;
       color: #4f2b10;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 0 #70411a;
-      transition: transform 0.1s ease, filter 0.12s ease;
+      transition: transform 0.1s ease;
     }
 
     .sdv-btn-wood:active {
-      transform: translateY(1px) scale(0.98);
+      transform: translateY(1px) scale(0.97);
     }
 
     .sdv-btn-emerald {
       background: linear-gradient(180deg, #69b86c 0%, #448c4f 100%);
-      border: 2px solid #2b6136;
+      border: 1.5px solid #2b6136;
       color: #f7fff6;
       box-shadow: inset 0 1px 0 rgba(208, 255, 204, 0.5), 0 2px 0 #234f2c;
-      transition: transform 0.1s ease, filter 0.12s ease;
+      transition: transform 0.1s ease;
     }
 
     .sdv-btn-emerald:active {
-      transform: translateY(1px) scale(0.98);
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .sdv-btn-blanket {
+      background: linear-gradient(180deg, #ff9ebb 0%, #e85d88 100%);
+      border: 1.5px solid #a63259;
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 234, 0.6), 0 2px 0 #822243;
+      transition: transform 0.1s ease;
+    }
+
+    .sdv-btn-blanket:active {
+      transform: translateY(1px) scale(0.97);
     }
 
     .sdv-reel-btn {
       background: linear-gradient(180deg, #74d966 0%, #3ca147 100%);
-      border: 3px solid #235c2a;
+      border: 2.5px solid #235c2a;
       color: #ffffff;
-      box-shadow: inset 0 2px 0 rgba(224, 255, 214, 0.65), 0 4px 0 #1b4721;
+      box-shadow: inset 0 2px 0 rgba(224, 255, 214, 0.65), 0 3px 0 #1b4721;
       touch-action: none;
       -webkit-user-select: none;
       user-select: none;
@@ -637,7 +776,7 @@
     .sdv-reel-btn.holding {
       background: linear-gradient(180deg, #98f573 0%, #4ec452 100%);
       transform: translateY(2px);
-      box-shadow: inset 0 2px 0 rgba(240, 255, 232, 0.8), 0 2px 0 #1b4721;
+      box-shadow: inset 0 2px 0 rgba(240, 255, 232, 0.8), 0 1px 0 #1b4721;
     }
 
     .sdv-chip-active {
@@ -657,6 +796,16 @@
       background: #fffaf0 !important;
       color: #542d10 !important;
       border-color: #c99550 !important;
+    }
+
+    .sdv-bed-shy-shake {
+      animation: sdvBedShyShake 0.42s ease-in-out;
+    }
+
+    @keyframes sdvBedShyShake {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.03) rotate(-2deg); }
+      75% { transform: scale(1.03) rotate(2deg); }
     }
   </style>
 </head>
@@ -1778,270 +1927,192 @@
       </div>
     </div>
 
-    <!-- Standalone Stardew Valley 16-Bit Pixel Wooden Cottage, Farm, Fishing & Cozy Activities Modal -->
-    <div id="cottage-modal" class="hidden fixed inset-0 z-50 flex flex-col items-center select-none overflow-y-auto px-2.5 sm:px-4" style="background: linear-gradient(180deg, #2b3c25 0%, #1b2817 100%);" role="dialog" aria-modal="true" aria-labelledby="cottage-modal-title">
-      <div class="w-full max-w-[460px] flex flex-col gap-2 py-2 pb-5 my-auto">
-        <!-- Top Stardew Warm-Wood HUD Bar -->
-        <div class="sdv-wood-bar flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-2xl text-[#fff7e2]">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span id="cottage-hud-act-icon" class="text-base leading-none shrink-0">✍️</span>
-            <div class="min-w-0">
-              <div id="cottage-modal-title" class="text-xs font-extrabold text-[#fff6dc] leading-tight truncate">崇宝的像素木屋</div>
-              <div id="cottage-hud-status" class="text-[11px] text-[#f3d9a8] leading-tight truncate">写字中 · 心情开心 😊</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <span class="px-2 py-1 rounded-full bg-[#3a1f0b]/85 border border-[#c98c44] text-[11px] font-bold text-[#ffeaa8] tabular-nums" title="绿意小叶子">
-              🍃 <span id="cottage-leaves-count">66</span>
-            </span>
-            <button id="cottage-daytime-btn" type="button" class="px-2 py-1 rounded-full bg-[#3a1f0b]/85 hover:bg-[#522e13] border border-[#c98c44] text-[11px] font-bold text-[#fff5d6] cursor-pointer active:scale-95 transition" title="切换白天/落日/萤火虫夜" aria-label="切换昼夜时间">
-              ☀️ 白天
-            </button>
-            <button id="cottage-sound-btn" type="button" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-[#c98c44]/80 text-xs cursor-pointer" title="调节音量" aria-label="调节音量">🔊</button>
-            <button id="close-cottage-btn" type="button" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-[#c98c44]/80 text-xs font-bold text-[#fff8e6] cursor-pointer">
-              退出 ✕
-            </button>
-          </div>
-        </div>
+    <!-- Standalone Stardew Valley 16-Bit Pixel Cottage (v11 Full-Bleed Portrait & Fullscreen Landscape!) -->
+    <div id="cottage-modal" class="hidden fixed inset-0 z-50 select-none overflow-hidden" role="dialog" aria-modal="true" aria-label="崇宝的像素木屋">
+      <div id="cottage-shell">
+        <!-- FULL-BLEED LIVE 16-BIT PIXEL CANVAS STAGE -->
+        <div id="cottage-stage">
+          <canvas id="stardew-canvas" class="sdv-canvas w-full h-full block"></canvas>
 
-        <!-- 4 Stardew Mode Tabs (木屋互动 / 院子种菜 / 井边钓鱼 / 厨房娱乐) -->
-        <div class="grid grid-cols-4 gap-1 bg-[#3e220d]/90 p-1 rounded-2xl border-2 border-[#a86d32]">
-          <button id="cottage-tab-room" type="button" data-mode="room" class="cottage-mode-tab sdv-tab-active py-1.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer flex items-center justify-center gap-0.5 border border-transparent">
-            <span>🪵</span><span>互动</span>
-          </button>
-          <button id="cottage-tab-farm" type="button" data-mode="farm" class="cottage-mode-tab py-1.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer flex items-center justify-center gap-0.5 text-[#f7dfb3] border border-transparent relative">
-            <span>🌱</span><span>种菜</span>
-            <span id="cottage-farm-ripe-dot" class="hidden w-2 h-2 rounded-full bg-[#ffe159] shadow-xs absolute top-1 right-1.5 animate-pulse"></span>
-          </button>
-          <button id="cottage-tab-fish" type="button" data-mode="fish" class="cottage-mode-tab py-1.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer flex items-center justify-center gap-0.5 text-[#f7dfb3] border border-transparent">
-            <span>🎣</span><span>钓鱼</span>
-          </button>
-          <button id="cottage-tab-play" type="button" data-mode="play" class="cottage-mode-tab py-1.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer flex items-center justify-center gap-0.5 text-[#f7dfb3] border border-transparent">
-            <span>🍳</span><span>娱乐</span>
-          </button>
-        </div>
-
-        <!-- 4:3 Live 16-Bit Stardew Pixel Canvas Stage -->
-        <div id="cottage-stage" class="sdv-stage-frame relative w-full aspect-[4/3] rounded-[20px] overflow-hidden bg-[#5d8c4d]">
-          <canvas id="stardew-canvas" width="800" height="600" class="sdv-canvas w-full h-full block"></canvas>
-
-          <!-- Loading indicator while lazy JS loads on very first open -->
           <div id="cottage-canvas-loading" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#2f4528]/90 text-[#fff6dc] text-xs font-bold gap-1.5">
             <span class="text-2xl animate-bounce">🌾</span>
-            <span>正在铺开像素木屋地图…</span>
+            <span>加载像素木屋…</span>
           </div>
 
-          <!-- Top-Left Map Location & Bond Badge -->
-          <div class="absolute top-2 left-2 z-10 flex items-center gap-1 pointer-events-none">
-            <span id="cottage-zone-pill" class="px-2 py-0.5 rounded-full bg-[#4a2810]/85 text-[#fff6dc] border border-[#d4984c] text-[10px] font-bold shadow-xs">
-              🪵 木屋室内
-            </span>
-            <span class="px-2 py-0.5 rounded-full bg-[#fff7e2]/95 text-[#386b42] border border-[#c68e4b] text-[10px] font-extrabold shadow-xs tabular-nums">
-              💚 <span id="cottage-bond-val">100</span>
-            </span>
-          </div>
-
-          <!-- Top-Right Quick Map Switch & Wardrobe Shortcut -->
-          <div class="absolute top-2 right-2 z-10 flex items-center gap-1">
-            <button id="cottage-map-toggle-btn" type="button" class="px-2 py-0.5 rounded-full bg-[#fff7e2]/95 hover:bg-white text-[#5a3112] border border-[#c68e4b] text-[10px] font-extrabold shadow-sm cursor-pointer active:scale-95 transition">
-              🏡 去院子
-            </button>
-            <button id="cottage-stage-wardrobe-btn" type="button" class="px-2 py-0.5 rounded-full bg-[#fff7e2]/95 hover:bg-white text-[#5a3112] border border-[#c68e4b] text-[10px] font-extrabold shadow-sm cursor-pointer active:scale-95 transition flex items-center gap-0.5">
-              <span>👔</span><span id="cottage-outfit-badge">执事男仆</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Classic Stardew Warm-Wood RPG Dialogue Box + Crisp High-Res Portrait Frame -->
-        <div class="sdv-frame rounded-[18px] px-3 py-2.5 flex items-center gap-2.5">
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-1.5 mb-0.5">
-              <span id="cottage-dialog-speaker" class="text-xs font-extrabold text-[#5a2f10] truncate">崇宝 · 写字中</span>
-              <span id="cottage-tease-meter" class="text-[10px] font-bold text-[#8a572a] shrink-0">点画面可走动/互动</span>
-            </div>
-            <p id="cottage-dialog-text" class="text-xs text-[#3e2410] leading-relaxed font-medium">
-              欢迎蕊蕊回到星露谷像素木屋！点我可以戳我害羞，点地板能让我走过去，去院子还能种菜、钓鱼和玩小游戏哦 💚
-            </p>
-          </div>
-          <div class="relative shrink-0">
-            <div id="cottage-avatar-ring" class="w-16 h-16 rounded-xl border-2 border-[#8c5222] bg-[#fffaf0] overflow-hidden flex items-center justify-center shadow-sm transition-colors duration-200">
-              <img id="cottage-dialog-avatar" alt="崇宝立绘" class="w-full h-full object-contain">
-            </div>
-            <span id="cottage-mood-badge" class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[#4a8b5f] text-white text-[9px] font-bold whitespace-nowrap shadow-xs border border-[#fff7e2]">
-              开心
-            </span>
-          </div>
-        </div>
-
-        <!-- MODE DECK 1: ROOM & COMPANION INTERACTION -->
-        <div id="cottage-deck-room" class="sdv-frame rounded-[18px] p-2.5 flex flex-col gap-2">
-          <div class="grid grid-cols-2 gap-2">
-            <button id="cottage-btn-poke" type="button" class="sdv-btn-wood py-2 px-2.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1">
-              <span>👆</span><span id="cottage-btn-poke-label">摸摸 / 打断他</span>
-            </button>
-            <button id="cottage-btn-sleep" type="button" class="sdv-btn-emerald py-2 px-2.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1">
-              <span>🛏️</span><span>建议去睡觉</span>
-            </button>
-          </div>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button id="cottage-btn-rest" type="button" class="sdv-btn-wood py-1.5 px-1.5 rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1">
-              <span>🍵</span><span>建议休息</span>
-            </button>
-            <button id="cottage-btn-wardrobe" type="button" class="sdv-btn-wood py-1.5 px-1.5 rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1">
-              <span>👔</span><span>换男仆装</span>
-            </button>
-            <button id="cottage-btn-comfort" type="button" class="sdv-btn-wood py-1.5 px-1.5 rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1">
-              <span>💚</span><span id="cottage-btn-comfort-label">夸夸崇宝</span>
-            </button>
-          </div>
-          <div class="flex items-center justify-between gap-1 pt-1.5 border-t border-[#d8ab6e]">
-            <span class="text-[10px] font-bold text-[#75431b] shrink-0">安排日程：</span>
-            <div class="flex items-center gap-1 overflow-x-auto">
-              <button type="button" data-cottage-act="writing" class="cottage-act-chip px-2 py-0.5 rounded-full bg-[#fffaf0] border border-[#c48d49] text-[10px] font-bold text-[#5a3011] cursor-pointer whitespace-nowrap">✍️ 写字</button>
-              <button type="button" data-cottage-act="working" class="cottage-act-chip px-2 py-0.5 rounded-full bg-[#fffaf0] border border-[#c48d49] text-[10px] font-bold text-[#5a3011] cursor-pointer whitespace-nowrap">💻 工作</button>
-              <button type="button" data-cottage-act="studying" class="cottage-act-chip px-2 py-0.5 rounded-full bg-[#fffaf0] border border-[#c48d49] text-[10px] font-bold text-[#5a3011] cursor-pointer whitespace-nowrap">📖 学习</button>
-              <button type="button" data-cottage-act="daydream" class="cottage-act-chip px-2 py-0.5 rounded-full bg-[#fffaf0] border border-[#c48d49] text-[10px] font-bold text-[#5a3011] cursor-pointer whitespace-nowrap">☁️ 发呆</button>
-              <button id="cottage-btn-call-cats" type="button" class="px-2 py-0.5 rounded-full bg-[#ebf8e8] border border-[#7bb57e] text-[10px] font-bold text-[#2e6338] cursor-pointer whitespace-nowrap">🐾 喊小猫</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- MODE DECK 2: STARDEW OUTDOOR MINI FARM (Tap pixel plots right on canvas!) -->
-        <div id="cottage-deck-farm" class="hidden sdv-frame rounded-[18px] p-2.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold text-[#5a2f10]">🌱 选种子后，直接点画面右下角像素菜地！</span>
-            <span class="text-[10px] font-extrabold text-[#386b42] bg-[#eaf8e6] border border-[#96c998] px-2 py-0.5 rounded-full shrink-0 tabular-nums">
-              🧺 食材 <span id="cottage-basket-count">0</span>
-            </span>
-          </div>
-          <div id="cottage-seed-strip" class="grid grid-cols-3 gap-1.5"></div>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button id="cottage-farm-water-all" type="button" class="sdv-btn-wood py-2 rounded-xl text-[11px] font-extrabold cursor-pointer">
-              💧 一键浇水
-            </button>
-            <button id="cottage-farm-harvest-all" type="button" class="sdv-btn-emerald py-2 rounded-xl text-[11px] font-extrabold cursor-pointer">
-              🧺 一键丰收
-            </button>
-            <button id="cottage-farm-feed-btn" type="button" class="sdv-btn-wood py-2 rounded-xl text-[11px] font-extrabold cursor-pointer">
-              🍓 投喂崇宝
-            </button>
-          </div>
-        </div>
-
-        <!-- MODE DECK 3: STARDEW CLASSIC CATCH-BAR FISHING -->
-        <div id="cottage-deck-fish" class="hidden sdv-frame rounded-[18px] p-2.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold text-[#5a2f10]">🎣 许愿井拉条钓鱼 · 含隐藏漂流瓶情书</span>
-            <span class="text-[10px] font-extrabold text-[#2b5d87] bg-[#e8f5ff] border border-[#9bc7eb] px-2 py-0.5 rounded-full shrink-0 tabular-nums">
-              🐟 鱼篓 <span id="cottage-fish-count">0</span> · 图鉴 <span id="cottage-fish-dex-count">0</span>/8
-            </span>
-          </div>
-
-          <!-- Idle Fishing Buttons -->
-          <div id="cottage-fish-idle-row" class="grid grid-cols-2 gap-2">
-            <button id="cottage-fish-cast-btn" type="button" class="sdv-btn-emerald py-2.5 px-3 rounded-xl text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
-              <span>🎣</span><span>甩杆钓鱼</span>
-            </button>
-            <button id="cottage-fish-feed-cats-btn" type="button" class="sdv-btn-wood py-2.5 px-3 rounded-xl text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
-              <span>🐱</span><span>喂小鱼给小猫</span>
-            </button>
-          </div>
-
-          <!-- Active Fishing Hold-to-Reel Thumb Control -->
-          <div id="cottage-fish-active-row" class="hidden flex items-center gap-2">
-            <button id="cottage-fish-reel-btn" type="button" class="sdv-reel-btn flex-1 py-3 px-3 rounded-xl text-sm font-extrabold cursor-pointer text-center">
-              ⬆️ 按住拉起绿条！（松开下降）
-            </button>
-            <button id="cottage-fish-cancel-btn" type="button" class="sdv-btn-wood py-3 px-3 rounded-xl text-xs font-extrabold cursor-pointer shrink-0">
-              收杆
-            </button>
-          </div>
-
-          <!-- Compact 8-Slot Stardew Fish Collection Dex -->
-          <div id="cottage-fish-dex-grid" class="grid grid-cols-8 gap-1 pt-0.5"></div>
-        </div>
-
-        <!-- MODE DECK 4: COZY KITCHEN DIY & MINI ENTERTAINMENT -->
-        <div id="cottage-deck-play" class="hidden sdv-frame rounded-[18px] p-2.5 flex flex-col gap-2">
-          <!-- Kitchen DIY 4 Stardew Recipes -->
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="text-[11px] font-extrabold text-[#5a2f10]">🍳 木屋小厨房（优先用菜地/鱼篓食材，免费做！）</span>
-              <span id="cottage-kitchen-stock" class="text-[10px] font-bold text-[#3f7048] tabular-nums">🥬0 · 🐟0</span>
-            </div>
-            <div id="cottage-kitchen-grid" class="grid grid-cols-2 gap-1.5"></div>
-          </div>
-
-          <!-- Fun Mini-Games: Lucky-6 Fortune Well + Rock-Paper-Scissors with Chongbao -->
-          <div class="pt-1.5 border-t border-[#d8ab6e] flex flex-col gap-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-extrabold text-[#5a2f10]">🎲 小娱乐 · 抽幸运「6」签 & 和崇宝猜拳</span>
-              <button id="cottage-fortune-btn" type="button" class="sdv-btn-emerald px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer shrink-0">
-                🎋 抽幸运签 +6🍃
+          <!-- Ultra-Slim Floating Top HUD Overlay (Zero extra header bar!) -->
+          <div id="cottage-top-hud" class="flex items-center justify-between gap-1">
+            <!-- Left compact resource + map toggle pills -->
+            <div class="flex items-center gap-1 min-w-0">
+              <span class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] font-extrabold tabular-nums">
+                🍃<span id="cottage-leaves-count">66</span>
+              </span>
+              <span class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] font-extrabold tabular-nums">
+                💚<span id="cottage-bond-val">100</span>
+              </span>
+              <button id="cottage-map-toggle-btn" type="button" class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer active:scale-95 transition">
+                🏡院子
+              </button>
+              <button id="cottage-stage-wardrobe-btn" type="button" class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer active:scale-95 transition">
+                👔<span id="cottage-outfit-badge">执事</span>
               </button>
             </div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" data-rps="rock" class="cottage-rps-btn sdv-btn-wood py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">✊ 出石头</button>
-              <button type="button" data-rps="scissors" class="cottage-rps-btn sdv-btn-wood py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">✌️ 出剪刀</button>
-              <button type="button" data-rps="paper" class="cottage-rps-btn sdv-btn-wood py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">🖐️ 出布</button>
+
+            <!-- Right compact system pills: Day/Night, Portrait/Landscape Fullscreen, Sound, Exit -->
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="cottage-daytime-btn" type="button" class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] font-bold cursor-pointer active:scale-95 transition" title="切换白天/落日/萤火虫夜" aria-label="切换昼夜">
+                ☀️
+              </button>
+              <button id="cottage-hud-toggle-btn" type="button" class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] font-bold cursor-pointer active:scale-95 transition" title="纯净画面（隐藏/显示底部栏）" aria-label="隐藏或显示底部栏">
+                👁️
+              </button>
+              <button id="cottage-orient-btn" type="button" class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer active:scale-95 transition" title="切换竖屏/横屏全屏" aria-label="切换竖屏或横屏全屏">
+                🔄横屏
+              </button>
+              <button id="cottage-sound-btn" type="button" class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] cursor-pointer active:scale-95 transition" title="音量" aria-label="音量">🔊</button>
+              <button id="close-cottage-btn" type="button" class="sdv-hud-pill px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer active:scale-95 transition" aria-label="退出">
+                ✕
+              </button>
             </div>
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- Bedtime Smirk Close-Up Interactive Modal ("要一起嘛？") -->
-    <div id="cottage-bed-modal" class="hidden fixed inset-0 z-[62] flex items-center justify-center p-4 select-none" style="background: rgba(18, 28, 16, 0.78); backdrop-filter: blur(6px);" role="dialog" aria-modal="true" aria-labelledby="cottage-bed-title">
-      <div class="sdv-frame w-full max-w-[368px] rounded-[24px] overflow-hidden">
-        <div class="relative w-full aspect-[4/3] bg-[#2a3f31] overflow-hidden border-b-2 border-[#9e642d]">
-          <img id="cottage-bed-smirk-img" alt="崇宝躺在床上" class="w-full h-full object-cover">
-          <button id="close-cottage-bed-btn" type="button" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/45 hover:bg-black/60 text-white text-xs font-bold flex items-center justify-center cursor-pointer" aria-label="关闭">
-            ✕
-          </button>
-          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#4a2810]/85 text-[#fff6dc] border border-[#d69c52] text-[11px] font-bold">
-            🛏️ 乖乖钻进绿被窝啦
-          </span>
-        </div>
-        <div class="p-4 text-center">
-          <h3 id="cottage-bed-title" class="text-lg font-extrabold text-[#4f2a0e] tracking-tight">
-            「要一起嘛？」😏
-          </h3>
-          <p id="cottage-bed-desc" class="text-xs text-[#69401f] mt-1.5 leading-relaxed font-medium">
-            崇宝乖乖听蕊蕊的话钻进了绿格子被窝，却单手撑着下巴、眼神坏坏地朝你掀开了一角被子……
-          </p>
-          <div id="cottage-bed-actions" class="grid grid-cols-2 gap-2.5 mt-4">
-            <button id="cottage-bed-join-btn" type="button" class="sdv-btn-emerald py-2.5 px-3 rounded-xl text-xs font-extrabold cursor-pointer">
-              💚 好呀，一起躺会儿
-            </button>
-            <button id="cottage-bed-tease-btn" type="button" class="sdv-btn-wood py-2.5 px-3 rounded-xl text-xs font-extrabold cursor-pointer">
-              😳 才不要，乖乖睡！
-            </button>
+        <!-- COMPACT BOTTOM DIALOGUE + ACTION DOCK (Floats transparently in Landscape Fullscreen!) -->
+        <div id="cottage-bottom-wrap">
+          <!-- Compact 1-2 Line Stardew Speech Pill + Crisp Portrait -->
+          <div id="cottage-dialog-bar" class="sdv-frame rounded-2xl px-2.5 py-1.5 flex items-center gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span id="cottage-dialog-speaker" class="text-[11px] font-extrabold text-[#5a2f10] truncate">崇宝 · 写字中</span>
+                <span id="cottage-mood-badge" class="px-1.5 py-0.5 rounded-full bg-[#4a8b5f] text-white text-[9px] font-bold shrink-0 leading-none">开心</span>
+              </div>
+              <p id="cottage-dialog-text" class="text-[11px] text-[#3e2410] leading-snug font-medium mt-0.5">
+                欢迎蕊蕊回家～点地板可以让我走过去哦 💚
+              </p>
+            </div>
+            <div id="cottage-avatar-ring" class="w-11 h-11 rounded-xl border-2 border-[#8c5222] bg-[#fffaf0] overflow-hidden flex items-center justify-center shrink-0">
+              <img id="cottage-dialog-avatar" alt="崇宝" class="w-full h-full object-contain">
+            </div>
           </div>
-          <button id="cottage-bed-done-btn" type="button" class="hidden mt-3.5 sdv-btn-emerald w-full py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">
-            晚安崇宝，轻轻关灯 🌙
-          </button>
-        </div>
-      </div>
-    </div>
 
-    <!-- Chongbao Stardew Pixel Wardrobe Modal (6 Crisp Outfits showing BOTH Pixel + High-Res Previews!) -->
-    <div id="cottage-wardrobe-modal" class="hidden fixed inset-0 z-[62] flex items-center justify-center p-3.5 select-none" style="background: rgba(18, 28, 16, 0.78); backdrop-filter: blur(6px);" role="dialog" aria-modal="true" aria-labelledby="cottage-wardrobe-heading">
-      <div class="sdv-frame w-full max-w-[396px] max-h-[88dvh] overflow-y-auto rounded-[24px] p-4 text-[#4a2810]">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <div>
-            <h3 id="cottage-wardrobe-heading" class="text-base font-extrabold text-[#4f2a0e]">👔 崇宝的像素衣橱</h3>
-            <p class="text-[11px] text-[#7c4d24] mt-0.5 font-medium">6 套专属精绘像素+立绘穿搭，含蕊蕊最爱的男仆装 ✨</p>
+          <!-- Compact Stardew Tabs + 1-Row Active Deck -->
+          <div id="cottage-controls-box" class="sdv-frame rounded-2xl p-1.5 flex flex-col gap-1.5">
+            <!-- 4 Compact Mode Tabs -->
+            <div class="grid grid-cols-4 gap-1 bg-[#4b2910]/90 p-0.5 rounded-xl">
+              <button id="cottage-tab-room" type="button" data-mode="room" class="cottage-mode-tab sdv-tab-active py-1 rounded-lg text-[11px] font-extrabold transition cursor-pointer flex items-center justify-center gap-0.5 border border-transparent">
+                <span>🪵</span><span>互动</span>
+              </button>
+              <button id="cottage-tab-farm" type="button" data-mode="farm" class="cottage-mode-tab py-1 rounded-lg text-[11px] font-extrabold transition cursor-pointer flex items-center justify-center gap-0.5 text-[#f7dfb3] border border-transparent relative">
+                <span>🌱</span><span>种菜</span>
+                <span id="cottage-farm-ripe-dot" class="hidden w-1.5 h-1.5 rounded-full bg-[#ffe159] absolute top-1 right-1.5 animate-pulse"></span>
+              </button>
+              <button id="cottage-tab-fish" type="button" data-mode="fish" class="cottage-mode-tab py-1 rounded-lg text-[11px] font-extrabold transition cursor-pointer flex items-center justify-center gap-0.5 text-[#f7dfb3] border border-transparent">
+                <span>🎣</span><span>钓鱼</span>
+              </button>
+              <button id="cottage-tab-play" type="button" data-mode="play" class="cottage-mode-tab py-1 rounded-lg text-[11px] font-extrabold transition cursor-pointer flex items-center justify-center gap-0.5 text-[#f7dfb3] border border-transparent">
+                <span>🍳</span><span>娱乐</span>
+              </button>
+            </div>
+
+            <!-- DECK 1: COMPANION INTERACTION (Switches cleanly when sleeping to show 🫣 掀被子!) -->
+            <div id="cottage-deck-room" class="flex flex-col gap-1.5">
+              <!-- Awake Action Row -->
+              <div id="cottage-awake-row" class="grid grid-cols-5 gap-1">
+                <button id="cottage-btn-poke" type="button" class="sdv-btn-wood py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">👆戳他</button>
+                <button id="cottage-btn-sleep" type="button" class="sdv-btn-emerald py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">🛏️睡觉</button>
+                <button id="cottage-btn-rest" type="button" class="sdv-btn-wood py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">🍵休息</button>
+                <button id="cottage-btn-wardrobe" type="button" class="sdv-btn-wood py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">👔换装</button>
+                <button id="cottage-btn-comfort" type="button" class="sdv-btn-wood py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate"><span id="cottage-btn-comfort-label">💚夸他</span></button>
+              </div>
+              <!-- Sleeping Blanket-Lift Special Row (Shown when Chongbao is tucked in bed!) -->
+              <div id="cottage-sleep-row" class="hidden grid grid-cols-4 gap-1">
+                <button id="cottage-btn-lift-blanket" type="button" class="sdv-btn-blanket py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">🫣掀被子</button>
+                <button id="cottage-btn-peek-bed" type="button" class="sdv-btn-emerald py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">😏看被窝</button>
+                <button id="cottage-btn-wake" type="button" class="sdv-btn-wood py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">☀️叫醒</button>
+                <button id="cottage-btn-wardrobe-sleep" type="button" class="sdv-btn-wood py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">👔换装</button>
+              </div>
+              <!-- Compact Icon Schedule Row (Zero verbose label!) -->
+              <div class="grid grid-cols-5 gap-1">
+                <button type="button" data-cottage-act="writing" class="cottage-act-chip py-1 rounded-lg bg-[#fffaf0] border border-[#c48d49] text-[10px] font-bold text-[#5a3011] cursor-pointer">✍️写字</button>
+                <button type="button" data-cottage-act="working" class="cottage-act-chip py-1 rounded-lg bg-[#fffaf0] border border-[#c48d49] text-[10px] font-bold text-[#5a3011] cursor-pointer">💻工作</button>
+                <button type="button" data-cottage-act="studying" class="cottage-act-chip py-1 rounded-lg bg-[#fffaf0] border border-[#c48d49] text-[10px] font-bold text-[#5a3011] cursor-pointer">📖学习</button>
+                <button type="button" data-cottage-act="daydream" class="cottage-act-chip py-1 rounded-lg bg-[#fffaf0] border border-[#c48d49] text-[10px] font-bold text-[#5a3011] cursor-pointer">☁️发呆</button>
+                <button id="cottage-btn-call-cats" type="button" class="py-1 rounded-lg bg-[#ebf8e8] border border-[#7bb57e] text-[10px] font-bold text-[#2e6338] cursor-pointer">🐾喊猫</button>
+              </div>
+            </div>
+
+            <!-- DECK 2: STARDEW MINI FARM (Ultra-compact 1-row seeds + 1-row actions!) -->
+            <div id="cottage-deck-farm" class="hidden flex flex-col gap-1.5">
+              <div id="cottage-seed-strip" class="grid grid-cols-6 gap-1"></div>
+              <div class="grid grid-cols-3 gap-1">
+                <button id="cottage-farm-water-all" type="button" class="sdv-btn-wood py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">💧一键浇水</button>
+                <button id="cottage-farm-harvest-all" type="button" class="sdv-btn-emerald py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">🧺一键丰收</button>
+                <button id="cottage-farm-feed-btn" type="button" class="sdv-btn-wood py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">🍓投喂(<span id="cottage-basket-count">0</span>)</button>
+              </div>
+            </div>
+
+            <!-- DECK 3: STARDEW FISHING -->
+            <div id="cottage-deck-fish" class="hidden flex flex-col gap-1.5">
+              <div id="cottage-fish-idle-row" class="grid grid-cols-2 gap-1.5">
+                <button id="cottage-fish-cast-btn" type="button" class="sdv-btn-emerald py-1.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer">🎣 甩杆钓鱼</button>
+                <button id="cottage-fish-feed-cats-btn" type="button" class="sdv-btn-wood py-1.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer">🐱 喂猫(<span id="cottage-fish-count">0</span>)</button>
+              </div>
+              <div id="cottage-fish-active-row" class="hidden flex items-center gap-1.5">
+                <button id="cottage-fish-reel-btn" type="button" class="sdv-reel-btn flex-1 py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer text-center">⬆️ 按住拉起绿条！</button>
+                <button id="cottage-fish-cancel-btn" type="button" class="sdv-btn-wood py-2 px-2.5 rounded-xl text-xs font-extrabold cursor-pointer shrink-0">收杆</button>
+              </div>
+              <div id="cottage-fish-dex-grid" class="grid grid-cols-8 gap-1"></div>
+            </div>
+
+            <!-- DECK 4: KITCHEN DIY & MINI ENTERTAINMENT -->
+            <div id="cottage-deck-play" class="hidden flex flex-col gap-1.5">
+              <div id="cottage-kitchen-grid" class="grid grid-cols-4 gap-1"></div>
+              <div class="grid grid-cols-4 gap-1">
+                <button id="cottage-fortune-btn" type="button" class="sdv-btn-emerald py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">🎋幸运签</button>
+                <button type="button" data-rps="rock" class="cottage-rps-btn sdv-btn-wood py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">✊石头</button>
+                <button type="button" data-rps="scissors" class="cottage-rps-btn sdv-btn-wood py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">✌️剪刀</button>
+                <button type="button" data-rps="paper" class="cottage-rps-btn sdv-btn-wood py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">🖐️布</button>
+              </div>
+            </div>
           </div>
-          <button id="close-cottage-wardrobe-btn" type="button" class="w-8 h-8 rounded-full bg-[#fffaf0] border-2 border-[#b97e3b] text-[#5c3211] font-bold flex items-center justify-center cursor-pointer" aria-label="关闭衣橱">
-            ✕
-          </button>
         </div>
 
-        <div id="cottage-outfits-grid" class="grid grid-cols-2 gap-2.5 mb-3.5"></div>
+        <!-- Bedtime Smirk Close-Up Modal (Inside cottage-shell so it auto-rotates cleanly in Landscape!) -->
+        <div id="cottage-bed-modal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-3 select-none" style="background: rgba(18, 28, 16, 0.78); backdrop-filter: blur(5px);" role="dialog" aria-modal="true" aria-labelledby="cottage-bed-title">
+          <div id="cottage-bed-card" class="sdv-frame w-full max-w-[356px] rounded-[22px] overflow-hidden">
+            <div id="cottage-bed-img-wrap" class="relative w-full aspect-[4/3] bg-[#2a3f31] overflow-hidden border-b-2 border-[#9e642d] cursor-pointer" title="点被子掀一下试试">
+              <img id="cottage-bed-smirk-img" alt="崇宝躺在床上" class="w-full h-full object-cover transition-transform duration-200">
+              <button id="close-cottage-bed-btn" type="button" class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/50 text-white text-xs font-bold flex items-center justify-center cursor-pointer" aria-label="关闭">✕</button>
+              <span id="cottage-bed-pill" class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-[#4a2810]/85 text-[#fff6dc] border border-[#d69c52] text-[10px] font-bold">🛏️ 钻进绿被窝啦</span>
+            </div>
+            <div id="cottage-bed-body" class="p-3.5 text-center">
+              <h3 id="cottage-bed-title" class="text-base font-extrabold text-[#4f2a0e] tracking-tight">「要一起嘛？」😏</h3>
+              <p id="cottage-bed-desc" class="text-[11px] text-[#69401f] mt-1 leading-relaxed font-medium">
+                崇宝钻进了绿格子被窝，眼神坏坏地朝你掀开了一角被子……
+              </p>
+              <div id="cottage-bed-actions" class="grid grid-cols-3 gap-1.5 mt-3">
+                <button id="cottage-bed-join-btn" type="button" class="sdv-btn-emerald py-2 px-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">💚一起躺</button>
+                <button id="cottage-bed-lift-btn" type="button" class="sdv-btn-blanket py-2 px-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">🫣掀被子</button>
+                <button id="cottage-bed-tease-btn" type="button" class="sdv-btn-wood py-2 px-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">😳乖乖睡</button>
+              </div>
+              <div id="cottage-bed-done-row" class="hidden grid grid-cols-2 gap-2 mt-3">
+                <button id="cottage-bed-lift-again-btn" type="button" class="sdv-btn-blanket py-2 rounded-xl text-[11px] font-extrabold cursor-pointer">🫣再掀一次被子</button>
+                <button id="cottage-bed-done-btn" type="button" class="sdv-btn-emerald py-2 rounded-xl text-[11px] font-extrabold cursor-pointer">回木屋看他 🌙</button>
+              </div>
+            </div>
+          </div>
+        </div>
 
-        <button id="cottage-wardrobe-done-btn" type="button" class="sdv-btn-emerald w-full py-2.5 rounded-xl text-sm font-extrabold cursor-pointer">
-          穿好啦，回像素木屋 💚
-        </button>
+        <!-- Chongbao Stardew Pixel Wardrobe Modal (Inside cottage-shell for seamless Landscape!) -->
+        <div id="cottage-wardrobe-modal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-3 select-none" style="background: rgba(18, 28, 16, 0.78); backdrop-filter: blur(5px);" role="dialog" aria-modal="true" aria-labelledby="cottage-wardrobe-heading">
+          <div id="cottage-wardrobe-card" class="sdv-frame w-full max-w-[390px] max-h-[90%] overflow-y-auto rounded-[22px] p-3.5 text-[#4a2810]">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <h3 id="cottage-wardrobe-heading" class="text-sm font-extrabold text-[#4f2a0e]">👔 崇宝的像素衣橱（6套）</h3>
+              <button id="close-cottage-wardrobe-btn" type="button" class="w-7 h-7 rounded-full bg-[#fffaf0] border-2 border-[#b97e3b] text-[#5c3211] text-xs font-bold flex items-center justify-center cursor-pointer" aria-label="关闭衣橱">✕</button>
+            </div>
+            <div id="cottage-outfits-grid" class="grid grid-cols-2 gap-2 mb-3"></div>
+            <button id="cottage-wardrobe-done-btn" type="button" class="sdv-btn-emerald w-full py-2 rounded-xl text-xs font-extrabold cursor-pointer">穿好啦 💚</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -8812,7 +8883,7 @@
         });
       }
 
-      // ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE CONTROLLER ====================
+      // ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE CONTROLLER (v11) ====================
       const CottageApp = (() => {
         const EXPR_URLS = {
           shy: './sprites/cottage/expr_shy.webp',
@@ -8823,272 +8894,135 @@
 
         const OUTFITS = [
           {
-            id: 'butler',
-            name: '经典执事男仆装',
-            short: '执事男仆',
-            badge: '最爱男仆装',
-            icon: '🎩',
-            img: './sprites/cottage/outfit_butler.webp',
-            pxImg: './sprites/stardew/px_butler.webp',
-            equipLine: '大小姐好～像素执事崇宝已就位！今天先为您端一杯热抹茶，还是先去院子种菜钓鱼呀？🎩✨'
+            id: 'butler', name: '经典执事男仆装', short: '执事', badge: '最爱男仆', icon: '🎩',
+            img: './sprites/cottage/outfit_butler.webp', pxImg: './sprites/stardew/px_butler.webp',
+            equipLine: '大小姐好～执事崇宝已就位，端热抹茶还是捏肩呀？🎩✨'
           },
           {
-            id: 'maid',
-            name: '抹茶猫耳男仆装',
-            short: '猫耳男仆',
-            badge: '猫耳男仆装',
-            icon: '🐱',
-            img: './sprites/cottage/outfit_maid.webp',
-            pxImg: './sprites/stardew/px_maid.webp',
-            equipLine: '呜…戴着抹茶猫耳穿蕾丝男仆围裙什么的，只给蕊蕊一个人看哦！快来尝尝我做的抹茶圣代 😳🐱💚'
+            id: 'maid', name: '抹茶猫耳男仆装', short: '猫耳', badge: '猫耳男仆', icon: '🐱',
+            img: './sprites/cottage/outfit_maid.webp', pxImg: './sprites/stardew/px_maid.webp',
+            equipLine: '呜…猫耳蕾丝男仆装只给蕊蕊一个人看哦！😳🐱💚'
           },
           {
-            id: 'default',
-            name: '暖冬围巾日常装',
-            short: '暖冬日常',
-            badge: '本命原版',
-            icon: '🧣',
-            img: './sprites/boyfriend.webp',
-            pxImg: './sprites/stardew/px_default.webp',
-            equipLine: '换回最熟悉的米白围巾、牛仔裤和勃艮鞋啦，随时牵着蕊蕊的手在像素小镇散步～ 🍀'
+            id: 'default', name: '暖冬围巾日常装', short: '日常', badge: '本命原版', icon: '🧣',
+            img: './sprites/boyfriend.webp', pxImg: './sprites/stardew/px_default.webp',
+            equipLine: '换回熟悉的围巾和勃艮鞋啦，牵着宝宝去逛院子～ 🍀'
           },
           {
-            id: 'pajama',
-            name: '森林绿格睡衣',
-            short: '绿格睡衣',
-            badge: '软萌居家',
-            icon: '🛌',
-            img: './sprites/cottage/outfit_pajama.webp',
-            pxImg: './sprites/stardew/px_pajama.webp',
-            equipLine: '换上软绵绵的绿条纹睡衣啦，抱着四叶草小抱枕等你一起赖床看星星 🌙'
+            id: 'pajama', name: '森林绿格睡衣', short: '睡衣', badge: '软萌居家', icon: '🛌',
+            img: './sprites/cottage/outfit_pajama.webp', pxImg: './sprites/stardew/px_pajama.webp',
+            equipLine: '换上绿条纹睡衣啦，抱紧四叶草抱枕等你一起赖床 🌙'
           },
           {
-            id: 'sweater',
-            name: '森系针织书生装',
-            short: '针织书生',
-            badge: '写字学习',
-            icon: '🧶',
-            img: './sprites/cottage/outfit_sweater.webp',
-            pxImg: './sprites/stardew/px_sweater.webp',
-            equipLine: '穿上清清爽爽的抹茶针织毛衣，坐在木桌前写字看书超有星露谷慢生活感哒 📖💚'
+            id: 'sweater', name: '森系针织书生装', short: '针织', badge: '写字学习', icon: '🧶',
+            img: './sprites/cottage/outfit_sweater.webp', pxImg: './sprites/stardew/px_sweater.webp',
+            equipLine: '抹茶针织毛衣配橡木书桌，写字看书超有感觉 📖💚'
           },
           {
-            id: 'farmer',
-            name: '田园小农夫背带裤',
-            short: '田园农夫',
-            badge: '菜地钓鱼',
-            icon: '🌾',
-            img: './sprites/cottage/outfit_farmer.webp',
-            pxImg: './sprites/stardew/px_farmer.webp',
-            equipLine: '草帽戴好、洒水壶和鱼竿拎上！今天给蕊蕊种出满满一院子草莓，再钓一条锦鲤回来 🌱🎣'
+            id: 'farmer', name: '田园小农夫背带裤', short: '农夫', badge: '菜地钓鱼', icon: '🌾',
+            img: './sprites/cottage/outfit_farmer.webp', pxImg: './sprites/stardew/px_farmer.webp',
+            equipLine: '草帽戴好！今天给蕊蕊种草莓、钓锦鲤 🌱🎣'
           }
         ];
 
         const ACTIVITIES = {
           writing: {
-            label: '写字中',
-            icon: '✍️',
-            ambientLines: [
-              '沙沙沙…正在橡木桌前认真记下今天想带蕊蕊去吃的好吃的 ✍️',
-              '趁宝宝不注意，偷偷在本子上写一页夸蕊蕊可爱的小日记 💚',
-              '阳光从拱形木窗照在纸上暖暖的，写字都变得超开心啦 ☀️'
-            ],
-            shyLines: [
-              '呀！写字写到一半突然被宝宝摸到…本子上写的都是你的名字啦，别偷看！😳✍️',
-              '呜哇！笔都差点画歪了，宝宝靠这么近我会害羞到写不下去的 🙈💚'
-            ],
-            poutLines: [
-              '呜呜…宝宝又戳我手腕，刚写好的小情书墨水都蹭花一点啦，委屈巴巴 🥺💧',
-              '明明想把给蕊蕊的字写得漂漂亮亮的，总打断人家嘛… 🥺'
-            ],
-            angryLines: [
-              '哼！写字被打断这么多次，崇宝真的气鼓鼓了！💢（除非宝宝亲一口才继续写！）',
-              '不写啦不写啦！气鼓鼓抱着本子看你，快点哄哄崇宝嘛 😤💢'
-            ]
+            label: '写字', icon: '✍️',
+            ambientLines: ['沙沙写字中…本子上记的都是想带蕊蕊吃的好吃的 ✍️', '阳光照在木桌上暖暖的，偷偷写一页夸你可爱 💚'],
+            shyLines: ['呀！写字被摸到了…写的都是你的名字别偷看！😳✍️', '笔都画歪啦，靠这么近我会害羞的 🙈💚'],
+            poutLines: ['呜…又戳我手腕，小情书墨水都蹭花啦 🥺💧', '人家正认真给蕊蕊写字嘛，总打断人家 🥺'],
+            angryLines: ['哼！气鼓鼓不写啦！💢（亲一口才继续！）', '打断这么多次，气鼓鼓要宝宝哄我 😤💢']
           },
           working: {
-            label: '工作中',
-            icon: '💻',
-            ambientLines: [
-              '哒哒哒敲键盘中…努力工作给我的蕊宝赚源源不断的芋泥奶茶基金 💻🧋',
-              '先把这点小任务搞定，待会儿就陪宝宝去院子种菜、在许愿井钓鱼～ ✨',
-              '戴着眼镜认真工作模式开启！偶尔偷偷瞄一眼门口有没有小猫溜进来 🐾'
-            ],
-            shyLines: [
-              '哎呀！认真工作时突然被宝宝戳脸，思路一下全变成蕊蕊了啦 😳💻',
-              '别突然摸头嘛…我在屏幕前脸都红透了，幸好没开摄像头 🙈💚'
-            ],
-            poutLines: [
-              '呜…刚打完的一行方案被宝宝一戳全按成乱码了，崇宝好委屈 🥺💧',
-              '人家在努力给宝宝攒约会经费呢，老是打断我工作…委屈巴巴 🥺'
-            ],
-            angryLines: [
-              '哼哼！电脑一合，崇宝要气鼓鼓罢工三秒钟！💢 3、2、1…快哄我！',
-              '再打断我工作就把宝宝拉来当小监工！气鼓鼓 😤💢'
-            ]
+            label: '工作', icon: '💻',
+            ambientLines: ['哒哒敲键盘中…努力给蕊宝赚芋泥奶茶基金 💻🧋', '搞定这点任务就陪宝宝种菜钓鱼去～ ✨'],
+            shyLines: ['哎呀！工作时被戳脸，脑子一下全变成蕊蕊了 😳💻', '耳朵红透啦，幸好没开摄像头 🙈💚'],
+            poutLines: ['呜…刚打完的一行被戳成乱码了，委屈巴巴 🥺💧', '在攒约会经费呢，老是打断人家 🥺'],
+            angryLines: ['哼！电脑一合，崇宝气鼓鼓罢工三秒！💢', '再戳就把宝宝拉来当小监工！😤💢']
           },
           studying: {
-            label: '学习中',
-            icon: '📖',
-            ambientLines: [
-              '翻开笔记本认真学习新技能，想变成让蕊蕊觉得超级靠谱的大人 📖✨',
-              '窗外绿叶子沙沙响，在星露谷木屋里看书学习心情特别静谧呢 🌿',
-              '划重点中…第一条：永远把蕊宝的开心放在第一位！💚'
-            ],
-            shyLines: [
-              '呀！看书看得正入神被你突然一摸，心跳漏了一拍…脸好烫 😳📖',
-              '宝宝别闹嘛，耳朵都被你摸红了，这一页我读了三遍都没记住 🙈'
-            ],
-            poutLines: [
-              '呜呜书签都掉地上了，人家正乖乖学习呢怎么一直逗我呀 🥺💧',
-              '委屈巴巴看着宝宝…是不是你比书本好看太多，故意不让我专心 🥺'
-            ],
-            angryLines: [
-              '哼！书本合上！崇宝今天正式宣布气鼓鼓抗议！💢 哄我才原谅你～',
-              '打断学霸崇宝这么多次，惩罚宝宝立刻摸摸头顺毛！😤💢'
-            ]
+            label: '学习', icon: '📖',
+            ambientLines: ['认真看书学习中，想变成让蕊蕊觉得超靠谱的大人 📖✨', '划重点：第一条，永远把蕊宝开心放第一位 💚'],
+            shyLines: ['呀！看书被摸头心跳漏了一拍…脸好烫 😳📖', '这一页读三遍都没记住啦 🙈'],
+            poutLines: ['呜呜书签掉了，正乖乖学习怎么总逗我 🥺💧', '是不是宝宝比书好看太多故意分心 🥺'],
+            angryLines: ['哼！合上书气鼓鼓抗议！💢 哄我才原谅你～', '惩罚宝宝立刻摸头顺毛！😤💢']
           },
           daydream: {
-            label: '发呆中',
-            icon: '☁️',
-            ambientLines: [
-              '望着木窗外的绿树发呆中…满脑子都是蕊蕊笑起来弯弯的眼睛 ☁️💚',
-              '放空一下下～在想周末带宝宝去吃哪家小甜品好呢 🍰☁️',
-              '风吹过木阳台好舒服呀，发着呆好像看见小满拍着小白翅膀朝我们挥爪子 ✨'
-            ],
-            shyLines: [
-              '啊！发呆想宝宝居然被本人当场抓包戳醒了…好害羞好害羞 😳☁️',
-              '呜哇吓我一跳！其实刚刚发呆每一秒都是在想蕊蕊啦 🙈💚'
-            ],
-            poutLines: [
-              '呜…连发一会儿呆都要被宝宝反复戳醒，小委屈 🥺☁️',
-              '人家只是安静想你两分钟嘛，一直戳脸颊都要戳圆啦 🥺💧'
-            ],
-            angryLines: [
-              '哼！不许再戳我脸啦，气鼓鼓变成一只鼓鼓河豚给你看！💢',
-              '发呆权被严重侵犯！气鼓鼓要求宝宝赔一个抱抱 😤💚'
-            ]
+            label: '发呆', icon: '☁️',
+            ambientLines: ['望着窗外绿树发呆…满脑子都是蕊蕊弯弯的眼睛 ☁️💚', '风吹过木阳台好舒服，好像看见小满拍着小翅膀 ✨'],
+            shyLines: ['啊！发呆想宝宝居然被当场抓包…好害羞 😳☁️', '刚刚发呆每一秒都是在想蕊蕊啦 🙈💚'],
+            poutLines: ['呜…发一会儿呆都要被反复戳醒，小委屈 🥺☁️', '脸颊都要被你戳圆啦 🥺💧'],
+            angryLines: ['哼！再戳我就气成一只鼓鼓河豚给你看！💢', '发呆权被侵犯！要赔一个抱抱 😤💚']
           },
           resting: {
-            label: '休息中',
-            icon: '🍵',
-            ambientLines: [
-              '听宝宝的建议乖乖放下事情喝杯热抹茶，感觉满血复活啦 🍵💚',
-              '靠在暖洋洋的木屋里伸个懒腰～有蕊蕊关心提醒休息真的好幸福 ✨'
-            ],
-            shyLines: ['嘿嘿休息的时候被宝宝摸摸超舒服，就是还是会忍不住脸红 😳🍵'],
-            poutLines: ['呜…才刚端起茶杯又被宝宝连着戳，茶水都要晃出来啦 🥺'],
-            angryLines: ['哼！明明是你建议我休息的，又一直戳我逗我，气鼓鼓！💢']
+            label: '休息', icon: '🍵',
+            ambientLines: ['听宝宝的话泡杯热抹茶歇会儿，满血复活啦 🍵💚', '有蕊蕊提醒休息真是太幸福啦 ✨'],
+            shyLines: ['休息时被摸摸超舒服，还是会脸红 😳🍵'],
+            poutLines: ['呜…刚端起茶杯又被连戳，茶水都晃出来啦 🥺'],
+            angryLines: ['哼！叫我休息又一直逗我，气鼓鼓！💢']
           },
           sleeping: {
-            label: '赖床睡觉',
-            icon: '🛏️',
-            ambientLines: [
-              '钻在绿格子被窝里暖呼呼的…梦里全都是和蕊蕊还有三只小猫一起种菜钓鱼 💤💚',
-              '半睁开一只眼偷偷看你：被窝已经暖好啦，要一起嘛？😏🌙'
-            ],
-            shyLines: ['唔…在被窝里被宝宝戳醒了，迷迷糊糊脸都热热的 😳🛏️'],
-            poutLines: ['呜呜刚睡着就被你戳来戳去，拉起绿被子蒙住头委屈一下 🥺🌙'],
-            angryLines: ['哼！叫人家去睡觉又一直戳我，再戳就把宝宝一起拽进被窝啦！💢😏']
+            label: '睡觉', icon: '🛏️',
+            ambientLines: ['绿格子被窝暖呼呼的…点被子试试看？😏💤', '被窝暖好啦，要一起嘛？😏🌙'],
+            shyLines: ['唔…被窝里被戳醒脸好热 😳🛏️'],
+            poutLines: ['呜呜刚睡着就被逗，拉起被子蒙住头 🥺🌙'],
+            angryLines: ['再闹就把宝宝一起拽进被窝啦！💢😏']
           }
         };
 
         const AUTO_CYCLE_ACTS = ['writing', 'working', 'studying', 'daydream'];
 
         const CROPS = [
-          { id: 'clover',     name: '四叶草',   icon: '🍀', seedCost: 0,  growSec: 14, reward: 12, feedLine: '哇！蕊蕊亲手种的幸运四叶草！夹在笔记本里，祝我的宝宝永远六六大顺 🍀💚' },
-          { id: 'catnip',     name: '猫薄荷',   icon: '🌿', seedCost: 5,  growSec: 18, reward: 18, feedLine: '好清香的鲜嫩猫薄荷！六六和八宝闻到味道已经在脚边打转转啦 🌿🐱' },
-          { id: 'carrot',     name: '小胡萝卜', icon: '🥕', seedCost: 6,  growSec: 20, reward: 22, feedLine: '咔嚓咔嚓～宝宝种的小胡萝卜又脆又甜，崇宝吃得干干净净！🥕✨' },
-          { id: 'strawberry', name: '奶油草莓', icon: '🍓', seedCost: 8,  growSec: 24, reward: 28, feedLine: '哇塞超大颗奶油草莓！第一口先喂给我的蕊宝，第二口我自己吃，甜到心坎里 🍓💚' },
-          { id: 'matcha',     name: '抹茶嫩芽', icon: '🍵', seedCost: 12, growSec: 28, reward: 40, feedLine: '现采的宇治抹茶嫩芽泡茶太绝啦！穿着男仆装给蕊蕊亲手点一杯抹茶拿铁 🍵✨' },
-          { id: 'sunflower',  name: '向日葵',   icon: '🌻', seedCost: 15, growSec: 32, reward: 50, feedLine: '金灿灿的向日葵插在木屋窗台的花瓶里，整个房间都像蕊蕊一样闪闪发光 🌻💛' }
+          { id: 'clover',     name: '四叶草', icon: '🍀', seedCost: 0,  growSec: 14, reward: 12, feedLine: '哇！幸运四叶草夹进本子里，祝蕊宝永远六六大顺 🍀💚' },
+          { id: 'catnip',     name: '猫薄荷', icon: '🌿', seedCost: 5,  growSec: 18, reward: 18, feedLine: '鲜嫩猫薄荷！六六和八宝闻到味道直打转 🌿🐱' },
+          { id: 'carrot',     name: '胡萝卜', icon: '🥕', seedCost: 6,  growSec: 20, reward: 22, feedLine: '咔嚓咔嚓～宝宝种的小胡萝卜又脆又甜！🥕✨' },
+          { id: 'strawberry', name: '草莓',   icon: '🍓', seedCost: 8,  growSec: 24, reward: 28, feedLine: '超大颗奶油草莓！第一口先喂给我的蕊宝 🍓💚' },
+          { id: 'matcha',     name: '抹茶',   icon: '🍵', seedCost: 12, growSec: 28, reward: 40, feedLine: '现采宇治抹茶嫩芽！穿着男仆装为你点茶 🍵✨' },
+          { id: 'sunflower',  name: '向日葵', icon: '🌻', seedCost: 15, growSec: 32, reward: 50, feedLine: '金灿灿向日葵插在窗台，像蕊蕊一样闪耀 🌻💛' }
         ];
 
         const RECIPES = [
-          {
-            id: 'matcha_sundae',
-            name: '抹茶草莓圣代',
-            icon: '🍨',
-            needs: 'crop',
-            fallbackCost: 14,
-            bond: 12,
-            purr: 6,
-            line: '哇塞！冰凉清甜的抹茶草莓圣代做好啦！穿着男仆装双手捧给大小姐先吃第一口 🍨🍓💚'
-          },
-          {
-            id: 'fish_platter',
-            name: '香煎小鱼干拼盘',
-            icon: '🍱',
-            needs: 'fish',
-            fallbackCost: 16,
-            bond: 10,
-            purr: 9,
-            line: '滋滋冒香的小鱼干拼盘出锅！六六、八宝和喵星的小满全都围着木桌开心喵喵叫 🐟🐾✨'
-          },
-          {
-            id: 'clover_tea',
-            name: '幸运四叶草花茶',
-            icon: '🫖',
-            needs: 'crop',
-            fallbackCost: 10,
-            bond: 10,
-            purr: 5,
-            line: '咕嘟咕嘟泡好一壶暖胃花茶～喝完瞬间消气回满元气，陪蕊蕊一直六六大顺 🍀🫖'
-          },
-          {
-            id: 'cozy_stew',
-            name: '暖心田园炖汤',
-            icon: '🍲',
-            needs: 'any',
-            fallbackCost: 14,
-            bond: 12,
-            purr: 6,
-            leafBonus: 10,
-            line: '热气腾腾的星露谷田园炖汤！喝完整间木屋都是幸福的香味，还额外收获了 +10🍃 好运！🍲💛'
-          }
+          { id: 'matcha_sundae', short: '圣代', name: '抹茶草莓圣代', icon: '🍨', needs: 'crop', fallbackCost: 14, bond: 12, purr: 6, line: '冰凉清甜的抹茶草莓圣代做好啦，双手捧给大小姐先尝！🍨🍓' },
+          { id: 'fish_platter',  short: '鱼干', name: '香煎小鱼干',   icon: '🍱', needs: 'fish', fallbackCost: 16, bond: 10, purr: 9, line: '香煎小鱼干出锅！六六、八宝和小满全都开心围过来 🐟🐾' },
+          { id: 'clover_tea',    short: '花茶', name: '四叶草花茶',   icon: '🫖', needs: 'crop', fallbackCost: 10, bond: 10, purr: 5, line: '一壶暖胃四叶草花茶～瞬间消气回满元气，六六大顺 🍀🫖' },
+          { id: 'cozy_stew',     short: '炖汤', name: '田园炖汤',     icon: '🍲', needs: 'any',  fallbackCost: 14, bond: 12, purr: 6, leafBonus: 10, line: '热气腾腾的田园炖汤！还额外收获 +10🍃 好运 🍲💛' }
         ];
 
         const FORTUNES = [
-          '【上上签 · 六六大顺】今天有 666% 的好事正在奔向蕊蕊！崇宝随时待命哄你开心 🍀✨',
-          '【大吉 · 抹茶甜心签】今日宜喝甜甜的奶茶、摸软乎乎的小猫、和崇宝贴贴撒娇 🍵💚',
-          '【大吉 · 锦鲤附体签】去许愿井甩一杆，说不定能钓到藏着悄悄话的漂流瓶哦 🎣💌',
-          '【星光签 · 喵星祝福】小满在云端轻轻眨了眨眼：祝蕊蕊姐姐永远被温柔稳稳托住 ✨🐾',
-          '【甜蜜签 · 男仆特权】凭此签今天可以免费指挥崇宝换任意穿搭、无限次捏肩捶背 🎩💕',
-          '【满月签 · 萤火虫之约】点右上角把天色切到「🌙 萤火虫夜」，木屋窗灯会为你亮起来哦 🌙✨'
+          '【上上签】666% 的好事正奔向蕊蕊！崇宝随时待命哄你开心 🍀✨',
+          '【抹茶甜心签】今日宜喝奶茶、摸小猫、掀崇宝被子撒娇 🍵💚',
+          '【锦鲤签】去许愿井甩一杆，说不定能钓到藏情书的漂流瓶 🎣💌',
+          '【喵星祝福签】小满在云端眨眨眼：祝蕊蕊姐姐永远被温柔托住 ✨🐾',
+          '【男仆特权签】今天可以免费指挥崇宝换任意穿搭、无限捏肩 🎩💕',
+          '【萤火虫签】点右上角切到 🌙 夜晚，院子会飘满金色萤火虫哦 🌙✨'
         ];
 
         const CAT_QUOTES = {
-          liuliu: {
-            interior: '喵呜～六六巡视像素木屋！检查崇宝有没有认真陪蕊蕊姐姐 🧡',
-            farm: '喵！六六在院子草地上抓蝴蝶，保佑菜地和鱼塘今天六六大顺 🍀'
-          },
-          babao: {
-            interior: '喵～木地板晒着暖暖阳光，八宝在绿地毯上打滚等你摸肚皮 🐾',
-            farm: '喵呜～八宝闻到了新鲜草莓和鱼儿的香味！快去种菜钓鱼吧 🍓🐟'
-          },
-          xiaoman: {
-            interior: '喵～小满拍着一对小白翅膀从喵星飞进木屋看你们啦！崇宝陪着蕊蕊姐姐真好 ✨',
-            farm: '✨ 喵星阳光祝福生效！小满朝小菜地挥挥小爪子，生长中的作物统统加速啦 ✨🌱'
-          }
+          liuliu: { interior: '喵呜～六六巡视木屋，顺便蹭蹭蕊蕊姐姐 🧡', farm: '喵！六六在草地抓蝴蝶，保佑今天六六大顺 🍀' },
+          babao:  { interior: '喵～晒太阳暖烘烘，八宝在地毯上打滚等你摸 🐾', farm: '喵呜～八宝闻到草莓和鱼儿的香味啦 🍓🐟' },
+          xiaoman:{ interior: '喵～小满拍着小白翅膀来看你们啦！崇宝陪着你真好 ✨', farm: '✨ 喵星阳光祝福！菜地生长中的作物统统加速啦 ✨🌱' }
         };
 
         const DAYTIME_META = {
-          day:    { label: '☀️ 白天', next: 'sunset', line: '清晨的暖阳洒进像素木屋，蝴蝶都在院子里飞起来啦 ☀️🌿' },
-          sunset: { label: '🌅 落日', next: 'night',  line: '橘子汽水一样的星露谷黄昏来啦！木屋窗户泛起暖洋洋的灯光 🌅🧡' },
-          night:  { label: '🌙 夜晚', next: 'day',    line: '叮咚～夜晚降临！院子里飘起好多金色小萤火虫，陪蕊蕊一起看星星吧 🌙✨' }
+          day:    { icon: '☀️', next: 'sunset', line: '清晨暖阳洒进木屋，蝴蝶都在院子里飞起来啦 ☀️' },
+          sunset: { icon: '🌅', next: 'night',  line: '橘子汽水黄昏来啦！木屋窗户亮起暖暖灯光 🌅' },
+          night:  { icon: '🌙', next: 'day',    line: '夜晚降临！院子里飘起金色萤火虫，一起看星星吧 🌙✨' }
         };
 
         let isOpen = false;
-        let mode = 'room'; // 'room' | 'farm' | 'fish' | 'play'
-        let currentMap = 'interior'; // 'interior' | 'farm'
+        let mode = 'room';
+        let currentMap = 'interior';
+        let orientPref = 'auto'; // 'auto' | 'landscape'
+        let forcedLandscapeActive = false;
         let engine = null;
         let engineLoadingPromise = null;
         let portraitsPreloaded = false;
         let selectedSeed = 'clover';
         let activity = 'writing';
-        let mood = 'happy'; // 'happy' | 'shy' | 'pout' | 'angry' | 'smirk'
+        let mood = 'happy';
         let pokeCount = 0;
         let lastPokeTs = 0;
+        let blanketLiftCount = 0;
         let autoTimer = null;
         let catRoamTimer = null;
         let farmTickTimer = null;
@@ -9105,15 +9039,8 @@
         function ensureCottageState() {
           if (!state.cottage || typeof state.cottage !== 'object') {
             state.cottage = {
-              outfit: 'butler',
-              leaves: 66,
-              bond: 100,
-              plots: defaultPlots(),
-              basket: [],
-              fish: [],
-              fishDex: [],
-              dayTime: 'day',
-              fortuneCount: 0
+              outfit: 'butler', leaves: 66, bond: 100, plots: defaultPlots(),
+              basket: [], fish: [], fishDex: [], dayTime: 'day', fortuneCount: 0
             };
           }
           const c = state.cottage;
@@ -9129,34 +9056,16 @@
           return c;
         }
 
-        function getOutfitObj(id) {
-          return OUTFITS.find(o => o.id === id) || OUTFITS[0];
-        }
-
-        function getCropObj(id) {
-          return CROPS.find(c => c.id === id) || CROPS[0];
-        }
-
-        function getFishPool() {
-          return (window.StardewCottageEngine && window.StardewCottageEngine.FISH_POOL) || [];
-        }
-
-        function getFishObj(id) {
-          return getFishPool().find(f => f.id === id) || { id, name: '小鱼', icon: '🐟', reward: 15, desc: '鲜活的小鱼' };
-        }
+        function getOutfitObj(id) { return OUTFITS.find(o => o.id === id) || OUTFITS[0]; }
+        function getCropObj(id) { return CROPS.find(c => c.id === id) || CROPS[0]; }
+        function getFishPool() { return (window.StardewCottageEngine && window.StardewCottageEngine.FISH_POOL) || []; }
+        function getFishObj(id) { return getFishPool().find(f => f.id === id) || { id, name: '小鱼', icon: '🐟', reward: 15, desc: '鲜活小鱼' }; }
 
         function preloadPortraits() {
           if (portraitsPreloaded) return;
           portraitsPreloaded = true;
-          const urls = [
-            EXPR_URLS.shy, EXPR_URLS.pout, EXPR_URLS.angry, EXPR_URLS.bed,
-            ...OUTFITS.map(o => o.img),
-            ...OUTFITS.map(o => o.pxImg)
-          ];
-          urls.forEach(u => {
-            const im = new Image();
-            im.decoding = 'async';
-            im.src = u;
+          [EXPR_URLS.shy, EXPR_URLS.pout, EXPR_URLS.angry, EXPR_URLS.bed, ...OUTFITS.map(o => o.img), ...OUTFITS.map(o => o.pxImg)].forEach(u => {
+            const im = new Image(); im.decoding = 'async'; im.src = u;
           });
         }
 
@@ -9169,15 +9078,8 @@
             const s = document.createElement('script');
             s.src = './stardew_cottage.js';
             s.async = true;
-            s.onload = () => {
-              if (loader) loader.classList.add('hidden');
-              resolve(window.StardewCottageEngine);
-            };
-            s.onerror = (err) => {
-              if (loader) loader.classList.add('hidden');
-              engineLoadingPromise = null;
-              reject(err);
-            };
+            s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
+            s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
             document.head.appendChild(s);
           });
           return engineLoadingPromise;
@@ -9189,17 +9091,14 @@
           const totalMs = crop.growSec * 1000 * (plot.watered ? 0.55 : 1.0);
           const elapsed = Math.max(0, now - (plot.plantedAt || now));
           const pct = Math.min(1, elapsed / totalMs);
-          const remSec = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
-          return { state: pct >= 1 ? 'ripe' : 'growing', pct, remSec, crop };
+          return { state: pct >= 1 ? 'ripe' : 'growing', pct, remSec: Math.max(0, Math.ceil((totalMs - elapsed) / 1000)), crop };
         }
 
         function countRipePlots() {
           const c = ensureCottageState();
           const now = Date.now();
           let n = 0;
-          for (let i = 0; i < c.plots.length; i++) {
-            if (getPlotProgress(c.plots[i], now).state === 'ripe') n++;
-          }
+          for (let i = 0; i < c.plots.length; i++) if (getPlotProgress(c.plots[i], now).state === 'ripe') n++;
           return n;
         }
 
@@ -9208,9 +9107,7 @@
           if (!el) return;
           const act = ACTIVITIES[activity] || ACTIVITIES.writing;
           const ripe = countRipePlots();
-          el.textContent = ripe > 0
-            ? `崇宝正在${act.label} · 菜地 ${ripe} 块熟透啦 🌟`
-            : `崇宝正在像素木屋${act.label} · 种菜/钓鱼/小娱乐`;
+          el.textContent = ripe > 0 ? `崇宝正在${act.label} · 菜地 ${ripe} 块熟透 🌟` : `崇宝正在像素木屋${act.label}`;
         }
 
         function setDialogue(speaker, text, avatarUrl, moodLabel, badgeColor) {
@@ -9222,13 +9119,8 @@
           if (spEl) spEl.textContent = speaker;
           if (txEl) txEl.textContent = text;
           if (avEl && avatarUrl) avEl.src = avatarUrl;
-          if (mbEl && moodLabel) {
-            mbEl.textContent = moodLabel;
-            if (badgeColor) mbEl.style.backgroundColor = badgeColor;
-          }
-          if (ring && badgeColor) {
-            ring.style.borderColor = badgeColor;
-          }
+          if (mbEl && moodLabel) { mbEl.textContent = moodLabel; if (badgeColor) mbEl.style.backgroundColor = badgeColor; }
+          if (ring && badgeColor) ring.style.borderColor = badgeColor;
         }
 
         function getCurrentAvatarForMood() {
@@ -9240,59 +9132,90 @@
         }
 
         function getMoodMeta() {
-          if (mood === 'shy')   return { label: '害羞 😳', short: '害羞', color: '#e57396' };
-          if (mood === 'pout')  return { label: '委屈 🥺', short: '委屈', color: '#5b9bd5' };
-          if (mood === 'angry') return { label: '气鼓鼓 💢', short: '生气', color: '#de6255' };
-          if (mood === 'smirk') return { label: '坏笑 😏', short: '坏笑', color: '#5c8f68' };
-          return { label: '开心 😊', short: '开心', color: '#4a8b5f' };
+          if (mood === 'shy')   return { short: '害羞', color: '#e57396' };
+          if (mood === 'pout')  return { short: '委屈', color: '#5b9bd5' };
+          if (mood === 'angry') return { short: '生气', color: '#de6255' };
+          if (mood === 'smirk') return { short: '坏笑', color: '#5c8f68' };
+          return { short: '开心', color: '#4a8b5f' };
         }
 
         function playEngineSfx(kind) {
           if (kind === 'step') playTone(440, 0, 0.03, 'triangle', 0.04);
+          else if (kind === 'yank') { playTone(740, 0, 0.055, 'sine', 0.10); playTone(560, 0.04, 0.06, 'sine', 0.08); }
           else if (kind === 'cast') { playTone(520, 0, 0.07, 'sine', 0.09); playTone(380, 0.06, 0.1, 'sine', 0.08); }
           else if (kind === 'bite') { playTone(880, 0, 0.07, 'square', 0.07); playTone(1174, 0.07, 0.11, 'sine', 0.11); }
           else if (kind === 'catch') playGiftPopSound();
           else if (kind === 'escape') { playTone(390, 0, 0.08, 'triangle', 0.09); playTone(310, 0.08, 0.12, 'triangle', 0.09); }
         }
 
+        // ==================== PORTRAIT / FULLSCREEN LANDSCAPE SWITCHING ====================
+        function syncOrientationLayout() {
+          const modal = document.getElementById('cottage-modal');
+          const orientBtn = document.getElementById('cottage-orient-btn');
+          if (!modal) return;
+          const nativeLandscape = window.innerWidth > window.innerHeight;
+          const useForcedLandscape = (orientPref === 'landscape' && !nativeLandscape);
+          const isLandscape = nativeLandscape || useForcedLandscape;
+          forcedLandscapeActive = useForcedLandscape;
+
+          modal.classList.toggle('sdv-force-landscape', useForcedLandscape);
+          modal.classList.toggle('sdv-is-landscape', isLandscape);
+
+          if (orientBtn) {
+            if (nativeLandscape) orientBtn.textContent = '🖥️全屏';
+            else orientBtn.textContent = useForcedLandscape ? '📱竖屏' : '🔄横屏';
+          }
+          if (engine) {
+            requestAnimationFrame(() => {
+              if (!engine) return;
+              engine.resize();
+              if (mode === 'farm') engine.focusCameraOn(560, 455, true);
+              else if (mode === 'fish') engine.focusCameraOn(650, 320, true);
+              else if (activity === 'sleeping' && currentMap === 'interior') engine.focusCameraOn(646, 330, true);
+            });
+          }
+        }
+
+        function toggleOrientation() {
+          unlockAllIosAudio(true);
+          playTone(620, 0, 0.06, 'sine', 0.09);
+          if (window.innerWidth > window.innerHeight) {
+            showToast('横屏已铺满全屏，竖起手机即可回竖屏哦 📱');
+            return;
+          }
+          orientPref = (orientPref === 'landscape') ? 'auto' : 'landscape';
+          syncOrientationLayout();
+        }
+
         function renderHud() {
           const c = ensureCottageState();
-          const act = ACTIVITIES[activity] || ACTIVITIES.writing;
-          const mm = getMoodMeta();
           const outfit = getOutfitObj(c.outfit);
           const dtMeta = DAYTIME_META[c.dayTime] || DAYTIME_META.day;
-
           const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-          setTxt('cottage-hud-act-icon', act.icon);
-          setTxt('cottage-hud-status', `${act.label} · 心情${mm.label}`);
+
           setTxt('cottage-leaves-count', c.leaves);
           setTxt('cottage-bond-val', c.bond);
           setTxt('cottage-outfit-badge', outfit.short);
-          setTxt('cottage-daytime-btn', dtMeta.label);
+          setTxt('cottage-daytime-btn', dtMeta.icon);
           setTxt('cottage-basket-count', c.basket.length);
           setTxt('cottage-fish-count', c.fish.length);
-          setTxt('cottage-fish-dex-count', c.fishDex.length);
-          setTxt('cottage-kitchen-stock', `🥬${c.basket.length} · 🐟${c.fish.length}`);
-
-          setTxt('cottage-zone-pill', currentMap === 'interior' ? '🪵 像素木屋室内' : '🏡 像素院子与菜地');
-          setTxt('cottage-map-toggle-btn', currentMap === 'interior' ? '🏡 去院子' : '🚪 进木屋');
+          setTxt('cottage-map-toggle-btn', currentMap === 'interior' ? '🏡院子' : '🪵木屋');
 
           const ripeDot = document.getElementById('cottage-farm-ripe-dot');
           if (ripeDot) ripeDot.classList.toggle('hidden', countRipePlots() === 0);
 
-          const teaseEl = document.getElementById('cottage-tease-meter');
-          if (teaseEl) {
-            if (mood === 'angry') teaseEl.textContent = `已打断 ${pokeCount} 次 · 快哄哄他！`;
-            else if (mood === 'pout') teaseEl.textContent = `已打断 ${pokeCount} 次 · 委屈巴巴`;
-            else if (mood === 'shy') teaseEl.textContent = pokeCount > 0 ? `已打断 ${pokeCount} 次 · 脸红啦` : '害羞脸红中～';
-            else teaseEl.textContent = currentMap === 'interior' ? '点地板走动 · 点床睡觉' : '点菜地种菜 · 点水井钓鱼';
-          }
-
           const comfortLbl = document.getElementById('cottage-btn-comfort-label');
           if (comfortLbl) {
-            if (mood === 'pout' || mood === 'angry') comfortLbl.textContent = '哄哄崇宝';
-            else comfortLbl.textContent = c.basket.length > 0 ? `投喂(${c.basket.length})` : '夸夸崇宝';
+            if (mood === 'pout' || mood === 'angry') comfortLbl.textContent = '💚哄他';
+            else comfortLbl.textContent = c.basket.length > 0 ? `🍓喂(${c.basket.length})` : '💚夸他';
           }
+
+          // Toggle Awake row vs Sleeping Blanket-Lift row!
+          const isSleeping = (activity === 'sleeping' && currentMap === 'interior');
+          const awakeRow = document.getElementById('cottage-awake-row');
+          const sleepRow = document.getElementById('cottage-sleep-row');
+          if (awakeRow) awakeRow.classList.toggle('hidden', isSleeping);
+          if (sleepRow) sleepRow.classList.toggle('hidden', !isSleeping);
 
           document.querySelectorAll('.cottage-act-chip').forEach(btn => {
             btn.classList.toggle('sdv-chip-active', btn.dataset.cottageAct === activity);
@@ -9303,9 +9226,9 @@
           updatePromoCardStatus();
         }
 
-        function setMap(newMap, instantSnap = false) {
+        function setMap(newMap, instantSnap = false, focusTarget = null) {
           currentMap = newMap === 'farm' ? 'farm' : 'interior';
-          if (engine) engine.setMap(currentMap, instantSnap);
+          if (engine) engine.setMap(currentMap, instantSnap, focusTarget);
           renderHud();
         }
 
@@ -9322,8 +9245,12 @@
             if (deck) deck.classList.toggle('hidden', m !== mode);
           });
 
-          if (mode === 'farm' || mode === 'fish') {
-            if (currentMap !== 'farm') setMap('farm', true);
+          if (mode === 'farm') {
+            if (currentMap !== 'farm') setMap('farm', true, 'farmPlots');
+            else if (engine) engine.focusCameraOn(560, 455, false);
+          } else if (mode === 'fish') {
+            if (currentMap !== 'farm') setMap('farm', true, 'well');
+            else if (engine) engine.focusCameraOn(650, 320, false);
           } else if (mode === 'room') {
             if (engine && engine.isFishing()) engine.cancelFishing();
             if (currentMap !== 'interior') setMap('interior', true);
@@ -9341,12 +9268,11 @@
         function cycleDayTime() {
           unlockAllIosAudio(true);
           const c = ensureCottageState();
-          const cur = DAYTIME_META[c.dayTime] || DAYTIME_META.day;
-          c.dayTime = cur.next;
+          c.dayTime = (DAYTIME_META[c.dayTime] || DAYTIME_META.day).next;
           const nextMeta = DAYTIME_META[c.dayTime];
           if (engine) engine.setDayTime(c.dayTime);
           playGentleStarlightChime();
-          setDialogue(`像素木屋 · ${nextMeta.label}`, nextMeta.line, getCurrentAvatarForMood(), nextMeta.label.slice(0, 2), '#6d5c9c');
+          setDialogue(`天色切换 ${nextMeta.icon}`, nextMeta.line, getCurrentAvatarForMood(), nextMeta.icon, '#6d5c9c');
           saveState();
           renderHud();
         }
@@ -9360,7 +9286,7 @@
           const act = ACTIVITIES[activity];
           const mm = getMoodMeta();
           const line = customLine || act.ambientLines[Math.floor(Math.random() * act.ambientLines.length)];
-          setDialogue(`崇宝 · ${act.label}`, line, getCurrentAvatarForMood(), mm.short, mm.color);
+          setDialogue(`崇宝 · ${act.label}中`, line, getCurrentAvatarForMood(), mm.short, mm.color);
           renderHud();
         }
 
@@ -9379,28 +9305,101 @@
           const act = ACTIVITIES[activity] || ACTIVITIES.writing;
           let pool;
           if (pokeCount <= 2) {
-            mood = 'shy';
-            pool = act.shyLines;
-            if (engine) engine.triggerReaction('shy', '😳 害羞脸红~', '#e05882');
-            playTone(659.25, 0, 0.08, 'sine', 0.12);
-            playTone(880.0, 0.06, 0.11, 'sine', 0.11);
+            mood = 'shy'; pool = act.shyLines;
+            if (engine) engine.triggerReaction('shy', '😳 害羞~', '#e05882');
+            playTone(659.25, 0, 0.08, 'sine', 0.12); playTone(880.0, 0.06, 0.11, 'sine', 0.11);
           } else if (pokeCount <= 4) {
-            mood = 'pout';
-            pool = act.poutLines;
-            if (engine) engine.triggerReaction('pout', '🥺 委屈巴巴💧', '#4a8cc7');
-            playTone(523.25, 0, 0.09, 'triangle', 0.12);
-            playTone(440.0, 0.08, 0.14, 'triangle', 0.12);
+            mood = 'pout'; pool = act.poutLines;
+            if (engine) engine.triggerReaction('pout', '🥺 委屈💧', '#4a8cc7');
+            playTone(523.25, 0, 0.09, 'triangle', 0.12); playTone(440.0, 0.08, 0.14, 'triangle', 0.12);
           } else {
-            mood = 'angry';
-            pool = act.angryLines;
-            if (engine) engine.triggerReaction('angry', '💢 气鼓鼓！', '#d94d42');
-            playTone(392.0, 0, 0.07, 'sawtooth', 0.08);
-            playTone(349.23, 0.06, 0.10, 'sawtooth', 0.08);
+            mood = 'angry'; pool = act.angryLines;
+            if (engine) engine.triggerReaction('angry', '💢 气鼓鼓!', '#d94d42');
+            playTone(392.0, 0, 0.07, 'sawtooth', 0.08); playTone(349.23, 0.06, 0.10, 'sawtooth', 0.08);
           }
 
           const mm = getMoodMeta();
-          const line = pool[pokeCount % pool.length];
-          setDialogue(`崇宝 · 被打断啦 (${mm.short})`, line, getCurrentAvatarForMood(), mm.short, mm.color);
+          setDialogue(`崇宝 · 被打断`, pool[pokeCount % pool.length], getCurrentAvatarForMood(), mm.short, mm.color);
+          saveState();
+          renderHud();
+        }
+
+        // ==================== 🫣 掀被子互动 + 4阶段彩蛋延伸 ====================
+        function liftBlanket(fromBedModal = false) {
+          unlockAllIosAudio(true);
+          const c = ensureCottageState();
+          blanketLiftCount++;
+          c.bond += 3;
+          state.purr = (state.purr || 66) + 2;
+          document.getElementById('purr-count').textContent = state.purr;
+
+          let variant = 'shy';
+          let speaker = '崇宝 · 被掀被子啦！';
+          let line = '';
+          let avatar = EXPR_URLS.shy;
+          let badge = '害羞捂被';
+          let color = '#e57396';
+
+          if (blanketLiftCount === 1) {
+            variant = 'shy';
+            mood = 'shy';
+            line = '呀！！突然掀人家被子干嘛！穿着睡衣呢立刻给你捂回去！😳🙈';
+            playTone(784, 0, 0.07, 'sine', 0.12);
+            playTone(1046, 0.06, 0.10, 'sine', 0.10);
+          } else if (blanketLiftCount === 2) {
+            variant = 'clover';
+            mood = 'shy';
+            line = '呜哇又掀！被发现我偷偷抱着四叶草抱枕想蕊蕊了…快盖好！🍀😳';
+            badge = '抓包啦';
+            playGiftPopSound();
+          } else if (blanketLiftCount === 3) {
+            variant = 'shy';
+            mood = 'pout';
+            avatar = EXPR_URLS.pout;
+            badge = '缩进被窝';
+            color = '#5b9bd5';
+            line = '呜呜冷风钻进来啦～一直掀人家被子，是不是想进来帮我暖被窝？🥺💚';
+            playTone(587, 0, 0.08, 'triangle', 0.11);
+            playTone(523, 0.07, 0.11, 'triangle', 0.11);
+          } else if (Math.random() < 0.42) {
+            // Surprise cat-under-blanket Easter egg!
+            const isLiuliu = Math.random() < 0.55;
+            variant = isLiuliu ? 'cat_liuliu' : 'cat_babao';
+            const catName = isLiuliu ? '六六' : '八宝';
+            mood = 'shy';
+            speaker = `被窝惊喜 · ${catName}！`;
+            avatar = SPRITES[isLiuliu ? 'liuliu' : 'babao'] || `./sprites/${isLiuliu ? 'liuliu' : 'babao'}.webp`;
+            badge = '藏小猫!';
+            color = '#d9822b';
+            line = `咦？！一掀开绿被子竟滚出一只偷偷取暖的${catName}！崇宝脸红着又把被子拉回下巴 🐾😳`;
+            playMeowChime(isLiuliu ? 1.08 : 0.92);
+          } else {
+            variant = 'smirk';
+            mood = 'smirk';
+            speaker = '崇宝 · 反客为主 😏';
+            avatar = EXPR_URLS.bed;
+            badge = '拉进被窝';
+            color = '#4a8b5f';
+            line = '哼哼掀这么多次抓到现行！再掀我就把蕊蕊一起拽进绿格子被窝盖紧哦 😏💚';
+            playWarmBoyfriendChime();
+          }
+
+          if (currentMap !== 'interior') setMap('interior', true, 'bed');
+          if (engine) engine.triggerBlanketLift(variant);
+          setDialogue(speaker, line, avatar, badge, color);
+
+          if (fromBedModal) {
+            const card = document.getElementById('cottage-bed-card');
+            if (card) {
+              card.classList.remove('sdv-bed-shy-shake');
+              void card.offsetWidth;
+              card.classList.add('sdv-bed-shy-shake');
+            }
+            document.getElementById('cottage-bed-pill').textContent = `🫣 被掀第 ${blanketLiftCount} 次`;
+            document.getElementById('cottage-bed-title').textContent = variant === 'smirk' ? '「再掀就拉你进来哦 😏」' : '「呀！立刻捂回被子！😳」';
+            document.getElementById('cottage-bed-desc').textContent = line;
+          }
+
           saveState();
           renderHud();
         }
@@ -9410,171 +9409,127 @@
           const c = ensureCottageState();
 
           if (mood === 'pout' || mood === 'angry') {
-            const wasAngry = (mood === 'angry');
-            mood = 'shy';
-            pokeCount = 0;
-            c.bond += 5;
+            mood = 'shy'; pokeCount = 0; c.bond += 5;
             state.purr = (state.purr || 66) + 3;
             document.getElementById('purr-count').textContent = state.purr;
-            if (engine) engine.triggerReaction('shy', '💚 哄好啦! +5', '#3b8252');
+            if (engine) engine.triggerReaction('shy', '💚 哄好啦 +5', '#3b8252');
             playGiftPopSound();
-            const line = wasAngry
-              ? '咳咳…看在蕊蕊这么认真哄我的份上，气鼓鼓立刻消气！其实怎么打断我都超喜欢你粘着我 😳💚'
-              : '吸吸鼻子…被宝宝摸摸头就不委屈啦！下次打断我的时候顺便抱一下就好 🥺💚';
-            setDialogue('崇宝 · 被宝宝哄好啦', line, EXPR_URLS.shy, '甜化啦', '#e57396');
-            saveState();
-            renderHud();
-            return;
+            setDialogue('崇宝 · 哄好啦', '咳咳…看在宝宝这么温柔哄我，立刻消气啦！😳💚', EXPR_URLS.shy, '甜化啦', '#e57396');
+            saveState(); renderHud(); return;
           }
 
           if (c.basket.length > 0) {
-            const cropId = c.basket.pop();
-            const crop = getCropObj(cropId);
-            mood = 'happy';
-            c.bond += 6;
+            const crop = getCropObj(c.basket.pop());
+            mood = 'happy'; c.bond += 6;
             state.purr = (state.purr || 66) + 4;
             document.getElementById('purr-count').textContent = state.purr;
-            if (engine) engine.triggerReaction('happy', `${crop.icon} 好好吃! +6`, '#3b8252');
+            if (engine) engine.triggerReaction('happy', `${crop.icon} 好吃 +6`, '#3b8252');
             playGiftPopSound();
             setDialogue(`崇宝 · 收到${crop.name}`, crop.feedLine, getOutfitObj(c.outfit).img, '超开心', '#4a8b5f');
-            saveState();
-            renderHud();
-            return;
+            saveState(); renderHud(); return;
           }
 
-          mood = 'shy';
-          c.bond += 3;
+          mood = 'shy'; c.bond += 3;
           state.purr = (state.purr || 66) + 2;
           document.getElementById('purr-count').textContent = state.purr;
-          if (engine) engine.triggerReaction('shy', '💚 夸夸崇宝 +3', '#3b8252');
+          if (engine) engine.triggerReaction('shy', '💚 夸夸 +3', '#3b8252');
           playWarmBoyfriendChime();
-          const praiseLines = [
-            '呜被蕊蕊夸奖了！那崇宝今天继续穿着你喜欢的衣服好好陪你 💚✨',
-            '嘿嘿只要有宝宝在旁边，不管是写字工作还是种菜钓鱼都浑身充满干劲！🍀',
-            '小提示：切到「🌱 种菜」或「🎣 钓鱼」收获食材，还能去「🍳 娱乐」厨房给崇宝做星露谷料理哦！'
-          ];
-          setDialogue('崇宝 · 开心摇尾巴', praiseLines[Math.floor(Math.random() * praiseLines.length)], getOutfitObj(c.outfit).img, '超开心', '#4a8b5f');
-          saveState();
-          renderHud();
+          setDialogue('崇宝 · 开心', '被蕊蕊夸奖啦！继续穿着你喜欢的衣服陪你 💚✨', getOutfitObj(c.outfit).img, '超开心', '#4a8b5f');
+          saveState(); renderHud();
         }
 
         function suggestRest() {
           unlockAllIosAudio(true);
           const c = ensureCottageState();
-          c.bond += 4;
-          mood = 'happy';
-          pokeCount = 0;
+          c.bond += 4; mood = 'happy'; pokeCount = 0;
           if (currentMap !== 'interior') setMap('interior', true);
           playWarmBoyfriendChime();
-          const restLines = [
-            '好哒听宝宝的话！放下笔和电脑，泡杯热乎乎的抹茶休息一下，也陪蕊蕊聊会儿天 🍵💚',
-            '收到蕊蕊的休息建议～伸个大大滴懒腰，有宝宝监督照顾我真是太幸福啦 ✨'
-          ];
-          setActivity('resting', restLines[Math.floor(Math.random() * restLines.length)]);
-          if (engine) engine.triggerReaction('happy', '🍵 乖乖休息 +4', '#3b8252');
+          setActivity('resting', '听宝宝的话喝杯热抹茶歇会儿，好幸福 🍵💚');
+          if (engine) engine.triggerReaction('happy', '🍵 休息 +4', '#3b8252');
           saveState();
+        }
+
+        function openBedModal() {
+          const bedImg = document.getElementById('cottage-bed-smirk-img');
+          if (bedImg) bedImg.src = EXPR_URLS.bed;
+          document.getElementById('cottage-bed-pill').textContent = '🛏️ 钻进绿被窝啦';
+          document.getElementById('cottage-bed-title').textContent = '「要一起嘛？」😏';
+          document.getElementById('cottage-bed-desc').textContent = '崇宝乖乖钻进绿格子被窝，眼神坏坏地朝你掀开了一角被子……';
+          document.getElementById('cottage-bed-actions').classList.remove('hidden');
+          document.getElementById('cottage-bed-done-row').classList.add('hidden');
+          document.getElementById('cottage-bed-modal').classList.remove('hidden');
         }
 
         function suggestSleep() {
           unlockAllIosAudio(true);
           const c = ensureCottageState();
-          c.bond += 5;
-          pokeCount = 0;
-          mood = 'smirk';
-          activity = 'sleeping';
-          if (currentMap !== 'interior') setMap('interior', true);
+          c.bond += 5; pokeCount = 0; mood = 'smirk'; activity = 'sleeping';
+          if (currentMap !== 'interior') setMap('interior', true, 'bed');
           if (engine) engine.walkToActivity('sleeping', true);
-          renderHud();
-          saveState();
-
-          const bedImg = document.getElementById('cottage-bed-smirk-img');
-          if (bedImg) bedImg.src = EXPR_URLS.bed;
-          document.getElementById('cottage-bed-title').textContent = '「要一起嘛？」😏';
-          document.getElementById('cottage-bed-desc').textContent = '崇宝乖乖听蕊蕊的话钻进了绿格子被窝，却单手撑着下巴、眼神坏坏地朝你掀开了一角被子……';
-          document.getElementById('cottage-bed-actions').classList.remove('hidden');
-          document.getElementById('cottage-bed-done-btn').classList.add('hidden');
-          document.getElementById('cottage-bed-modal').classList.remove('hidden');
-
-          setDialogue('崇宝 · 乖乖上床啦', '要一起嘛？😏 被窝我都提前替蕊蕊暖好啦～', EXPR_URLS.bed, '坏笑', '#5c8f68');
-          playTone(523.25, 0, 0.10, 'sine', 0.11);
-          playTone(659.25, 0.08, 0.14, 'sine', 0.11);
+          renderHud(); saveState();
+          openBedModal();
+          setDialogue('崇宝 · 上床啦', '要一起嘛？😏 还可以点被子掀我被窝哦～', EXPR_URLS.bed, '坏笑', '#5c8f68');
+          playTone(523.25, 0, 0.10, 'sine', 0.11); playTone(659.25, 0.08, 0.14, 'sine', 0.11);
         }
 
         function answerBedPrompt(joined) {
           unlockAllIosAudio(true);
           const c = ensureCottageState();
           document.getElementById('cottage-bed-actions').classList.add('hidden');
-          document.getElementById('cottage-bed-done-btn').classList.remove('hidden');
+          document.getElementById('cottage-bed-done-row').classList.remove('hidden');
 
           if (joined) {
-            c.bond += 10;
-            state.purr = (state.purr || 66) + 6;
+            c.bond += 10; state.purr = (state.purr || 66) + 6;
             document.getElementById('purr-count').textContent = state.purr;
-            document.getElementById('cottage-bed-title').textContent = '「嘿嘿，就知道宝宝会答应 💚」';
-            document.getElementById('cottage-bed-desc').textContent = '崇宝把绿格子被子往你这边轻轻一裹，坏坏的眼神瞬间融化成满眼温柔：“来当我的专属抱枕，晚安我最爱的蕊蕊 🌙✨”';
-            setDialogue('崇宝 · 贴贴午睡中', '嘿嘿，拉着蕊蕊的手一起盖绿格子被子，今天的好梦预定啦 💤💚', EXPR_URLS.bed, '超甜', '#4a8b5f');
-            if (engine) engine.triggerReaction('happy', '💚 贴贴晚安 +10', '#e25c86');
+            document.getElementById('cottage-bed-title').textContent = '「就知道宝宝会答应 💚」';
+            document.getElementById('cottage-bed-desc').textContent = '崇宝把绿格子被子轻轻一裹：“来当我的专属抱枕，晚安我最爱的蕊蕊 🌙”';
+            setDialogue('崇宝 · 贴贴午睡', '拉着蕊蕊一起盖绿格子被子，点被子还能偷偷掀我被窝哦 💤💚', EXPR_URLS.bed, '超甜', '#4a8b5f');
+            if (engine) engine.triggerReaction('happy', '💚 晚安 +10', '#e25c86');
             playGiftPopSound();
           } else {
-            c.bond += 5;
-            state.purr = (state.purr || 66) + 3;
+            c.bond += 5; state.purr = (state.purr || 66) + 3;
             document.getElementById('purr-count').textContent = state.purr;
             document.getElementById('cottage-bed-title').textContent = '「哎呀被拒绝啦～ 😏」';
-            document.getElementById('cottage-bed-desc').textContent = '崇宝坏笑着往枕头里一缩，只露出一双亮晶晶的眼睛看着你：“那我先乖乖把被窝暖得热乎乎的，宝宝什么时候改变主意都算数哦！”';
-            setDialogue('崇宝 · 乖乖暖被窝', '好吧好吧我乖乖自己睡～被窝给你留一半，随时欢迎蕊蕊来查岗 😏🌙', EXPR_URLS.bed, '坏笑', '#5c8f68');
-            if (engine) engine.triggerReaction('smirk', '🌙 乖乖暖被窝 +5', '#4f7ea8');
+            document.getElementById('cottage-bed-desc').textContent = '“那我先把被窝暖得热乎乎的，宝宝随时来掀我被子查岗哦！”';
+            setDialogue('崇宝 · 乖乖暖被窝', '好吧我乖乖自己睡～被窝给你留一半，随时来掀被子查岗 😏🌙', EXPR_URLS.bed, '坏笑', '#5c8f68');
+            if (engine) engine.triggerReaction('smirk', '🌙 暖被窝 +5', '#4f7ea8');
             playWarmBoyfriendChime();
           }
-          saveState();
-          renderHud();
+          saveState(); renderHud();
         }
 
-        function closeBedModal() {
-          document.getElementById('cottage-bed-modal').classList.add('hidden');
-        }
+        function closeBedModal() { document.getElementById('cottage-bed-modal').classList.add('hidden'); }
 
         function onTapCanvasCat(catKey) {
           unlockAllIosAudio(true);
           if (catKey === 'xiaoman') playGentleStarlightChime();
           else playMeowChime(catKey === 'babao' ? 0.92 : 1.05);
           const c = ensureCottageState();
-          state.purr = (state.purr || 66) + 2;
-          c.bond += 1;
+          state.purr = (state.purr || 66) + 2; c.bond += 1;
 
           if (catKey === 'xiaoman' && currentMap === 'farm') {
-            let boosted = 0;
             const now = Date.now();
             c.plots.forEach((p, idx) => {
               if (p && p.cropId && getPlotProgress(p, now).state === 'growing') {
-                p.watered = true;
-                p.plantedAt -= 8000;
+                p.watered = true; p.plantedAt -= 8000;
                 if (engine) engine.spawnPlotFx(idx, 'water', '✨ 喵星加速!');
-                boosted++;
               }
             });
-            if (boosted > 0) showToast(`✨ 小满施展了喵星阳光祝福，${boosted} 块作物加速成熟！`);
           }
-
           const line = (CAT_QUOTES[catKey] && CAT_QUOTES[catKey][currentMap]) || '喵呜～';
-          const names = { liuliu: '六六来串门', babao: '八宝来串门', xiaoman: '喵星的小满 ✨' };
+          const names = { liuliu: '六六', babao: '八宝', xiaoman: '小满 ✨' };
           setDialogue(names[catKey], line, SPRITES[catKey] || `./sprites/${catKey}.webp`, '呼噜+2', '#4a8b5f');
           document.getElementById('purr-count').textContent = state.purr;
-          saveState();
-          renderHud();
+          saveState(); renderHud();
         }
 
-        // ==================== WARDROBE (PIXEL + WATERCOLOR DUAL PREVIEW!) ====================
+        // ==================== WARDROBE ====================
         function openWardrobe() {
-          unlockAllIosAudio(true);
-          preloadPortraits();
-          renderWardrobeGrid();
+          unlockAllIosAudio(true); preloadPortraits(); renderWardrobeGrid();
           document.getElementById('cottage-wardrobe-modal').classList.remove('hidden');
           playTone(620, 0, 0.055, 'sine', 0.08);
         }
-
-        function closeWardrobe() {
-          document.getElementById('cottage-wardrobe-modal').classList.add('hidden');
-        }
+        function closeWardrobe() { document.getElementById('cottage-wardrobe-modal').classList.add('hidden'); }
 
         function renderWardrobeGrid() {
           const grid = document.getElementById('cottage-outfits-grid');
@@ -9585,48 +9540,36 @@
             const active = c.outfit === o.id;
             const card = document.createElement('button');
             card.type = 'button';
-            card.className = `rounded-2xl p-2 border-2 text-left transition cursor-pointer flex flex-col items-center relative active:scale-95 ${
-              active
-                ? 'border-[#448c4f] bg-[#edf9e8] shadow-md'
-                : 'border-[#c99652] bg-[#fffaf0] hover:border-[#8f5722]'
+            card.className = `rounded-2xl p-2 border-2 text-left transition cursor-pointer flex flex-col items-center active:scale-95 ${
+              active ? 'border-[#448c4f] bg-[#edf9e8] shadow-md' : 'border-[#c99652] bg-[#fffaf0]'
             }`;
             card.innerHTML = `
               <div class="w-full flex items-center justify-between gap-1">
                 <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full truncate ${
-                  o.id === 'butler' || o.id === 'maid'
-                    ? 'bg-[#fff0f4] text-[#b8476b] border border-[#f5c8d7]'
-                    : 'bg-[#f4ebd4] text-[#6d4017] border border-[#d6b27e]'
+                  o.id === 'butler' || o.id === 'maid' ? 'bg-[#fff0f4] text-[#b8476b]' : 'bg-[#f4ebd4] text-[#6d4017]'
                 }">${o.badge}</span>
-                ${active ? '<span class="text-[9px] font-extrabold text-[#2f6e3a] bg-white px-1.5 py-0.5 rounded-full border border-[#8ac48e] shrink-0">穿着中 ✓</span>' : ''}
+                ${active ? '<span class="text-[9px] font-extrabold text-[#2f6e3a]">✓</span>' : ''}
               </div>
-              <div class="flex items-end justify-center gap-2 my-1.5 w-full">
-                <img src="${o.img}" alt="${o.name}" class="h-20 w-auto object-contain drop-shadow-xs">
-                <div class="flex flex-col items-center bg-[#f3e4c3] border border-[#c68f4c] rounded-xl px-1.5 py-1">
-                  <img src="${o.pxImg}" alt="${o.name}像素" class="sdv-pixel-img h-14 w-auto object-contain">
-                  <span class="text-[8px] font-bold text-[#6e3f19] mt-0.5">像素小人</span>
-                </div>
+              <div class="flex items-end justify-center gap-2 my-1 w-full">
+                <img src="${o.img}" alt="${o.name}" class="h-16 w-auto object-contain">
+                <img src="${o.pxImg}" alt="${o.name}像素" class="sdv-pixel-img h-14 w-auto object-contain bg-[#f3e4c3] border border-[#c68f4c] rounded-lg px-1 py-0.5">
               </div>
-              <div class="text-xs font-extrabold text-[#4a2810] text-center leading-tight">${o.icon} ${o.name}</div>
+              <div class="text-[11px] font-extrabold text-[#4a2810] text-center truncate w-full">${o.icon} ${o.name}</div>
             `;
             card.addEventListener('click', () => {
               unlockAllIosAudio(true);
-              c.outfit = o.id;
-              c.bond += 2;
-              mood = (o.id === 'maid') ? 'shy' : 'happy';
-              pokeCount = 0;
-              saveState();
-              renderWardrobeGrid();
-              renderHud();
+              c.outfit = o.id; c.bond += 2; mood = (o.id === 'maid') ? 'shy' : 'happy'; pokeCount = 0;
+              saveState(); renderWardrobeGrid(); renderHud();
               const mm = getMoodMeta();
-              setDialogue(`崇宝 · 换上${o.short}`, o.equipLine, o.id === 'maid' ? EXPR_URLS.shy : o.img, mm.short, mm.color);
+              setDialogue(`换装 · ${o.short}`, o.equipLine, o.id === 'maid' ? EXPR_URLS.shy : o.img, mm.short, mm.color);
               playGiftPopSound();
-              if (engine) engine.triggerReaction(o.id === 'maid' ? 'shy' : 'happy', `${o.icon} 换装成功!`, '#3b8252');
+              if (engine) engine.triggerReaction(o.id === 'maid' ? 'shy' : 'happy', `${o.icon} 换装!`, '#3b8252');
             });
             grid.appendChild(card);
           });
         }
 
-        // ==================== STARDEW PIXEL MINI FARM ====================
+        // ==================== FARM ====================
         function renderSeedStrip() {
           const strip = document.getElementById('cottage-seed-strip');
           if (!strip) return;
@@ -9635,11 +9578,11 @@
             const sel = selectedSeed === crop.id;
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = `px-2 py-1.5 rounded-xl border-2 text-[10px] font-extrabold cursor-pointer transition flex items-center justify-between gap-1 ${
+            btn.className = `py-1 px-0.5 rounded-lg border-2 text-[10px] font-extrabold cursor-pointer transition flex flex-col items-center leading-tight ${
               sel ? 'sdv-seed-active' : 'sdv-seed-idle'
             }`;
-            const costText = crop.seedCost === 0 ? '免费' : `${crop.seedCost}🍃`;
-            btn.innerHTML = `<span class="truncate">${crop.icon} ${crop.name}</span><span class="shrink-0 opacity-90">${costText}</span>`;
+            btn.innerHTML = `<span class="text-sm leading-none">${crop.icon}</span><span class="text-[9px] mt-0.5">${crop.seedCost === 0 ? '免费' : crop.seedCost + '🍃'}</span>`;
+            btn.title = `${crop.name} (${crop.seedCost === 0 ? '免费' : crop.seedCost + '🍃'})`;
             btn.addEventListener('click', () => {
               selectedSeed = crop.id;
               playTone(620, 0, 0.055, 'sine', 0.08);
@@ -9660,99 +9603,73 @@
           if (prog.state === 'empty') {
             const crop = getCropObj(selectedSeed);
             if (c.leaves < crop.seedCost) {
-              showToast('🍃 叶子还差一点，先种免费四叶草、钓鱼或抽幸运签吧！');
-              playTone(300, 0, 0.08, 'triangle', 0.09);
-              return;
+              showToast('🍃 叶子不够，先种免费四叶草或钓鱼吧！');
+              playTone(300, 0, 0.08, 'triangle', 0.09); return;
             }
             c.leaves -= crop.seedCost;
             c.plots[idx] = { cropId: crop.id, plantedAt: now, watered: false };
-            if (engine) engine.spawnPlotFx(idx, 'plant', `🌱 ${crop.name}`);
-            playTone(480, 0, 0.07, 'sine', 0.11);
-            playTone(620, 0.05, 0.08, 'sine', 0.10);
-            setDialogue('星露谷小菜地', `在第 ${idx + 1} 块像素土地播下了${crop.icon}${crop.name}！再点一下可以洒水加速成长 💧`, getOutfitObj(c.outfit).img, '播种啦', '#4a8b5f');
+            if (engine) engine.spawnPlotFx(idx, 'plant', `🌱${crop.name}`);
+            playTone(480, 0, 0.07, 'sine', 0.11); playTone(620, 0.05, 0.08, 'sine', 0.10);
+            setDialogue('小菜地', `种下${crop.icon}${crop.name}啦，再点可以浇水加速 💧`, getOutfitObj(c.outfit).img, '播种', '#4a8b5f');
           } else if (prog.state === 'growing') {
             if (!plot.watered) {
               plot.watered = true;
-              if (engine) engine.spawnPlotFx(idx, 'water', '💧 浇水加速!');
-              playTone(587.33, 0, 0.06, 'sine', 0.10);
-              playTone(783.99, 0.05, 0.09, 'sine', 0.10);
-              setDialogue('星露谷小菜地', `浇了清凉井水，土地变得湿润啦！${prog.crop.name}成长速度大大加快 💧🌱`, getOutfitObj(c.outfit).img, '已浇水', '#3e88c2');
+              if (engine) engine.spawnPlotFx(idx, 'water', '💧加速!');
+              playTone(587.33, 0, 0.06, 'sine', 0.10); playTone(783.99, 0.05, 0.09, 'sine', 0.10);
+              setDialogue('小菜地', `浇水成功！${prog.crop.name}长得飞快 💧🌱`, getOutfitObj(c.outfit).img, '浇水', '#3e88c2');
             } else {
               plot.plantedAt -= 3500;
-              if (engine) engine.spawnPlotFx(idx, 'water', '☀️ -3.5s');
+              if (engine) engine.spawnPlotFx(idx, 'water', '☀️-3.5s');
               playTone(620, 0, 0.055, 'sine', 0.08);
             }
           } else {
-            c.leaves += prog.crop.reward;
-            c.bond += 2;
-            c.basket.push(prog.crop.id);
-            if (c.basket.length > 40) c.basket.shift();
+            c.leaves += prog.crop.reward; c.bond += 2;
+            c.basket.push(prog.crop.id); if (c.basket.length > 40) c.basket.shift();
             state.purr = (state.purr || 66) + 2;
             document.getElementById('purr-count').textContent = state.purr;
             c.plots[idx] = null;
-            if (engine) engine.spawnPlotFx(idx, 'harvest', `${prog.crop.icon} +${prog.crop.reward}🍃`);
+            if (engine) engine.spawnPlotFx(idx, 'harvest', `${prog.crop.icon}+${prog.crop.reward}🍃`);
             playGiftPopSound();
-            setDialogue('像素菜地大丰收！', `收获了新鲜的${prog.crop.icon}${prog.crop.name}（+${prog.crop.reward}🍃）！可以直接投喂崇宝，或去「🍳 娱乐」厨房做甜品料理哦 ✨`, getOutfitObj(c.outfit).img, '丰收啦', '#4a8b5f');
+            setDialogue('丰收啦！', `收获${prog.crop.icon}${prog.crop.name} (+${prog.crop.reward}🍃)，可投喂或去厨房做料理 ✨`, getOutfitObj(c.outfit).img, '丰收', '#4a8b5f');
           }
-
-          saveState();
-          renderHud();
+          saveState(); renderHud();
         }
 
         function waterAllPlots() {
           unlockAllIosAudio(true);
-          const c = ensureCottageState();
-          const now = Date.now();
-          let count = 0;
+          const c = ensureCottageState(); const now = Date.now(); let count = 0;
           c.plots.forEach((p, idx) => {
             if (p && p.cropId && getPlotProgress(p, now).state === 'growing') {
-              if (!p.watered) { p.watered = true; count++; }
-              else { p.plantedAt -= 3500; count++; }
-              if (engine) engine.spawnPlotFx(idx, 'water', '💧 加速!');
+              if (!p.watered) { p.watered = true; count++; } else { p.plantedAt -= 3500; count++; }
+              if (engine) engine.spawnPlotFx(idx, 'water', '💧加速!');
             }
           });
-          if (count === 0) {
-            showToast('先点画面右下角的像素空地播下种子吧 🌱');
-            return;
-          }
-          playTone(587.33, 0, 0.07, 'sine', 0.11);
-          playTone(880.0, 0.06, 0.11, 'sine', 0.11);
-          saveState();
-          renderHud();
+          if (!count) { showToast('先点土地播下种子吧 🌱'); return; }
+          playTone(587.33, 0, 0.07, 'sine', 0.11); playTone(880.0, 0.06, 0.11, 'sine', 0.11);
+          saveState(); renderHud();
         }
 
         function harvestAllPlots() {
           unlockAllIosAudio(true);
-          const c = ensureCottageState();
-          const now = Date.now();
-          let count = 0;
-          let totalLeaves = 0;
+          const c = ensureCottageState(); const now = Date.now(); let count = 0, totalLeaves = 0;
           c.plots.forEach((p, idx) => {
             const prog = getPlotProgress(p, now);
             if (prog.state === 'ripe') {
-              count++;
-              totalLeaves += prog.crop.reward;
-              c.basket.push(prog.crop.id);
-              c.plots[idx] = null;
-              if (engine) engine.spawnPlotFx(idx, 'harvest', `${prog.crop.icon} +${prog.crop.reward}🍃`);
+              count++; totalLeaves += prog.crop.reward; c.basket.push(prog.crop.id); c.plots[idx] = null;
+              if (engine) engine.spawnPlotFx(idx, 'harvest', `${prog.crop.icon}+${prog.crop.reward}🍃`);
             }
           });
           if (c.basket.length > 40) c.basket = c.basket.slice(-40);
-          if (count === 0) {
-            showToast('还没有熟透的作物，点土地浇水马上就熟啦 💧');
-            return;
-          }
-          c.leaves += totalLeaves;
-          c.bond += count * 2;
+          if (!count) { showToast('还没有熟透的作物，点土地浇水吧 💧'); return; }
+          c.leaves += totalLeaves; c.bond += count * 2;
           state.purr = (state.purr || 66) + count * 2;
           document.getElementById('purr-count').textContent = state.purr;
           playGiftPopSound();
-          setDialogue('一键大丰收！', `一口气收获了 ${count} 份新鲜作物（+${totalLeaves}🍃）！快去投喂崇宝或去厨房做抹茶草莓圣代吧 🍓🍨`, getOutfitObj(c.outfit).img, '大丰收', '#4a8b5f');
-          saveState();
-          renderHud();
+          setDialogue('大丰收！', `一口气收获 ${count} 份作物（+${totalLeaves}🍃）🍓✨`, getOutfitObj(c.outfit).img, '丰收', '#4a8b5f');
+          saveState(); renderHud();
         }
 
-        // ==================== STARDEW CATCH-BAR FISHING ====================
+        // ==================== FISHING ====================
         function syncFishingUI(ev) {
           const idleRow = document.getElementById('cottage-fish-idle-row');
           const activeRow = document.getElementById('cottage-fish-active-row');
@@ -9761,11 +9678,11 @@
           if (idleRow) idleRow.classList.toggle('hidden', active);
           if (activeRow) activeRow.classList.toggle('hidden', !active);
           if (reelBtn) {
-            if (ev.phase === 'casting' || ev.phase === 'waiting') reelBtn.textContent = '🌊 浮漂晃动中，等鱼咬钩…';
-            else if (ev.phase === 'bite') reelBtn.textContent = '❗ 咬钩啦！准备按住拉杆！';
-            else if (ev.phase === 'reeling') reelBtn.textContent = '⬆️ 按住拉起绿条！（松开下降）';
-            else if (ev.phase === 'caught') reelBtn.textContent = '🎉 钓上来啦！！';
-            else if (ev.phase === 'escaped') reelBtn.textContent = '💦 差一点点！再试一次～';
+            if (ev.phase === 'casting' || ev.phase === 'waiting') reelBtn.textContent = '🌊 等鱼咬钩…';
+            else if (ev.phase === 'bite') reelBtn.textContent = '❗ 咬钩啦！快按住！';
+            else if (ev.phase === 'reeling') reelBtn.textContent = '⬆️ 按住拉起绿条！';
+            else if (ev.phase === 'caught') reelBtn.textContent = '🎉 钓上来啦！';
+            else if (ev.phase === 'escaped') reelBtn.textContent = '💦 溜走啦，再来！';
           }
         }
 
@@ -9773,22 +9690,17 @@
           const c = ensureCottageState();
           if (res.success && res.fish) {
             const f = res.fish;
-            c.leaves += f.reward;
-            c.bond += 4;
+            c.leaves += f.reward; c.bond += 4;
             state.purr = (state.purr || 66) + 3;
             document.getElementById('purr-count').textContent = state.purr;
-            c.fish.push(f.id);
-            if (c.fish.length > 40) c.fish.shift();
+            c.fish.push(f.id); if (c.fish.length > 40) c.fish.shift();
             const isNew = !c.fishDex.includes(f.id);
             if (isNew) c.fishDex.push(f.id);
             saveState();
-
-            const msg = res.note
-              ? `🎉 钓到了【${f.icon}${f.name}】(+${f.reward}🍃)！拆开漂流瓶看到：${res.note}`
-              : `🎉 耶！拉条成功钓起【${f.icon}${f.name}】（${f.rarity} · +${f.reward}🍃）${isNew ? ' ✨新图鉴解锁！' : ''} ${f.desc}`;
-            setDialogue(`许愿井钓鱼 · ${f.name}`, msg, getOutfitObj(c.outfit).img, isNew ? '新图鉴!' : '钓到啦', '#2b7bb9');
+            const msg = res.note ? `${f.icon}${f.name}(+${f.reward}🍃)：${res.note}` : `钓起${f.icon}${f.name} (+${f.reward}🍃)！${f.desc}`;
+            setDialogue(`钓到${f.name}！`, msg, getOutfitObj(c.outfit).img, isNew ? '新图鉴' : '钓到啦', '#2b7bb9');
           } else {
-            setDialogue('许愿井钓鱼 · 差一点点', '哎呀，小鱼扭扭尾巴溜走啦！没关系，按住下方绿按钮就能稳稳托住鱼儿，再甩一杆吧 🎣💚', EXPR_URLS.pout, '加油呀', '#5b9bd5');
+            setDialogue('小鱼溜走啦', '差一点点！按住绿按钮托住鱼儿再来一杆 🎣💚', EXPR_URLS.pout, '加油', '#5b9bd5');
           }
           renderHud();
         }
@@ -9796,28 +9708,21 @@
         function renderFishDex() {
           const grid = document.getElementById('cottage-fish-dex-grid');
           if (!grid) return;
-          const pool = getFishPool();
-          if (!pool.length) return;
+          const pool = getFishPool(); if (!pool.length) return;
           const c = ensureCottageState();
           grid.innerHTML = '';
           pool.forEach(f => {
             const unlocked = c.fishDex.includes(f.id);
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = `py-1.5 rounded-lg border text-sm leading-none flex items-center justify-center cursor-pointer transition ${
-              unlocked
-                ? 'bg-[#fffdf4] border-[#c48d49] shadow-2xs active:scale-95'
-                : 'bg-[#e6d3ad]/70 border-[#b88a4d]/50 opacity-45 grayscale'
+            btn.className = `py-1 rounded-lg border text-xs leading-none flex items-center justify-center cursor-pointer ${
+              unlocked ? 'bg-[#fffdf4] border-[#c48d49]' : 'bg-[#e6d3ad]/70 border-[#b88a4d]/50 opacity-45 grayscale'
             }`;
-            btn.title = unlocked ? `${f.name} (${f.rarity})` : '未解锁鱼种';
             btn.textContent = unlocked ? f.icon : '❓';
             btn.addEventListener('click', () => {
               playTone(620, 0, 0.05, 'sine', 0.07);
-              if (unlocked) {
-                setDialogue(`鱼类图鉴 · ${f.icon} ${f.name} (${f.rarity})`, `${f.desc}（每次钓到 +${f.reward}🍃）`, getOutfitObj(c.outfit).img, f.rarity, '#2b7bb9');
-              } else {
-                setDialogue('鱼类图鉴 · 神秘剪影', '还没在许愿井钓到过它呢～点「🎣 甩杆钓鱼」收集全部 8 种神秘渔获吧！', getOutfitObj(c.outfit).img, '未解锁', '#8a6236');
-              }
+              if (unlocked) setDialogue(`${f.icon} ${f.name} (${f.rarity})`, f.desc, getOutfitObj(c.outfit).img, f.rarity, '#2b7bb9');
+              else setDialogue('鱼类图鉴', '还没钓到它呢，去许愿井甩杆试试 🎣', getOutfitObj(c.outfit).img, '未解锁', '#8a6236');
             });
             grid.appendChild(btn);
           });
@@ -9826,43 +9731,28 @@
         function feedFishToCats() {
           unlockAllIosAudio(true);
           const c = ensureCottageState();
-          if (c.fish.length === 0) {
-            showToast('鱼篓还是空的，先点「🎣 甩杆钓鱼」给小猫钓一条吧！');
-            return;
-          }
-          const fid = c.fish.pop();
-          const f = getFishObj(fid);
-          c.bond += 6;
-          state.purr = (state.purr || 66) + 5;
+          if (!c.fish.length) { showToast('先甩杆钓条小鱼吧 🎣'); return; }
+          const f = getFishObj(c.fish.pop());
+          c.bond += 6; state.purr = (state.purr || 66) + 5;
           document.getElementById('purr-count').textContent = state.purr;
-          playMeowChime(1.06);
-          playGiftPopSound();
-          if (engine) engine.triggerReaction('happy', `${f.icon} 喂给小猫! 呼噜+5`, '#3b8252');
-          setDialogue('三只小猫抢着吃小鱼！', `把刚钓的${f.icon}${f.name}分给了六六、八宝和喵星的小满！它们开心得尾巴翘上天，呼噜值 +5、亲密度 +6 🐾💚`, SPRITES.liuliu || './sprites/liuliu.webp', '超满足', '#4a8b5f');
-          saveState();
-          renderHud();
+          playMeowChime(1.06); playGiftPopSound();
+          if (engine) engine.triggerReaction('happy', `${f.icon}喂猫! +5🐾`, '#3b8252');
+          setDialogue('小猫超满足！', `把${f.icon}${f.name}分给了六六、八宝和小满！呼噜+5 🐾💚`, SPRITES.liuliu || './sprites/liuliu.webp', '超开心', '#4a8b5f');
+          saveState(); renderHud();
         }
 
-        // ==================== KITCHEN DIY & MINI ENTERTAINMENT ====================
+        // ==================== KITCHEN & ENTERTAINMENT ====================
         function renderKitchenGrid() {
           const grid = document.getElementById('cottage-kitchen-grid');
           if (!grid) return;
           const c = ensureCottageState();
           grid.innerHTML = '';
           RECIPES.forEach(r => {
-            const hasFree = (r.needs === 'crop' && c.basket.length > 0)
-              || (r.needs === 'fish' && c.fish.length > 0)
-              || (r.needs === 'any' && (c.basket.length > 0 || c.fish.length > 0));
-            const costLabel = hasFree
-              ? (r.needs === 'fish' ? '用1条鱼' : '用1份菜')
-              : `${r.fallbackCost}🍃`;
+            const hasFree = (r.needs === 'crop' && c.basket.length > 0) || (r.needs === 'fish' && c.fish.length > 0) || (r.needs === 'any' && (c.basket.length > 0 || c.fish.length > 0));
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'sdv-btn-wood px-2 py-1.5 rounded-xl text-left cursor-pointer flex items-center justify-between gap-1';
-            btn.innerHTML = `
-              <span class="text-[11px] font-extrabold truncate">${r.icon} ${r.name}</span>
-              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full shrink-0 ${hasFree ? 'bg-[#dff5db] text-[#286333]' : 'bg-[#f6e3ba] text-[#784317]'}">${costLabel}</span>
-            `;
+            btn.className = 'sdv-btn-wood py-1 px-1 rounded-xl cursor-pointer flex flex-col items-center leading-tight';
+            btn.innerHTML = `<span class="text-[11px] font-extrabold">${r.icon}${r.short}</span><span class="text-[9px] font-bold ${hasFree ? 'text-[#286333]' : 'text-[#875325]'}">${hasFree ? '用食材' : r.fallbackCost + '🍃'}</span>`;
             btn.addEventListener('click', () => cookRecipe(r));
             grid.appendChild(btn);
           });
@@ -9876,86 +9766,57 @@
           else if (r.needs === 'fish' && c.fish.length > 0) { c.fish.pop(); usedFree = true; }
           else if (r.needs === 'any' && c.basket.length > 0) { c.basket.pop(); usedFree = true; }
           else if (r.needs === 'any' && c.fish.length > 0) { c.fish.pop(); usedFree = true; }
-
           if (!usedFree) {
-            if (c.leaves < r.fallbackCost) {
-              showToast(`🍃 叶子不够啦，去种免费四叶草、钓鱼或抽幸运签赚叶子吧！`);
-              playTone(300, 0, 0.08, 'triangle', 0.09);
-              return;
-            }
+            if (c.leaves < r.fallbackCost) { showToast('🍃 叶子不够，抽幸运签或种免费四叶草吧！'); playTone(300, 0, 0.08, 'triangle', 0.09); return; }
             c.leaves -= r.fallbackCost;
           }
-
           if (r.leafBonus) c.leaves += r.leafBonus;
-          c.bond += r.bond;
-          state.purr = (state.purr || 66) + r.purr;
+          c.bond += r.bond; state.purr = (state.purr || 66) + r.purr;
           document.getElementById('purr-count').textContent = state.purr;
-          mood = 'happy';
-          pokeCount = 0;
-          playGiftPopSound();
-          if (engine) engine.triggerReaction('happy', `${r.icon} ${r.name} +${r.bond}💚`, '#d4860b');
-          setDialogue(`木屋小厨房 · ${r.icon} ${r.name}`, r.line, getOutfitObj(c.outfit).img, '美味料理', '#4a8b5f');
-          saveState();
-          renderHud();
+          mood = 'happy'; pokeCount = 0; playGiftPopSound();
+          if (engine) engine.triggerReaction('happy', `${r.icon}${r.short} +${r.bond}💚`, '#d4860b');
+          setDialogue(`小厨房 · ${r.name}`, r.line, getOutfitObj(c.outfit).img, '美味', '#4a8b5f');
+          saveState(); renderHud();
         }
 
         function drawLuckySixFortune() {
           unlockAllIosAudio(true);
           const c = ensureCottageState();
-          const idx = c.fortuneCount % FORTUNES.length;
-          c.fortuneCount++;
-          c.leaves += 6;
-          c.bond += 3;
+          const line = FORTUNES[c.fortuneCount % FORTUNES.length];
+          c.fortuneCount++; c.leaves += 6; c.bond += 3;
           state.purr = (state.purr || 66) + 2;
           document.getElementById('purr-count').textContent = state.purr;
-          playGentleStarlightChime();
-          playStampSound();
-          if (engine) engine.triggerReaction('happy', '🎋 幸运签 +6🍃!', '#d4860b');
-          setDialogue('幸运「6」许愿签筒 🍀', FORTUNES[idx], getOutfitObj(c.outfit).img, '六六大顺', '#d4860b');
-          saveState();
-          renderHud();
+          playGentleStarlightChime(); playStampSound();
+          if (engine) engine.triggerReaction('happy', '🎋幸运签 +6🍃', '#d4860b');
+          setDialogue('幸运「6」签筒 🍀', line, getOutfitObj(c.outfit).img, '+6🍃', '#d4860b');
+          saveState(); renderHud();
         }
 
         function playRps(playerChoice) {
           unlockAllIosAudio(true);
           const c = ensureCottageState();
           const opts = ['rock', 'scissors', 'paper'];
-          const icons = { rock: '✊石头', scissors: '✌️剪刀', paper: '🖐️布' };
+          const icons = { rock: '✊', scissors: '✌️', paper: '🖐️' };
           const bot = opts[Math.floor(Math.random() * 3)];
-
           let outcome = 'draw';
-          if (
-            (playerChoice === 'rock' && bot === 'scissors') ||
-            (playerChoice === 'scissors' && bot === 'paper') ||
-            (playerChoice === 'paper' && bot === 'rock')
-          ) outcome = 'win';
+          if ((playerChoice === 'rock' && bot === 'scissors') || (playerChoice === 'scissors' && bot === 'paper') || (playerChoice === 'paper' && bot === 'rock')) outcome = 'win';
           else if (playerChoice !== bot) outcome = 'lose';
 
           if (outcome === 'win') {
-            c.leaves += 8;
-            c.bond += 4;
-            mood = 'shy';
-            playGiftPopSound();
-            if (engine) engine.triggerReaction('shy', '🎉 蕊蕊赢啦 +8🍃', '#e05882');
-            setDialogue(`猜拳大获全胜！`, `蕊蕊出${icons[playerChoice]} vs 崇宝出${icons[bot]}！呜哇居然被宝宝赢了，愿赌服输双手奉上 +8🍃 和一个害羞抱抱 😳💚`, EXPR_URLS.shy, '你赢啦!', '#4a8b5f');
+            c.leaves += 8; c.bond += 4; mood = 'shy'; playGiftPopSound();
+            if (engine) engine.triggerReaction('shy', '🎉赢啦 +8🍃', '#e05882');
+            setDialogue(`猜拳赢啦！`, `你${icons[playerChoice]} vs 我${icons[bot]}！愿赌服输奉上 +8🍃 和害羞抱抱 😳💚`, EXPR_URLS.shy, '你赢啦', '#4a8b5f');
           } else if (outcome === 'draw') {
-            c.leaves += 4;
-            c.bond += 3;
-            mood = 'happy';
-            playWarmBoyfriendChime();
-            if (engine) engine.triggerReaction('happy', '💚 心有灵犀 +4🍃', '#3b8252');
-            setDialogue(`心有灵犀平局！`, `两个人都出了${icons[playerChoice]}！嘿嘿不愧是天生一对的蕊蕊和崇宝，默契奖励 +4🍃 ✨`, getOutfitObj(c.outfit).img, '默契满分', '#4a8b5f');
+            c.leaves += 4; c.bond += 3; mood = 'happy'; playWarmBoyfriendChime();
+            if (engine) engine.triggerReaction('happy', '💚默契 +4🍃', '#3b8252');
+            setDialogue(`心有灵犀！`, `都出了${icons[playerChoice]}！天生一对默契奖励 +4🍃 ✨`, getOutfitObj(c.outfit).img, '默契', '#4a8b5f');
           } else {
-            c.leaves += 3;
-            c.bond += 2;
-            mood = 'smirk';
-            playTone(587.33, 0, 0.08, 'sine', 0.11);
-            playTone(783.99, 0.07, 0.10, 'sine', 0.11);
-            if (engine) engine.triggerReaction('smirk', '😏 崇宝赢了 +3🍃', '#5c8f68');
-            setDialogue(`崇宝得意坏笑 😏`, `蕊蕊出${icons[playerChoice]} vs 崇宝出${icons[bot]}！哼哼这次是我赢了～不过还是偷偷塞给宝宝 +3🍃 零花钱，再来一局嘛？`, EXPR_URLS.bed, '坏笑', '#5c8f68');
+            c.leaves += 3; c.bond += 2; mood = 'smirk';
+            playTone(587.33, 0, 0.08, 'sine', 0.11); playTone(783.99, 0.07, 0.10, 'sine', 0.11);
+            if (engine) engine.triggerReaction('smirk', '😏崇宝赢 +3🍃', '#5c8f68');
+            setDialogue(`崇宝坏笑 😏`, `你${icons[playerChoice]} vs 我${icons[bot]}！我赢啦，还是塞你 +3🍃 零花钱～`, EXPR_URLS.bed, '坏笑', '#5c8f68');
           }
-          saveState();
-          renderHud();
+          saveState(); renderHud();
         }
 
         // ==================== TIMERS & LIFECYCLE ====================
@@ -9967,9 +9828,8 @@
             if (engine && engine.isFishing()) return;
             if (Date.now() - lastPokeTs < 14000) return;
             const choices = AUTO_CYCLE_ACTS.filter(a => a !== activity);
-            const nextAct = choices[Math.floor(Math.random() * choices.length)];
             mood = 'happy';
-            setActivity(nextAct);
+            setActivity(choices[Math.floor(Math.random() * choices.length)]);
           }, 22000);
 
           catRoamTimer = setInterval(() => {
@@ -9998,22 +9858,20 @@
             const canvas = document.getElementById('stardew-canvas');
             engine = EngineMod.create({
               canvas,
-              getState: () => {
-                const c = ensureCottageState();
-                return { outfit: c.outfit, mood, activity, plots: c.plots };
-              },
+              getState: () => ({ outfit: ensureCottageState().outfit, mood, activity, plots: ensureCottageState().plots }),
               getPlotProgress,
+              isForcedLandscape: () => forcedLandscapeActive,
               onPokeChongbao: pokeChongbao,
               onTapCat: onTapCanvasCat,
               onTapFarmPlot,
               onTapDoor: (targetMap) => {
-                unlockAllIosAudio(true);
-                playTone(540, 0, 0.06, 'sine', 0.09);
-                setMap(targetMap, true);
+                unlockAllIosAudio(true); playTone(540, 0, 0.06, 'sine', 0.09);
+                setMap(targetMap, true, targetMap === 'farm' ? 'farmPlots' : null);
                 if (targetMap === 'farm' && mode === 'room') setMode('farm', true);
                 else if (targetMap === 'interior' && (mode === 'farm' || mode === 'fish')) setMode('room', true);
               },
               onTapBed: suggestSleep,
+              onLiftBlanket: () => liftBlanket(false),
               onTapWell: () => {
                 unlockAllIosAudio(true);
                 setMode('fish', true);
@@ -10035,16 +9893,11 @@
           lockRunnerPageScroll();
           isOpen = true;
           document.getElementById('cottage-modal').classList.remove('hidden');
+          syncOrientationLayout();
 
           const act = ACTIVITIES[activity] || ACTIVITIES.writing;
           const outfit = getOutfitObj(c.outfit);
-          setDialogue(
-            `崇宝 · ${act.label}`,
-            `欢迎蕊蕊来到星露谷像素木屋！我现在穿着「${outfit.short}」${act.label}，点我可以互动、点地板让我走过去，还能去院子种菜、在许愿井钓鱼、做料理和玩猜拳哦 💚`,
-            getCurrentAvatarForMood(),
-            getMoodMeta().short,
-            getMoodMeta().color
-          );
+          setDialogue(`崇宝 · ${act.label}中`, `欢迎蕊蕊回家～滑动屏幕可看全屋，点我或点被子试试看 💚`, getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
           setMode('room', true);
           playOpenEnvelopeSound();
           startTimers();
@@ -10054,10 +9907,9 @@
             eng.setDayTime(c.dayTime);
             eng.setMap(currentMap, true);
             eng.start();
+            syncOrientationLayout();
             renderFishDex();
-          }).catch(() => {
-            showToast('像素木屋加载有点慢，请再试一次哦 🌿');
-          });
+          }).catch(() => showToast('像素木屋加载有点慢，请再试一次哦 🌿'));
         }
 
         function close() {
@@ -10067,84 +9919,92 @@
           if (engine) engine.stop();
           closeBedModal();
           closeWardrobe();
-          document.getElementById('cottage-modal').classList.add('hidden');
+          orientPref = 'auto';
+          forcedLandscapeActive = false;
+          const modal = document.getElementById('cottage-modal');
+          modal.classList.remove('sdv-force-landscape', 'sdv-is-landscape', 'sdv-clean-hud');
+          modal.classList.add('hidden');
           unlockRunnerPageScroll();
           updatePromoCardStatus();
           playTone(620, 0, 0.055, 'sine', 0.08);
         }
 
         function handleEscape() {
-          if (!document.getElementById('cottage-bed-modal').classList.contains('hidden')) {
-            closeBedModal();
-            return true;
-          }
-          if (!document.getElementById('cottage-wardrobe-modal').classList.contains('hidden')) {
-            closeWardrobe();
-            return true;
-          }
-          if (isOpen) {
-            close();
-            return true;
-          }
+          if (!document.getElementById('cottage-bed-modal').classList.contains('hidden')) { closeBedModal(); return true; }
+          if (!document.getElementById('cottage-wardrobe-modal').classList.contains('hidden')) { closeWardrobe(); return true; }
+          if (isOpen) { close(); return true; }
           return false;
         }
 
         function bind() {
-          const openBtn = document.getElementById('open-cottage-btn');
-          if (openBtn) openBtn.addEventListener('click', open);
-          const closeBtn = document.getElementById('close-cottage-btn');
-          if (closeBtn) closeBtn.addEventListener('click', close);
-          const soundBtn = document.getElementById('cottage-sound-btn');
-          if (soundBtn) soundBtn.addEventListener('click', openAudioMixer);
-          const dtBtn = document.getElementById('cottage-daytime-btn');
-          if (dtBtn) dtBtn.addEventListener('click', cycleDayTime);
+          document.getElementById('open-cottage-btn').addEventListener('click', open);
+          document.getElementById('close-cottage-btn').addEventListener('click', close);
+          document.getElementById('cottage-sound-btn').addEventListener('click', openAudioMixer);
+          document.getElementById('cottage-daytime-btn').addEventListener('click', cycleDayTime);
+          document.getElementById('cottage-orient-btn').addEventListener('click', toggleOrientation);
+          document.getElementById('cottage-hud-toggle-btn').addEventListener('click', () => {
+            unlockAllIosAudio(true); playTone(560, 0, 0.05, 'sine', 0.08);
+            const modal = document.getElementById('cottage-modal');
+            const hidden = modal.classList.toggle('sdv-clean-hud');
+            document.getElementById('cottage-hud-toggle-btn').textContent = hidden ? '🎛️' : '👁️';
+            if (engine) requestAnimationFrame(() => engine.resize());
+          });
+
+          window.addEventListener('resize', () => { if (isOpen) syncOrientationLayout(); });
+          window.addEventListener('orientationchange', () => { if (isOpen) setTimeout(syncOrientationLayout, 180); });
 
           document.querySelectorAll('.cottage-mode-tab').forEach(btn => {
             btn.addEventListener('click', () => setMode(btn.dataset.mode));
           });
 
-          const mapToggleBtn = document.getElementById('cottage-map-toggle-btn');
-          if (mapToggleBtn) {
-            mapToggleBtn.addEventListener('click', () => {
-              unlockAllIosAudio(true);
-              playTone(580, 0, 0.06, 'sine', 0.08);
-              const nextMap = currentMap === 'interior' ? 'farm' : 'interior';
-              setMap(nextMap, true);
-            });
-          }
+          document.getElementById('cottage-map-toggle-btn').addEventListener('click', () => {
+            unlockAllIosAudio(true); playTone(580, 0, 0.06, 'sine', 0.08);
+            const nextMap = currentMap === 'interior' ? 'farm' : 'interior';
+            setMap(nextMap, true, nextMap === 'farm' ? 'farmPlots' : null);
+          });
 
           document.getElementById('cottage-btn-poke').addEventListener('click', pokeChongbao);
           document.getElementById('cottage-btn-sleep').addEventListener('click', suggestSleep);
           document.getElementById('cottage-btn-rest').addEventListener('click', suggestRest);
           document.getElementById('cottage-btn-wardrobe').addEventListener('click', openWardrobe);
+          document.getElementById('cottage-btn-wardrobe-sleep').addEventListener('click', openWardrobe);
           document.getElementById('cottage-stage-wardrobe-btn').addEventListener('click', openWardrobe);
           document.getElementById('cottage-btn-comfort').addEventListener('click', comfortOrFeedChongbao);
 
-          const callCatsBtn = document.getElementById('cottage-btn-call-cats');
-          if (callCatsBtn) {
-            callCatsBtn.addEventListener('click', () => {
-              unlockAllIosAudio(true);
-              playMeowChime(1.04);
-              if (engine) engine.roamCatsShuffle();
-              showToast('🐾 六六、八宝和小满跑过来串门啦！');
-            });
-          }
+          // Sleeping blanket-lift action row buttons!
+          document.getElementById('cottage-btn-lift-blanket').addEventListener('click', () => liftBlanket(false));
+          document.getElementById('cottage-btn-peek-bed').addEventListener('click', openBedModal);
+          document.getElementById('cottage-btn-wake').addEventListener('click', () => {
+            unlockAllIosAudio(true); playWarmBoyfriendChime();
+            mood = 'happy'; pokeCount = 0;
+            setActivity('writing', '打个大哈欠爬起来啦～继续陪蕊蕊玩 ☀️💚');
+          });
+
+          document.getElementById('cottage-btn-call-cats').addEventListener('click', () => {
+            unlockAllIosAudio(true); playMeowChime(1.04);
+            if (engine) engine.roamCatsShuffle();
+            showToast('🐾 六六、八宝和小满跑过来啦！');
+          });
 
           document.querySelectorAll('.cottage-act-chip').forEach(btn => {
             btn.addEventListener('click', () => {
-              unlockAllIosAudio(true);
-              playTone(620, 0, 0.055, 'sine', 0.08);
-              mood = 'happy';
-              pokeCount = 0;
+              unlockAllIosAudio(true); playTone(620, 0, 0.055, 'sine', 0.08);
+              mood = 'happy'; pokeCount = 0;
               setActivity(btn.dataset.cottageAct);
             });
           });
 
-          // Bedtime smirk modal
+          // Bedtime smirk modal buttons + blanket lift inside bed modal!
           document.getElementById('close-cottage-bed-btn').addEventListener('click', closeBedModal);
           document.getElementById('cottage-bed-done-btn').addEventListener('click', closeBedModal);
           document.getElementById('cottage-bed-join-btn').addEventListener('click', () => answerBedPrompt(true));
           document.getElementById('cottage-bed-tease-btn').addEventListener('click', () => answerBedPrompt(false));
+          document.getElementById('cottage-bed-lift-btn').addEventListener('click', () => liftBlanket(true));
+          document.getElementById('cottage-bed-lift-again-btn').addEventListener('click', () => liftBlanket(true));
+          document.getElementById('cottage-bed-img-wrap').addEventListener('click', (e) => {
+            if (e.target.id === 'close-cottage-bed-btn') return;
+            liftBlanket(true);
+          });
           document.getElementById('cottage-bed-modal').addEventListener('click', (e) => {
             if (e.target.id === 'cottage-bed-modal') closeBedModal();
           });
@@ -10160,40 +10020,27 @@
           document.getElementById('cottage-farm-water-all').addEventListener('click', waterAllPlots);
           document.getElementById('cottage-farm-harvest-all').addEventListener('click', harvestAllPlots);
           document.getElementById('cottage-farm-feed-btn').addEventListener('click', () => {
-            const c = ensureCottageState();
-            if (c.basket.length === 0) {
-              showToast('食材篮子还是空的，先点像素菜地收获成熟作物吧 🧺');
-              return;
-            }
+            if (!ensureCottageState().basket.length) { showToast('先点土地收获成熟作物吧 🧺'); return; }
             comfortOrFeedChongbao();
           });
 
-          // Fishing buttons (iPhone-friendly hold-to-reel!)
+          // Fishing buttons
           document.getElementById('cottage-fish-cast-btn').addEventListener('click', () => {
             unlockAllIosAudio(true);
             ensureEngineInitialized().then(eng => eng.startFishing());
           });
           document.getElementById('cottage-fish-feed-cats-btn').addEventListener('click', feedFishToCats);
-          document.getElementById('cottage-fish-cancel-btn').addEventListener('click', () => {
-            if (engine) engine.cancelFishing();
-          });
+          document.getElementById('cottage-fish-cancel-btn').addEventListener('click', () => { if (engine) engine.cancelFishing(); });
 
           const reelBtn = document.getElementById('cottage-fish-reel-btn');
-          const startHold = (e) => {
-            e.preventDefault();
-            reelBtn.classList.add('holding');
-            if (engine) engine.setFishingHold(true);
-          };
-          const endHold = () => {
-            reelBtn.classList.remove('holding');
-            if (engine) engine.setFishingHold(false);
-          };
+          const startHold = (e) => { e.preventDefault(); reelBtn.classList.add('holding'); if (engine) engine.setFishingHold(true); };
+          const endHold = () => { reelBtn.classList.remove('holding'); if (engine) engine.setFishingHold(false); };
           reelBtn.addEventListener('pointerdown', startHold);
           reelBtn.addEventListener('pointerup', endHold);
           reelBtn.addEventListener('pointerleave', endHold);
           reelBtn.addEventListener('pointercancel', endHold);
 
-          // Entertainment buttons (Lucky-6 Fortune + RPS)
+          // Entertainment
           document.getElementById('cottage-fortune-btn').addEventListener('click', drawLuckySixFortune);
           document.querySelectorAll('.cottage-rps-btn').forEach(btn => {
             btn.addEventListener('click', () => playRps(btn.dataset.rps));
