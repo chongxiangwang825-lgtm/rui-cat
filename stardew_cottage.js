@@ -1,4 +1,4 @@
-/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v16 STATE RESET + TOUCH FEEL + GREENERY PACK) ==================== */
+/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v17 ROBUST MAP LOADING + v16 STATE RESET + TOUCH FEEL + GREENERY PACK) ==================== */
 /* Landscape: 100% preserved v12 complete-scene contain-fit with seamless mirrored woodland/cabin wings.
    Portrait: Native full-bleed 1:1 Stardew portrait maps (ZERO fake extension strips, ZERO floating props,
    ZERO tiled grass or cut-off roads — 100% real Stardew pixel art with every key element visible!) */
@@ -174,12 +174,76 @@
       playSfx: opts.playSfx || function () {}
     };
 
-    const images = {};
+    // v17: robust image loader — decode-before-use, retry w/ backoff, self-heal.
+    const images = {};      // key -> ready Image (only ever set once decoded OK)
+    const imgMeta = {};     // key -> { url, status, tries, timer }
+    const REQUIRED_MAPS = ['map_interior', 'map_farm', 'map_interior_portrait', 'map_farm_portrait'];
     function loadImg(key, url) {
+      const meta = imgMeta[key] || (imgMeta[key] = { url: url, status: 'idle', tries: 0, timer: null });
+      if (meta.status === 'loading') return;
+      meta.status = 'loading';
       const im = new Image();
       im.decoding = 'async';
-      im.src = url;
-      images[key] = im;
+      const fail = function () {
+        meta.status = 'failed';
+        meta.tries++;
+        const delay = Math.min(8000, 600 * Math.pow(2, Math.min(meta.tries - 1, 4)));
+        clearTimeout(meta.timer);
+        meta.timer = setTimeout(function () { meta.status = 'idle'; loadImg(key, url); }, delay);
+      };
+      const ok = function () {
+        if (!im.naturalWidth) { fail(); return; }
+        images[key] = im;           // swap in only after fully decoded
+        meta.status = 'ready';
+        meta.tries = 0;
+        if (running) { try { render(); } catch (e) {} }
+      };
+      im.onerror = fail;
+      im.onload = function () {
+        if (typeof im.decode === 'function') {
+          im.decode().then(ok, function () { ok(); }); // decode() quirks: fall back to plain load
+        } else ok();
+      };
+      // cache-bust retries so a bad cached/partial response isn't reused
+      im.src = meta.tries > 0 ? url + (url.indexOf('?') < 0 ? '?' : '&') + 'r=' + meta.tries + '_' + Date.now() : url;
+    }
+    function imgOk(key) {
+      const im = images[key];
+      return !!(im && im.complete && im.naturalWidth > 0);
+    }
+    // Detect images that became invalid (iOS memory reclaim) and reload them.
+    function revalidateImages() {
+      Object.keys(imgMeta).forEach(function (key) {
+        const m = imgMeta[key];
+        if (images[key] && !imgOk(key)) { delete images[key]; m.status = 'idle'; m.tries = 0; }
+        if (!images[key] && m.status !== 'loading') { clearTimeout(m.timer); m.status = 'idle'; loadImg(key, m.url); }
+      });
+    }
+    function mapsReady() {
+      return REQUIRED_MAPS.every(imgOk) || (imgOk('map_' + currentMap) && imgOk('map_' + currentMap + '_portrait'));
+    }
+    function whenMapReady(timeoutMs) {
+      return new Promise(function (resolve) {
+        const t0 = Date.now();
+        (function poll() {
+          const k = 'map_' + currentMap + (isPortraitView() ? '_portrait' : '');
+          if (imgOk(k) || Date.now() - t0 > (timeoutMs || 6000)) return resolve(imgOk(k));
+          setTimeout(poll, 80);
+        })();
+      });
+    }
+    function drawBgPlaceholder(x, y, w, h) {
+      const night = dayTime === 'night';
+      const farm = currentMap === 'farm';
+      const c1 = farm ? (night ? '#1a2e2a' : '#5d8f48') : (night ? '#2a1f1a' : '#8a6038');
+      const c2 = farm ? (night ? '#0e1c19' : '#3f6a34') : (night ? '#1c1411' : '#5e3f24');
+      const g = ctx.createLinearGradient(0, y, 0, y + h);
+      g.addColorStop(0, c1); g.addColorStop(1, c2);
+      ctx.fillStyle = g; ctx.fillRect(x - 200, y - 200, w + 400, h + 400);
+      ctx.fillStyle = 'rgba(255,246,220,0.85)';
+      ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🌿 场景加载中…', x + w / 2, y + 36);
+      ctx.textAlign = 'start';
     }
 
     loadImg('map_interior', MAP_URLS.interior);
@@ -2309,24 +2373,23 @@
       ctx.imageSmoothingEnabled = false;
 
       // 1. Draw Map Background
+      // v17: stale/broken image self-heal check (cheap, throttled)
+      if (!bgCheckTs || time - bgCheckTs > 1.5) { bgCheckTs = time; revalidateImages(); }
       if (isPortraitView()) {
-        // PORTRAIT (v13): 100% authentic native portrait map edge-to-edge (ZERO fake extension strips!)
         const b = getActiveBounds();
         const pBg = images['map_' + currentMap + '_portrait'];
-        if (pBg && pBg.complete && pBg.naturalWidth) {
+        if (pBg && imgOk('map_' + currentMap + '_portrait')) {
           ctx.drawImage(pBg, b.x, b.y, b.w, b.h);
         } else {
-          const fallbackBg = images['map_' + currentMap];
-          if (fallbackBg && fallbackBg.complete && fallbackBg.naturalWidth) {
-            ctx.drawImage(fallbackBg, 0, 0, MAP_W, MAP_H);
-          }
+          drawBgPlaceholder(b.x, b.y, b.w, b.h);
         }
       } else {
-        // LANDSCAPE (100% preserved v12!): seamless cabin/woodland wings + full 800x600 map
         drawSeamlessSurroundings(visL, visT, visR, visB);
         const bg = images['map_' + currentMap];
-        if (bg && bg.complete && bg.naturalWidth) {
+        if (bg && imgOk('map_' + currentMap)) {
           ctx.drawImage(bg, 0, 0, MAP_W, MAP_H);
+        } else {
+          drawBgPlaceholder(0, 0, MAP_W, MAP_H);
         }
       }
 
@@ -2396,9 +2459,24 @@
       rafId = requestAnimationFrame(loop);
     }
 
+    let bgCheckTs = 0;
+    function refresh() {
+      revalidateImages();
+      resizeCanvas();
+      if (running) {
+        try { render(); } catch (e) {}
+        if (!rafId) rafId = requestAnimationFrame(loop);
+      }
+    }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+    global.addEventListener('pageshow', refresh);
+    global.addEventListener('resize', refresh);
+    global.addEventListener('orientationchange', function () { setTimeout(refresh, 250); });
+
     function start() {
-      if (running) return;
+      if (running) { refresh(); return; }
       running = true; lastTs = 0;
+      revalidateImages();
       resizeCanvas();
       rafId = requestAnimationFrame(loop);
     }
@@ -2414,7 +2492,7 @@
     }
 
     return {
-      start, stop, resize: resizeCanvas, setMap, setDayTime,
+      start, stop, resize: resizeCanvas, refresh, whenMapReady, mapsReady, setMap, setDayTime,
       walkToActivity, focusCameraOn: function () {},
       triggerReaction, triggerBlanketLift, spawnPlotFx, spawnBurst,
       setDecorState, getDecorState,

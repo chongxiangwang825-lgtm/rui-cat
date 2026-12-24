@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rui-cat-pwa-v16';
+const CACHE_NAME = 'rui-cat-pwa-v17';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,13 +12,28 @@ const CORE_ASSETS = [
   './sprites/babao.webp',
   './sprites/xiaoman.webp',
   './sprites/stardew/promo_thumb.webp',
-  './stardew_cottage.js?v=16'
+  './stardew_cottage.js?v=17',
+  './sprites/stardew/map_interior.webp',
+  './sprites/stardew/map_farm.webp',
+  './sprites/stardew/map_interior_portrait.webp',
+  './sprites/stardew/map_farm_portrait.webp',
+  './sprites/stardew/px_butler.webp',
+  './sprites/stardew/px_maid.webp',
+  './sprites/stardew/px_default.webp',
+  './sprites/stardew/px_pajama.webp',
+  './sprites/stardew/px_sweater.webp',
+  './sprites/stardew/px_farmer.webp',
+  './sprites/stardew/px_liuliu.webp',
+  './sprites/stardew/px_babao.webp',
+  './sprites/stardew/px_xiaoman.webp'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
+            .then((cache) => Promise.all(CORE_ASSETS.map((u) =>
+        cache.add(new Request(u, { cache: 'reload' })).catch(() => {})
+      )))
       .then(() => self.skipWaiting())
   );
 });
@@ -116,6 +131,12 @@ self.addEventListener('fetch', (event) => {
         })
       )
     );
+    return;
+  }
+
+  // v17: retry requests (?r=) from the engine's image loader always hit the network, never a stale/bad cache entry
+  if (url.searchParams.has('r') && /\.(webp|png|jpg)$/.test(url.pathname)) {
+    event.respondWith(fetch(req, { cache: 'reload' }));
     return;
   }
 
