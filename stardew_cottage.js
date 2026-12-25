@@ -1,6 +1,6 @@
-/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v22 COLLAPSED FRAMING, RUG/PROPS/DOORWAY POLISH + v20 2F BALCONY + v19 FARM GARDEN) ==================== */
-/* Landscape: 100% preserved v12 complete-scene contain-fit when expanded; zoomed full-height framing when collapsed.
-   Portrait: Full-width unclipped room in both expanded & collapsed views with centered cozy framing! */
+/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v23 COZY KITCHEN + INTERACTIVE CURTAINS + WARM TIMBER-VINE BORDERS) ==================== */
+/* Landscape: 100% preserved v12 complete-scene contain-fit when expanded; zoomed full-height framing with warm timber-vine wings when collapsed.
+   Portrait: Full-width unclipped room in both expanded & collapsed views with warm wood beams & trailing greenery! */
 (function (global) {
   'use strict';
 
@@ -19,14 +19,16 @@
   const PORTRAIT_BOUNDS = {
     interior: { x: 38, y: 34, w: 724, h: 678 },
     farm:     { x: 114, y: -46, w: 664, h: 646 },
-    balcony:  { x: 80, y: 0, w: 640, h: 600 }
+    balcony:  { x: 80, y: 0, w: 640, h: 600 },
+    kitchen:  { x: 64, y: 0, w: 672, h: 600 }
   };
 
-  // v22 Portrait expanded camera framing (full room width visible, zero side clipping, both bottom doorways clean!)
+  // v23 Portrait expanded camera framing (full room width visible, zero side clipping, all bottom doorways clean!)
   const PORTRAIT_CAMERA_BOUNDS = {
     interior: { x: 46, y: 50, w: 708, h: 660 },
     farm:     { x: 114, y: -46, w: 664, h: 646 },
-    balcony:  { x: 80, y: 0, w: 640, h: 600 }
+    balcony:  { x: 80, y: 0, w: 640, h: 600 },
+    kitchen:  { x: 64, y: 0, w: 672, h: 600 }
   };
 
   const OUTFIT_SPRITE_URLS = {
@@ -54,35 +56,41 @@
   ];
 
   const HOTSPOTS = {
-    interiorDoor:      { x: 185, y: 524, w: 108, h: 72 },
-    interiorYardDoor:  { x: 507, y: 524, w: 108, h: 72 }, // v21 symmetrical garden doorway
-    interiorBed:       { x: 572, y: 222, w: 168, h: 196 },
-    interiorLamp:      { x: 556, y: 170, w: 186, h: 42 }, // strictly above interiorBed (y>=222)
-    interiorWinLamp:   { x: 126, y: 74,  w: 152, h: 42 }, // v21 window fairy lights balancing upper-right vines
-    interiorSill:      { x: 144, y: 182, w: 118, h: 46 }, // windowsill pot row
-    interiorTerrarium: { x: 108, y: 204, w: 35,  h: 46 }, // glass terrarium on desk
-    interiorPothos:    { x: 278, y: 132, w: 134, h: 98 }, // shelf pothos vines
-    interiorMonstera:  { x: 320, y: 236, w: 84,  h: 114 }, // corner monstera between desk & basket
-    farmDoor:          { x: 248, y: 288, w: 92,  h: 98 },
-    farmWell:          { x: 682, y: 242, w: 96,  h: 112 },
+    interiorDoor:        { x: 185, y: 524, w: 108, h: 72 },
+    interiorKitchenDoor: { x: 346, y: 524, w: 108, h: 72 }, // v23 cozy kitchen archway partition
+    interiorYardDoor:    { x: 507, y: 524, w: 108, h: 72 }, // v21 symmetrical garden doorway
+    interiorBed:         { x: 572, y: 222, w: 168, h: 196 },
+    interiorLamp:        { x: 556, y: 170, w: 186, h: 42 }, // strictly above interiorBed (y>=222)
+    interiorWinLamp:     { x: 126, y: 72,  w: 152, h: 38 }, // v21 window fairy lights (strictly above curtains y>=112)
+    interiorCurtains:    { x: 136, y: 112, w: 130, h: 68 }, // v23 interactive cream-linen & sage-trim curtains
+    interiorSill:        { x: 144, y: 182, w: 118, h: 46 }, // windowsill pot row
+    interiorTerrarium:   { x: 108, y: 204, w: 35,  h: 46 }, // glass terrarium on desk
+    interiorPothos:      { x: 278, y: 132, w: 134, h: 98 }, // shelf pothos vines
+    interiorMonstera:    { x: 320, y: 236, w: 84,  h: 114 }, // corner monstera between desk & basket
+    farmDoor:            { x: 248, y: 288, w: 92,  h: 98 },
+    farmWell:            { x: 682, y: 242, w: 96,  h: 112 },
     // v19 院子花园包 hotspots (strictly outside farmDoor, farmWell, and FARM_PLOTS)
-    farmSwing:         { x: 164, y: 366, w: 66,  h: 72 },
-    farmScarecrow:     { x: 404, y: 426, w: 38,  h: 66 },
-    farmBedPorch:      { x: 354, y: 360, w: 46,  h: 28 },
-    farmBedPath:       { x: 302, y: 454, w: 64,  h: 30 },
-    farmBedGarden:     { x: 506, y: 556, w: 78,  h: 30 },
-    farmLamp1:         { x: 278, y: 404, w: 24,  h: 26 },
-    farmLamp2:         { x: 446, y: 376, w: 24,  h: 26 },
-    farmLamp3:         { x: 556, y: 372, w: 24,  h: 26 },
-    farmLamp4:         { x: 594, y: 204, w: 24,  h: 26 },
+    farmSwing:           { x: 164, y: 366, w: 66,  h: 72 },
+    farmScarecrow:       { x: 404, y: 426, w: 38,  h: 66 },
+    farmBedPorch:        { x: 354, y: 360, w: 46,  h: 28 },
+    farmBedPath:         { x: 302, y: 454, w: 64,  h: 30 },
+    farmBedGarden:       { x: 506, y: 556, w: 78,  h: 30 },
+    farmLamp1:           { x: 278, y: 404, w: 24,  h: 26 },
+    farmLamp2:           { x: 446, y: 376, w: 24,  h: 26 },
+    farmLamp3:           { x: 556, y: 372, w: 24,  h: 26 },
+    farmLamp4:           { x: 594, y: 204, w: 24,  h: 26 },
     // v20 二楼阳台独立空间 hotspots (well-separated; door strictly at bottom y>=526)
-    balconyDoor:       { x: 212, y: 526, w: 120, h: 72 },
-    balconyChair:      { x: 148, y: 344, w: 88,  h: 108 },
-    balconyTea:        { x: 332, y: 382, w: 124, h: 80 },
-    balconyBoxLeft:    { x: 218, y: 266, w: 98,  h: 48 },
-    balconyBoxRight:   { x: 444, y: 266, w: 98,  h: 48 },
-    balconyTelescope:  { x: 556, y: 318, w: 74,  h: 86 },
-    balconyLights:     { x: 118, y: 254, w: 564, h: 42 }
+    balconyDoor:         { x: 212, y: 526, w: 120, h: 72 },
+    balconyChair:        { x: 148, y: 344, w: 88,  h: 108 },
+    balconyTea:          { x: 332, y: 382, w: 124, h: 80 },
+    balconyBoxLeft:      { x: 218, y: 266, w: 98,  h: 48 },
+    balconyBoxRight:     { x: 444, y: 266, w: 98,  h: 48 },
+    balconyTelescope:    { x: 556, y: 318, w: 74,  h: 86 },
+    balconyLights:       { x: 118, y: 254, w: 564, h: 42 },
+    // v23 独立小厨房 hotspots (door strictly at bottom y>=526; stove & dining table well-separated)
+    kitchenDoor:         { x: 212, y: 526, w: 120, h: 72 },
+    kitchenStove:        { x: 398, y: 214, w: 148, h: 118 },
+    kitchenTable:        { x: 472, y: 372, w: 172, h: 102 }
   };
 
   const ACT_SPOTS = {
@@ -94,6 +102,7 @@
       resting:         { x: 498, y: 454 },
       sleeping:        { x: 646, y: 356 },
       from_balcony:    { x: 244, y: 506 },
+      from_kitchen:    { x: 400, y: 506 },
       from_farm:       { x: 558, y: 506 },
       water_sill:      { x: 204, y: 396 },
       water_terrarium: { x: 146, y: 396 },
@@ -127,6 +136,17 @@
       water_box_left:   { x: 216, y: 364 },
       water_box_right:  { x: 542, y: 364 },
       telescope:        { x: 564, y: 396 }
+    },
+    kitchen: {
+      writing:          { x: 334, y: 430 },
+      working:          { x: 472, y: 358 },
+      studying:         { x: 334, y: 430 },
+      daydream:         { x: 344, y: 448 },
+      resting:          { x: 506, y: 444 },
+      sleeping:         { x: 344, y: 448 },
+      from_interior:    { x: 280, y: 486 },
+      stove:            { x: 472, y: 354 },
+      dining:           { x: 506, y: 444 }
     }
   };
 
@@ -142,6 +162,10 @@
     balcony: [
       { x: 282, y: 488 }, { x: 418, y: 500 }, { x: 528, y: 474 },
       { x: 320, y: 368 }, { x: 462, y: 360 }, { x: 542, y: 432 }
+    ],
+    kitchen: [
+      { x: 352, y: 476 }, { x: 446, y: 468 }, { x: 642, y: 372 },
+      { x: 222, y: 406 }, { x: 558, y: 496 }, { x: 646, y: 464 }
     ]
   };
 
@@ -153,7 +177,10 @@
     interior: [
       { x: 518, y: 238, r: 126 }, { x: 196, y: 158, r: 84 }
     ],
-    balcony: []
+    balcony: [],
+    kitchen: [
+      { x: 300, y: 226, r: 112 }, { x: 472, y: 230, r: 128 }, { x: 558, y: 396, r: 116 }
+    ]
   };
 
   // ---- v14 室内绿意包 (overlay-only; canonical 800x600 original-map coords) ----
@@ -219,6 +246,13 @@
     { x: 470, y: 432, id: 'balcony_tea' }      // 茶桌边
   ];
 
+  // ---- v23 独立小厨房 (overlay-only; canonical 800x600 world coords) ----
+  const KITCHEN_CAT_REST_SPOTS = [
+    { x: 642, y: 358, id: 'kitchen_window' },  // 厨房窗台下晒太阳
+    { x: 468, y: 466, id: 'kitchen_table' },   // 小餐桌旁等开饭
+    { x: 640, y: 468, id: 'kitchen_chair' }    // 餐桌另一侧
+  ];
+
   const FISH_POOL = [
     { id: 'gold_crucian',   name: '小金鲫鱼',   icon: '🐟', rarity: '常见', color: '#f4a836', fin: '#d6781c', reward: 14, speed: 0.9,  weight: 28, desc: '游得慢悠悠的金橘色小鱼，六六最爱盯着看！' },
     { id: 'mint_minnow',    name: '薄荷青鳉鱼', icon: '🐠', rarity: '常见', color: '#58c994', fin: '#2f966a', reward: 16, speed: 1.0,  weight: 24, desc: '绿莹莹像抹茶糖果一样的小鱼 🌿' },
@@ -282,6 +316,11 @@
       onBalconyTeaSip: opts.onBalconyTeaSip || function () {},
       onLeaveBalconySeat: opts.onLeaveBalconySeat || function () {},
       onTapTelescope: opts.onTapTelescope || function () {},
+      onToggleCurtains: opts.onToggleCurtains || function () {},
+      onKitchenCookRequest: opts.onKitchenCookRequest || function () { return null; },
+      onKitchenMealServed: opts.onKitchenMealServed || function () {},
+      onKitchenEatBite: opts.onKitchenEatBite || function () {},
+      onLeaveKitchenTable: opts.onLeaveKitchenTable || function () {},
       playSfx: opts.playSfx || function () {}
     };
 
@@ -408,35 +447,34 @@
       const isCollapsed = !!callbacks.isPanelCollapsed();
       if (inLandscape) {
         if (isCollapsed) {
-          // LANDSCAPE COLLAPSED (v22): zoom in cleanly to fill 100% available height (trim dead dark outer rim) with zero clipping of key props or door signs!
-          const camW = currentMap === 'interior' ? 708 : 760;
-          const camH = currentMap === 'interior' ? 536 : 544;
-          const centerY = currentMap === 'interior' ? 308 : 300;
+          // LANDSCAPE COLLAPSED (v23): fill 100% available height edge-to-edge cleanly without clipping key props or door signs!
+          const camW = currentMap === 'interior' ? 708 : (currentMap === 'kitchen' ? 724 : 760);
+          const camH = currentMap === 'interior' ? 536 : (currentMap === 'kitchen' ? 556 : 544);
+          const centerY = currentMap === 'interior' ? 308 : (currentMap === 'kitchen' ? 314 : 300);
           zoom = Math.min(rw / camW, rh / camH);
           offsetX = Math.round(rw * 0.5 - 400 * zoom);
           offsetY = Math.round(rh * 0.5 - centerY * zoom);
         } else {
-          // LANDSCAPE EXPANDED (100% preserved v12!): full 800x600 scene contain-fit with seamless mirrored wings
+          // LANDSCAPE EXPANDED (100% preserved v12!): full 800x600 scene contain-fit with warm timber wings
           zoom = Math.min(rw / MAP_W, rh / MAP_H);
           offsetX = Math.round((rw - MAP_W * zoom) * 0.5);
           offsetY = Math.round((rh - MAP_H * zoom) * 0.5);
         }
       } else {
-        // PORTRAIT (v22): NEVER over-zoom & crop left/right when collapsed!
+        // PORTRAIT (v23): full room width unclipped in both expanded & collapsed views; collapsed slightly enlarged to shrink border ratio!
         const mapB = getActiveBounds();
         if (isCollapsed) {
-          // Fit full room width comfortably (zero side clipping of desk, bed, or door signs!) centered in optical sweet spot above expand pill
-          const camW = currentMap === 'interior' ? 660 : (currentMap === 'farm' ? 656 : 640);
-          const camH = currentMap === 'interior' ? 650 : mapB.h;
+          const camW = currentMap === 'interior' ? 702 : (currentMap === 'farm' ? 664 : (currentMap === 'kitchen' ? 672 : 648));
+          const camH = currentMap === 'interior' ? 688 : mapB.h;
           zoom = Math.min(rw / camW, rh / camH);
           const visW = rw / zoom;
           const maxPan = Math.max(0, (mapB.w - visW) * 0.5);
           if (portraitPanX > maxPan) portraitPanX = maxPan;
           if (portraitPanX < -maxPan) portraitPanX = -maxPan;
           const centerX = mapB.x + mapB.w * 0.5 + portraitPanX;
-          const centerY = currentMap === 'interior' ? 372 : (mapB.y + mapB.h * 0.5);
+          const centerY = currentMap === 'interior' ? 364 : (mapB.y + mapB.h * 0.5);
           offsetX = Math.round(rw * 0.5 - centerX * zoom);
-          offsetY = Math.round(rh * 0.47 - centerY * zoom);
+          offsetY = Math.round(rh * 0.49 - centerY * zoom);
         } else {
           const camB = PORTRAIT_CAMERA_BOUNDS[currentMap] || mapB;
           zoom = Math.max(rw / camB.w, rh / camB.h);
@@ -606,15 +644,19 @@
       fishing.holding = !!isDown;
     }
 
-    // ==================== v14 INDOOR GREENERY PACK (overlay layers, interior only) ====================
+    // ==================== v14 INDOOR GREENERY PACK + v23 CURTAINS & KITCHEN STATE ====================
     const decor = {
       water: { sill: 0, terrarium: 0, pothos: 0, monstera: 0 },
       lampOn: true,
+      curtainsOpen: true,
       farmWater: { bed_porch: 0, bed_path: 0, bed_garden: 0 },
       farmLampOn: true,
       balconyWater: { box_left: 0, box_right: 0 },
-      balconyLampOn: true
+      balconyLampOn: true,
+      kitchenCooked: 0
     };
+    let curtainClosedAmt = 0; // 0 = fully open, 1 = fully closed (smoothly animated!)
+    const curtainCatPeek = { active: false, timer: 0, cooldown: 9, side: 1, catIdx: 0 };
     const decorSway = { sill: 0, terrarium: 0, pothos: 0, monstera: 0 };
     let pendingWater = null;
     const decorTimers = [];
@@ -625,6 +667,7 @@
     }
     function hitDecor(pt) {
       if (hitRect(pt, HOTSPOTS.interiorLamp) || hitRect(pt, HOTSPOTS.interiorWinLamp)) return 'lamp';
+      if (hitRect(pt, HOTSPOTS.interiorCurtains)) return 'curtains';
       for (let i = 0; i < DECOR_IDS.length; i++) {
         const id = DECOR_IDS[i];
         if (hitRect(pt, HOTSPOTS[DECOR_HOTSPOT_KEY[id]])) return id;
@@ -641,6 +684,10 @@
         });
       }
       if (typeof o.lampOn === 'boolean') decor.lampOn = o.lampOn;
+      if (typeof o.curtainsOpen === 'boolean') {
+        decor.curtainsOpen = o.curtainsOpen;
+        curtainClosedAmt = o.curtainsOpen ? 0 : 1;
+      }
       if (o.farmWater && typeof o.farmWater === 'object') {
         FARM_BED_IDS.forEach(id => {
           const n = Number(o.farmWater[id]);
@@ -655,15 +702,19 @@
         });
       }
       if (typeof o.balconyLampOn === 'boolean') decor.balconyLampOn = o.balconyLampOn;
+      const kc = Number(o.kitchenCooked);
+      if (isFinite(kc) && kc >= 0) decor.kitchenCooked = Math.floor(kc);
     }
     function getDecorState() {
       return {
         water: Object.assign({}, decor.water),
         lampOn: decor.lampOn,
+        curtainsOpen: decor.curtainsOpen,
         farmWater: Object.assign({}, decor.farmWater),
         farmLampOn: decor.farmLampOn,
         balconyWater: Object.assign({}, decor.balconyWater),
-        balconyLampOn: decor.balconyLampOn
+        balconyLampOn: decor.balconyLampOn,
+        kitchenCooked: decor.kitchenCooked
       };
     }
 
@@ -675,6 +726,13 @@
         spawnParticles(650, 196, decor.lampOn ? 14 : 6, decor.lampOn ? '#ffe27a' : '#cfc4a2', 150, -90, -20, 4, 0.8);
         spawnBurst(650, 168, decor.lampOn ? '💡 亮啦' : '🌙 晚安', decor.lampOn ? '#c98a10' : '#5a6a96');
         if (callbacks.onToggleLamp) callbacks.onToggleLamp(decor.lampOn);
+        return;
+      }
+      if (id === 'curtains') {
+        decor.curtainsOpen = !decor.curtainsOpen;
+        spawnParticles(201, 142, 8, decor.curtainsOpen ? '#fff3c4' : '#e4d5b6', 90, -50, 10, 4, 0.7);
+        spawnBurst(201, 124, decor.curtainsOpen ? '🪟 拉开窗帘' : '🌿 拉上窗帘', decor.curtainsOpen ? '#4a8b5f' : '#7b6246');
+        if (callbacks.onToggleCurtains) callbacks.onToggleCurtains(decor.curtainsOpen);
         return;
       }
       const sp = ACT_SPOTS.interior['water_' + id];
@@ -1143,27 +1201,35 @@
       ctx.restore();
     }
 
-    // 2. Proportionally-scaled, 3D-shaded, grouped indoor living props (Cat Corner group + Reading Cushions + Bedside group + Earthy Desk Rug)
+    // 2. Proportionally-scaled, 3D-shaded, grouped indoor living props (Cat Corner group + Reading Cushions + Bedside group + Woven Jute Desk Mat)
     function drawInteriorLivingProps() {
-      // (a) Warm earthy oatmeal-linen woven desk rug under desk chair (x=140..268, y=346..396) — harmonizes with oak planks, zero white glare!
-      ctx.fillStyle = 'rgba(44, 24, 10, 0.20)';
-      ctx.fillRect(140, 350, 128, 46);
-      drawPixelRect(142, 348, 124, 44, '#8f6c47'); // subtle woven dark edge
-      drawPixelRect(144, 350, 120, 40, '#c7ab80'); // warm oatmeal-linen body
-      // Subtle pixel linen weave texture
-      for (let ry = 354; ry <= 386; ry += 4) {
-        drawPixelRect(146, ry, 116, 2, ry % 8 === 0 ? 'rgba(156, 122, 82, 0.28)' : 'rgba(232, 212, 178, 0.24)');
+      // (a) Natural braided hemp/jute mat tucked under desk chair legs (x=152..252, y=338..384) — earthy mid-tone blends seamlessly with oak floor!
+      ctx.save();
+      // Soft feathered ambient floor shadow
+      ctx.fillStyle = 'rgba(42, 22, 8, 0.16)';
+      ctx.fillRect(150, 341, 104, 45);
+      // Natural warm hemp-jute body (close to oak floor luminance so it never floats!)
+      drawPixelRect(152, 339, 100, 43, 'rgba(116, 82, 48, 0.88)'); // braided dark-hemp outer rim
+      drawPixelRect(155, 342, 94, 37, '#a67f54');                  // warm natural jute center
+      // Woven hemp horizontal & vertical cross-hatch texture
+      for (let ry = 344; ry <= 376; ry += 4) {
+        drawPixelRect(156, ry, 92, 2, ry % 8 === 0 ? 'rgba(132, 96, 58, 0.38)' : 'rgba(196, 162, 120, 0.22)');
       }
-      // Muted sage & dusty-rose woven border bands
-      drawPixelRect(148, 354, 112, 4, '#7d9b6e');
-      drawPixelRect(148, 382, 112, 4, '#7d9b6e');
-      drawPixelRect(148, 360, 112, 2, 'rgba(196, 146, 152, 0.58)');
-      drawPixelRect(148, 378, 112, 2, 'rgba(196, 146, 152, 0.58)');
-      // Soft grounded yarn fringes on left & right ends
-      for (let fy = 351; fy <= 387; fy += 5) {
-        drawPixelRect(137, fy, 5, 2, '#bda074');
-        drawPixelRect(266, fy, 5, 2, '#bda074');
+      for (let rx = 160; rx <= 242; rx += 8) {
+        drawPixelRect(rx, 343, 2, 35, 'rgba(104, 72, 40, 0.16)');
       }
+      // Subtle muted sage-olive stitched inner frame (echoes room greenery without bright stripes)
+      drawPixelRect(158, 345, 88, 2, 'rgba(98, 128, 84, 0.65)');
+      drawPixelRect(158, 374, 88, 2, 'rgba(98, 128, 84, 0.65)');
+      drawPixelRect(158, 345, 2, 31, 'rgba(98, 128, 84, 0.55)');
+      drawPixelRect(244, 345, 2, 31, 'rgba(98, 128, 84, 0.55)');
+      // Soft desk-chair leg & underside contact shadow so the wooden chair visibly rests ON TOP of the mat!
+      ctx.fillStyle = 'rgba(46, 26, 10, 0.22)';
+      ctx.fillRect(168, 339, 68, 12);
+      ctx.fillStyle = 'rgba(38, 20, 8, 0.30)';
+      ctx.fillRect(172, 346, 8, 6);
+      ctx.fillRect(224, 346, 8, 6);
+      ctx.restore();
 
       // (b) CAT CORNER GROUP (clustered harmoniously beside the left cat tree: x=190..336, y=452..502)
       // (b1) Chunky 3D wood-framed cardboard cat scratcher lounge (x=192..236, y=468..496)
@@ -1270,17 +1336,72 @@
       });
     }
 
-    // 3. Soft cream/blush window curtains, bed accent & window fairy string lights (balancing upper-right vines!)
+    // 3. Interactive cream-linen & sage-trim curtains (matches green-plaid bedding!), cat peek easter egg, bed accent & window fairy lights
     function drawInteriorSoftAccents() {
-      // (a) Delicate sheer cream-blush window side drapes (framing arched window cleanly without blocking panes)
-      drawPixelRect(142, 92, 14, 90, 'rgba(255, 244, 232, 0.68)');
-      drawPixelRect(142, 92, 5, 90, 'rgba(246, 206, 214, 0.72)');
-      drawPixelRect(154, 96, 3, 84, 'rgba(255, 252, 246, 0.62)');
-      drawPixelRect(141, 144, 16, 4, '#e6a8b8');
-      drawPixelRect(244, 92, 14, 90, 'rgba(255, 244, 232, 0.68)');
-      drawPixelRect(253, 92, 5, 90, 'rgba(246, 206, 214, 0.72)');
-      drawPixelRect(243, 96, 3, 84, 'rgba(255, 252, 246, 0.62)');
-      drawPixelRect(243, 144, 16, 4, '#e6a8b8');
+      // (a) Wooden curtain rod + sliding cream-linen curtains with sage-green piping (curtainClosedAmt: 0=open .. 1=closed)
+      const cAmt = curtainClosedAmt;
+      const panelW = Math.round(18 + cAmt * 42); // 18px open -> 60px closed (meets cleanly at center x=201!)
+      const topY = 92, cH = 90;
+      // Subtle oak curtain rod above window
+      drawPixelRect(137, topY - 4, 128, 4, '#543016');
+      drawPixelRect(139, topY - 3, 124, 2, '#9c6434');
+      drawPixelRect(135, topY - 5, 4, 6, '#754420');
+      drawPixelRect(263, topY - 5, 4, 6, '#754420');
+
+      // Cute cat peeking out from behind curtain edge occasionally!
+      if (curtainCatPeek.active && currentMap === 'interior') {
+        const peekSide = curtainCatPeek.side; // -1 = left curtain, 1 = right curtain
+        const edgeX = peekSide < 0 ? (140 + panelW) : (262 - panelW);
+        const px = peekSide < 0 ? (edgeX - 2) : (edgeX - 16);
+        const py = 152 + Math.round(Math.sin(time * 4) * 1);
+        const fur = curtainCatPeek.catIdx === 0 ? '#e39649' : (curtainCatPeek.catIdx === 1 ? '#b8b8ba' : '#a88462');
+        const furLt = curtainCatPeek.catIdx === 0 ? '#f7ca88' : (curtainCatPeek.catIdx === 1 ? '#e2e2e4' : '#d6ba9a');
+        // Little ears + round head peeking from behind the linen fold
+        drawPixelRect(px + 1, py - 4, 5, 5, '#422814');
+        drawPixelRect(px + 2, py - 3, 3, 3, fur);
+        drawPixelRect(px + 12, py - 4, 5, 5, '#422814');
+        drawPixelRect(px + 13, py - 3, 3, 3, fur);
+        drawPixelRect(px, py, 18, 14, '#422814');
+        drawPixelRect(px + 1, py + 1, 16, 12, fur);
+        drawPixelRect(px + 3, py + 7, 12, 6, furLt);
+        drawPixelRect(px + 4, py + 5, 3, 3, '#26180c'); // bright curious eyes
+        drawPixelRect(px + 11, py + 5, 3, 3, '#26180c');
+        drawPixelRect(px + 4, py + 5, 1, 1, '#ffffff');
+        drawPixelRect(px + 11, py + 5, 1, 1, '#ffffff');
+        drawPixelRect(px + 8, py + 8, 2, 2, '#f094a8'); // tiny pink nose
+      }
+
+      // Left linen curtain panel (x=140 .. 140+panelW)
+      const drawCurtainPanel = (x0, w, isLeft) => {
+        // Soft drop shadow on window frame
+        ctx.fillStyle = 'rgba(42, 24, 10, 0.22)';
+        ctx.fillRect(x0 + (isLeft ? 2 : -2), topY + 2, w, cH);
+        // Main warm cream-linen drape
+        drawPixelRect(x0, topY, w, cH, '#efe2c6');
+        // Soft vertical pleated fabric folds
+        for (let fx = x0 + 4; fx < x0 + w - 4; fx += 7) {
+          drawPixelRect(fx, topY + 2, 2, cH - 4, '#dfd0b0');
+          drawPixelRect(fx + 2, topY + 2, 2, cH - 4, '#faf3e2');
+        }
+        // Sage-green stitched inner edge trim (harmonizes with green-plaid bed & indoor greenery!)
+        const trimX = isLeft ? (x0 + w - 4) : x0;
+        drawPixelRect(trimX, topY, 4, cH, '#68935c');
+        drawPixelRect(isLeft ? trimX - 1 : trimX + 4, topY + 2, 1, cH - 4, '#a6c496');
+        // Bottom sage embroidered hem
+        drawPixelRect(x0, topY + cH - 4, w, 4, '#68935c');
+        // Top linen rod tabs
+        for (let rx = x0 + 2; rx < x0 + w - 4; rx += 9) {
+          drawPixelRect(rx, topY - 2, 3, 3, '#d6c3a0');
+        }
+        // Subtle sage tieback ribbon visible when open
+        if (cAmt < 0.45) {
+          const tieY = topY + 52;
+          drawPixelRect(x0 - 1, tieY, w + 2, 4, '#5a8250');
+          drawPixelRect(x0, tieY + 1, w, 2, '#8cb87e');
+        }
+      };
+      drawCurtainPanel(140, panelW, true);
+      drawCurtainPanel(262 - panelW, panelW, false);
 
       // (b) Subtle cream/blush knit throw accent & plush blush cushion on bed (rendered behind sleeping Chongbao!)
       drawPixelRect(634, 270, 26, 15, 'rgba(182, 128, 138, 0.85)');
@@ -1508,9 +1629,89 @@
       drawPixelRect(cx + 19 + sw, by - 54, 3, 3, '#ffd6e2');
     }
 
+    // 6. Cozy Wooden Archway Partition to Small Kitchen ('🍳 去厨房', x=346..454 centered symmetrically between 上阳台 & 去院子!)
+    function drawInteriorKitchenDoor() {
+      const port = isPortraitView();
+      const dx = 346, dw = 108;
+      const wallY = port ? 648 : 540;
+      const doorH = port ? 64 : 58;
+      const matY = wallY - 26;
+
+      // Soft warm amber kitchen glow spilling inward onto oak floorboards
+      ctx.save();
+      const spill = ctx.createLinearGradient(0, wallY, 0, wallY - 62);
+      spill.addColorStop(0, dayTime === 'night' ? 'rgba(255, 214, 134, 0.34)' : 'rgba(255, 228, 168, 0.24)');
+      spill.addColorStop(1, 'rgba(255, 220, 150, 0)');
+      ctx.fillStyle = spill;
+      ctx.beginPath();
+      ctx.moveTo(dx + 10, wallY);
+      ctx.lineTo(dx + dw - 10, wallY);
+      ctx.lineTo(dx + dw + 10, wallY - 62);
+      ctx.lineTo(dx - 10, wallY - 62);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Small grounded sage-and-cream woven kitchen runner mat right inside the archway
+      ctx.fillStyle = 'rgba(38, 20, 8, 0.20)';
+      ctx.fillRect(dx + 16, matY + 3, 76, 21);
+      drawPixelRect(dx + 16, matY, 76, 22, '#5c3c22');
+      drawPixelRect(dx + 19, matY + 3, 70, 16, '#d9c49c');
+      drawPixelRect(dx + 22, matY + 6, 64, 3, '#729964');
+      drawPixelRect(dx + 22, matY + 13, 64, 3, '#729964');
+
+      // Carved wooden arched partition casing matching the cabin's oak timber
+      drawPixelRect(dx - 4, wallY - 2, dw + 8, doorH + 4, '#361c0c');
+      drawPixelRect(dx - 2, wallY, 11, doorH, '#784620');
+      drawPixelRect(dx, wallY, 6, doorH, '#a66a38');
+      drawPixelRect(dx + 1, wallY, 2, doorH, '#cc8f54');
+      drawPixelRect(dx + dw - 9, wallY, 11, doorH, '#784620');
+      drawPixelRect(dx + dw - 6, wallY, 6, doorH, '#a66a38');
+      drawPixelRect(dx + dw - 5, wallY, 2, doorH, '#cc8f54');
+      // Arched top wooden beam with curved spandrel corners
+      drawPixelRect(dx - 2, wallY - 1, dw + 4, 6, '#8c5328');
+      drawPixelRect(dx, wallY, dw, 2, '#c98c52');
+
+      const ix = dx + 9, iw = dw - 18, iy = wallY + 5, ih = doorH - 5;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(ix, iy, iw, ih);
+      ctx.clip();
+
+      // Warm cozy checkered kitchen floor & golden indoor light peeking beyond archway
+      const kGrad = ctx.createLinearGradient(0, iy, 0, iy + ih);
+      kGrad.addColorStop(0, dayTime === 'night' ? '#8c6842' : '#d6bc8e');
+      kGrad.addColorStop(1, dayTime === 'night' ? '#5e4328' : '#b89464');
+      ctx.fillStyle = kGrad;
+      ctx.fillRect(ix, iy, iw, ih);
+      // Tiny warm cream-terracotta kitchen tiles peeking inside
+      const tileSz = 12;
+      for (let ty = iy + 6; ty < iy + ih; ty += tileSz) {
+        for (let tx = ix; tx < ix + iw; tx += tileSz) {
+          if (((Math.floor((tx - ix) / tileSz) + Math.floor((ty - iy) / tileSz)) & 1) === 0) {
+            ctx.fillStyle = dayTime === 'night' ? 'rgba(255, 232, 186, 0.14)' : 'rgba(255, 246, 224, 0.34)';
+            ctx.fillRect(tx, ty, tileSz, tileSz);
+          }
+        }
+      }
+      // Curved wooden arch spandrels in upper corners + cozy cream-linen cafe valance curtain (noren style!)
+      drawPixelRect(ix, iy, 12, 8, '#784620');
+      drawPixelRect(ix + iw - 12, iy, 12, 8, '#784620');
+      drawPixelRect(ix, iy, iw, 4, '#593318');
+      // Cream & sage half-curtain valance draped across top of archway
+      drawPixelRect(ix + 2, iy + 3, iw - 4, 9, '#efe2c6');
+      drawPixelRect(ix + 2, iy + 10, iw - 4, 2, '#68935c');
+      drawPixelRect(ix + Math.floor(iw * 0.5) - 1, iy + 5, 2, 7, '#784620'); // cute center split!
+      // Soft side-jamb recessed shadow
+      drawPixelRect(ix, iy, 4, ih, 'rgba(32, 18, 8, 0.25)');
+      drawPixelRect(ix + iw - 4, iy, 4, ih, 'rgba(32, 18, 8, 0.25)');
+      ctx.restore();
+    }
+
     function drawInteriorDecorBack() {
       drawRefinedInteriorRug();
       drawInteriorLivingProps();
+      drawInteriorKitchenDoor();
       drawInteriorYardDoor();
       drawInteriorSoftAccents();
       drawSillPlants();
@@ -3102,12 +3303,586 @@
       ctx.restore();
     }
 
+    // ==================== v23 INDEPENDENT COZY KITCHEN SPACE & COOKING GAMEPLAY ====================
+    const kitchenState = {
+      phase: 'idle',    // 'idle' | 'walking_stove' | 'cooking' | 'serving' | 'eating'
+      timer: 0,
+      steamCd: 0,
+      sizzleCd: 0,
+      dish: null        // { id, name, icon, color, accent, bond, leaves }
+    };
+    let kitchenStaticCanvas = null;
+
+    function exitKitchenDining(silent) {
+      if (kitchenState.phase === 'eating') {
+        kitchenState.phase = 'idle';
+        kitchenState.timer = 0;
+        actor.x = 468; actor.y = 456;
+        actor.tx = 468; actor.ty = 456;
+        callbacks.onLeaveKitchenTable(!!silent);
+      } else if (kitchenState.phase !== 'idle') {
+        kitchenState.phase = 'idle';
+        kitchenState.timer = 0;
+        kitchenState.dish = null;
+      }
+    }
+
+    function hitKitchenDecor(pt) {
+      if (hitRect(pt, HOTSPOTS.kitchenStove)) {
+        return { kind: 'kitchen_stove', rx: 472, ry: 274 };
+      }
+      if (hitRect(pt, HOTSPOTS.kitchenTable)) {
+        return { kind: 'kitchen_table', rx: 556, ry: 426 };
+      }
+      return null;
+    }
+
+    function onKitchenDecorTap(hit) {
+      if (hit.kind === 'kitchen_stove') {
+        if (kitchenState.phase === 'cooking' || kitchenState.phase === 'serving') {
+          spawnBurst(472, 232, '🔥 正在小火慢炖中～', '#d97a26');
+          return;
+        }
+        if (kitchenState.phase === 'eating') exitKitchenDining(true);
+        const dish = callbacks.onKitchenCookRequest();
+        if (!dish) return;
+        kitchenState.dish = dish;
+        kitchenState.phase = 'walking_stove';
+        kitchenState.timer = 0;
+        startWalkTo(ACT_SPOTS.kitchen.stove.x, ACT_SPOTS.kitchen.stove.y);
+        actor.tapRing = { x: ACT_SPOTS.kitchen.stove.x, y: ACT_SPOTS.kitchen.stove.y, life: 0.55 };
+        callbacks.playSfx('step');
+        return;
+      }
+      if (hit.kind === 'kitchen_table') {
+        if (kitchenState.phase === 'eating') {
+          spawnBurst(556, 378, '😋 好香好满足 +1💚', '#4a8b5f');
+          spawnParticles(556, 404, 8, '#ff9eb5', 90, -100, -35, 4, 0.75);
+          callbacks.onKitchenEatBite(kitchenState.dish);
+          return;
+        }
+        if (kitchenState.phase === 'cooking' || kitchenState.phase === 'serving') {
+          spawnBurst(556, 386, '🍳 马上出锅端上桌啦～', '#c97a28');
+          return;
+        }
+        // If idle, tapping table when a dish was already cooked or just sitting down prompts cooking!
+        startWalkTo(ACT_SPOTS.kitchen.dining.x, ACT_SPOTS.kitchen.dining.y);
+        actor.tapRing = { x: ACT_SPOTS.kitchen.dining.x, y: ACT_SPOTS.kitchen.dining.y, life: 0.55 };
+        spawnBurst(556, 386, '🍽️ 点灶台就能开火做菜哦', '#4a8b5f');
+        callbacks.playSfx('step');
+      }
+    }
+
+    function callCatsToKitchenTable() {
+      const spots = [
+        { x: 472, y: 468 },
+        { x: 556, y: 492 },
+        { x: 636, y: 468 }
+      ];
+      cats.forEach((c, idx) => {
+        const sp = spots[idx % spots.length];
+        if (c.zone !== 'kitchen') {
+          c.zone = 'kitchen';
+          c.x = 278 + idx * 24;
+          c.y = 500;
+        }
+        c.tx = sp.x;
+        c.ty = sp.y;
+        c.pause = 6.5;
+        c.hop = 1.0;
+      });
+    }
+
+    function updateKitchen(dt) {
+      if (currentMap !== 'kitchen') return;
+      if (kitchenState.phase === 'walking_stove') {
+        kitchenState.timer += dt;
+        const arrived = !actor.moving || Math.hypot(actor.x - ACT_SPOTS.kitchen.stove.x, actor.y - ACT_SPOTS.kitchen.stove.y) < 16 || kitchenState.timer > 3.2;
+        if (arrived) {
+          actor.x = ACT_SPOTS.kitchen.stove.x;
+          actor.y = ACT_SPOTS.kitchen.stove.y;
+          actor.tx = actor.x; actor.ty = actor.y;
+          actor.moving = false;
+          actor.facing = 1;
+          kitchenState.phase = 'cooking';
+          kitchenState.timer = 0;
+          kitchenState.steamCd = 0;
+          kitchenState.sizzleCd = 0;
+          spawnBurst(472, 224, `🔥 开火做 ${kitchenState.dish.icon} ${kitchenState.dish.name}…`, '#d4741a');
+          callbacks.playSfx('sizzle');
+        }
+      } else if (kitchenState.phase === 'cooking') {
+        kitchenState.timer += dt;
+        kitchenState.steamCd -= dt;
+        kitchenState.sizzleCd -= dt;
+        if (kitchenState.steamCd <= 0) {
+          kitchenState.steamCd = 0.14;
+          particles.push({
+            kind: 'smoke',
+            x: 454 + (Math.random() - 0.5) * 34,
+            y: 258,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -30 - Math.random() * 18,
+            size: 5 + Math.random() * 4,
+            life: 0.95,
+            maxLife: 0.95
+          });
+        }
+        if (kitchenState.sizzleCd <= 0) {
+          kitchenState.sizzleCd = 0.42;
+          spawnParticles(472, 266, 4, '#ffd466', 68, -75, -25, 3, 0.45);
+          if (kitchenState.timer < 2.1) callbacks.playSfx('sizzle');
+        }
+        if (kitchenState.timer >= 2.4) {
+          kitchenState.phase = 'serving';
+          kitchenState.timer = 0;
+          spawnBurst(472, 224, `✨ ${kitchenState.dish.icon} 出锅啦！`, '#3d824b');
+          startWalkTo(ACT_SPOTS.kitchen.dining.x, ACT_SPOTS.kitchen.dining.y);
+          callCatsToKitchenTable();
+        }
+      } else if (kitchenState.phase === 'serving') {
+        kitchenState.timer += dt;
+        const arrived = !actor.moving || Math.hypot(actor.x - ACT_SPOTS.kitchen.dining.x, actor.y - ACT_SPOTS.kitchen.dining.y) < 16 || kitchenState.timer > 3.0;
+        if (arrived) {
+          actor.x = ACT_SPOTS.kitchen.dining.x;
+          actor.y = ACT_SPOTS.kitchen.dining.y;
+          actor.tx = actor.x; actor.ty = actor.y;
+          actor.moving = false;
+          actor.facing = 1;
+          kitchenState.phase = 'eating';
+          kitchenState.timer = 0;
+          kitchenState.steamCd = 0;
+          decor.kitchenCooked = (decor.kitchenCooked || 0) + 1;
+          spawnBurst(556, 372, `${kitchenState.dish.icon} 开动啦！+${kitchenState.dish.bond}💚`, '#3d824b');
+          spawnParticles(556, 404, 12, '#ff9eb5', 110, -110, -40, 4, 0.85);
+          cats.forEach(c => { if (c.zone === 'kitchen') c.hop = 1.0; });
+          callbacks.onKitchenMealServed(kitchenState.dish);
+        }
+      } else if (kitchenState.phase === 'eating') {
+        kitchenState.timer += dt;
+        kitchenState.steamCd -= dt;
+        if (kitchenState.steamCd <= 0) {
+          kitchenState.steamCd = 0.34;
+          particles.push({
+            kind: 'smoke',
+            x: 556 + (Math.random() - 0.5) * 14,
+            y: 404,
+            vx: (Math.random() - 0.5) * 8,
+            vy: -20 - Math.random() * 10,
+            size: 4,
+            life: 0.85,
+            maxLife: 0.85
+          });
+        }
+      }
+    }
+
+    // Build cached 800x600 static kitchen base canvas ONCE for silky 60fps mobile rendering!
+    function ensureKitchenStaticCanvas() {
+      if (kitchenStaticCanvas) return kitchenStaticCanvas;
+      const oc = document.createElement('canvas');
+      oc.width = MAP_W; oc.height = MAP_H;
+      const g = oc.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+
+      // 1. Warm dark cabin border surround
+      rect(0, 0, MAP_W, MAP_H, '#362012');
+
+      // 2. Outer carved oak timber walls framing the kitchen interior (x=48..752, y=36..560)
+      rect(44, 32, 712, 532, '#3d210f');
+      rect(48, 36, 704, 524, '#8c5528');
+      rect(52, 40, 696, 516, '#b87a42');
+      rect(60, 48, 680, 500, '#543016');
+
+      // 3. Back wooden kitchen wall (x=64..736, y=52..254)
+      rect(64, 52, 672, 202, '#a86e3e');
+      for (let wy = 52; wy < 252; wy += 18) {
+        rect(64, wy, 672, 2, '#7d4c24');
+        rect(64, wy + 2, 672, 3, 'rgba(226, 174, 114, 0.24)');
+      }
+      // Cozy sage-and-cream ceramic tile backsplash behind sink & stove (x=214..554, y=194..258)
+      rect(214, 192, 340, 66, '#5c3b1e');
+      for (let ty = 194; ty < 256; ty += 12) {
+        for (let tx = 216; tx < 552; tx += 12) {
+          const alt = (((tx - 216) / 12 + (ty - 194) / 12) & 1) === 0;
+          rect(tx, ty, 11, 11, alt ? '#f2ead4' : '#d6e3cc');
+        }
+      }
+
+      // 4. Warm cream-and-honey checkered kitchen floor tiles (x=64..736, y=254..544)
+      const tile = 24;
+      for (let ty = 254; ty < 544; ty += tile) {
+        for (let tx = 64; tx < 736; tx += tile) {
+          const alt = ((Math.floor((tx - 64) / tile) + Math.floor((ty - 254) / tile)) & 1) === 0;
+          rect(tx, ty, tile, tile, alt ? '#d9c49c' : '#c4a274');
+          rect(tx, ty, tile, 1, 'rgba(116, 78, 42, 0.24)');
+          rect(tx, ty, 1, tile, 'rgba(116, 78, 42, 0.20)');
+        }
+      }
+      // Subtle floor wall-base shadow
+      rect(64, 254, 672, 10, 'rgba(42, 22, 10, 0.22)');
+
+      // 5. Left: Retro Mint-Green Cottage Refrigerator (x=96..196, y=126..328)
+      rect(96, 324, 104, 10, 'rgba(38, 20, 8, 0.26)');
+      rect(96, 126, 100, 202, '#2d4735');
+      rect(100, 130, 92, 194, '#8db894');  // retro mint enamel body
+      rect(102, 132, 88, 10, '#b8d9ba');   // rounded sunlit top highlight
+      rect(100, 204, 92, 4, '#5a8262');    // freezer/fridge door seam
+      rect(102, 132, 8, 190, 'rgba(255, 255, 240, 0.16)');
+      // Brass vertical fridge handles
+      rect(176, 152, 6, 34, '#5e3c18');
+      rect(177, 154, 4, 30, '#e0b35e');
+      rect(176, 222, 6, 48, '#5e3c18');
+      rect(177, 224, 4, 44, '#e0b35e');
+      // Cute yellow sticky note & tiny cat magnet on fridge door
+      rect(120, 156, 22, 22, '#fff0a8');
+      rect(124, 162, 14, 2, '#9c7838');
+      rect(124, 168, 10, 2, '#9c7838');
+      rect(128, 153, 6, 6, '#e68aa2'); // pink heart magnet
+      // Potted rosemary herb sitting on top of fridge
+      rect(126, 108, 24, 18, '#a65c36');
+      rect(123, 104, 30, 6, '#c77246');
+      rect(128, 86, 20, 18, '#4d8c46');
+      rect(133, 80, 10, 10, '#72b85e');
+
+      // 6. Upper Wooden Wall Cabinets with Glass Doors (x=220..384, y=72..164)
+      rect(220, 72, 164, 92, '#422410');
+      rect(224, 76, 156, 84, '#9c6232');
+      rect(224, 76, 156, 5, '#c98c52');
+      // Two glass-paned cabinet doors with stacked bowls & matcha jars inside
+      [230, 306].forEach((cx, idx) => {
+        rect(cx, 84, 68, 68, '#543016');
+        rect(cx + 4, 88, 60, 60, '#70492a');
+        // Glass interior shelf & pottery
+        rect(cx + 4, 118, 60, 4, '#9c6232');
+        if (idx === 0) {
+          rect(cx + 12, 104, 20, 14, '#f2e6cf'); // stacked cream bowls
+          rect(cx + 14, 98, 16, 6, '#84b378');   // sage bowl on top
+          rect(cx + 38, 96, 16, 22, '#d9f0dc');  // glass matcha jar
+          rect(cx + 40, 104, 12, 12, '#6ca862');
+          rect(cx + 14, 132, 18, 14, '#f2c8d2'); // blush mug
+          rect(cx + 38, 130, 18, 16, '#fff4d8'); // pitcher
+        } else {
+          rect(cx + 10, 96, 16, 22, '#f5e4bc');  // flour jar
+          rect(cx + 32, 100, 22, 18, '#7eb072'); // tea tin
+          rect(cx + 12, 132, 42, 12, '#efe2c6'); // stacked dinner plates
+          rect(cx + 14, 128, 38, 4, '#68935c');
+        }
+        // Subtle diagonal glass shine
+        rect(cx + 8, 92, 6, 50, 'rgba(255, 250, 232, 0.14)');
+      });
+
+      // 7. Wall Rail Beneath Cabinets: Hanging Copper Pots, Skillet & Dried Herbs/Flowers (x=224..382, y=168..214)
+      rect(226, 170, 152, 3, '#3b2414');
+      // Hanging copper saucepan
+      rect(244, 173, 4, 14, '#4f2c14');
+      rect(236, 186, 20, 16, '#5c2e14');
+      rect(238, 188, 16, 12, '#d47c42');
+      rect(240, 190, 6, 4, '#f2aa6b');
+      // Hanging cast-iron skillet
+      rect(278, 173, 4, 12, '#2d2622');
+      rect(270, 184, 20, 18, '#2d2622');
+      rect(272, 186, 16, 14, '#47403b');
+      // Hanging dried lavender & herb flower bundles (治愈感!)
+      [[312, '#6d9954', '#b894d4'], [342, '#7da85e', '#f0b86c'], [366, '#5c8a48', '#f0a6be']].forEach(([hx, leaf, fl]) => {
+        rect(hx, 173, 2, 10, '#8c6236');
+        rect(hx - 6, 182, 14, 20, leaf);
+        rect(hx - 4, 186, 10, 14, '#4f7a3d');
+        rect(hx - 5, 196, 4, 5, fl);
+        rect(hx + 2, 198, 4, 5, fl);
+        rect(hx - 2, 181, 6, 3, '#d9b072'); // twine bow
+      });
+
+      // 8. Butcher-Block Oak Countertop & White Porcelain Farmhouse Sink (x=212..392, y=236..328)
+      rect(212, 324, 182, 10, 'rgba(38, 20, 8, 0.24)');
+      rect(212, 236, 180, 92, '#422410');
+      rect(216, 240, 172, 24, '#d9a466'); // butcher-block countertop
+      rect(216, 240, 172, 4, '#edd09c');
+      rect(216, 264, 172, 60, '#965c2c'); // lower oak cabinet body
+      // Lower cabinet doors
+      [224, 304].forEach(dx => {
+        rect(dx, 272, 72, 46, '#7a4820');
+        rect(dx + 3, 275, 66, 40, '#a86b38');
+        rect(dx + 32, 282, 8, 4, '#e0b35e');
+      });
+      // White ceramic farmhouse sink basin + brass gooseneck faucet (x=254..332, y=238..276)
+      rect(254, 238, 78, 36, '#6e6456');
+      rect(257, 241, 72, 30, '#f7f2e6');
+      rect(261, 245, 64, 18, '#c8d6d9'); // sink basin interior
+      rect(263, 247, 60, 14, '#e3edf0');
+      rect(290, 224, 6, 20, '#a87d32'); // gooseneck faucet stem
+      rect(290, 222, 14, 5, '#e0b35e');
+      rect(300, 226, 4, 7, '#e0b35e');
+      // Wooden cutting board & fresh tomato/carrot on right side of counter
+      rect(340, 244, 38, 16, '#b87a42');
+      rect(342, 246, 34, 12, '#e0b072');
+      rect(348, 248, 8, 7, '#e65545'); // tomato
+      rect(360, 249, 10, 5, '#68b058'); // herbs
+
+      // 9. Cozy Cast-Iron Cooking Stove & Range Hood (x=398..546, y=214..328)
+      // Wooden range hood above stove (y=72..142)
+      rect(404, 72, 136, 70, '#422410');
+      rect(408, 76, 128, 62, '#b57840');
+      rect(408, 124, 128, 14, '#8c5328');
+      rect(412, 134, 120, 4, '#e6b872');
+      // Spice shelf under hood
+      rect(412, 166, 120, 8, '#7a4820');
+      [422, 444, 466, 488, 510].forEach((sx, idx) => {
+        rect(sx, 152, 12, 14, ['#f0d698', '#84b876', '#e88b76', '#f7ecd4', '#d9a452'][idx]);
+        rect(sx + 1, 149, 10, 4, '#6e421c');
+      });
+      // Stove body
+      rect(398, 324, 150, 10, 'rgba(38, 20, 8, 0.26)');
+      rect(398, 226, 148, 102, '#2d2622');
+      rect(402, 230, 140, 32, '#4a433e'); // iron stovetop
+      rect(402, 262, 140, 62, '#efe4cc'); // cozy cream enamel stove front
+      rect(406, 266, 132, 12, '#c9ba9c'); // knob panel
+      [420, 444, 496, 520].forEach(kx => rect(kx, 269, 6, 6, '#3d332c'));
+      // Oven door window
+      rect(418, 284, 108, 34, '#54463b');
+      rect(424, 290, 96, 22, '#2e241e');
+      rect(428, 286, 88, 3, '#e0b35e'); // brass oven handle
+      // Burners
+      rect(420, 236, 38, 20, '#26211e');
+      rect(486, 236, 38, 20, '#26211e');
+
+      // 10. Right: Sunny Kitchen Window frame + lower oak sideboard (x=576..712, y=82..328)
+      rect(572, 78, 144, 160, '#422410');
+      rect(576, 82, 136, 152, '#a86c3a');
+      // Window glass cutout is painted dynamically each frame for day/sunset/night sky!
+      // Wooden windowsill with basil & mint pots
+      rect(568, 232, 152, 12, '#6e3e1a');
+      rect(570, 234, 148, 6, '#c98e52');
+      // Potted herbs on kitchen sill
+      [[588, '#589e4c'], [626, '#76b85e'], [678, '#4e9148']].forEach(([px, col]) => {
+        rect(px, 218, 18, 14, '#b5633f');
+        rect(px - 2, 215, 22, 4, '#d47c52');
+        rect(px + 2, 204, 14, 12, col);
+        rect(px + 5, 199, 8, 6, '#96d476');
+      });
+      // Lower side counter under kitchen window + cozy kettle & woven bread/fruit basket
+      rect(572, 260, 144, 68, '#422410');
+      rect(576, 264, 136, 16, '#d9a466');
+      rect(576, 280, 136, 44, '#965c2c');
+      rect(584, 288, 56, 30, '#a86b38');
+      rect(648, 288, 56, 30, '#a86b38');
+      // Sage-green enamel tea kettle on left side of counter
+      rect(588, 248, 24, 18, '#36543d');
+      rect(590, 250, 20, 14, '#78a878');
+      rect(594, 245, 12, 4, '#547d58');
+      rect(612, 252, 6, 8, '#36543d');
+      rect(583, 253, 6, 4, '#78a878');
+      // Woven basket with warm bakery buns & red apple
+      rect(636, 252, 44, 14, '#6e421e');
+      rect(639, 254, 38, 10, '#c48d4e');
+      rect(643, 247, 14, 9, '#e8b36b');
+      rect(646, 248, 8, 3, '#fae0a8');
+      rect(659, 248, 12, 8, '#de5246');
+      rect(664, 245, 3, 4, '#5a9448');
+      // Mini ceramic sugar pot
+      rect(688, 252, 16, 14, '#f5ecd8');
+      rect(690, 249, 12, 4, '#8db894');
+
+      // 11. Bottom-Left Return Archway to Living Room ('🪵 回屋里', x=212..332, y=528..598)
+      rect(208, 524, 128, 76, '#361c0c');
+      rect(212, 528, 12, 72, '#8c5328');
+      rect(214, 528, 5, 72, '#c4864b');
+      rect(320, 528, 12, 72, '#8c5328');
+      rect(322, 528, 5, 72, '#c4864b');
+      rect(224, 528, 96, 72, '#9c6436');
+      for (let py = 534; py < 596; py += 16) {
+        rect(224, py, 96, 2, '#73441e');
+      }
+      // Small cream woven mat inside return doorway
+      rect(236, 498, 72, 22, '#5c3c22');
+      rect(239, 501, 66, 16, '#e2cfa8');
+      rect(242, 504, 60, 3, '#729964');
+      rect(242, 511, 60, 3, '#729964');
+
+      kitchenStaticCanvas = oc;
+      return oc;
+    }
+
+    function drawKitchenDynamicWindowAndStove() {
+      // 1. Dynamic sky & outdoor foliage in kitchen window (x=584..704, y=90..226)
+      const wx = 584, wy = 90, ww = 120, wh = 136;
+      const sg = ctx.createLinearGradient(0, wy, 0, wy + wh);
+      if (dayTime === 'night') {
+        sg.addColorStop(0, '#162448'); sg.addColorStop(1, '#243c68');
+      } else if (dayTime === 'sunset') {
+        sg.addColorStop(0, '#c86862'); sg.addColorStop(0.55, '#f29e62'); sg.addColorStop(1, '#ffd48a');
+      } else {
+        sg.addColorStop(0, '#8ccff0'); sg.addColorStop(0.65, '#c8ecf7'); sg.addColorStop(1, '#e8f5da');
+      }
+      ctx.fillStyle = sg;
+      ctx.fillRect(wx, wy, ww, wh);
+      // Distant garden treetops outside kitchen window
+      const treeCol = dayTime === 'night' ? '#1c3d2c' : (dayTime === 'sunset' ? '#4d7338' : '#5e9e4a');
+      const treeHi  = dayTime === 'night' ? '#29543d' : (dayTime === 'sunset' ? '#709446' : '#84c462');
+      pxEll(wx + 24, wy + 114, 30, 26, treeCol, 2);
+      pxEll(wx + 86, wy + 110, 34, 30, treeCol, 2);
+      pxEll(wx + 56, wy + 122, 36, 22, treeHi, 2);
+      if (dayTime === 'night') {
+        drawPixelRect(wx + 26, wy + 22, 3, 3, '#fff9c4');
+        drawPixelRect(wx + 82, wy + 34, 3, 3, '#fff9c4');
+        drawPixelRect(wx + 58, wy + 18, 4, 4, '#fff4a8');
+      }
+      // Crisp wooden window mullions
+      drawPixelRect(wx + 58, wy, 5, wh, '#8c5328');
+      drawPixelRect(wx, wy + 64, ww, 5, '#8c5328');
+      // Hanging trailing green pothos/ivy draped gracefully from top of kitchen window!
+      const sw = Math.sin(time * 1.4) * 1.6;
+      const drawVineStrand = (sx, len) => {
+        for (let k = 0; k < len; k += 8) {
+          const lx = sx + Math.sin(k * 0.14 + time * 1.2) * 2.5 + sw * (k / len);
+          const ly = wy + 4 + k;
+          leafBlob(Math.round(lx), Math.round(ly), 4, 3.2, k % 16 === 0 ? PAL_OLIVE : PAL_DEEP);
+        }
+      };
+      drawVineStrand(wx + 12, 54);
+      drawVineStrand(wx + 34, 36);
+      drawVineStrand(wx + 92, 40);
+      drawVineStrand(wx + 108, 58);
+      // Lush basil & mint terracotta herb pots perched right on the sunny kitchen sill
+      [[592, PAL_OLIVE], [634, PAL_SAGE], [676, PAL_DEEP]].forEach(([px, pal]) => {
+        drawPixelRect(px, 218, 18, 14, '#a65735');
+        drawPixelRect(px - 2, 215, 22, 4, '#c97149');
+        drawPixelRect(px + 2, 219, 4, 10, '#cf7d55');
+        leafBlob(px + 5, 211, 5.5, 4.5, pal);
+        leafBlob(px + 13, 211, 5.5, 4.5, PAL_OLIVE);
+        leafBlob(px + 9, 206, 6, 5, pal);
+      });
+
+      // 2. Stove cookware + glowing flame & jiggling pan when cooking!
+      const cooking = (kitchenState.phase === 'cooking');
+      const jiggle = cooking ? Math.round(Math.sin(time * 28) * 1.5) : 0;
+      if (cooking) {
+        const glowA = 0.55 + 0.35 * Math.sin(time * 14);
+        drawPixelRect(424, 240, 30, 12, `rgba(255, 138, 44, ${glowA.toFixed(2)})`);
+        drawPixelRect(490, 240, 30, 12, `rgba(255, 152, 54, ${glowA.toFixed(2)})`);
+      }
+      // Copper simmering soup pot on left burner
+      drawPixelRect(426, 224 + (cooking ? jiggle : 0), 26, 20, '#4f2810');
+      drawPixelRect(428, 226 + (cooking ? jiggle : 0), 22, 16, '#d47c42');
+      drawPixelRect(428, 224 + (cooking ? jiggle : 0), 22, 4, '#f2b878'); // lid
+      drawPixelRect(436, 220 + (cooking ? jiggle : 0), 6, 4, '#e0b35e');
+      // Cast-iron skillet on right burner
+      drawPixelRect(488, 232 - jiggle, 32, 14, '#241e1b');
+      drawPixelRect(491, 234 - jiggle, 26, 10, '#453e39');
+      drawPixelRect(518, 237 - jiggle, 16, 4, '#241e1b'); // skillet handle
+      if (cooking && kitchenState.dish) {
+        drawPixelRect(495, 236 - jiggle, 18, 6, kitchenState.dish.color || '#ffe066');
+        drawPixelRect(500, 237 - jiggle, 8, 4, kitchenState.dish.accent || '#ff9944');
+      }
+    }
+
+    // Y-sorted Cozy Kitchen Dining Table + Chairs + Seated Eating Chongbao + Steaming Dish!
+    function drawKitchenDiningTable(st) {
+      const cx = 556, cy = 426;
+      const eating = (kitchenState.phase === 'eating');
+
+      // Soft floor shadow
+      ctx.fillStyle = 'rgba(38, 20, 8, 0.24)';
+      ctx.beginPath(); ctx.ellipse(cx, cy + 28, 66, 16, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Left wooden chair (Chongbao sits here when eating!)
+      drawPixelRect(cx - 64, cy - 18, 24, 38, '#3b200e');
+      drawPixelRect(cx - 61, cy - 15, 18, 16, '#9c6030');
+      drawPixelRect(cx - 61, cy + 2, 18, 14, '#bd8046');
+      drawPixelRect(cx - 60, cy + 4, 16, 8, '#7ea870'); // sage chair cushion
+
+      // Right wooden chair (reserved for Ruirui!)
+      drawPixelRect(cx + 40, cy - 18, 24, 38, '#3b200e');
+      drawPixelRect(cx + 43, cy - 15, 18, 16, '#9c6030');
+      drawPixelRect(cx + 43, cy + 2, 18, 14, '#bd8046');
+      drawPixelRect(cx + 44, cy + 4, 16, 8, '#f0beca'); // blush chair cushion
+
+      // If Chongbao is eating, render him sitting right on the left chair behind the table surface!
+      if (eating) {
+        const outfitKey = (st && st.outfit) || 'butler';
+        const img = images['out_' + outfitKey] || images.out_butler;
+        if (img && img.complete && img.naturalWidth) {
+          const dw = 68, dh = 96;
+          const bob = Math.sin(time * 4.5) * 1.5;
+          ctx.drawImage(img, Math.round(cx - 50 - dw * 0.5), Math.round(cy + 20 - dh + bob), dw, dh);
+        }
+      }
+
+      // Cozy Oak Dining Table Legs + Table Top
+      drawPixelRect(cx - 38, cy + 12, 8, 22, '#5c3416');
+      drawPixelRect(cx + 30, cy + 12, 8, 22, '#5c3416');
+      drawPixelRect(cx - 46, cy - 20, 92, 38, '#3b200e');
+      drawPixelRect(cx - 43, cy - 17, 86, 30, '#bd8046');
+      drawPixelRect(cx - 43, cy - 17, 86, 5, '#d99f62');
+      // Cream & sage woven table runner across center
+      drawPixelRect(cx - 16, cy - 17, 32, 30, '#f2e6cf');
+      drawPixelRect(cx - 12, cy - 17, 24, 30, '#dce8d2');
+      // Tiny ceramic bud vase with chamomile blossom on far edge
+      drawPixelRect(cx + 22, cy - 26, 10, 12, '#f7f0de');
+      drawPixelRect(cx + 25, cy - 34, 2, 8, '#5a944a');
+      drawPixelRect(cx + 23, cy - 36, 6, 4, '#fff8d4');
+      drawPixelRect(cx + 25, cy - 35, 2, 2, '#f0b842');
+
+      // Freshly cooked steaming dish plate on table!
+      if (kitchenState.dish && (eating || kitchenState.phase === 'serving')) {
+        pxEll(cx - 2, cy - 2, 18, 11, '#fffaf0', 2);
+        pxEll(cx - 2, cy - 2, 14, 8, '#e3d8c2', 2);
+        pxEll(cx - 2, cy - 3, 11, 6, kitchenState.dish.color || '#ffe066', 2);
+        drawPixelRect(cx - 5, cy - 5, 6, 4, kitchenState.dish.accent || '#ff9944');
+        // Pair of chopsticks beside plate
+        drawPixelRect(cx - 26, cy + 4, 16, 2, '#6e4219');
+        drawPixelRect(cx - 26, cy + 7, 16, 2, '#6e4219');
+      } else {
+        // Two cozy empty ceramic mugs waiting for mealtime
+        drawPixelRect(cx - 18, cy - 8, 8, 8, '#f7ecd4');
+        drawPixelRect(cx + 8, cy - 4, 8, 8, '#a6cfa0');
+      }
+
+      if (eating) {
+        const mood = (st && st.mood) || 'happy';
+        drawEmoteBubble(cx - 50, cy - 76, mood, 'kitchen_eating');
+      }
+    }
+
+    function drawKitchenGlow() {
+      if (currentMap !== 'kitchen') return;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      // Daytime gentle sunlight stream from kitchen window
+      if (dayTime === 'day') {
+        const kb = ctx.createLinearGradient(644, 140, 560, 420);
+        kb.addColorStop(0, 'rgba(255, 250, 212, 0.22)');
+        kb.addColorStop(1, 'rgba(255, 248, 200, 0)');
+        ctx.fillStyle = kb;
+        ctx.beginPath();
+        ctx.moveTo(584, 120); ctx.lineTo(704, 120); ctx.lineTo(660, 420); ctx.lineTo(500, 420);
+        ctx.closePath(); ctx.fill();
+      }
+      // Warm stove burner glow while cooking or cozy under-cabinet pendant glow at sunset/night
+      const k = dayTime === 'night' ? 0.92 : (dayTime === 'sunset' ? 0.52 : (kitchenState.phase === 'cooking' ? 0.48 : 0.16));
+      if (k > 0.1) {
+        const gr = ctx.createRadialGradient(472, 248, 6, 472, 248, 128);
+        gr.addColorStop(0, `rgba(255, 216, 134, ${0.56 * k})`);
+        gr.addColorStop(1, 'rgba(255, 178, 86, 0)');
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(472, 248, 128, 0, Math.PI * 2); ctx.fill();
+
+        const tg = ctx.createRadialGradient(556, 404, 6, 556, 404, 110);
+        tg.addColorStop(0, `rgba(255, 224, 142, ${0.42 * k})`);
+        tg.addColorStop(1, 'rgba(255, 180, 90, 0)');
+        ctx.fillStyle = tg;
+        ctx.beginPath(); ctx.arc(556, 404, 110, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
     function catRestIndex(c) {
       if (c.zone !== currentMap) return -1;
       if (Math.hypot(c.tx - c.x, c.ty - c.y) > 2.5) return -1;
       const list = currentMap === 'interior'
         ? CAT_REST_SPOTS
-        : (currentMap === 'farm' ? FARM_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS);
+        : (currentMap === 'farm' ? FARM_CAT_REST_SPOTS : (currentMap === 'kitchen' ? KITCHEN_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS));
       for (let i = 0; i < list.length; i++) {
         if (Math.hypot(c.x - list[i].x, c.y - list[i].y) < 12) return i;
       }
@@ -3179,7 +3954,7 @@
     }
 
     function setMap(newMap, instantSnap) {
-      if (newMap !== 'interior' && newMap !== 'farm' && newMap !== 'balcony') return;
+      if (newMap !== 'interior' && newMap !== 'farm' && newMap !== 'balcony' && newMap !== 'kitchen') return;
       const prevMap = currentMap;
       const changed = currentMap !== newMap;
       currentMap = newMap;
@@ -3193,6 +3968,7 @@
         telescopeGlint = 0;
         exitSwing(true);
         exitBalconySeat(true);
+        exitKitchenDining(true);
         if (fishing.active && newMap !== 'farm') cancelFishing();
         if (newMap !== 'interior') {
           resetBlanketState();
@@ -3211,6 +3987,10 @@
         spot = ACT_SPOTS.farm.from_interior;
       } else if (changed && newMap === 'interior' && prevMap === 'farm') {
         spot = ACT_SPOTS.interior.from_farm;
+      } else if (changed && newMap === 'kitchen' && prevMap === 'interior') {
+        spot = ACT_SPOTS.kitchen.from_interior;
+      } else if (changed && newMap === 'interior' && prevMap === 'kitchen') {
+        spot = ACT_SPOTS.interior.from_kitchen;
       } else {
         spot = (ACT_SPOTS[currentMap] && ACT_SPOTS[currentMap][actKey]) || ACT_SPOTS[currentMap].writing;
       }
@@ -3224,8 +4004,10 @@
     }
 
     function otherMapForCat(mapName) {
-      if (mapName === 'interior') return Math.random() < 0.5 ? 'balcony' : 'farm';
-      if (mapName === 'balcony') return 'interior';
+      if (mapName === 'interior') {
+        const r = Math.random();
+        return r < 0.34 ? 'balcony' : (r < 0.67 ? 'kitchen' : 'farm');
+      }
       return 'interior';
     }
 
@@ -3270,6 +4052,9 @@
       if (actKey !== 'balcony_chair' && actKey !== 'balcony_tea') {
         exitBalconySeat(true);
       }
+      if (actKey !== 'kitchen_eating') {
+        exitKitchenDining(true);
+      }
       if (actKey !== 'sleeping') {
         resetBlanketState();
         actor.reactType = null;
@@ -3307,6 +4092,16 @@
         // Keep walk target gently outside the center tea table footprint
         if (cx > 362 && cx < 426 && cy > 394 && cy < 448) {
           cy = cy < 421 ? 390 : 454;
+        }
+        return { x: cx, y: cy };
+      }
+      if (currentMap === 'kitchen') {
+        let cx = Math.max(118, Math.min(682, x));
+        let cy = Math.max(348, Math.min(516, y));
+        // Keep walk target gently clear of the dining table footprint (x=496..616, y=392..460)
+        if (cx > 494 && cx < 618 && cy > 392 && cy < 462) {
+          if (Math.abs(cx - 494) < Math.abs(cy - 462)) cx = 488;
+          else cy = cy < 426 ? 386 : 468;
         }
         return { x: cx, y: cy };
       }
@@ -3375,7 +4170,7 @@
 
     function getActorRect(tight) {
       const isFarmLedge = currentMap === 'farm' && actor.y < 290;
-      const actorH = currentMap === 'interior' ? 118 : (currentMap === 'balcony' ? 112 : (isFarmLedge ? 74 : 98));
+      const actorH = currentMap === 'interior' ? 118 : (currentMap === 'kitchen' ? 114 : (currentMap === 'balcony' ? 112 : (isFarmLedge ? 74 : 98)));
       const actorW = actorH * 0.68;
       if (tight) {
         return { x: actor.x - 28, y: actor.y - 96, w: 56, h: 104 };
@@ -3394,7 +4189,8 @@
       const isOnSwing = (currentMap === 'farm' && swingState.sitting);
       const isOnBalconyChair = (currentMap === 'balcony' && balconySeat.kind === 'chair');
       const isOnBalconyTea = (currentMap === 'balcony' && balconySeat.kind === 'tea');
-      const isSeated = isSleepingInBed || isOnSwing || isOnBalconyChair || isOnBalconyTea;
+      const isEatingInKitchen = (currentMap === 'kitchen' && kitchenState.phase === 'eating');
+      const isSeated = isSleepingInBed || isOnSwing || isOnBalconyChair || isOnBalconyTea || isEatingInKitchen;
 
       // Stage 1: Exact hits (strict priority)
       if (isSleepingInBed && hitRect(pt, HOTSPOTS.interiorBed)) {
@@ -3408,6 +4204,9 @@
       }
       if (isOnBalconyTea && hitRect(pt, HOTSPOTS.balconyTea)) {
         return { kind: 'balcony_tea', rx: 394, ry: 424 };
+      }
+      if (isEatingInKitchen && hitRect(pt, HOTSPOTS.kitchenTable)) {
+        return { kind: 'kitchen_table', rx: 556, ry: 426 };
       }
       if (currentMap === 'interior' && (hitRect(pt, HOTSPOTS.interiorLamp) || hitRect(pt, HOTSPOTS.interiorWinLamp))) {
         return { kind: 'decor', id: 'lamp', rx: pt.mapX, ry: pt.mapY };
@@ -3427,12 +4226,14 @@
 
       const overDecor = (currentMap === 'interior' && hitDecor(pt))
         || (currentMap === 'farm' && hitFarmDecor(pt))
-        || (currentMap === 'balcony' && hitBalconyDecor(pt));
+        || (currentMap === 'balcony' && hitBalconyDecor(pt))
+        || (currentMap === 'kitchen' && hitKitchenDecor(pt));
       if (hitRect(pt, getActorRect(!!overDecor))) {
         if (isSleepingInBed) return { kind: 'bed_lift', rx: actor.x, ry: actor.y - 44 };
         if (isOnSwing) return { kind: 'farm_swing', rx: 196, ry: 404 };
         if (isOnBalconyChair) return { kind: 'balcony_chair', rx: 192, ry: 404 };
         if (isOnBalconyTea) return { kind: 'balcony_tea', rx: 394, ry: 424 };
+        if (isEatingInKitchen) return { kind: 'kitchen_table', rx: 556, ry: 426 };
         return { kind: 'actor', rx: actor.x, ry: actor.y - 44 };
       }
 
@@ -3447,13 +4248,18 @@
       if (currentMap === 'interior') {
         const did = hitDecor(pt);
         if (did) {
-          const dc = DECOR_CENTER[did] || { x: pt.mapX, y: pt.mapY };
+          const dc = DECOR_CENTER[did] || (did === 'curtains' ? { x: 201, y: 146 } : { x: pt.mapX, y: pt.mapY });
           return { kind: 'decor', id: did, rx: dc.x, ry: dc.y };
         }
         const doorRect = isPortraitView() ? { x: 185, y: 634, w: 108, h: 78 } : HOTSPOTS.interiorDoor;
         if (hitRect(pt, doorRect)) {
           const c = rectCenter(doorRect);
           return { kind: 'door', target: 'balcony', rx: c.x, ry: c.y };
+        }
+        const kitchenDoorRect = isPortraitView() ? { x: 346, y: 634, w: 108, h: 78 } : HOTSPOTS.interiorKitchenDoor;
+        if (hitRect(pt, kitchenDoorRect)) {
+          const c = rectCenter(kitchenDoorRect);
+          return { kind: 'door', target: 'kitchen', rx: c.x, ry: c.y };
         }
         const yardDoorRect = isPortraitView() ? { x: 507, y: 634, w: 108, h: 78 } : HOTSPOTS.interiorYardDoor;
         if (hitRect(pt, yardDoorRect)) {
@@ -3487,6 +4293,13 @@
           const c = rectCenter(HOTSPOTS.balconyDoor);
           return { kind: 'door', target: 'interior', rx: c.x, ry: c.y };
         }
+      } else if (currentMap === 'kitchen') {
+        const khit = hitKitchenDecor(pt);
+        if (khit) return khit;
+        if (hitRect(pt, HOTSPOTS.kitchenDoor)) {
+          const c = rectCenter(HOTSPOTS.kitchenDoor);
+          return { kind: 'door', target: 'interior', rx: c.x, ry: c.y };
+        }
       }
 
       // Stage 2: Magnetic near-hit (generous mobile touch padding; pick strictly nearest target!)
@@ -3509,9 +4322,13 @@
           const lc = rectCenter(HOTSPOTS.interiorLamp);
           addCand(distToRect(pt, HOTSPOTS.interiorLamp), 24, 1, { kind: 'decor', id: 'lamp', rx: lc.x, ry: lc.y });
         }
-        if (pt.mapY <= 140) {
+        if (pt.mapY <= 116) {
           const wlc = rectCenter(HOTSPOTS.interiorWinLamp);
-          addCand(distToRect(pt, HOTSPOTS.interiorWinLamp), 20, 1, { kind: 'decor', id: 'lamp', rx: wlc.x, ry: wlc.y });
+          addCand(distToRect(pt, HOTSPOTS.interiorWinLamp), 18, 1, { kind: 'decor', id: 'lamp', rx: wlc.x, ry: wlc.y });
+        }
+        if (pt.mapY >= 106 && pt.mapY <= 186) {
+          const cc = rectCenter(HOTSPOTS.interiorCurtains);
+          addCand(distToRect(pt, HOTSPOTS.interiorCurtains), 14, 1, { kind: 'decor', id: 'curtains', rx: cc.x, ry: cc.y });
         }
         DECOR_IDS.forEach(id => {
           const r = HOTSPOTS[DECOR_HOTSPOT_KEY[id]];
@@ -3520,10 +4337,13 @@
           addCand(distToRect(pt, r), pad, 1, { kind: 'decor', id, rx: dc.x, ry: dc.y });
         });
         const doorRect = isPortraitView() ? { x: 185, y: 634, w: 108, h: 78 } : HOTSPOTS.interiorDoor;
+        const kitchenDoorRect = isPortraitView() ? { x: 346, y: 634, w: 108, h: 78 } : HOTSPOTS.interiorKitchenDoor;
         const yardDoorRect = isPortraitView() ? { x: 507, y: 634, w: 108, h: 78 } : HOTSPOTS.interiorYardDoor;
         if (pt.mapY >= (isPortraitView() ? 610 : 504)) {
           const dc = rectCenter(doorRect);
           addCand(distToRect(pt, doorRect), 18, 3, { kind: 'door', target: 'balcony', rx: dc.x, ry: dc.y });
+          const kdc = rectCenter(kitchenDoorRect);
+          addCand(distToRect(pt, kitchenDoorRect), 18, 3, { kind: 'door', target: 'kitchen', rx: kdc.x, ry: kdc.y });
           const ydc = rectCenter(yardDoorRect);
           addCand(distToRect(pt, yardDoorRect), 18, 3, { kind: 'door', target: 'farm', rx: ydc.x, ry: ydc.y });
         }
@@ -3569,6 +4389,15 @@
           const bdc = rectCenter(HOTSPOTS.balconyDoor);
           addCand(distToRect(pt, HOTSPOTS.balconyDoor), 14, 3, { kind: 'door', target: 'interior', rx: bdc.x, ry: bdc.y });
         }
+      } else if (currentMap === 'kitchen') {
+        addCand(distToRect(pt, HOTSPOTS.kitchenStove), 20, 1, { kind: 'kitchen_stove', rx: 472, ry: 274 });
+        if (!isEatingInKitchen) {
+          addCand(distToRect(pt, HOTSPOTS.kitchenTable), 14, 2, { kind: 'kitchen_table', rx: 556, ry: 426 });
+        }
+        if (pt.mapY >= 514) {
+          const kdc = rectCenter(HOTSPOTS.kitchenDoor);
+          addCand(distToRect(pt, HOTSPOTS.kitchenDoor), 16, 3, { kind: 'door', target: 'interior', rx: kdc.x, ry: kdc.y });
+        }
       }
 
       if (candidates.length > 0) {
@@ -3597,6 +4426,7 @@
           if (isSleepingState) exitBedIfSleeping(true, true);
           exitSwing(true);
           exitBalconySeat(true);
+          exitKitchenDining(true);
           callbacks.onPokeChongbao();
           return;
         }
@@ -3608,7 +4438,7 @@
           return;
         }
         if (hit.kind === 'decor') {
-          if (hit.id !== 'lamp') exitBedIfSleeping(isSleepingState, true);
+          if (hit.id !== 'lamp' && hit.id !== 'curtains') exitBedIfSleeping(isSleepingState, true);
           onDecorTap(hit.id);
           return;
         }
@@ -3620,10 +4450,15 @@
           onBalconyDecorTap(hit);
           return;
         }
+        if (hit.kind === 'kitchen_stove' || hit.kind === 'kitchen_table') {
+          onKitchenDecorTap(hit);
+          return;
+        }
         if (hit.kind === 'door') {
           exitBedIfSleeping(isSleepingState, true);
           exitSwing(true);
           exitBalconySeat(true);
+          exitKitchenDining(true);
           const targetMap = hit.target;
           startDoorFade(() => callbacks.onTapDoor(targetMap));
           return;
@@ -3651,7 +4486,7 @@
         }
       }
 
-      // Tap-to-walk on floor / yard / balcony deck: cleanly leave bed, swing, balcony seat, or any activity; NEVER teleports!
+      // Tap-to-walk on floor / yard / balcony / kitchen: cleanly leave bed, swing, balcony seat, or dining table; NEVER teleports!
       if (fishing.active && (fishing.phase === 'caught' || fishing.phase === 'escaped')) {
         cancelFishing();
       }
@@ -3661,6 +4496,8 @@
         exitSwing(false);
       } else if (balconySeat.kind) {
         exitBalconySeat(false);
+      } else if (kitchenState.phase !== 'idle') {
+        exitKitchenDining(false);
       } else if (st.activity && st.activity !== 'daydream') {
         actor.reactType = null;
         actor.reactTimer = 0;
@@ -3839,7 +4676,7 @@
             const wps = CAT_WAYPOINTS[currentMap] || CAT_WAYPOINTS.interior;
             const restPool = currentMap === 'interior'
               ? CAT_REST_SPOTS
-              : (currentMap === 'farm' ? FARM_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS);
+              : (currentMap === 'farm' ? FARM_CAT_REST_SPOTS : (currentMap === 'kitchen' ? KITCHEN_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS));
             const free = restPool.filter(r => !cats.some(o => o !== c && o.zone === currentMap && Math.hypot(o.tx - r.x, o.ty - r.y) < 30));
             if (free.length && Math.random() < 0.36) {
               const r = free[Math.floor(Math.random() * free.length)];
@@ -3894,7 +4731,7 @@
             if (b.y > 246) b.y = 246;
           });
         }
-      } else {
+      } else if (currentMap === 'interior') {
         steamTimer += dt;
         if (steamTimer > 0.55) {
           steamTimer = 0;
@@ -3904,6 +4741,33 @@
             size: 5 + Math.random() * 3, life: 1.4, maxLife: 1.4
           });
         }
+      }
+
+      // v23: Smooth curtain slide animation + occasional adorable cat peeking behind curtain edge
+      const targetCurtain = decor.curtainsOpen ? 0 : 1;
+      if (Math.abs(curtainClosedAmt - targetCurtain) > 0.002) {
+        curtainClosedAmt += (targetCurtain - curtainClosedAmt) * Math.min(1, dt * 8.5);
+      } else {
+        curtainClosedAmt = targetCurtain;
+      }
+      if (currentMap === 'interior') {
+        if (curtainCatPeek.active) {
+          curtainCatPeek.timer -= dt;
+          if (curtainCatPeek.timer <= 0) {
+            curtainCatPeek.active = false;
+            curtainCatPeek.cooldown = 12 + Math.random() * 10;
+          }
+        } else {
+          curtainCatPeek.cooldown -= dt;
+          if (curtainCatPeek.cooldown <= 0) {
+            curtainCatPeek.active = true;
+            curtainCatPeek.timer = 3.8 + Math.random() * 2.2;
+            curtainCatPeek.side = Math.random() < 0.5 ? -1 : 1;
+            curtainCatPeek.catIdx = Math.floor(Math.random() * 3);
+          }
+        }
+      } else if (curtainCatPeek.active) {
+        curtainCatPeek.active = false;
       }
 
       if ((currentMap === 'farm' || currentMap === 'balcony') && (dayTime === 'night' || dayTime === 'sunset')) {
@@ -3921,6 +4785,7 @@
       if (currentMap === 'interior' || pendingWater || decorTimers.length) updateDecor(dt);
       if (currentMap === 'farm' || pendingFarm) updateFarmDecor(dt);
       if (currentMap === 'balcony' || pendingBalcony) updateBalconyDecor(dt);
+      if (currentMap === 'kitchen') updateKitchen(dt);
       if (fishing.active) updateFishing(dt);
 
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -3997,157 +4862,209 @@
       ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
     }
 
+    // v23: Warm honey-walnut cabin timber framing + trailing pothos greenery (replaces dead black bars in BOTH portrait & landscape collapsed/wide views!)
+    function drawWarmTimberVineBorder(visL, visT, visR, visB, roomRect) {
+      const vw = visR - visL;
+      const vh = visB - visT;
+      const rx = roomRect.x, ry = roomRect.y, rw = roomRect.w, rh = roomRect.h;
+
+      // 1. Rich warm walnut-honey cabin wood backdrop gradient (never pitch-black!)
+      const bgGrad = ctx.createLinearGradient(visL, visT, visL, visB);
+      bgGrad.addColorStop(0, '#442815');
+      bgGrad.addColorStop(0.28, '#5a361d');
+      bgGrad.addColorStop(0.72, '#54311a');
+      bgGrad.addColorStop(1, '#3b2111');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(visL, visT, vw, vh);
+
+      // Subtle warm horizontal wood plank grain + vertical mortise lines
+      for (let py = Math.floor(visT / 26) * 26; py < visB; py += 26) {
+        drawPixelRect(visL, py, vw, 2, 'rgba(34, 18, 8, 0.36)');
+        drawPixelRect(visL, py + 2, vw, 5, 'rgba(164, 108, 60, 0.14)');
+      }
+      for (let px = Math.floor(visL / 108) * 108; px < visR; px += 108) {
+        drawPixelRect(px, visT, 2, vh, 'rgba(34, 18, 8, 0.22)');
+      }
+
+      // Helper: draw one organic lush cascading ivy vine using pixel leaf clusters
+      const drawTrailingVine = (vx, vy, len, seed, curveDir) => {
+        const swayBase = Math.sin(time * 1.35 + seed * 1.7) * 2.0;
+        const dir = curveDir || 0;
+        for (let dy = 0; dy < len; dy += 10) {
+          const frac = dy / Math.max(1, len);
+          const ox = Math.round(dir * frac * frac * 22 + Math.sin(dy * 0.14 + seed) * 5.5 + swayBase * frac);
+          const lx = vx + ox, ly = vy + dy;
+          const r = Math.max(2.6, 5.2 - frac * 2.1);
+          drawPixelRect(lx - 1, ly, 2, 10, '#2c592e');
+          const side = ((dy / 10) % 2 === 0) ? -1 : 1;
+          leafBlob(Math.round(lx + side * (r * 0.85)), Math.round(ly + 3), r * 1.15, r * 0.85, (dy / 10 + seed) % 3 === 0 ? PAL_OLIVE : PAL_DEEP);
+          if (dy % 20 === 0 && frac < 0.78) {
+            leafBlob(Math.round(lx - side * (r * 0.65)), Math.round(ly + 6), r * 0.9, r * 0.7, PAL_SAGE);
+          }
+        }
+      };
+
+      // 2. Top timber ceiling rafter + lush arched botanical garland & warm glowing cabin lights (Portrait collapsed)
+      const topGap = ry - visT;
+      if (topGap > 6) {
+        // Warm honey glow radiating softly upward from cabin interior
+        const topGlow = ctx.createLinearGradient(0, ry - Math.min(topGap, 110), 0, ry);
+        topGlow.addColorStop(0, 'rgba(255, 208, 138, 0)');
+        topGlow.addColorStop(1, 'rgba(255, 208, 138, 0.20)');
+        ctx.fillStyle = topGlow;
+        ctx.fillRect(visL, ry - Math.min(topGap, 110), vw, Math.min(topGap, 110));
+
+        // Architectural oak rafter cross-beam hugging the top eaves cleanly
+        const beamH = Math.min(20, Math.max(12, topGap * 0.22));
+        const beamY = visT + Math.max(0, Math.min(6, topGap * 0.05));
+        drawPixelRect(visL, beamY, vw, beamH, '#4c2c16');
+        drawPixelRect(visL, beamY + 2, vw, 4, '#945e32');
+        drawPixelRect(visL, beamY + beamH - 3, vw, 3, '#2b1609');
+        // Wooden corbel brackets anchoring beam into left & right posts
+        drawPixelRect(visL + 6, beamY + beamH, 26, 18, '#5c361b');
+        drawPixelRect(visL + 8, beamY + beamH, 18, 4, '#945e32');
+        drawPixelRect(visR - 32, beamY + beamH, 26, 18, '#5c361b');
+        drawPixelRect(visR - 26, beamY + beamH, 18, 4, '#945e32');
+
+        // Lush horizontal ivy garland hugging the rafter beam + warm draped fairy string lights
+        const vineTop = beamY + beamH - 3;
+        const sagDepth = Math.min(34, Math.max(12, topGap * 0.34));
+        ctx.strokeStyle = '#3d2412';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i <= 24; i++) {
+          const f = i / 24;
+          const gx = visL + vw * f;
+          const gy = vineTop + Math.sin(f * Math.PI) * sagDepth;
+          if (i === 0) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
+        }
+        ctx.stroke();
+        // Organic foliage leaves clustered along the garland curve
+        for (let i = 0; i <= 28; i++) {
+          const f = i / 28;
+          const gx = visL + vw * f;
+          const gy = vineTop + Math.sin(f * Math.PI) * sagDepth;
+          const pal = (i % 3 === 0) ? PAL_OLIVE : ((i % 3 === 1) ? PAL_DEEP : PAL_SAGE);
+          leafBlob(Math.round(gx), Math.round(gy + (i % 2 === 0 ? -3 : 4)), 6.2, 4.4, pal);
+        }
+        // Soft warm fairy lights nested inside the garland
+        for (let i = 1; i <= 9; i++) {
+          const f = i / 10;
+          const bx = visL + vw * f;
+          const by = vineTop + Math.sin(f * Math.PI) * sagDepth + 5;
+          const tw = 0.55 + 0.45 * Math.sin(time * 2.6 + i * 1.1);
+          const lg = ctx.createRadialGradient(bx, by, 1, bx, by, 18);
+          lg.addColorStop(0, `rgba(255, 232, 150, ${(0.42 * tw).toFixed(2)})`);
+          lg.addColorStop(1, 'rgba(255, 210, 110, 0)');
+          ctx.fillStyle = lg;
+          ctx.beginPath(); ctx.arc(bx, by, 18, 0, Math.PI * 2); ctx.fill();
+          drawPixelRect(bx - 2, by - 2, 5, 5, '#fff3b8');
+          drawPixelRect(bx - 1, by - 1, 2, 2, '#ffffff');
+        }
+        // Asymmetric graceful corner trailing vines draping naturally into top-left & top-right eaves
+        const maxLen = Math.max(18, topGap - (vineTop - visT) + 6);
+        drawTrailingVine(visL + vw * 0.05, vineTop, Math.min(maxLen, 36 + topGap * 0.72), 1, 0.7);
+        drawTrailingVine(visL + vw * 0.13, vineTop + 4, Math.min(maxLen * 0.75, 28 + topGap * 0.48), 2, 0.4);
+        drawTrailingVine(visL + vw * 0.87, vineTop + 4, Math.min(maxLen * 0.75, 28 + topGap * 0.48), 3, -0.4);
+        drawTrailingVine(visL + vw * 0.95, vineTop, Math.min(maxLen, 36 + topGap * 0.72), 4, -0.7);
+      }
+
+      // 3. Bottom warm cabin wainscot timber trim & soft sunlit corner foliage (Portrait collapsed)
+      const botGap = visB - (ry + rh);
+      if (botGap > 6) {
+        const botY = ry + rh;
+        const botGlow = ctx.createLinearGradient(0, botY, 0, botY + Math.min(botGap, 120));
+        botGlow.addColorStop(0, 'rgba(196, 138, 80, 0.24)');
+        botGlow.addColorStop(1, 'rgba(56, 32, 16, 0)');
+        ctx.fillStyle = botGlow;
+        ctx.fillRect(visL, botY, vw, Math.min(botGap, 120));
+
+        // Wainscot horizontal dado rail + subtle recessed wood panels
+        const railY = botY + Math.min(botGap * 0.36, 40);
+        if (botGap > 28) {
+          drawPixelRect(visL, railY, vw, 10, '#4a2b15');
+          drawPixelRect(visL, railY + 2, vw, 3, '#945e32');
+          drawPixelRect(visL, railY + 8, vw, 2, '#2b1709');
+          // Recessed wainscot panel moldings along the lower wood band
+          const panH = Math.min(botGap - (railY - botY) - 24, 62);
+          if (panH > 20) {
+            const pCount = 3;
+            const pGap = 24;
+            const pW = (vw - pGap * (pCount + 1)) / pCount;
+            for (let i = 0; i < pCount; i++) {
+              const px = visL + pGap + i * (pW + pGap);
+              const py = railY + 18;
+              drawPixelRect(px, py, pW, panH, 'rgba(34, 18, 8, 0.26)');
+              drawPixelRect(px + 3, py + 3, pW - 6, panH - 6, 'rgba(110, 68, 36, 0.24)');
+              drawPixelRect(px + 3, py + 3, pW - 6, 2, 'rgba(180, 124, 72, 0.24)');
+            }
+          }
+        }
+        // Subtle lush leafy corner sprigs tucked neatly into lower left & right corners
+        const leafLen = Math.min(botGap - 6, 52);
+        if (leafLen > 16) {
+          drawTrailingVine(visL + vw * 0.06, botY + 2, leafLen, 7, 0.6);
+          drawTrailingVine(visL + vw * 0.94, botY + 2, leafLen, 8, -0.6);
+        }
+      }
+
+      // 4. Left & right warm timber pilasters + lush corner ivy (Landscape collapsed / wide screens!)
+      const leftGap = rx - visL;
+      const rightGap = visR - (rx + rw);
+      if (leftGap > 4) {
+        const lg = ctx.createLinearGradient(visL, 0, rx, 0);
+        lg.addColorStop(0, 'rgba(42, 23, 11, 0.36)');
+        lg.addColorStop(1, 'rgba(196, 134, 72, 0.16)');
+        ctx.fillStyle = lg;
+        ctx.fillRect(visL, visT, leftGap, vh);
+        // Vertical carved oak timber post along room left edge
+        drawPixelRect(rx - 14, visT, 14, vh, '#4c2c16');
+        drawPixelRect(rx - 11, visT, 4, vh, '#945e32');
+        drawPixelRect(rx - 3, visT, 3, vh, '#2b1609');
+        // Overhead timber lintel + trailing botanical cluster along left wing
+        drawPixelRect(visL, visT, leftGap, 20, '#4c2c16');
+        drawPixelRect(visL, visT + 15, leftGap, 3, '#945e32');
+        if (leftGap > 20) {
+          drawTrailingVine(visL + leftGap * 0.34, visT + 18, Math.min(vh * 0.58, 250), 9, 0.45);
+          if (leftGap > 52) drawTrailingVine(visL + leftGap * 0.72, visT + 18, Math.min(vh * 0.36, 155), 10, -0.35);
+        }
+      }
+      if (rightGap > 4) {
+        const rg = ctx.createLinearGradient(rx + rw, 0, visR, 0);
+        rg.addColorStop(0, 'rgba(196, 134, 72, 0.16)');
+        rg.addColorStop(1, 'rgba(42, 23, 11, 0.36)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(rx + rw, visT, rightGap, vh);
+        // Vertical carved oak timber post along room right edge
+        drawPixelRect(rx + rw, visT, 14, vh, '#4c2c16');
+        drawPixelRect(rx + rw + 7, visT, 4, vh, '#945e32');
+        drawPixelRect(rx + rw, visT, 3, vh, '#2b1609');
+        // Overhead timber lintel + trailing botanical cluster along right wing
+        drawPixelRect(rx + rw, visT, rightGap, 20, '#4c2c16');
+        drawPixelRect(rx + rw, visT + 15, rightGap, 3, '#945e32');
+        if (rightGap > 20) {
+          drawTrailingVine(rx + rw + rightGap * 0.66, visT + 18, Math.min(vh * 0.58, 250), 11, -0.45);
+          if (rightGap > 52) drawTrailingVine(rx + rw + rightGap * 0.28, visT + 18, Math.min(vh * 0.36, 155), 12, 0.35);
+        }
+      }
+
+      // 5. Crisp warm oak trim molding neatly framing top & bottom edge of the room itself
+      if (topGap > 2) {
+        drawPixelRect(rx - 4, ry - 7, rw + 8, 7, '#3a200e');
+        drawPixelRect(rx - 2, ry - 5, rw + 4, 3, '#a66d3c');
+      }
+      if (botGap > 2) {
+        drawPixelRect(rx - 4, ry + rh, rw + 8, 7, '#3a200e');
+        drawPixelRect(rx - 2, ry + rh + 1, rw + 4, 3, '#a66d3c');
+      }
+    }
+
     function drawSeamlessSurroundings(visL, visT, visR, visB) {
       const vw = visR - visL;
       const vh = visB - visT;
 
-      if (currentMap === 'interior') {
-        // EXACT edge-matched dark-oak cabin surround (#2b201f) -> 100% invisible seam around map_interior.webp!
-        drawPixelRect(visL, visT, vw, vh, '#2b201f');
-        for (let py = Math.floor(visT / 32) * 32; py < visB; py += 32) {
-          drawPixelRect(visL, py, vw, 2, '#241a19');
-          drawPixelRect(visL, py + 2, vw, 6, 'rgba(72, 49, 36, 0.16)');
-        }
-
-        // Above cabin roof (Portrait): cozy rustic attic beam, mini pixel plant shelf, heart frame, ivy & warm fairy lights!
-        if (visT < -18) {
-          // Top wooden rafter beam + cozy cabin attic shelf in upper-middle area
-          const shelfY = Math.max(visT + 74, -148);
-          if (visT < -95) {
-            // Subtle warm wooden wall backing strip behind attic shelf
-            drawPixelRect(90, shelfY - 58, 620, 68, 'rgba(62, 39, 25, 0.45)');
-            // Wooden attic shelf plank
-            drawPixelRect(160, shelfY, 480, 10, '#6e4424');
-            drawPixelRect(160, shelfY, 480, 3, '#966137');
-            drawPixelRect(190, shelfY + 10, 10, 12, '#4d2e17');
-            drawPixelRect(600, shelfY + 10, 10, 12, '#4d2e17');
-
-            // Left potted succulent on attic shelf
-            drawPixelRect(212, shelfY - 18, 22, 18, '#b5633f');
-            drawPixelRect(209, shelfY - 22, 28, 6, '#cf764e');
-            drawPixelRect(216, shelfY - 34, 14, 12, '#4b9e4b');
-            drawPixelRect(220, shelfY - 40, 6, 8, '#7ad16a');
-
-            // Center cute pixel heart-and-clover keepsake plaque ("66" cozy wall frame!)
-            drawPixelRect(366, shelfY - 48, 68, 44, '#593318');
-            drawPixelRect(370, shelfY - 44, 60, 36, '#f6e4bc');
-            // Tiny pink pixel heart inside frame
-            drawPixelRect(388, shelfY - 34, 8, 8, '#e8688c');
-            drawPixelRect(404, shelfY - 34, 8, 8, '#e8688c');
-            drawPixelRect(392, shelfY - 26, 16, 8, '#e8688c');
-            drawPixelRect(396, shelfY - 18, 8, 6, '#e8688c');
-            drawPixelRect(390, shelfY - 32, 3, 3, '#ffc7d8');
-
-            // Right stack of pixel books + mini candle jar
-            drawPixelRect(492, shelfY - 10, 34, 10, '#4f8a58');
-            drawPixelRect(496, shelfY - 18, 28, 8, '#c77a3e');
-            drawPixelRect(554, shelfY - 18, 16, 18, '#d9c5a0');
-            const cGlow = 0.5 + 0.5 * Math.sin(time * 5.2);
-            ctx.fillStyle = `rgba(255, 222, 130, ${0.22 + cGlow * 0.16})`;
-            ctx.beginPath(); ctx.arc(562, shelfY - 24, 20, 0, Math.PI * 2); ctx.fill();
-            drawPixelRect(560, shelfY - 26, 4, 8, '#ffe680');
-          }
-
-          // Trailing lush pixel ivy cascades along left & right eaves
-          [56, 118, 680, 742].forEach((ix, idx) => {
-            const len = Math.min(-24 - visT, 68 + (idx % 2) * 34);
-            for (let dy = 0; dy < len; dy += 12) {
-              const iy = visT + 6 + dy;
-              const sway = Math.round(Math.sin(dy * 0.12 + idx) * 6);
-              drawPixelRect(ix + sway, iy, 12, 9, '#2e6334');
-              drawPixelRect(ix + sway + 2, iy + 2, 8, 5, '#59a653');
-              if (dy % 24 === 0) drawPixelRect(ix + sway + 10, iy + 4, 6, 5, '#438544');
-            }
-          });
-
-          // Draping warm fairy string lights gracefully across top of cabin!
-          const bulbColors = ['#fff3a8', '#ffd27d', '#c5f7b8', '#ffcad8'];
-          const lightBaseY = Math.max(visT + 36, -66);
-          for (let i = 0; i < 11; i++) {
-            const bx = 46 + i * 70;
-            const sag = Math.round(Math.sin((i / 10) * Math.PI) * 26);
-            const by = lightBaseY + sag;
-            if (i < 10) {
-              const nx = 46 + (i + 1) * 70;
-              const nsag = Math.round(Math.sin(((i + 1) / 10) * Math.PI) * 26);
-              const ny = lightBaseY + nsag;
-              ctx.strokeStyle = '#5c3c24';
-              ctx.lineWidth = 2;
-              ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(nx, ny); ctx.stroke();
-            }
-            const glow = 0.55 + 0.45 * Math.sin(time * 3.5 + i * 0.9);
-            ctx.fillStyle = `rgba(255, 224, 130, ${glow * (dayTime === 'night' ? 0.48 : 0.28)})`;
-            ctx.beginPath(); ctx.arc(bx, by + 5, 18, 0, Math.PI * 2); ctx.fill();
-            drawPixelRect(bx - 3, by + 2, 6, 7, bulbColors[i % bulbColors.length]);
-            drawPixelRect(bx - 1, by, 2, 2, '#5c3c24');
-          }
-        }
-
-        // Below cabin cutout (Portrait): short 3-step timber entrance stairs -> cozy full-width wooden porch veranda deck!
-        if (visB > MAP_H + 10) {
-          const deckTop = MAP_H + 58;
-          // 1. Cozy full-width wooden cabin porch deck below the 3 steps
-          if (visB > deckTop) {
-            drawPixelRect(visL, deckTop, vw, visB - deckTop, '#4d301c');
-            drawPixelRect(visL, deckTop, vw, 4, '#7d502e');
-            for (let py = deckTop + 20; py < visB; py += 22) {
-              drawPixelRect(visL, py, vw, 2, '#3a2313');
-              drawPixelRect(visL, py + 2, vw, 6, 'rgba(130, 84, 46, 0.22)');
-            }
-            // Subtle vertical plank seams
-            for (let px = 40; px < MAP_W; px += 96) {
-              drawPixelRect(px, deckTop + 4, 2, visB - deckTop, 'rgba(42, 24, 12, 0.35)');
-            }
-          }
-
-          // 2. Crisp 3-step timber threshold stairs aligned cleanly under doorway (x: 184..290)
-          drawPixelRect(184, MAP_H, 106, 62, '#543318');
-          for (let s = 0; s < 3; s++) {
-            const sy = MAP_H + s * 20;
-            drawPixelRect(190, sy, 94, 17, s % 2 === 0 ? '#96643a' : '#855630');
-            drawPixelRect(190, sy, 94, 3, '#b57e4e');
-            drawPixelRect(190, sy + 16, 94, 4, '#472a13');
-          }
-
-          // 3. Cozy woven doormat right at the foot of the stairs
-          const matY = deckTop + 16;
-          if (visB > matY + 34) {
-            drawPixelRect(196, matY, 82, 34, '#472812');
-            drawPixelRect(200, matY + 4, 74, 26, '#c48f52');
-            drawPixelRect(206, matY + 8, 62, 18, '#ddb073');
-            // Tiny green pixel clover motif on doormat
-            drawPixelRect(233, matY + 13, 4, 4, '#3d7d3d');
-            drawPixelRect(238, matY + 13, 4, 4, '#3d7d3d');
-            drawPixelRect(233, matY + 18, 4, 4, '#3d7d3d');
-            drawPixelRect(238, matY + 18, 4, 4, '#3d7d3d');
-          }
-
-          // 4. Flanking cozy potted porch ferns & warm glowing porch lanterns + cute cat bowl!
-          if (visB > deckTop + 48) {
-            [114, 338].forEach((px) => {
-              // Terracotta pot + lush green fern
-              drawPixelRect(px - 12, deckTop + 14, 24, 18, '#a65735');
-              drawPixelRect(px - 15, deckTop + 10, 30, 6, '#c46c45');
-              drawPixelRect(px - 16, deckTop - 4, 32, 14, '#38783a');
-              drawPixelRect(px - 10, deckTop - 10, 20, 10, '#5eb555');
-            });
-
-            // Warm glowing wooden porch lantern on right side (x=646)
-            const lx = 646, ly = deckTop + 18;
-            const lGlow = 0.65 + 0.35 * Math.sin(time * 3.8);
-            ctx.fillStyle = `rgba(255, 214, 120, ${lGlow * (dayTime === 'night' ? 0.36 : 0.2)})`;
-            ctx.beginPath(); ctx.arc(lx, ly, 36, 0, Math.PI * 2); ctx.fill();
-            drawPixelRect(lx - 10, ly - 14, 20, 26, '#4a2b14');
-            drawPixelRect(lx - 6, ly - 8, 12, 14, '#ffe58f');
-            drawPixelRect(lx - 12, ly - 18, 24, 5, '#6e4220');
-            drawPixelRect(lx - 12, ly + 12, 24, 5, '#6e4220');
-
-            // Cute pixel cat food bowl on the cozy deck (x=512)
-            drawPixelRect(496, deckTop + 26, 32, 14, '#d96c7c');
-            drawPixelRect(500, deckTop + 24, 24, 6, '#f7c588');
-            drawPixelRect(504, deckTop + 25, 16, 4, '#8f5629');
-          }
-        }
+      if (currentMap === 'interior' || currentMap === 'kitchen') {
+        drawWarmTimberVineBorder(visL, visT, visR, visB, { x: 0, y: 0, w: MAP_W, h: MAP_H });
         return;
       }
 
@@ -4481,7 +5398,7 @@
         ctx.fillStyle = '#4772b8'; ctx.font = 'bold 16px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(Math.floor(time * 2) % 2 === 0 ? 'Zz' : 'Zzz', mx, my + 1);
       } else {
-        const icons = { writing: '✍️', working: '💻', studying: '📖', daydream: '☁️', resting: '🍵', swinging: '🌿', balcony_chair: '🌿', balcony_tea: '🍵' };
+        const icons = { writing: '✍️', working: '💻', studying: '📖', daydream: '☁️', resting: '🍵', swinging: '🌿', balcony_chair: '🌿', balcony_tea: '🍵', kitchen_eating: '🍳' };
         ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(fishing.active ? '🎣' : (icons[activity] || '💚'), mx, my + 1);
       }
@@ -4490,6 +5407,7 @@
     function drawChongbao(st) {
       if (currentMap === 'farm' && swingState.sitting) return;
       if (currentMap === 'balcony' && (balconySeat.kind === 'chair' || balconySeat.kind === 'tea')) return;
+      if (currentMap === 'kitchen' && kitchenState.phase === 'eating') return;
       const outfitId = (st && st.outfit) || 'butler';
       const mood = (st && st.mood) || 'happy';
       const activity = (st && st.activity) || 'writing';
@@ -4500,7 +5418,7 @@
       if (!sprite || !sprite.complete || !sprite.naturalWidth) return;
 
       const isFarmLedge = (currentMap === 'farm' && actor.y < 290);
-      const targetH = isSleepingInBed ? 108 : (currentMap === 'interior' ? 118 : (currentMap === 'balcony' ? 112 : (isFarmLedge ? 74 : 98)));
+      const targetH = isSleepingInBed ? 108 : (currentMap === 'interior' ? 118 : (currentMap === 'kitchen' ? 114 : (currentMap === 'balcony' ? 112 : (isFarmLedge ? 74 : 98))));
       const scale = targetH / sprite.naturalHeight;
       const drawW = Math.round(sprite.naturalWidth * scale);
       const drawH = Math.round(targetH);
@@ -4608,7 +5526,7 @@
       const im = images['cat_' + c.id];
       if (!im || !im.complete || !im.naturalWidth) return;
       const isFarmLedge = currentMap === 'farm' && c.y < 290;
-      const targetH = currentMap === 'interior' ? 56 : (currentMap === 'balcony' ? 54 : (isFarmLedge ? 42 : 50));
+      const targetH = currentMap === 'interior' ? 56 : (currentMap === 'kitchen' ? 54 : (currentMap === 'balcony' ? 54 : (isFarmLedge ? 42 : 50)));
       const scale = targetH / im.naturalHeight;
       const dw = Math.round(im.naturalWidth * scale), dh = Math.round(targetH);
 
@@ -4643,20 +5561,29 @@
     }
 
     function drawDayNightLighting(visL, visT, visR, visB) {
+      const beamK = Math.max(0.12, 1 - curtainClosedAmt * 0.85);
+      // v23: Soft warm dim wash inside the cabin when cream-linen curtains are drawn shut
+      if (currentMap === 'interior' && curtainClosedAmt > 0.04) {
+        const dimA = curtainClosedAmt * (dayTime === 'day' ? 0.17 : 0.10);
+        ctx.fillStyle = `rgba(38, 22, 12, ${dimA.toFixed(3)})`;
+        const b = isPortraitView() ? getActiveBounds() : { x: 0, y: 0, w: MAP_W, h: MAP_H };
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+      }
+
       if (dayTime === 'day') {
-        if (currentMap === 'interior') {
+        if (currentMap === 'interior' && beamK > 0.14) {
           ctx.save();
-          // Warm diagonal afternoon sunbeam streaming through the left window onto desk & oak floor
+          // Warm diagonal afternoon sunbeam streaming through the left window (attenuated smoothly when curtains close)
           const beam = ctx.createLinearGradient(180, 108, 300, 468);
-          beam.addColorStop(0, 'rgba(255, 250, 212, 0.28)');
-          beam.addColorStop(0.52, 'rgba(255, 245, 194, 0.16)');
-          beam.addColorStop(1, 'rgba(255, 242, 184, 0.02)');
+          beam.addColorStop(0, `rgba(255, 250, 212, ${(0.28 * beamK).toFixed(3)})`);
+          beam.addColorStop(0.52, `rgba(255, 245, 194, ${(0.16 * beamK).toFixed(3)})`);
+          beam.addColorStop(1, `rgba(255, 242, 184, ${(0.02 * beamK).toFixed(3)})`);
           ctx.fillStyle = beam;
           ctx.beginPath();
           ctx.moveTo(142, 110); ctx.lineTo(260, 110); ctx.lineTo(366, 468); ctx.lineTo(146, 468);
           ctx.closePath(); ctx.fill();
           // Secondary bright inner sun-shaft strip
-          ctx.fillStyle = 'rgba(255, 253, 224, 0.12)';
+          ctx.fillStyle = `rgba(255, 253, 224, ${(0.12 * beamK).toFixed(3)})`;
           ctx.beginPath();
           ctx.moveTo(166, 114); ctx.lineTo(228, 114); ctx.lineTo(304, 444); ctx.lineTo(192, 444);
           ctx.closePath(); ctx.fill();
@@ -4664,7 +5591,7 @@
           for (let i = 0; i < 6; i++) {
             const mx = 174 + i * 24 + Math.sin(time * 0.7 + i * 2.1) * 9;
             const my = 166 + i * 42 + Math.cos(time * 0.55 + i * 1.7) * 7;
-            const ma = 0.28 + 0.34 * (0.5 + 0.5 * Math.sin(time * 1.9 + i * 1.3));
+            const ma = (0.28 + 0.34 * (0.5 + 0.5 * Math.sin(time * 1.9 + i * 1.3))) * beamK;
             drawPixelRect(mx, my, 3, 3, `rgba(255, 252, 220, ${ma.toFixed(2)})`);
           }
           ctx.restore();
@@ -4674,13 +5601,13 @@
 
       const washTop = isPortraitView() ? visT : Math.max(0, visT);
       if (dayTime === 'sunset') {
-        ctx.fillStyle = currentMap === 'balcony' ? 'rgba(255, 134, 58, 0.14)' : 'rgba(255, 134, 58, 0.18)';
+        ctx.fillStyle = (currentMap === 'balcony' || currentMap === 'kitchen') ? 'rgba(255, 134, 58, 0.14)' : 'rgba(255, 134, 58, 0.18)';
         ctx.fillRect(visL, washTop, visR - visL, visB - washTop);
-        if (currentMap === 'interior') {
+        if (currentMap === 'interior' && beamK > 0.14) {
           ctx.save();
           const sBeam = ctx.createLinearGradient(180, 108, 310, 462);
-          sBeam.addColorStop(0, 'rgba(255, 188, 118, 0.26)');
-          sBeam.addColorStop(0.55, 'rgba(255, 168, 96, 0.12)');
+          sBeam.addColorStop(0, `rgba(255, 188, 118, ${(0.26 * beamK).toFixed(3)})`);
+          sBeam.addColorStop(0.55, `rgba(255, 168, 96, ${(0.12 * beamK).toFixed(3)})`);
           sBeam.addColorStop(1, 'rgba(255, 152, 86, 0)');
           ctx.fillStyle = sBeam;
           ctx.beginPath();
@@ -4691,13 +5618,13 @@
       } else if (dayTime === 'night') {
         ctx.fillStyle = currentMap === 'farm'
           ? 'rgba(16, 26, 66, 0.44)'
-          : (currentMap === 'balcony' ? 'rgba(14, 22, 58, 0.30)' : 'rgba(20, 26, 60, 0.32)');
+          : (currentMap === 'balcony' ? 'rgba(14, 22, 58, 0.30)' : (currentMap === 'kitchen' ? 'rgba(22, 28, 62, 0.30)' : 'rgba(20, 26, 60, 0.32)'));
         ctx.fillRect(visL, washTop, visR - visL, visB - washTop);
-        if (currentMap === 'interior') {
+        if (currentMap === 'interior' && beamK > 0.14) {
           ctx.save();
           const mBeam = ctx.createLinearGradient(180, 108, 300, 444);
-          mBeam.addColorStop(0, 'rgba(176, 206, 255, 0.17)');
-          mBeam.addColorStop(0.6, 'rgba(154, 188, 248, 0.08)');
+          mBeam.addColorStop(0, `rgba(176, 206, 255, ${(0.17 * beamK).toFixed(3)})`);
+          mBeam.addColorStop(0.6, `rgba(154, 188, 248, ${(0.08 * beamK).toFixed(3)})`);
           mBeam.addColorStop(1, 'rgba(140, 176, 242, 0)');
           ctx.fillStyle = mBeam;
           ctx.beginPath();
@@ -4823,6 +5750,7 @@
       if (!bgCheckTs || time - bgCheckTs > 1.5) { bgCheckTs = time; revalidateImages(); }
       if (currentMap === 'balcony') {
         if (!isPortraitView()) drawBalconySurroundings(visL, visT, visR, visB);
+        else if (visT < -1 || visB > MAP_H + 1) drawWarmTimberVineBorder(visL, visT, visR, visB, { x: 0, y: 0, w: MAP_W, h: MAP_H });
         ctx.drawImage(ensureBalconyStaticCanvas(), 0, 0, MAP_W, MAP_H);
         drawBalconySkyDynamic();
         if (dayTime !== 'night') {
@@ -4834,20 +5762,26 @@
           });
         }
         drawBalconyRailingDecor();
+      } else if (currentMap === 'kitchen') {
+        const kRect = { x: 46, y: 34, w: 708, h: 530 };
+        ctx.drawImage(ensureKitchenStaticCanvas(), 0, 0, MAP_W, MAP_H);
+        drawKitchenDynamicWindowAndStove();
+        // Draw warm timber-vine frame seamlessly outside the kitchen's actual wood walls (zero dark margin gaps!)
+        if (visL < kRect.x - 1 || visT < kRect.y - 1 || visR > kRect.x + kRect.w + 1 || visB > kRect.y + kRect.h + 1) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(visL, visT, visR - visL, visB - visT);
+          ctx.rect(kRect.x, kRect.y, kRect.w, kRect.h);
+          // Also keep bottom return archway cutout open!
+          ctx.rect(208, 524, 128, 76);
+          ctx.clip('evenodd');
+          drawWarmTimberVineBorder(visL, visT, visR, visB, kRect);
+          ctx.restore();
+        }
       } else if (isPortraitView()) {
         const b = getActiveBounds();
-        // Warm dark-walnut wooden surround when collapsed portrait canvas is taller than the room (zero pitch-black void, zero floating props!)
-        if (visT < b.y - 1 || visB > b.y + b.h + 1) {
-          drawPixelRect(visL, visT, visR - visL, visB - visT, '#2c1b11');
-          for (let py = Math.floor(visT / 28) * 28; py < visB; py += 28) {
-            drawPixelRect(visL, py, visR - visL, 2, 'rgba(18, 10, 5, 0.42)');
-            drawPixelRect(visL, py + 2, visR - visL, 6, 'rgba(116, 72, 38, 0.10)');
-          }
-          // Crisp carved wooden trim molding framing top & bottom of the portrait room cleanly
-          drawPixelRect(visL, b.y - 6, visR - visL, 6, '#3d2210');
-          drawPixelRect(visL, b.y - 4, visR - visL, 3, '#9c6232');
-          drawPixelRect(visL, b.y + b.h, visR - visL, 6, '#3d2210');
-          drawPixelRect(visL, b.y + b.h + 1, visR - visL, 3, '#9c6232');
+        if (visT < b.y - 1 || visB > b.y + b.h + 1 || visL < b.x - 1 || visR > b.x + b.w + 1) {
+          drawWarmTimberVineBorder(visL, visT, visR, visB, b);
         }
         const pBg = images['map_' + currentMap + '_portrait'];
         if (pBg && imgOk('map_' + currentMap + '_portrait')) {
@@ -4862,6 +5796,17 @@
           ctx.drawImage(bg, 0, 0, MAP_W, MAP_H);
         } else {
           drawBgPlaceholder(0, 0, MAP_W, MAP_H);
+        }
+        // v23: For landscape interior, flush-join warm timber pilasters right onto the cabin's outer walls (x=46..754), eliminating dark side strips!
+        if (currentMap === 'interior' && (visL < 46 || visR > 754)) {
+          const iRect = { x: 46, y: 0, w: 708, h: MAP_H };
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(visL, visT, visR - visL, visB - visT);
+          ctx.rect(iRect.x, iRect.y, iRect.w, iRect.h);
+          ctx.clip('evenodd');
+          drawWarmTimberVineBorder(visL, visT, visR, visB, iRect);
+          ctx.restore();
         }
       }
 
@@ -4898,6 +5843,8 @@
         drawables.push({ y: 398, draw: drawBalconyTelescope });
         drawables.push({ y: 438, draw: () => drawBalconyHangingChair(st) });
         drawables.push({ y: 440, draw: () => drawBalconyTeaTable(st) });
+      } else if (currentMap === 'kitchen') {
+        drawables.push({ y: 434, draw: () => drawKitchenDiningTable(st) });
       }
       drawables.sort((a, b) => a.y - b.y);
       drawables.forEach(d => d.draw());
@@ -4915,17 +5862,21 @@
       if (currentMap === 'interior') {
         const signY = isPortraitView() ? 666 : 554;
         drawDoorSign(239, signY, '🪜 上阳台');
+        drawDoorSign(400, signY, '🍳 去厨房');
         drawDoorSign(561, signY, '🏡 去院子');
       } else if (currentMap === 'farm') {
         drawDoorSign(294, 298, '🪵 回屋里');
       } else if (currentMap === 'balcony') {
         drawDoorSign(272, 558, '🪵 回屋里');
+      } else if (currentMap === 'kitchen') {
+        drawDoorSign(272, 554, '🪵 回屋里');
       }
 
       drawDayNightLighting(visL, visT, visR, visB);
       drawDecorGlow();
       drawFarmDecorGlow();
       drawBalconyGlow();
+      drawKitchenGlow();
       drawParticles();
       if (tapRipples.length) {
         tapRipples.forEach(rp => {
@@ -4994,12 +5945,14 @@
       telescopeGlint = 0;
       exitSwing(true);
       exitBalconySeat(true);
+      exitKitchenDining(true);
       resetBlanketState();
       fadeState.phase = 'idle';
       fadeState.alpha = 0;
       fadeState.onMidpoint = null;
       balconyStaticCanvas = null;
       balconyStaticKey = '';
+      kitchenStaticCanvas = null;
       tapRipples.length = 0;
       cancelFishing();
     }
@@ -5012,7 +5965,9 @@
       roamCatsShuffle, startFishing, cancelFishing, setFishingHold,
       isFishing: () => fishing.active, isSwinging: () => swingState.sitting,
       isBalconySeated: () => !!balconySeat.kind,
-      isBusy: () => !!(pendingWater || pendingFarm || pendingBalcony || actor.moving),
+      isKitchenBusy: () => kitchenState.phase !== 'idle',
+      isKitchenEating: () => kitchenState.phase === 'eating',
+      isBusy: () => !!(pendingWater || pendingFarm || pendingBalcony || kitchenState.phase === 'cooking' || kitchenState.phase === 'serving' || actor.moving),
       getMap: () => currentMap, FISH_POOL
     };
   }

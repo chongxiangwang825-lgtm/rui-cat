@@ -9532,6 +9532,13 @@
             shyLines: ['呀！吊椅晃来晃去的，靠这么近好害羞 😳🌿'],
             poutLines: ['呜…人家正窝在软垫上发懒呢 🥺🌿'],
             angryLines: ['哼！拉宝宝一起挤在吊椅里晃悠！😤🌿']
+          },
+          kitchen_eating: {
+            label: '小厨房吃饭', icon: '🍳',
+            ambientLines: ['热腾腾的料理刚出锅，三只小猫全都围在餐桌边啦 🍳💚', '给蕊蕊留了最大的一口，点地板我就起身陪你逛屋子 ✨🍽️'],
+            shyLines: ['呀！嘴里还嚼着饭呢，突然摸头好害羞 😳🍳'],
+            poutLines: ['呜…还没吃完呢，宝宝喂我最后一口嘛 🥺🍽️'],
+            angryLines: ['哼！不许抢猫猫们和小厨师的加餐！😤🍳']
           }
         };
 
@@ -9590,17 +9597,20 @@
           liuliu: {
             interior: '喵呜～六六巡视木屋，顺便蹭蹭蕊蕊姐姐 🧡',
             farm: '喵！六六在草地抓蝴蝶，保佑今天六六大顺 🍀',
-            balcony: '喵呜～六六趴在二楼阳台栏杆边吹风看小院子 🧡🌿'
+            balcony: '喵呜～六六趴在二楼阳台栏杆边吹风看小院子 🧡🌿',
+            kitchen: '喵呜～六六蹲在餐桌旁眼巴巴等着分小鱼干和煎蛋 🧡🍳'
           },
           babao: {
             interior: '喵～晒太阳暖烘烘，八宝在地毯上打滚等你摸 🐾',
             farm: '喵呜～八宝闻到草莓和鱼儿的香味啦 🍓🐟',
-            balcony: '喵～八宝蜷在阳台吊椅旁晒太阳打盹，呼噜呼噜 🐾☀️'
+            balcony: '喵～八宝蜷在阳台吊椅旁晒太阳打盹，呼噜呼噜 🐾☀️',
+            kitchen: '喵～八宝窝在厨房窗台边闻菜香，小鼻子一抽一抽的 🐾🌿'
           },
           xiaoman: {
             interior: '喵～小满拍着小白翅膀来看你们啦！崇宝陪着你真好 ✨',
             farm: '✨ 喵星阳光祝福！菜地生长中的作物统统加速啦 ✨🌱',
-            balcony: '喵～小满飞到二楼阳台陪你们看远山和星星啦 ✨🌙'
+            balcony: '喵～小满飞到二楼阳台陪你们看远山和星星啦 ✨🌙',
+            kitchen: '喵～小满在小厨房里转圈圈撒好运星光，今天做的菜一定超香 ✨🍽️'
           }
         };
 
@@ -9646,6 +9656,7 @@
               panelCollapsed: false,
               decor: {
                 water: { sill: 0, terrarium: 0, pothos: 0, monstera: 0 }, lampOn: true,
+                curtainsOpen: true, kitchenCooked: 0,
                 farmWater: { bed_porch: 0, bed_path: 0, bed_garden: 0 }, farmLampOn: true,
                 balconyWater: { box_left: 0, box_right: 0 }, balconyLampOn: true
               }
@@ -9661,7 +9672,7 @@
           if (!Array.isArray(c.fishDex)) c.fishDex = [];
           if (!DAYTIME_META[c.dayTime]) c.dayTime = 'day';
           if (typeof c.fortuneCount !== 'number') c.fortuneCount = 0;
-          if (c.lastMap !== 'interior' && c.lastMap !== 'farm' && c.lastMap !== 'balcony') c.lastMap = 'interior';
+          if (c.lastMap !== 'interior' && c.lastMap !== 'farm' && c.lastMap !== 'balcony' && c.lastMap !== 'kitchen') c.lastMap = 'interior';
           if (typeof c.panelCollapsed !== 'boolean') c.panelCollapsed = false;
           if (!c.decor || typeof c.decor !== 'object') c.decor = {};
           if (!c.decor.water || typeof c.decor.water !== 'object') c.decor.water = {};
@@ -9670,6 +9681,8 @@
             c.decor.water[k] = (isFinite(n) && n >= 0) ? Math.floor(n) : 0;
           });
           if (typeof c.decor.lampOn !== 'boolean') c.decor.lampOn = true;
+          if (typeof c.decor.curtainsOpen !== 'boolean') c.decor.curtainsOpen = true;
+          if (typeof c.decor.kitchenCooked !== 'number' || !isFinite(c.decor.kitchenCooked) || c.decor.kitchenCooked < 0) c.decor.kitchenCooked = 0;
           if (!c.decor.farmWater || typeof c.decor.farmWater !== 'object') c.decor.farmWater = {};
           ['bed_porch', 'bed_path', 'bed_garden'].forEach(k => {
             const n = Number(c.decor.farmWater[k]);
@@ -9705,7 +9718,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=22';
+            s.src = './stardew_cottage.js?v=23';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -9824,6 +9837,7 @@
           else if (kind === 'water') { playTone(920, 0, 0.05, 'sine', 0.07); playTone(1240, 0.05, 0.06, 'sine', 0.06); playTone(1040, 0.1, 0.07, 'sine', 0.05); }
           else if (kind === 'water_drop') { playTone(1120, 0, 0.04, 'sine', 0.045); }
           else if (kind === 'lamp') { playTone(660, 0, 0.06, 'triangle', 0.08); playTone(990, 0.06, 0.09, 'sine', 0.08); }
+          else if (kind === 'sizzle') { playTone(720, 0, 0.04, 'triangle', 0.05); playTone(1040, 0.035, 0.05, 'sine', 0.045); playTone(880, 0.08, 0.05, 'triangle', 0.04); }
           else if (kind === 'escape') { playTone(390, 0, 0.08, 'triangle', 0.09); playTone(310, 0.08, 0.12, 'triangle', 0.09); }
         }
 
@@ -9878,7 +9892,7 @@
           setTxt('cottage-daytime-btn', dtMeta.icon);
           setTxt('cottage-basket-count', c.basket.length);
           setTxt('cottage-fish-count', c.fish.length);
-          setTxt('cottage-map-toggle-btn', currentMap === 'interior' ? '🏡院子' : (currentMap === 'balcony' ? '🪵回屋里' : '🪵木屋'));
+          setTxt('cottage-map-toggle-btn', currentMap === 'interior' ? '🏡院子' : ((currentMap === 'balcony' || currentMap === 'kitchen') ? '🪵回屋里' : '🪵木屋'));
 
           const ripeCount = countRipePlots();
           const ripeDot = document.getElementById('cottage-farm-ripe-dot');
@@ -9889,9 +9903,11 @@
             if (currentMap === 'interior') {
               pStatus.textContent = (activity === 'sleeping')
                 ? '🛏️ 绿被窝小憩中 · 点被子掀被窝、点地板就能下床哦'
-                : '🪵 温馨木屋 · 左门上阳台、右门去院子、点床睡觉';
+                : '🪵 温馨木屋 · 上阳台 / 去厨房 / 去院子 · 点窗帘可开合';
             } else if (currentMap === 'balcony') {
               pStatus.textContent = '🌅 二楼阳台 · 喝茶、晃吊椅、浇花箱、看星星，点门回屋里';
+            } else if (currentMap === 'kitchen') {
+              pStatus.textContent = '🍳 温馨小厨房 · 点灶台开火做菜，和三只猫一起吃热饭';
             } else {
               pStatus.textContent = ripeCount > 0
                 ? `🌾 田园院子 · 有 ${ripeCount} 块作物熟透啦！点土块收获`
@@ -9922,7 +9938,7 @@
         }
 
         function setMap(newMap, instantSnap = false, focusTarget = null) {
-          const validMap = (newMap === 'farm' || newMap === 'balcony') ? newMap : 'interior';
+          const validMap = (newMap === 'farm' || newMap === 'balcony' || newMap === 'kitchen') ? newMap : 'interior';
           currentMap = validMap;
           const c = ensureCottageState();
           c.lastMap = currentMap;
@@ -9938,6 +9954,11 @@
             pokeCount = 0;
           }
           if (currentMap !== 'balcony' && (activity === 'balcony_tea' || activity === 'balcony_chair')) {
+            activity = 'daydream';
+            mood = 'happy';
+            pokeCount = 0;
+          }
+          if (currentMap !== 'kitchen' && activity === 'kitchen_eating') {
             activity = 'daydream';
             mood = 'happy';
             pokeCount = 0;
@@ -10539,9 +10560,9 @@
           stopTimers();
           autoTimer = setInterval(() => {
             if (!isOpen || document.hidden) return;
-            if (currentMap === 'balcony') return;
-            if (activity === 'sleeping' || activity === 'swinging' || activity === 'balcony_tea' || activity === 'balcony_chair' || mood === 'angry' || mood === 'pout') return;
-            if (engine && (engine.isFishing() || (engine.isSwinging && engine.isSwinging()) || (engine.isBalconySeated && engine.isBalconySeated()) || (engine.isBusy && engine.isBusy()))) return;
+            if (currentMap === 'balcony' || currentMap === 'kitchen') return;
+            if (activity === 'sleeping' || activity === 'swinging' || activity === 'balcony_tea' || activity === 'balcony_chair' || activity === 'kitchen_eating' || mood === 'angry' || mood === 'pout') return;
+            if (engine && (engine.isFishing() || (engine.isSwinging && engine.isSwinging()) || (engine.isBalconySeated && engine.isBalconySeated()) || (engine.isKitchenBusy && engine.isKitchenBusy()) || (engine.isBusy && engine.isBusy()))) return;
             if (Date.now() - lastPokeTs < 14000) return;
             const choices = AUTO_CYCLE_ACTS.filter(a => a !== activity);
             mood = 'happy';
@@ -10594,10 +10615,15 @@
                 } else if (targetMap === 'balcony') {
                   if (mode !== 'room') setMode('room', true, true);
                   setDialogue('崇宝 · 上二楼阳台', '推开木门走上二楼小阳台啦～微风轻轻吹，还能俯瞰下面的院子呢 🌿✨', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                } else if (targetMap === 'kitchen') {
+                  if (mode !== 'room') setMode('room', true, true);
+                  setDialogue('崇宝 · 走进小厨房', '掀开亚麻门帘走进香喷喷的小厨房啦～点灶台就能开火做菜，和三只小猫一起吃饭哦 🍳🌿', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
                 } else if (targetMap === 'interior') {
                   if (mode === 'farm' || mode === 'fish') setMode('room', true);
                   if (prevMap === 'balcony') {
                     setDialogue('崇宝 · 回到木屋', '沿着木楼梯回到温馨一楼木屋啦 🪵💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                  } else if (prevMap === 'kitchen') {
+                    setDialogue('崇宝 · 回到木屋', '从小厨房端着余香回到温馨木屋啦 🪵💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
                   } else if (prevMap === 'farm') {
                     setDialogue('崇宝 · 回到木屋', '推开木门回到温馨木屋啦 🪵💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
                   }
@@ -10648,6 +10674,108 @@
                 playEngineSfx('lamp');
                 setDialogue('崇宝 · 串灯', on ? '小串灯亮起来啦，暖暖的～' : '串灯关掉啦，晚安～', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
                 saveState();
+              },
+              onToggleCurtains: (isOpenNow) => {
+                unlockAllIosAudio(true);
+                ensureCottageState().decor.curtainsOpen = isOpenNow;
+                playTone(isOpenNow ? 640 : 480, 0, 0.07, 'sine', 0.08);
+                setDialogue(
+                  '崇宝 · 亚麻窗帘',
+                  isOpenNow ? '哗啦拉开奶油亚麻窗帘～阳光重新照进木屋，好清爽呀 ☀️🌿' : '轻轻合上奶油绿边窗帘，屋里光线柔柔暗暗的，好适合贴贴发呆 🪟💚',
+                  getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color
+                );
+                saveState();
+              },
+              onKitchenCookRequest: () => {
+                unlockAllIosAudio(true);
+                const c = ensureCottageState();
+                let dish;
+                if (c.fish.length > 0) {
+                  const fishId = c.fish.shift();
+                  const fObj = getFishObj(fishId);
+                  dish = {
+                    id: 'fish_' + fishId,
+                    name: `香煎${fObj.name}`,
+                    icon: fObj.icon || '🐟',
+                    color: '#e8a85e',
+                    accent: '#76c46a',
+                    bond: 6,
+                    leaves: 8,
+                    sourceText: `用了刚钓到的 ${fObj.icon || '🐟'}${fObj.name}`
+                  };
+                } else if (c.basket.length > 0) {
+                  const cropId = c.basket.shift();
+                  const cropMap = {
+                    strawberry: { name: '奶油草莓松饼', icon: '🍓', color: '#f5c776', accent: '#e84c65', bond: 6, leaves: 8 },
+                    matcha:     { name: '宇治抹茶舒芙蕾', icon: '🍵', color: '#82c270', accent: '#fff4d2', bond: 7, leaves: 10 },
+                    carrot:     { name: '暖胃胡萝卜浓汤', icon: '🥕', color: '#f0923e', accent: '#68b858', bond: 6, leaves: 8 },
+                    sunflower:  { name: '蜂蜜葵花籽吐司', icon: '🌻', color: '#f5c64c', accent: '#d9862a', bond: 7, leaves: 10 },
+                    catnip:     { name: '香草奶油意面', icon: '🌿', color: '#86c47e', accent: '#ffe694', bond: 6, leaves: 8 },
+                    clover:     { name: '四叶草田园沙拉', icon: '🍀', color: '#73bf63', accent: '#ffe066', bond: 5, leaves: 6 }
+                  };
+                  const spec = cropMap[cropId] || cropMap.clover;
+                  const cropObj = getCropObj(cropId);
+                  dish = Object.assign({ id: 'crop_' + cropId, sourceText: `用了院子收获的 ${cropObj.icon}${cropObj.name}` }, spec);
+                } else {
+                  dish = {
+                    id: 'sunny_egg',
+                    name: '暖心太阳煎蛋',
+                    icon: '🍳',
+                    color: '#fff8e6',
+                    accent: '#f5b528',
+                    bond: 3,
+                    leaves: 3,
+                    sourceText: '冰箱常备新鲜土鸡蛋'
+                  };
+                }
+                saveState();
+                renderHud();
+                setDialogue('崇宝 · 小厨房开火', `系上围裙开火啦！${dish.sourceText}，马上给蕊蕊做「${dish.icon} ${dish.name}」🔥`, getCurrentAvatarForMood(), '做菜中', '#d4741a');
+                return dish;
+              },
+              onKitchenMealServed: (dish) => {
+                unlockAllIosAudio(true);
+                const c = ensureCottageState();
+                const d = dish || { name: '暖心太阳煎蛋', icon: '🍳', bond: 3, leaves: 3 };
+                activity = 'kitchen_eating';
+                mood = 'happy';
+                pokeCount = 0;
+                c.bond += (d.bond || 3);
+                c.leaves += (d.leaves || 3);
+                c.decor.kitchenCooked = (c.decor.kitchenCooked || 0) + 1;
+                state.purr = (state.purr || 66) + 3;
+                const purrEl = document.getElementById('purr-count');
+                if (purrEl) purrEl.textContent = state.purr;
+                playGiftPopSound();
+                setDialogue(
+                  '崇宝 · 开饭啦',
+                  `「${d.icon} ${d.name}」热腾腾端上餐桌啦！六六、八宝和小满全都闻香围过来啦（好感 +${d.bond || 3}，🍃+${d.leaves || 3}）🍽️💚`,
+                  getCurrentAvatarForMood(), '超满足', '#4a8b5f'
+                );
+                saveState();
+                renderHud();
+              },
+              onKitchenEatBite: (dish) => {
+                unlockAllIosAudio(true);
+                const c = ensureCottageState();
+                const d = dish || { name: '暖心料理', icon: '🍳' };
+                c.bond += 1;
+                mood = 'happy';
+                playTone(740, 0, 0.08, 'sine', 0.1);
+                setDialogue('崇宝 · 干饭中', `啊呜一口${d.icon}${d.name}，三只小猫也在桌边呼噜呼噜，和蕊蕊吃饭最幸福啦～点地板我就起身 💚`, getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                saveState();
+                renderHud();
+              },
+              onLeaveKitchenTable: (silent = false) => {
+                if (activity === 'kitchen_eating') {
+                  activity = 'daydream';
+                  mood = 'happy';
+                  pokeCount = 0;
+                }
+                if (!silent) {
+                  setDialogue('崇宝 · 吃饱起身', '心满意足擦擦嘴起身啦～陪蕊蕊在小厨房逛逛，或点门回屋里吧 🍳💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                }
+                renderHud();
               },
               onWaterFlowerbed: (info) => {
                 unlockAllIosAudio(true);
@@ -10797,28 +10925,33 @@
           unlockAllIosAudio(true);
           preloadPortraits();
           const c = ensureCottageState();
+          saveState();
           lockRunnerPageScroll();
           isOpen = true;
           document.getElementById('cottage-modal').classList.remove('hidden');
           syncOrientationLayout();
           setPanelCollapsed(!!c.panelCollapsed, false);
 
-          // Safely restore lastMap (interior / farm / balcony); fallback to interior on legacy/invalid saves
-          const savedMap = (c.lastMap === 'balcony' || c.lastMap === 'farm') ? c.lastMap : 'interior';
+          // Safely restore lastMap (interior / farm / balcony / kitchen); fallback to interior on legacy/invalid saves
+          const savedMap = (c.lastMap === 'balcony' || c.lastMap === 'farm' || c.lastMap === 'kitchen') ? c.lastMap : 'interior';
           currentMap = savedMap;
           if (savedMap !== 'interior' && activity === 'sleeping') activity = 'daydream';
           if (savedMap !== 'farm' && activity === 'swinging') activity = 'daydream';
           if (savedMap !== 'balcony' && (activity === 'balcony_tea' || activity === 'balcony_chair')) activity = 'daydream';
+          if (savedMap !== 'kitchen' && activity === 'kitchen_eating') activity = 'daydream';
 
           const act = ACTIVITIES[activity] || ACTIVITIES.writing;
           if (savedMap === 'balcony') {
             setDialogue('崇宝 · 二楼阳台', '欢迎回到二楼小阳台～喝杯热茶、晃晃吊椅或看看星星吧，点楼梯门回屋里 🌿✨', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color, { silentPreview: true });
             setMode('room', true, true);
+          } else if (savedMap === 'kitchen') {
+            setDialogue('崇宝 · 温馨小厨房', '欢迎回到小厨房～点灶台就能开火做菜，和三只小猫一起围桌吃热饭，点门回屋里 🍳🌿', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color, { silentPreview: true });
+            setMode('room', true, true);
           } else if (savedMap === 'farm') {
             setDialogue(`崇宝 · ${act.label}中`, '欢迎回到田园院子～种菜、钓鱼、荡秋千或给花坛浇浇水吧 🏡💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color, { silentPreview: true });
             setMode('farm', true);
           } else {
-            setDialogue(`崇宝 · ${act.label}中`, '欢迎蕊蕊回家～点地板走动、左门上阳台、右门去院子，点床睡觉还能掀被子哦 💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color, { silentPreview: true });
+            setDialogue(`崇宝 · ${act.label}中`, '欢迎蕊蕊回家～上阳台、去厨房、去院子，点窗帘能开合，点床睡觉还能掀被子哦 💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color, { silentPreview: true });
             setMode('room', true);
           }
           playOpenEnvelopeSound();
@@ -10960,7 +11093,7 @@
           document.getElementById('cottage-map-toggle-btn').addEventListener('click', () => {
             unlockAllIosAudio(true); playTone(580, 0, 0.06, 'sine', 0.08);
             const nextMap = currentMap === 'interior' ? 'farm' : 'interior';
-            if (currentMap === 'balcony' && engine && engine.fadeTransition) {
+            if ((currentMap === 'balcony' || currentMap === 'kitchen') && engine && engine.fadeTransition) {
               engine.fadeTransition(() => setMap('interior', true));
             } else {
               setMap(nextMap, true, nextMap === 'farm' ? 'farmPlots' : null);
