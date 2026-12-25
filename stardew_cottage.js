@@ -1,4 +1,4 @@
-/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v20 INDEPENDENT 2F BALCONY + v19 FARM GARDEN PACK + v17 ROBUST LOADING) ==================== */
+/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v21 INTERIOR POLISH & YARD DOOR + v20 2F BALCONY + v19 FARM GARDEN) ==================== */
 /* Landscape: 100% preserved v12 complete-scene contain-fit with seamless mirrored woodland/cabin wings.
    Portrait: Native full-bleed 1:1 Stardew portrait maps (ZERO fake extension strips, ZERO floating props,
    ZERO tiled grass or cut-off roads — 100% real Stardew pixel art with every key element visible!) */
@@ -19,6 +19,13 @@
   // Every desk, bed, blanket, plot, well, lamp & cat coordinate aligns pixel-for-pixel automatically!
   const PORTRAIT_BOUNDS = {
     interior: { x: 38, y: 34, w: 724, h: 678 },
+    farm:     { x: 114, y: -46, w: 664, h: 646 },
+    balcony:  { x: 80, y: 0, w: 640, h: 600 }
+  };
+
+  // v21 Portrait camera framing (slightly zoomed & shifted down for interior so desk/bed/characters feel larger and both bottom doorways sit cleanly in frame)
+  const PORTRAIT_CAMERA_BOUNDS = {
+    interior: { x: 52, y: 66, w: 696, h: 642 },
     farm:     { x: 114, y: -46, w: 664, h: 646 },
     balcony:  { x: 80, y: 0, w: 640, h: 600 }
   };
@@ -49,8 +56,10 @@
 
   const HOTSPOTS = {
     interiorDoor:      { x: 185, y: 524, w: 108, h: 72 },
+    interiorYardDoor:  { x: 507, y: 524, w: 108, h: 72 }, // v21 symmetrical garden doorway
     interiorBed:       { x: 572, y: 222, w: 168, h: 196 },
     interiorLamp:      { x: 556, y: 170, w: 186, h: 42 }, // strictly above interiorBed (y>=222)
+    interiorWinLamp:   { x: 126, y: 74,  w: 152, h: 42 }, // v21 window fairy lights balancing upper-right vines
     interiorSill:      { x: 144, y: 182, w: 118, h: 46 }, // windowsill pot row
     interiorTerrarium: { x: 108, y: 204, w: 35,  h: 46 }, // glass terrarium on desk
     interiorPothos:    { x: 278, y: 132, w: 134, h: 98 }, // shelf pothos vines
@@ -86,6 +95,7 @@
       resting:         { x: 498, y: 454 },
       sleeping:        { x: 646, y: 356 },
       from_balcony:    { x: 244, y: 506 },
+      from_farm:       { x: 558, y: 506 },
       water_sill:      { x: 204, y: 396 },
       water_terrarium: { x: 146, y: 396 },
       water_pothos:    { x: 326, y: 396 },
@@ -98,6 +108,7 @@
       daydream:         { x: 360, y: 422 },
       resting:          { x: 424, y: 392 },
       sleeping:         { x: 338, y: 396 },
+      from_interior:    { x: 356, y: 422 },
       fishing:          { x: 658, y: 342 },
       swinging:         { x: 196, y: 424 },
       water_bed_porch:  { x: 376, y: 404 },
@@ -123,7 +134,7 @@
   const CAT_WAYPOINTS = {
     interior: [
       { x: 340, y: 452 }, { x: 520, y: 478 }, { x: 440, y: 394 },
-      { x: 148, y: 486 }, { x: 582, y: 492 }, { x: 382, y: 416 }
+      { x: 216, y: 468 }, { x: 582, y: 492 }, { x: 382, y: 416 }
     ],
     farm: [
       { x: 266, y: 466 }, { x: 356, y: 442 }, { x: 556, y: 384 },
@@ -141,7 +152,7 @@
       { x: 428, y: 194, r: 30 }, { x: 474, y: 194, r: 30 }, { x: 344, y: 326, r: 42 }
     ],
     interior: [
-      { x: 518, y: 238, r: 96 }, { x: 196, y: 158, r: 76 }
+      { x: 518, y: 238, r: 126 }, { x: 196, y: 158, r: 84 }
     ],
     balcony: []
   };
@@ -163,7 +174,8 @@
   };
   const CAT_REST_SPOTS = [
     { x: 362, y: 388, id: 'monstera' },   // 龟背竹脚边
-    { x: 256, y: 416, id: 'sill' }        // 窗边阳光地板
+    { x: 256, y: 416, id: 'sill' },       // 窗边阳光地板
+    { x: 138, y: 424, id: 'cat_tree' }    // v21 左侧猫爬架顶台
   ];
 
   // ---- v19 院子花园包 (overlay-only; canonical 800x600 original-map coords) ----
@@ -399,16 +411,18 @@
         offsetX = Math.round((rw - MAP_W * zoom) * 0.5);
         offsetY = Math.round((rh - MAP_H * zoom) * 0.5);
       } else {
-        // PORTRAIT (v13!): full-bleed cover on native portrait map -> ZERO fake strips, ZERO dark borders!
-        const b = getActiveBounds();
-        zoom = Math.max(rw / b.w, rh / b.h);
+        // PORTRAIT (v21!): zoomed natural framing on interior; full-bleed cover when controls collapsed!
+        const mapB = getActiveBounds();
+        const camB = PORTRAIT_CAMERA_BOUNDS[currentMap] || mapB;
+        const isTallStage = (rh / Math.max(1, rw)) > 1.25;
+        const activeCam = isTallStage ? mapB : camB;
+        zoom = Math.max(rw / activeCam.w, rh / activeCam.h);
         const visW = rw / zoom;
-        const visH = rh / zoom;
-        const maxPan = Math.max(0, (b.w - visW) * 0.5);
+        const maxPan = Math.max(0, (mapB.w - visW) * 0.5);
         if (portraitPanX > maxPan) portraitPanX = maxPan;
         if (portraitPanX < -maxPan) portraitPanX = -maxPan;
-        const centerX = b.x + b.w * 0.5 + portraitPanX;
-        const centerY = b.y + b.h * 0.5;
+        const centerX = mapB.x + mapB.w * 0.5 + portraitPanX;
+        const centerY = activeCam.y + activeCam.h * 0.5;
         offsetX = Math.round(rw * 0.5 - centerX * zoom);
         offsetY = Math.round(rh * 0.5 - centerY * zoom);
       }
@@ -586,7 +600,7 @@
       return n >= DECOR_STAGE_AT[1] ? 3 : (n >= DECOR_STAGE_AT[0] ? 2 : 1);
     }
     function hitDecor(pt) {
-      if (hitRect(pt, HOTSPOTS.interiorLamp)) return 'lamp';
+      if (hitRect(pt, HOTSPOTS.interiorLamp) || hitRect(pt, HOTSPOTS.interiorWinLamp)) return 'lamp';
       for (let i = 0; i < DECOR_IDS.length; i++) {
         const id = DECOR_IDS[i];
         if (hitRect(pt, HOTSPOTS[DECOR_HOTSPOT_KEY[id]])) return id;
@@ -991,7 +1005,310 @@
       }
     }
 
+    // ==================== v21 INTERIOR COZY LIVING PROPS, REFINED RUG, CURTAINS, LIGHTS & YARD DOOR ====================
+    const WIN_LIGHT_X0 = 134, WIN_LIGHT_X1 = 266, WIN_LIGHT_Y = 82, WIN_LIGHT_SAG = 13, WIN_LIGHT_N = 7;
+    function winLightY(x) { return WIN_LIGHT_Y + WIN_LIGHT_SAG * Math.sin(Math.PI * (x - WIN_LIGHT_X0) / (WIN_LIGHT_X1 - WIN_LIGHT_X0)); }
+
+    // 1. Refined green oval rug: visually shrink outer dark rim seamlessly into real mid-room oak floorboards sampled from the base map + add soft braided cream border & dainty blossoms
+    function drawRefinedInteriorRug() {
+      const cx = 522, cy = 418;
+      const bgKey = isPortraitView() ? 'map_interior_portrait' : 'map_interior';
+      const bgImg = images[bgKey];
+      const mapB = isPortraitView() ? PORTRAIT_BOUNDS.interior : { x: 0, y: 0, w: MAP_W, h: MAP_H };
+
+      // Blend outermost ring of the base green oval back into exact mid-room floorboards (clipped strictly away from the bed frame!)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(380, 340, 190, 158); // left & bottom-left of rug (stops strictly before bed frame at x=570)
+      ctx.rect(568, 432, 98, 68);   // lower-right edge strictly below bed footboard
+      ctx.clip();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 140, 80, 0, 0, Math.PI * 2);
+      ctx.clip();
+
+      if (bgImg && imgOk(bgKey) && bgImg.naturalWidth > 0) {
+        // Sample clean sunlit mid-room oak floorboards (x=220..400, y=448..484) — exact same tone & lighting as the floor around the rug!
+        const sx = Math.round(((220 - mapB.x) / mapB.w) * bgImg.naturalWidth);
+        const sy = Math.round(((448 - mapB.y) / mapB.h) * bgImg.naturalHeight);
+        const sw = Math.round((180 / mapB.w) * bgImg.naturalWidth);
+        const sh = Math.round((36 / mapB.h) * bgImg.naturalHeight);
+        for (let ty = 340; ty < 502; ty += 36) {
+          for (let tx = 380; tx < 670; tx += 180) {
+            ctx.drawImage(bgImg, sx, sy, sw, sh, tx, ty, 180, 36);
+          }
+        }
+      } else {
+        pxEll(cx, cy, 140, 80, '#a8703f', 2);
+      }
+      ctx.restore();
+
+      // Smaller, softer artisan woven oval rug with feathered cream braid & delicate blossoms
+      const rcx = 496, rcy = 421;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(376, 350, 194, 146);
+      ctx.rect(568, 436, 48, 60);
+      ctx.clip();
+      // Soft feather shadow on floorboards
+      ctx.fillStyle = 'rgba(54, 32, 16, 0.16)';
+      ctx.beginPath(); ctx.ellipse(rcx, rcy + 3, 93, 53, 0, 0, Math.PI * 2); ctx.fill();
+      // Cream woven braided outer border
+      pxEll(rcx, rcy, 90, 51, 'rgba(244, 232, 204, 0.90)', 2);
+      pxEll(rcx, rcy, 85, 47, '#c9b894', 2);
+      // Soft concentric sage woven interior
+      pxEll(rcx, rcy, 82, 45, '#6f9c64', 2);
+      pxEll(rcx, rcy, 73, 39, '#82b074', 2);
+      pxEll(rcx, rcy, 59, 31, '#72a167', 2);
+      pxEll(rcx, rcy, 44, 23, '#88b87a', 2);
+      // Delicate woven stitch dashes & 8 tiny cream/blush pixel blossoms along inner border
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + 0.25;
+        const fx = Math.round(rcx + Math.cos(a) * 70);
+        const fy = Math.round(rcy + Math.sin(a) * 37);
+        drawPixelRect(fx - 2, fy - 1, 5, 3, i % 2 === 0 ? '#fff6e6' : '#ffd2dc');
+        drawPixelRect(fx - 1, fy - 2, 3, 5, i % 2 === 0 ? '#fff6e6' : '#ffd2dc');
+        drawPixelRect(fx, fy, 1, 1, '#f0c869');
+      }
+      ctx.restore();
+    }
+
+    // 2. Cozy indoor living props on empty floor areas (zero overlap with walking paths or hotspots)
+    function drawInteriorLivingProps() {
+      // (a) Small woven cream desk rug under desk chair (x=148..258, y=348..394)
+      ctx.fillStyle = 'rgba(48, 28, 14, 0.16)';
+      ctx.fillRect(148, 350, 112, 46);
+      drawPixelRect(150, 349, 108, 44, '#e6d6b5');
+      drawPixelRect(153, 352, 102, 38, '#f5ebd4');
+      drawPixelRect(156, 356, 96, 3, '#97ba88');
+      drawPixelRect(156, 383, 96, 3, '#97ba88');
+      drawPixelRect(156, 362, 96, 2, 'rgba(224, 178, 186, 0.65)');
+      drawPixelRect(156, 378, 96, 2, 'rgba(224, 178, 186, 0.65)');
+      for (let fy = 353; fy <= 387; fy += 6) {
+        drawPixelRect(146, fy, 4, 2, '#f0e4ca');
+        drawPixelRect(258, fy, 4, 2, '#f0e4ca');
+      }
+
+      // (b) Cozy bedside cream/blush slippers neatly paired on oak floor beside bed footboard (x=572..602, y=450..466)
+      [574, 590].forEach(sx => {
+        drawPixelRect(sx, 452, 11, 14, 'rgba(46, 26, 12, 0.24)');
+        drawPixelRect(sx + 1, 450, 9, 13, '#6e4934');
+        drawPixelRect(sx + 2, 451, 7, 11, '#fff5e4');
+        drawPixelRect(sx + 2, 452, 7, 5, '#f2b8c6'); // soft blush vamp
+        drawPixelRect(sx + 3, 450, 2, 2, '#fff9ee'); // tiny bunny ears
+        drawPixelRect(sx + 6, 450, 2, 2, '#fff9ee');
+      });
+
+      // (c) Cardboard cat scratcher & dual ceramic cat food/water bowls (x=296..364, y=476..506)
+      // Sisal scratcher pad
+      drawPixelRect(296, 482, 32, 18, 'rgba(44, 24, 12, 0.22)');
+      drawPixelRect(296, 480, 30, 17, '#543318');
+      drawPixelRect(298, 482, 26, 13, '#d4aa6a');
+      for (let sy = 484; sy <= 492; sy += 3) drawPixelRect(299, sy, 24, 1, '#b38547');
+      drawPixelRect(300, 483, 5, 3, '#72ab68'); // little paw print accent
+      // Dual ceramic cat bowls (food + water)
+      drawPixelRect(334, 488, 30, 14, 'rgba(44, 24, 12, 0.22)');
+      drawPixelRect(334, 486, 28, 13, '#52341c');
+      drawPixelRect(336, 488, 24, 9, '#f2e6cf');
+      drawPixelRect(338, 489, 9, 6, '#9e6232'); // kibble bowl
+      drawPixelRect(340, 490, 2, 2, '#c4834b');
+      drawPixelRect(343, 491, 2, 2, '#c4834b');
+      drawPixelRect(349, 489, 9, 6, '#7ec8e8'); // water bowl
+      drawPixelRect(351, 490, 4, 2, '#d8f4ff');
+
+      // (d) Cozy wicker yarn & cat-toy basket (x=394..432, y=482..512)
+      ctx.fillStyle = 'rgba(44, 24, 12, 0.24)';
+      ctx.beginPath(); ctx.ellipse(413, 509, 18, 5, 0, 0, Math.PI * 2); ctx.fill();
+      // Feather teaser stick poking out
+      ctx.strokeStyle = '#6e4219'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(418, 492); ctx.lineTo(432, 476); ctx.stroke();
+      drawPixelRect(429, 473, 6, 5, '#ffadc4');
+      drawPixelRect(431, 472, 4, 3, '#ffe4ec');
+      // Yarn balls inside basket
+      pxEll(406, 490, 6, 6, '#f4a8be', 2);
+      pxEll(417, 489, 6, 6, '#b8e0a4', 2);
+      pxEll(411, 486, 5, 5, '#fff0c2', 2);
+      // Wicker basket body
+      drawPixelRect(397, 492, 32, 16, '#4a2b14');
+      drawPixelRect(399, 494, 28, 12, '#b87c44');
+      drawPixelRect(399, 494, 28, 3, '#d49a60');
+      drawPixelRect(399, 500, 28, 2, '#8c5528');
+      drawPixelRect(405, 495, 2, 10, '#8c5528');
+      drawPixelRect(413, 495, 2, 10, '#8c5528');
+      drawPixelRect(421, 495, 2, 10, '#8c5528');
+
+      // (e) Pair of plush floor cushions (x=456..498, y=480..508)
+      // Cream tufted cushion
+      ctx.fillStyle = 'rgba(44, 24, 12, 0.20)';
+      ctx.beginPath(); ctx.ellipse(470, 501, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
+      pxEll(470, 496, 14, 9, '#6e4a30', 2);
+      pxEll(470, 495, 12, 7, '#f7ecd6', 2);
+      drawPixelRect(469, 494, 2, 2, '#cfa87a');
+      // Soft blush-pink cushion slightly overlapped
+      ctx.fillStyle = 'rgba(44, 24, 12, 0.20)';
+      ctx.beginPath(); ctx.ellipse(489, 505, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+      pxEll(489, 500, 13, 8, '#7a4552', 2);
+      pxEll(489, 499, 11, 6, '#f4c0ce', 2);
+      drawPixelRect(488, 498, 2, 2, '#d4879c');
+    }
+
+    // 3. Soft cream/blush window curtains, bed accent & window fairy string lights (balancing upper-right vines!)
+    function drawInteriorSoftAccents() {
+      // (a) Delicate sheer cream-blush window side drapes (framing arched window cleanly without blocking panes)
+      // Left drape
+      drawPixelRect(142, 92, 14, 90, 'rgba(255, 244, 232, 0.68)');
+      drawPixelRect(142, 92, 5, 90, 'rgba(246, 206, 214, 0.72)');
+      drawPixelRect(154, 96, 3, 84, 'rgba(255, 252, 246, 0.62)');
+      drawPixelRect(141, 144, 16, 4, '#e6a8b8'); // tiny pink ribbon tieback
+      // Right drape
+      drawPixelRect(244, 92, 14, 90, 'rgba(255, 244, 232, 0.68)');
+      drawPixelRect(253, 92, 5, 90, 'rgba(246, 206, 214, 0.72)');
+      drawPixelRect(243, 96, 3, 84, 'rgba(255, 252, 246, 0.62)');
+      drawPixelRect(243, 144, 16, 4, '#e6a8b8');
+
+      // (b) Subtle cream/blush knit throw accent & plush blush cushion on bed (rendered behind sleeping Chongbao!)
+      drawPixelRect(634, 270, 26, 15, 'rgba(182, 128, 138, 0.85)');
+      drawPixelRect(636, 272, 22, 11, '#f8cfd9');
+      drawPixelRect(638, 273, 18, 4, '#fff0f4');
+      drawPixelRect(645, 276, 4, 3, '#e890a4');
+      // Folded cream knit bed runner across lower edge of quilt
+      drawPixelRect(596, 344, 110, 14, 'rgba(252, 242, 224, 0.78)');
+      drawPixelRect(596, 346, 110, 3, 'rgba(244, 198, 210, 0.72)');
+      drawPixelRect(596, 354, 110, 2, 'rgba(218, 196, 166, 0.70)');
+
+      // (c) Window fairy string lights draped gracefully above window (synced with decor.lampOn!)
+      drawPixelRect(WIN_LIGHT_X0 - 3, WIN_LIGHT_Y - 2, 4, 5, '#3d220f');
+      drawPixelRect(WIN_LIGHT_X1 - 1, WIN_LIGHT_Y - 2, 4, 5, '#3d220f');
+      for (let x = WIN_LIGHT_X0; x < WIN_LIGHT_X1; x += 3) drawPixelRect(x, winLightY(x), 3, 2, '#3d2816');
+      for (let i = 0; i < WIN_LIGHT_N * 2; i++) {
+        const x = WIN_LIGHT_X0 + 5 + (i + 0.5) * ((WIN_LIGHT_X1 - WIN_LIGHT_X0 - 10) / (WIN_LIGHT_N * 2));
+        const y = winLightY(x);
+        leafBlob(Math.round(x), Math.round(y + (i % 2 === 0 ? -2.5 : 2.5)), 2.8, 2.2, i % 3 === 0 ? PAL_OLIVE : PAL_DEEP);
+      }
+      for (let i = 0; i < WIN_LIGHT_N; i++) {
+        const x = WIN_LIGHT_X0 + 10 + i * ((WIN_LIGHT_X1 - WIN_LIGHT_X0 - 20) / (WIN_LIGHT_N - 1));
+        const y = winLightY(x);
+        const tw = 0.5 + 0.5 * Math.sin(time * 3.0 + i * 1.45);
+        drawPixelRect(x - 1, y + 1, 3, 2, '#3a2414');
+        if (decor.lampOn) {
+          drawPixelRect(x - 3, y + 3, 7, 7, 'rgba(255, 224, 128, 0.35)');
+          drawPixelRect(x - 2, y + 3, 5, 6, i % 2 === 0 ? '#fff3b8' : (tw > 0.5 ? '#ffe382' : '#ffcf54'));
+          drawPixelRect(x - 1, y + 4, 2, 2, '#ffffff');
+        } else {
+          drawPixelRect(x - 2, y + 3, 5, 6, '#4a3a2a');
+          drawPixelRect(x - 1, y + 4, 3, 4, '#a69a82');
+        }
+      }
+    }
+
+    // 4. Symmetrical Garden Doorway Opening along bottom foreground wall ('🏡 去院子')
+    function drawInteriorYardDoor() {
+      const port = isPortraitView();
+      const dx = 507, dw = 108;
+      const wallY = port ? 648 : 544;
+      const doorH = port ? 64 : 56;
+      const matY = wallY - 28;
+
+      // Soft outdoor light spill onto wooden floorboards right inside the doorway!
+      ctx.save();
+      const spill = ctx.createLinearGradient(0, wallY, 0, wallY - 72);
+      if (dayTime === 'night') {
+        spill.addColorStop(0, 'rgba(148, 190, 255, 0.24)');
+        spill.addColorStop(1, 'rgba(148, 190, 255, 0)');
+      } else if (dayTime === 'sunset') {
+        spill.addColorStop(0, 'rgba(255, 190, 118, 0.34)');
+        spill.addColorStop(1, 'rgba(255, 190, 118, 0)');
+      } else {
+        spill.addColorStop(0, 'rgba(255, 248, 198, 0.36)');
+        spill.addColorStop(1, 'rgba(255, 248, 198, 0)');
+      }
+      ctx.fillStyle = spill;
+      ctx.beginPath();
+      ctx.moveTo(dx + 6, wallY);
+      ctx.lineTo(dx + dw - 6, wallY);
+      ctx.lineTo(dx + dw + 14, wallY - 72);
+      ctx.lineTo(dx - 14, wallY - 72);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Cozy woven welcome mat right inside the garden doorway
+      drawPixelRect(dx + 14, matY, 80, 24, '#472812');
+      drawPixelRect(dx + 17, matY + 3, 74, 18, '#c99457');
+      drawPixelRect(dx + 22, matY + 6, 64, 12, '#e3b87a');
+      // Tiny green four-leaf clover motif on mat
+      drawPixelRect(dx + 50, matY + 9, 4, 3, '#3d7d3d');
+      drawPixelRect(dx + 55, matY + 9, 4, 3, '#3d7d3d');
+      drawPixelRect(dx + 50, matY + 13, 4, 3, '#3d7d3d');
+      drawPixelRect(dx + 55, matY + 13, 4, 3, '#3d7d3d');
+
+      // Carved wooden doorframe cutout matching bottom wall thickness
+      drawPixelRect(dx - 4, wallY - 2, dw + 8, doorH + 4, '#3b200e');
+      drawPixelRect(dx - 2, wallY, 9, doorH, '#9c6030');
+      drawPixelRect(dx, wallY, 3, doorH, '#c98c52');
+      drawPixelRect(dx + dw - 7, wallY, 9, doorH, '#9c6030');
+      drawPixelRect(dx + dw - 5, wallY, 3, doorH, '#c98c52');
+
+      // Lush yard greenery & warm daylight / twilight peeking through the doorway opening!
+      const ix = dx + 7, iw = dw - 14;
+      const grassMain = dayTime === 'night' ? '#20452e' : (dayTime === 'sunset' ? '#658c3e' : '#6cb048');
+      const grassHi   = dayTime === 'night' ? '#2c5c3d' : (dayTime === 'sunset' ? '#86ad4c' : '#8fd45e');
+      drawPixelRect(ix, wallY, iw, 6, '#875429'); // wooden sill step
+      drawPixelRect(ix, wallY + 6, iw, doorH - 6, grassMain);
+      // Warm stepping stone & sunny foliage peeking outside
+      drawPixelRect(ix + 12, wallY + 14, iw - 24, 18, dayTime === 'night' ? '#585240' : '#d8b06c');
+      drawPixelRect(ix + 16, wallY + 17, iw - 32, 12, dayTime === 'night' ? '#6e6854' : '#ebca88');
+      drawPixelRect(ix + 4, wallY + 8, 18, 12, grassHi);
+      drawPixelRect(ix + iw - 22, wallY + 10, 18, 12, grassHi);
+      drawPixelRect(ix + 8, wallY + 34, 24, 14, grassHi);
+      drawPixelRect(ix + iw - 30, wallY + 36, 24, 14, grassHi);
+      // Tiny garden blossoms peeking in doorway
+      drawPixelRect(ix + 10, wallY + 12, 4, 4, '#ff9ec4');
+      drawPixelRect(ix + iw - 14, wallY + 14, 4, 4, '#ffe47a');
+      drawPixelRect(ix + 20, wallY + 40, 4, 4, '#fff5fa');
+      drawPixelRect(ix + iw - 18, wallY + 42, 4, 4, '#ff9ec4');
+      if (dayTime === 'day') {
+        drawPixelRect(ix, wallY + 6, iw, 16, 'rgba(255, 250, 200, 0.24)');
+      } else if (dayTime === 'night') {
+        const tw = 0.55 + 0.45 * Math.sin(time * 3.0);
+        drawPixelRect(ix + iw - 24, wallY + 24, 4, 4, `rgba(255, 244, 150, ${tw.toFixed(2)})`);
+      }
+    }
+
+    // 5. Cozy Wooden Cat Tree / Condo on left empty floor (x=112..164, baseY=474; top perch y=424 for cats!)
+    function drawInteriorCatTree() {
+      const cx = 138, by = 474;
+      // Floor shadow & heavy oak base board
+      ctx.fillStyle = 'rgba(42, 24, 10, 0.26)';
+      ctx.beginPath(); ctx.ellipse(cx, by + 2, 28, 7, 0, 0, Math.PI * 2); ctx.fill();
+      drawPixelRect(cx - 26, by - 6, 52, 8, '#3d2210');
+      drawPixelRect(cx - 24, by - 5, 48, 5, '#9c6030');
+      drawPixelRect(cx - 24, by - 5, 48, 2, '#c4864b');
+      // Lower cozy wooden cat cubby on left half
+      drawPixelRect(cx - 22, by - 32, 26, 27, '#3d2210');
+      drawPixelRect(cx - 20, by - 30, 22, 23, '#b87a42');
+      drawPixelRect(cx - 15, by - 22, 12, 15, '#3b2110'); // arched cubby doorway
+      drawPixelRect(cx - 13, by - 11, 8, 4, '#88b87a');  // tiny green cushion inside cubby
+      // Sisal-wrapped scratching pillar rising to top perch
+      drawPixelRect(cx + 6, by - 48, 12, 43, '#4a2b14');
+      drawPixelRect(cx + 8, by - 47, 8, 41, '#d8b478');
+      for (let py = by - 44; py < by - 8; py += 5) drawPixelRect(cx + 8, py, 8, 2, '#b88e52');
+      // Plush cream & sage top perch platform (y=424, right under CAT_REST_SPOTS cat_tree!)
+      drawPixelRect(cx - 24, by - 56, 48, 11, '#3d2210');
+      drawPixelRect(cx - 22, by - 54, 44, 7, '#f5ead2');
+      drawPixelRect(cx - 20, by - 53, 40, 3, '#fffaf0');
+      drawPixelRect(cx - 22, by - 48, 44, 2, '#88b87a');
+      // Cute dangling blush pom-pom toy swaying slightly under top perch
+      const sw = Math.round(Math.sin(time * 2.2) * 1.5);
+      drawPixelRect(cx - 14, by - 45, 2, 10, '#7a5230');
+      drawPixelRect(cx - 16 + sw, by - 36, 6, 6, '#e68aa2');
+      drawPixelRect(cx - 15 + sw, by - 35, 3, 3, '#ffd2de');
+    }
+
     function drawInteriorDecorBack() {
+      drawRefinedInteriorRug();
+      drawInteriorLivingProps();
+      drawInteriorYardDoor();
+      drawInteriorSoftAccents();
       drawSillPlants();
       drawPothos();
       drawStringLights();
@@ -999,18 +1316,29 @@
     }
 
     function drawDecorGlow() {
-      if (currentMap !== 'interior' || !decor.lampOn) return;
-      const k = dayTime === 'night' ? 1 : (dayTime === 'sunset' ? 0.65 : 0.24);
+      if (currentMap !== 'interior') return;
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
-      // Broad warm cabin glow around bed-head & upper room (especially cozy at night)
+      // 1. Cozy bedside table lamp warm halo (visible gently in daytime, glowing warmly in sunset/night!)
+      const lampK = dayTime === 'night' ? 1.0 : (dayTime === 'sunset' ? 0.72 : 0.30);
+      const lampR = dayTime === 'night' ? 132 : (dayTime === 'sunset' ? 112 : 76);
+      const lgr = ctx.createRadialGradient(518, 232, 6, 518, 232, lampR);
+      lgr.addColorStop(0, `rgba(255, 228, 146, ${0.58 * lampK})`);
+      lgr.addColorStop(0.5, `rgba(255, 198, 102, ${0.24 * lampK})`);
+      lgr.addColorStop(1, 'rgba(255, 180, 80, 0)');
+      ctx.fillStyle = lgr;
+      ctx.beginPath(); ctx.arc(518, 232, lampR, 0, Math.PI * 2); ctx.fill();
+
+      if (!decor.lampOn) { ctx.restore(); return; }
+      const k = dayTime === 'night' ? 1 : (dayTime === 'sunset' ? 0.65 : 0.24);
+      // 2. Broad warm cabin glow around bed-head & upper room
       let gr = ctx.createRadialGradient(649, 224, 12, 649, 224, dayTime === 'night' ? 210 : 155);
       gr.addColorStop(0, `rgba(255, 212, 128, ${0.46 * k})`);
       gr.addColorStop(0.55, `rgba(255, 192, 96, ${0.20 * k})`);
       gr.addColorStop(1, 'rgba(255, 180, 80, 0)');
       ctx.fillStyle = gr;
       ctx.fillRect(420, 40, 380, 380);
-      // Individual warm fairy-bulb halos
+      // 3. Individual headboard fairy-bulb halos
       for (let i = 0; i < LIGHT_N; i++) {
         const x = LIGHT_X0 + 11 + i * ((LIGHT_X1 - LIGHT_X0 - 22) / (LIGHT_N - 1));
         const y = lightY(x) + 7;
@@ -1018,6 +1346,18 @@
         const r = (15 + 16 * k) * tw;
         gr = ctx.createRadialGradient(x, y, 1, x, y, r);
         gr.addColorStop(0, `rgba(255, 236, 158, ${0.36 + 0.54 * k})`);
+        gr.addColorStop(1, 'rgba(255, 198, 96, 0)');
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      // 4. Matching window fairy-bulb halos
+      for (let i = 0; i < WIN_LIGHT_N; i++) {
+        const x = WIN_LIGHT_X0 + 10 + i * ((WIN_LIGHT_X1 - WIN_LIGHT_X0 - 20) / (WIN_LIGHT_N - 1));
+        const y = winLightY(x) + 6;
+        const tw = 0.86 + 0.14 * Math.sin(time * 3.0 + i * 1.45);
+        const r = (14 + 14 * k) * tw;
+        gr = ctx.createRadialGradient(x, y, 1, x, y, r);
+        gr.addColorStop(0, `rgba(255, 236, 158, ${0.34 + 0.52 * k})`);
         gr.addColorStop(1, 'rgba(255, 198, 96, 0)');
         ctx.fillStyle = gr;
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
@@ -2663,6 +3003,10 @@
         spot = ACT_SPOTS.balcony.from_interior;
       } else if (changed && newMap === 'interior' && prevMap === 'balcony') {
         spot = ACT_SPOTS.interior.from_balcony;
+      } else if (changed && newMap === 'farm' && prevMap === 'interior') {
+        spot = ACT_SPOTS.farm.from_interior;
+      } else if (changed && newMap === 'interior' && prevMap === 'farm') {
+        spot = ACT_SPOTS.interior.from_farm;
       } else {
         spot = (ACT_SPOTS[currentMap] && ACT_SPOTS[currentMap][actKey]) || ACT_SPOTS[currentMap].writing;
       }
@@ -2746,6 +3090,10 @@
         if (cx > 552 && cy < 442) {
           if ((cx - 552) <= (442 - cy)) cx = 548;
           else cy = 446;
+        }
+        // Keep floor walk targets gently clear of the left cat tree base (x=112..164, y=418..478)
+        if (cx < 170 && cy > 416 && cy < 482) {
+          cx = 174;
         }
         return { x: cx, y: cy };
       }
@@ -2857,7 +3205,7 @@
       if (isOnBalconyTea && hitRect(pt, HOTSPOTS.balconyTea)) {
         return { kind: 'balcony_tea', rx: 394, ry: 424 };
       }
-      if (currentMap === 'interior' && hitRect(pt, HOTSPOTS.interiorLamp)) {
+      if (currentMap === 'interior' && (hitRect(pt, HOTSPOTS.interiorLamp) || hitRect(pt, HOTSPOTS.interiorWinLamp))) {
         return { kind: 'decor', id: 'lamp', rx: pt.mapX, ry: pt.mapY };
       }
       if (currentMap === 'balcony' && pt.mapY <= 314) {
@@ -2902,6 +3250,11 @@
         if (hitRect(pt, doorRect)) {
           const c = rectCenter(doorRect);
           return { kind: 'door', target: 'balcony', rx: c.x, ry: c.y };
+        }
+        const yardDoorRect = isPortraitView() ? { x: 507, y: 634, w: 108, h: 78 } : HOTSPOTS.interiorYardDoor;
+        if (hitRect(pt, yardDoorRect)) {
+          const c = rectCenter(yardDoorRect);
+          return { kind: 'door', target: 'farm', rx: c.x, ry: c.y };
         }
         if (hitRect(pt, HOTSPOTS.interiorBed)) {
           return { kind: 'bed', rx: pt.mapX, ry: pt.mapY };
@@ -2952,6 +3305,10 @@
           const lc = rectCenter(HOTSPOTS.interiorLamp);
           addCand(distToRect(pt, HOTSPOTS.interiorLamp), 24, 1, { kind: 'decor', id: 'lamp', rx: lc.x, ry: lc.y });
         }
+        if (pt.mapY <= 140) {
+          const wlc = rectCenter(HOTSPOTS.interiorWinLamp);
+          addCand(distToRect(pt, HOTSPOTS.interiorWinLamp), 20, 1, { kind: 'decor', id: 'lamp', rx: wlc.x, ry: wlc.y });
+        }
         DECOR_IDS.forEach(id => {
           const r = HOTSPOTS[DECOR_HOTSPOT_KEY[id]];
           const pad = id === 'terrarium' ? 26 : 22;
@@ -2959,9 +3316,12 @@
           addCand(distToRect(pt, r), pad, 1, { kind: 'decor', id, rx: dc.x, ry: dc.y });
         });
         const doorRect = isPortraitView() ? { x: 185, y: 634, w: 108, h: 78 } : HOTSPOTS.interiorDoor;
+        const yardDoorRect = isPortraitView() ? { x: 507, y: 634, w: 108, h: 78 } : HOTSPOTS.interiorYardDoor;
         if (pt.mapY >= (isPortraitView() ? 610 : 504)) {
           const dc = rectCenter(doorRect);
           addCand(distToRect(pt, doorRect), 18, 3, { kind: 'door', target: 'balcony', rx: dc.x, ry: dc.y });
+          const ydc = rectCenter(yardDoorRect);
+          addCand(distToRect(pt, yardDoorRect), 18, 3, { kind: 'door', target: 'farm', rx: ydc.x, ry: ydc.y });
         }
       } else if (currentMap === 'farm') {
         FARM_PLOTS.forEach((r, idx) => {
@@ -4082,10 +4442,28 @@
       if (dayTime === 'day') {
         if (currentMap === 'interior') {
           ctx.save();
-          ctx.fillStyle = 'rgba(255, 246, 196, 0.11)';
+          // Warm diagonal afternoon sunbeam streaming through the left window onto desk & oak floor
+          const beam = ctx.createLinearGradient(180, 108, 300, 468);
+          beam.addColorStop(0, 'rgba(255, 250, 212, 0.28)');
+          beam.addColorStop(0.52, 'rgba(255, 245, 194, 0.16)');
+          beam.addColorStop(1, 'rgba(255, 242, 184, 0.02)');
+          ctx.fillStyle = beam;
           ctx.beginPath();
-          ctx.moveTo(145, 110); ctx.lineTo(255, 110); ctx.lineTo(340, 440); ctx.lineTo(150, 440);
-          ctx.closePath(); ctx.fill(); ctx.restore();
+          ctx.moveTo(142, 110); ctx.lineTo(260, 110); ctx.lineTo(366, 468); ctx.lineTo(146, 468);
+          ctx.closePath(); ctx.fill();
+          // Secondary bright inner sun-shaft strip
+          ctx.fillStyle = 'rgba(255, 253, 224, 0.12)';
+          ctx.beginPath();
+          ctx.moveTo(166, 114); ctx.lineTo(228, 114); ctx.lineTo(304, 444); ctx.lineTo(192, 444);
+          ctx.closePath(); ctx.fill();
+          // 6 lightweight floating sunlit dust motes inside the sunbeam
+          for (let i = 0; i < 6; i++) {
+            const mx = 174 + i * 24 + Math.sin(time * 0.7 + i * 2.1) * 9;
+            const my = 166 + i * 42 + Math.cos(time * 0.55 + i * 1.7) * 7;
+            const ma = 0.28 + 0.34 * (0.5 + 0.5 * Math.sin(time * 1.9 + i * 1.3));
+            drawPixelRect(mx, my, 3, 3, `rgba(255, 252, 220, ${ma.toFixed(2)})`);
+          }
+          ctx.restore();
         }
         return;
       }
@@ -4094,11 +4472,35 @@
       if (dayTime === 'sunset') {
         ctx.fillStyle = currentMap === 'balcony' ? 'rgba(255, 134, 58, 0.14)' : 'rgba(255, 134, 58, 0.18)';
         ctx.fillRect(visL, washTop, visR - visL, visB - washTop);
+        if (currentMap === 'interior') {
+          ctx.save();
+          const sBeam = ctx.createLinearGradient(180, 108, 310, 462);
+          sBeam.addColorStop(0, 'rgba(255, 188, 118, 0.26)');
+          sBeam.addColorStop(0.55, 'rgba(255, 168, 96, 0.12)');
+          sBeam.addColorStop(1, 'rgba(255, 152, 86, 0)');
+          ctx.fillStyle = sBeam;
+          ctx.beginPath();
+          ctx.moveTo(142, 110); ctx.lineTo(260, 110); ctx.lineTo(362, 462); ctx.lineTo(148, 462);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
       } else if (dayTime === 'night') {
         ctx.fillStyle = currentMap === 'farm'
           ? 'rgba(16, 26, 66, 0.44)'
           : (currentMap === 'balcony' ? 'rgba(14, 22, 58, 0.30)' : 'rgba(20, 26, 60, 0.32)');
         ctx.fillRect(visL, washTop, visR - visL, visB - washTop);
+        if (currentMap === 'interior') {
+          ctx.save();
+          const mBeam = ctx.createLinearGradient(180, 108, 300, 444);
+          mBeam.addColorStop(0, 'rgba(176, 206, 255, 0.17)');
+          mBeam.addColorStop(0.6, 'rgba(154, 188, 248, 0.08)');
+          mBeam.addColorStop(1, 'rgba(140, 176, 242, 0)');
+          ctx.fillStyle = mBeam;
+          ctx.beginPath();
+          ctx.moveTo(144, 110); ctx.lineTo(258, 110); ctx.lineTo(346, 444); ctx.lineTo(150, 444);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
       }
 
       const lights = NIGHT_LIGHTS[currentMap] || [];
@@ -4268,6 +4670,7 @@
       cats.forEach(c => { if (c.zone === currentMap) drawables.push({ y: c.y, draw: () => drawSingleCat(c) }); });
       if (currentMap === 'interior') {
         drawables.push({ y: 344, draw: drawMonstera });
+        drawables.push({ y: 418, draw: drawInteriorCatTree });
       } else if (currentMap === 'farm') {
         drawables.push({ y: 184, draw: drawFarmVineArchBack });
         drawables.push({ y: 198, draw: drawFarmVineArchTop });
@@ -4293,7 +4696,11 @@
 
       // Clear door/stairs navigation signs
       if (currentMap === 'interior') {
-        drawDoorSign(239, isPortraitView() ? 658 : 558, '🪜 上阳台');
+        const signY = isPortraitView() ? 666 : 558;
+        drawDoorSign(239, signY, '🪜 上阳台');
+        drawDoorSign(561, signY, '🏡 去院子');
+      } else if (currentMap === 'farm') {
+        drawDoorSign(294, 298, '🪵 回屋里');
       } else if (currentMap === 'balcony') {
         drawDoorSign(272, 558, '🪵 回屋里');
       }

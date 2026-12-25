@@ -601,6 +601,7 @@
       width: 100%;
       overflow: hidden;
       background: #2b201f;
+      transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     #cottage-bottom-wrap {
@@ -614,13 +615,132 @@
       display: flex;
       flex-direction: column;
       gap: 0.35rem;
+      transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, padding 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* PORTRAIT-ONLY HARMONIOUS LAYOUT (v13: bigger natural 1:1 real pixel scene, ZERO fake extension strips! Landscape untouched!) */
+    /* Collapse bar at top of bottom/side panel */
+    #cottage-panel-collapse-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      width: 100%;
+      padding: 0.22rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(94, 54, 24, 0.72);
+      border: 1px solid rgba(212, 160, 92, 0.52);
+      color: #f7dfb3;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.2;
+      cursor: pointer;
+      touch-action: none;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    #cottage-panel-collapse-btn:active {
+      transform: scale(0.98);
+      background: rgba(122, 72, 32, 0.88);
+    }
+    #cottage-panel-collapse-btn .sdv-col-land { display: none; }
+    #cottage-modal.sdv-is-landscape #cottage-panel-collapse-btn .sdv-col-port { display: none; }
+    #cottage-modal.sdv-is-landscape #cottage-panel-collapse-btn .sdv-col-land { display: inline; }
+
+    /* Floating expand handle inside stage (visible only when collapsed) */
+    #cottage-expand-handle {
+      position: absolute;
+      z-index: 28;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.34rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(58, 32, 13, 0.9);
+      border: 1.5px solid #d49a4c;
+      color: #fff4d8;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(4px);
+      cursor: pointer;
+      touch-action: none;
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #cottage-expand-handle .sdv-exp-land { display: none; }
+    #cottage-modal.sdv-clean-hud #cottage-expand-handle {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+    #cottage-modal.sdv-is-landscape #cottage-expand-handle {
+      bottom: auto;
+      left: auto;
+      right: max(10px, env(safe-area-inset-bottom));
+      top: 50%;
+      transform: translate(16px, -50%);
+      padding: 0.45rem 0.65rem;
+    }
+    #cottage-modal.sdv-is-landscape #cottage-expand-handle .sdv-exp-port { display: none; }
+    #cottage-modal.sdv-is-landscape #cottage-expand-handle .sdv-exp-land { display: inline; }
+    #cottage-modal.sdv-is-landscape.sdv-clean-hud #cottage-expand-handle {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(0, -50%);
+    }
+
+    /* Pulsing unread indicator on expand handle */
+    #cottage-unread-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #ff4d5a;
+      box-shadow: 0 0 0 2px rgba(255, 244, 216, 0.9), 0 0 8px rgba(255, 77, 90, 0.85);
+      flex-shrink: 0;
+    }
+
+    /* 1-line floating dialogue preview when collapsed */
+    #cottage-mini-toast {
+      position: absolute;
+      z-index: 27;
+      bottom: calc(max(10px, env(safe-area-inset-bottom)) + 42px);
+      left: 50%;
+      transform: translate(-50%, 8px);
+      max-width: calc(100% - 24px);
+      padding: 0.32rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(255, 248, 228, 0.96);
+      border: 2px solid #8c5222;
+      color: #42240e;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #cottage-modal.sdv-clean-hud #cottage-mini-toast.sdv-toast-show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+    #cottage-modal.sdv-is-landscape #cottage-mini-toast {
+      bottom: 12px;
+      max-width: min(74%, 460px);
+    }
+
+    /* PORTRAIT-ONLY HARMONIOUS LAYOUT (v21: slightly larger cozy scene + smooth collapsible controls!) */
     #cottage-modal:not(.sdv-is-landscape) #cottage-stage {
       flex: 0 0 auto;
-      height: min(54dvh, 101vw);
-      min-height: 310px;
+      height: min(56dvh, 105vw);
+      min-height: 320px;
       border-bottom: 2.5px solid #b57a3b;
       box-shadow: 0 4px 14px rgba(10, 5, 2, 0.45);
     }
@@ -635,38 +755,51 @@
     #cottage-modal:not(.sdv-is-landscape) #cottage-bottom-wrap {
       flex: 1 1 auto;
       min-height: 0;
+      max-height: 60dvh;
       overflow-y: auto;
       border-top: 0;
-      padding: 0.7rem 0.55rem max(0.75rem, env(safe-area-inset-bottom));
+      padding: 0.48rem 0.55rem max(0.65rem, env(safe-area-inset-bottom));
       justify-content: space-evenly;
-      gap: 0.55rem;
+      gap: 0.48rem;
       background:
         repeating-linear-gradient(180deg, rgba(255, 210, 150, 0.03) 0px, rgba(255, 210, 150, 0.03) 22px, rgba(0, 0, 0, 0.08) 22px, rgba(0, 0, 0, 0.08) 24px),
         linear-gradient(180deg, #3e2310 0%, #27150a 100%);
     }
 
+    #cottage-modal:not(.sdv-is-landscape).sdv-clean-hud #cottage-bottom-wrap {
+      flex: 0 0 0px !important;
+      max-height: 0 !important;
+      min-height: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      opacity: 0 !important;
+      overflow: hidden !important;
+      border: 0 !important;
+      pointer-events: none !important;
+    }
+
     #cottage-modal:not(.sdv-is-landscape) #cottage-dialog-bar {
-      padding: 0.55rem 0.7rem;
+      padding: 0.5rem 0.68rem;
     }
 
     #cottage-modal:not(.sdv-is-landscape) #cottage-dialog-text {
       font-size: 12px;
-      line-height: 1.45;
+      line-height: 1.42;
     }
 
     #cottage-modal:not(.sdv-is-landscape) #cottage-avatar-ring {
-      width: 3.25rem;
-      height: 3.25rem;
+      width: 3.15rem;
+      height: 3.15rem;
     }
 
     #cottage-modal:not(.sdv-is-landscape) #cottage-controls-box {
-      padding: 0.5rem;
-      gap: 0.5rem;
+      padding: 0.46rem;
+      gap: 0.46rem;
     }
 
     #cottage-modal:not(.sdv-is-landscape) .cottage-mode-tab {
-      padding-top: 0.42rem;
-      padding-bottom: 0.42rem;
+      padding-top: 0.4rem;
+      padding-bottom: 0.4rem;
       font-size: 12px;
     }
 
@@ -674,15 +807,15 @@
     #cottage-modal:not(.sdv-is-landscape) #cottage-sleep-row button,
     #cottage-modal:not(.sdv-is-landscape) #cottage-deck-farm > div:last-child button,
     #cottage-modal:not(.sdv-is-landscape) #cottage-play-rps-row button {
-      padding-top: 0.55rem;
-      padding-bottom: 0.55rem;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
       font-size: 12px;
     }
 
     #cottage-modal:not(.sdv-is-landscape) .cottage-act-chip,
     #cottage-modal:not(.sdv-is-landscape) #cottage-btn-call-cats {
-      padding-top: 0.4rem;
-      padding-bottom: 0.4rem;
+      padding-top: 0.38rem;
+      padding-bottom: 0.38rem;
       font-size: 11px;
     }
 
@@ -699,6 +832,11 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) 274px;
       grid-template-rows: auto minmax(0, 1fr);
+      transition: grid-template-columns 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #cottage-modal.sdv-is-landscape.sdv-clean-hud #cottage-shell {
+      grid-template-columns: minmax(0, 1fr) 0px;
     }
 
     #cottage-modal.sdv-is-landscape #cottage-stage {
@@ -730,11 +868,11 @@
       height: 100%;
       min-height: 0;
       overflow-y: auto;
-      padding: 0.4rem max(0.45rem, env(safe-area-inset-bottom)) 0.45rem 0.45rem;
+      padding: 0.35rem max(0.45rem, env(safe-area-inset-bottom)) 0.45rem 0.45rem;
       border-top: 0;
       border-left: 2.5px solid #a86f33;
       justify-content: space-between;
-      gap: 0.4rem;
+      gap: 0.35rem;
     }
 
     /* Spacious non-truncating action grids in 274px landscape sidebar! */
@@ -757,14 +895,14 @@
       gap: 0.3rem;
     }
 
-    /* Pure-screen view (👁️ hides bottom controls/sidebar cleanly) */
-    #cottage-modal.sdv-clean-hud #cottage-bottom-wrap {
-      display: none !important;
-    }
-
-    #cottage-modal.sdv-is-landscape.sdv-clean-hud #cottage-stage {
-      grid-column: 1 / 3;
-      grid-row: 1 / 3;
+    /* Collapsible panel / Pure-screen view in landscape */
+    #cottage-modal.sdv-is-landscape.sdv-clean-hud #cottage-bottom-wrap {
+      opacity: 0 !important;
+      overflow: hidden !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      border-left-width: 0 !important;
+      pointer-events: none !important;
     }
 
     #cottage-modal.sdv-is-landscape.sdv-clean-hud #cottage-top-hud {
@@ -2126,6 +2264,13 @@
         <div id="cottage-stage">
           <canvas id="stardew-canvas" class="sdv-canvas w-full h-full block"></canvas>
 
+          <button id="cottage-mini-toast" type="button" aria-label="查看对话并展开面板"></button>
+          <button id="cottage-expand-handle" type="button" aria-label="展开操作面板">
+            <span class="sdv-exp-port">⌃ 展开面板</span>
+            <span class="sdv-exp-land">‹ 展开</span>
+            <span id="cottage-unread-dot" class="hidden animate-pulse" aria-label="有新对话"></span>
+          </button>
+
           <div id="cottage-canvas-loading" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#2f4528]/90 text-[#fff6dc] text-xs font-bold gap-1.5">
             <span class="text-2xl animate-bounce">🌾</span>
             <span>加载像素木屋…</span>
@@ -2134,6 +2279,10 @@
 
         <!-- HARMONIOUS DIALOGUE + ACTION DOCK (Bottom strip in Portrait; Clean Right Sidebar in Landscape!) -->
         <div id="cottage-bottom-wrap">
+          <button id="cottage-panel-collapse-btn" type="button" aria-label="收起操作面板">
+            <span class="sdv-col-port">⌄ 收起操作区</span>
+            <span class="sdv-col-land">› 收起侧栏</span>
+          </button>
           <!-- Compact 1-2 Line Stardew Speech Pill + Crisp Portrait -->
           <div id="cottage-dialog-bar" class="sdv-frame rounded-2xl px-2.5 py-1.5 flex items-center gap-2">
             <div class="min-w-0 flex-1">
@@ -9493,6 +9642,7 @@
               outfit: 'butler', leaves: 66, bond: 100, plots: defaultPlots(),
               basket: [], fish: [], fishDex: [], dayTime: 'day', fortuneCount: 0,
               lastMap: 'interior',
+              panelCollapsed: false,
               decor: {
                 water: { sill: 0, terrarium: 0, pothos: 0, monstera: 0 }, lampOn: true,
                 farmWater: { bed_porch: 0, bed_path: 0, bed_garden: 0 }, farmLampOn: true,
@@ -9511,6 +9661,7 @@
           if (!DAYTIME_META[c.dayTime]) c.dayTime = 'day';
           if (typeof c.fortuneCount !== 'number') c.fortuneCount = 0;
           if (c.lastMap !== 'interior' && c.lastMap !== 'farm' && c.lastMap !== 'balcony') c.lastMap = 'interior';
+          if (typeof c.panelCollapsed !== 'boolean') c.panelCollapsed = false;
           if (!c.decor || typeof c.decor !== 'object') c.decor = {};
           if (!c.decor.water || typeof c.decor.water !== 'object') c.decor.water = {};
           ['sill', 'terrarium', 'pothos', 'monstera'].forEach(k => {
@@ -9553,7 +9704,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=20';
+            s.src = './stardew_cottage.js?v=21';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -9587,7 +9738,39 @@
           el.textContent = ripe > 0 ? `崇宝正在${act.label} · 菜地 ${ripe} 块熟透 🌟` : `崇宝正在像素木屋${act.label}`;
         }
 
-        function setDialogue(speaker, text, avatarUrl, moodLabel, badgeColor) {
+        let panelCollapsed = false;
+        let miniToastTimer = null;
+        let stageResizeObs = null;
+        let stageResizeRaf = 0;
+
+        function hideMiniToast() {
+          if (miniToastTimer) { clearTimeout(miniToastTimer); miniToastTimer = null; }
+          const mt = document.getElementById('cottage-mini-toast');
+          if (mt) mt.classList.remove('sdv-toast-show');
+        }
+
+        function setPanelCollapsed(collapsed, persist = true) {
+          panelCollapsed = !!collapsed;
+          const modal = document.getElementById('cottage-modal');
+          if (modal) modal.classList.toggle('sdv-clean-hud', panelCollapsed);
+          const hudBtn = document.getElementById('cottage-hud-toggle-btn');
+          if (hudBtn) hudBtn.textContent = panelCollapsed ? '🎛️' : '👁️';
+          if (!panelCollapsed) {
+            const dot = document.getElementById('cottage-unread-dot');
+            if (dot) dot.classList.add('hidden');
+            hideMiniToast();
+          }
+          if (persist) {
+            ensureCottageState().panelCollapsed = panelCollapsed;
+            saveState();
+          }
+          if (engine) {
+            requestAnimationFrame(() => { if (engine && isOpen) engine.resize(); });
+            setTimeout(() => { if (engine && isOpen) engine.resize(); }, 310);
+          }
+        }
+
+        function setDialogue(speaker, text, avatarUrl, moodLabel, badgeColor, opts) {
           const spEl = document.getElementById('cottage-dialog-speaker');
           const txEl = document.getElementById('cottage-dialog-text');
           const avEl = document.getElementById('cottage-dialog-avatar');
@@ -9598,6 +9781,21 @@
           if (avEl && avatarUrl) avEl.src = avatarUrl;
           if (mbEl && moodLabel) { mbEl.textContent = moodLabel; if (badgeColor) mbEl.style.backgroundColor = badgeColor; }
           if (ring && badgeColor) ring.style.borderColor = badgeColor;
+
+          if (panelCollapsed && isOpen && !(opts && opts.silentPreview) && text) {
+            const dot = document.getElementById('cottage-unread-dot');
+            if (dot) dot.classList.remove('hidden');
+            const mt = document.getElementById('cottage-mini-toast');
+            if (mt) {
+              mt.textContent = `${speaker}：${text}`;
+              mt.classList.add('sdv-toast-show');
+              if (miniToastTimer) clearTimeout(miniToastTimer);
+              miniToastTimer = setTimeout(() => {
+                mt.classList.remove('sdv-toast-show');
+                miniToastTimer = null;
+              }, 4200);
+            }
+          }
         }
 
         function getCurrentAvatarForMood() {
@@ -9690,7 +9888,7 @@
             if (currentMap === 'interior') {
               pStatus.textContent = (activity === 'sleeping')
                 ? '🛏️ 绿被窝小憩中 · 点被子掀被窝、点地板就能下床哦'
-                : '🪵 温馨木屋 · 点楼梯上阳台、点床睡觉、点地板走动';
+                : '🪵 温馨木屋 · 左门上阳台、右门去院子、点床睡觉';
             } else if (currentMap === 'balcony') {
               pStatus.textContent = '🌅 二楼阳台 · 喝茶、晃吊椅、浇花箱、看星星，点门回屋里';
             } else {
@@ -10386,13 +10584,21 @@
                 const prevMap = currentMap;
                 unlockAllIosAudio(true); playTone(540, 0, 0.06, 'sine', 0.09);
                 setMap(targetMap, true, targetMap === 'farm' ? 'farmPlots' : null);
-                if (targetMap === 'farm' && mode === 'room') setMode('farm', true);
-                else if (targetMap === 'interior' && (mode === 'farm' || mode === 'fish')) setMode('room', true);
-                else if (targetMap === 'balcony') {
+                if (targetMap === 'farm') {
+                  if (mode === 'room') setMode('farm', true);
+                  if (prevMap === 'interior') {
+                    setDialogue('崇宝 · 走进院子', '推开木门走进阳光院子啦～花香和小微风迎面扑来 🏡🌿', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                  }
+                } else if (targetMap === 'balcony') {
                   if (mode !== 'room') setMode('room', true, true);
                   setDialogue('崇宝 · 上二楼阳台', '推开木门走上二楼小阳台啦～微风轻轻吹，还能俯瞰下面的院子呢 🌿✨', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
-                } else if (targetMap === 'interior' && prevMap === 'balcony') {
-                  setDialogue('崇宝 · 回到木屋', '沿着木楼梯回到温馨一楼木屋啦 🪵💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                } else if (targetMap === 'interior') {
+                  if (mode === 'farm' || mode === 'fish') setMode('room', true);
+                  if (prevMap === 'balcony') {
+                    setDialogue('崇宝 · 回到木屋', '沿着木楼梯回到温馨一楼木屋啦 🪵💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                  } else if (prevMap === 'farm') {
+                    setDialogue('崇宝 · 回到木屋', '推开木门回到温馨木屋啦 🪵💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                  }
                 }
               },
               onTapBed: suggestSleep,
@@ -10593,6 +10799,7 @@
           isOpen = true;
           document.getElementById('cottage-modal').classList.remove('hidden');
           syncOrientationLayout();
+          setPanelCollapsed(!!c.panelCollapsed, false);
 
           // Safely restore lastMap (interior / farm / balcony); fallback to interior on legacy/invalid saves
           const savedMap = (c.lastMap === 'balcony' || c.lastMap === 'farm') ? c.lastMap : 'interior';
@@ -10603,13 +10810,13 @@
 
           const act = ACTIVITIES[activity] || ACTIVITIES.writing;
           if (savedMap === 'balcony') {
-            setDialogue('崇宝 · 二楼阳台', '欢迎回到二楼小阳台～喝杯热茶、晃晃吊椅或看看星星吧，点楼梯门回屋里 🌿✨', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+            setDialogue('崇宝 · 二楼阳台', '欢迎回到二楼小阳台～喝杯热茶、晃晃吊椅或看看星星吧，点楼梯门回屋里 🌿✨', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color, { silentPreview: true });
             setMode('room', true, true);
           } else if (savedMap === 'farm') {
-            setDialogue(`崇宝 · ${act.label}中`, '欢迎回到田园院子～种菜、钓鱼、荡秋千或给花坛浇浇水吧 🏡💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+            setDialogue(`崇宝 · ${act.label}中`, '欢迎回到田园院子～种菜、钓鱼、荡秋千或给花坛浇浇水吧 🏡💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color, { silentPreview: true });
             setMode('farm', true);
           } else {
-            setDialogue(`崇宝 · ${act.label}中`, '欢迎蕊蕊回家～点地板走动、点楼梯上二楼阳台、点床睡觉还能掀被子哦 💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+            setDialogue(`崇宝 · ${act.label}中`, '欢迎蕊蕊回家～点地板走动、左门上阳台、右门去院子，点床睡觉还能掀被子哦 💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color, { silentPreview: true });
             setMode('room', true);
           }
           playOpenEnvelopeSound();
@@ -10622,6 +10829,7 @@
             eng.setMap(currentMap, true);
             eng.start();
             syncOrientationLayout();
+            setPanelCollapsed(!!c.panelCollapsed, false);
             renderFishDex();
           }).catch(() => showToast('像素木屋加载有点慢，请再试一次哦 🌿'));
         }
@@ -10630,6 +10838,7 @@
           if (!isOpen) return;
           isOpen = false;
           stopTimers();
+          hideMiniToast();
           if (engine) engine.stop();
           closeBedModal();
           closeWardrobe();
@@ -10660,11 +10869,84 @@
           if (pOrientBtn) pOrientBtn.addEventListener('click', toggleOrientation);
           document.getElementById('cottage-hud-toggle-btn').addEventListener('click', () => {
             unlockAllIosAudio(true); playTone(560, 0, 0.05, 'sine', 0.08);
-            const modal = document.getElementById('cottage-modal');
-            const hidden = modal.classList.toggle('sdv-clean-hud');
-            document.getElementById('cottage-hud-toggle-btn').textContent = hidden ? '🎛️' : '👁️';
-            if (engine) requestAnimationFrame(() => engine.resize());
+            setPanelCollapsed(!panelCollapsed, true);
           });
+
+          const collapseBtn = document.getElementById('cottage-panel-collapse-btn');
+          if (collapseBtn) {
+            collapseBtn.addEventListener('click', () => {
+              unlockAllIosAudio(true); playTone(520, 0, 0.05, 'sine', 0.08);
+              setPanelCollapsed(true, true);
+            });
+            let cStartX = 0, cStartY = 0, cSwiping = false;
+            collapseBtn.addEventListener('touchstart', (e) => {
+              if (!e.touches || !e.touches[0]) return;
+              cStartX = e.touches[0].clientX; cStartY = e.touches[0].clientY; cSwiping = true;
+            }, { passive: true });
+            collapseBtn.addEventListener('touchend', (e) => {
+              if (!cSwiping || !e.changedTouches || !e.changedTouches[0]) return;
+              cSwiping = false;
+              const dx = e.changedTouches[0].clientX - cStartX;
+              const dy = e.changedTouches[0].clientY - cStartY;
+              const isLand = document.getElementById('cottage-modal').classList.contains('sdv-is-landscape');
+              if ((!isLand && dy > 26) || (isLand && dx > 26)) {
+                unlockAllIosAudio(true); playTone(520, 0, 0.05, 'sine', 0.08);
+                setPanelCollapsed(true, true);
+              }
+            }, { passive: true });
+          }
+
+          const expandHandle = document.getElementById('cottage-expand-handle');
+          if (expandHandle) {
+            expandHandle.addEventListener('pointerdown', (e) => e.stopPropagation());
+            expandHandle.addEventListener('click', (e) => {
+              e.stopPropagation();
+              unlockAllIosAudio(true); playTone(620, 0, 0.05, 'sine', 0.08);
+              setPanelCollapsed(false, true);
+            });
+            let eStartX = 0, eStartY = 0, eSwiping = false;
+            expandHandle.addEventListener('touchstart', (e) => {
+              e.stopPropagation();
+              if (!e.touches || !e.touches[0]) return;
+              eStartX = e.touches[0].clientX; eStartY = e.touches[0].clientY; eSwiping = true;
+            }, { passive: true });
+            expandHandle.addEventListener('touchend', (e) => {
+              e.stopPropagation();
+              if (!eSwiping || !e.changedTouches || !e.changedTouches[0]) return;
+              eSwiping = false;
+              const dx = e.changedTouches[0].clientX - eStartX;
+              const dy = e.changedTouches[0].clientY - eStartY;
+              const isLand = document.getElementById('cottage-modal').classList.contains('sdv-is-landscape');
+              if ((!isLand && dy < -20) || (isLand && dx < -20)) {
+                unlockAllIosAudio(true); playTone(620, 0, 0.05, 'sine', 0.08);
+                setPanelCollapsed(false, true);
+              }
+            }, { passive: true });
+          }
+
+          const miniToast = document.getElementById('cottage-mini-toast');
+          if (miniToast) {
+            miniToast.addEventListener('pointerdown', (e) => e.stopPropagation());
+            miniToast.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+            miniToast.addEventListener('click', (e) => {
+              e.stopPropagation();
+              unlockAllIosAudio(true); playTone(620, 0, 0.05, 'sine', 0.08);
+              setPanelCollapsed(false, true);
+            });
+          }
+
+          const stageEl = document.getElementById('cottage-stage');
+          if (stageEl && typeof ResizeObserver !== 'undefined' && !stageResizeObs) {
+            stageResizeObs = new ResizeObserver(() => {
+              if (!isOpen || !engine) return;
+              if (stageResizeRaf) return;
+              stageResizeRaf = requestAnimationFrame(() => {
+                stageResizeRaf = 0;
+                if (isOpen && engine) engine.resize();
+              });
+            });
+            stageResizeObs.observe(stageEl);
+          }
 
           window.addEventListener('resize', () => { if (isOpen) syncOrientationLayout(); });
           window.addEventListener('orientationchange', () => { if (isOpen) setTimeout(syncOrientationLayout, 180); });
