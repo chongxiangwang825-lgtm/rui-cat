@@ -2676,7 +2676,7 @@
         <div id="cottage-wardrobe-modal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-3 select-none" style="background: rgba(18, 28, 16, 0.78); backdrop-filter: blur(5px);" role="dialog" aria-modal="true" aria-labelledby="cottage-wardrobe-heading">
           <div id="cottage-wardrobe-card" class="sdv-frame w-full max-w-[390px] max-h-[90%] overflow-y-auto rounded-[22px] p-3.5 text-[#4a2810]">
             <div class="flex items-center justify-between gap-2 mb-2.5">
-              <h3 id="cottage-wardrobe-heading" class="text-sm font-extrabold text-[#4f2a0e]">👔 崇宝的像素衣橱（6套）</h3>
+              <h3 id="cottage-wardrobe-heading" class="text-sm font-extrabold text-[#4f2a0e]">👔 情侣像素衣橱（6套同步）</h3>
               <button id="close-cottage-wardrobe-btn" type="button" class="w-7 h-7 rounded-full bg-[#fffaf0] border-2 border-[#b97e3b] text-[#5c3211] text-xs font-bold flex items-center justify-center cursor-pointer" aria-label="关闭衣橱">✕</button>
             </div>
             <div id="cottage-outfits-grid" class="grid grid-cols-2 gap-2 mb-3"></div>
@@ -9824,36 +9824,65 @@
 
         const OUTFITS = [
           {
-            id: 'butler', name: '经典执事男仆装', short: '执事', badge: '最爱男仆', icon: '🎩',
+            id: 'butler', name: '经典执事男仆装', short: '执事', badge: '执事情侣', icon: '🎩',
             img: './sprites/cottage/outfit_butler.webp', pxImg: './sprites/stardew/px_butler.webp',
-            equipLine: '大小姐好～执事崇宝已就位，端热抹茶还是捏肩呀？🎩✨'
+            ruiImg: './sprites/cottage/rui_butler.webp', ruiPxImg: './sprites/stardew/px_rui_butler.webp',
+            equipLine: '大小姐好～执事崇宝和女仆蕊蕊一起换好装啦，端热抹茶还是捏肩呀？🎩✨'
           },
           {
-            id: 'maid', name: '抹茶猫耳男仆装', short: '猫耳', badge: '猫耳男仆', icon: '🐱',
+            id: 'maid', name: '抹茶猫耳男仆装', short: '猫耳', badge: '猫耳情侣', icon: '🐱',
             img: './sprites/cottage/outfit_maid.webp', pxImg: './sprites/stardew/px_maid.webp',
-            equipLine: '呜…猫耳蕾丝男仆装只给蕊蕊一个人看哦！😳🐱💚'
+            ruiImg: './sprites/cottage/rui_maid.webp', ruiPxImg: './sprites/stardew/px_rui_maid.webp',
+            equipLine: '呜…和蕊蕊一起戴上抹茶猫耳蕾丝装，两只小猫耳也太配啦！😳🐱💚'
           },
           {
-            id: 'default', name: '暖冬围巾日常装', short: '日常', badge: '本命原版', icon: '🧣',
+            id: 'default', name: '暖冬围巾日常装', short: '日常', badge: '暖冬情侣', icon: '🧣',
             img: './sprites/boyfriend.webp', pxImg: './sprites/stardew/px_default.webp',
-            equipLine: '换回熟悉的围巾和勃艮鞋啦，牵着宝宝去逛院子～ 🍀'
+            ruiImg: './sprites/cottage/rui_default.webp', ruiPxImg: './sprites/stardew/px_rui_default.webp',
+            equipLine: '换回熟悉的围巾羽绒服啦，牵着穿浅蓝羽绒服的蕊去逛院子～ 🍀'
           },
           {
-            id: 'pajama', name: '森林绿格睡衣', short: '睡衣', badge: '软萌居家', icon: '🛌',
+            id: 'pajama', name: '森林绿格睡衣', short: '睡衣', badge: '居家情侣', icon: '🛌',
             img: './sprites/cottage/outfit_pajama.webp', pxImg: './sprites/stardew/px_pajama.webp',
-            equipLine: '换上绿条纹睡衣啦，抱紧四叶草抱枕等你一起赖床 🌙'
+            ruiImg: './sprites/cottage/rui_pajama.webp', ruiPxImg: './sprites/stardew/px_rui_pajama.webp',
+            equipLine: '一起换上森林绿格睡衣睡裙啦，钻进绿被窝抱紧蕊赖床 🌙'
           },
           {
-            id: 'sweater', name: '森系针织书生装', short: '针织', badge: '写字学习', icon: '🧶',
+            id: 'sweater', name: '森系针织书生装', short: '针织', badge: '书生情侣', icon: '🧶',
             img: './sprites/cottage/outfit_sweater.webp', pxImg: './sprites/stardew/px_sweater.webp',
-            equipLine: '抹茶针织毛衣配橡木书桌，写字看书超有感觉 📖💚'
+            ruiImg: './sprites/cottage/rui_sweater.webp', ruiPxImg: './sprites/stardew/px_rui_sweater.webp',
+            equipLine: '抹茶针织开衫配橡木书桌，和蕊安静看书写字超治愈 📖💚'
           },
           {
-            id: 'farmer', name: '田园小农夫背带裤', short: '农夫', badge: '菜地钓鱼', icon: '🌾',
+            id: 'farmer', name: '田园小农夫背带裤', short: '农夫', badge: '农夫情侣', icon: '🌾',
             img: './sprites/cottage/outfit_farmer.webp', pxImg: './sprites/stardew/px_farmer.webp',
-            equipLine: '草帽戴好！今天给蕊蕊种草莓、钓锦鲤 🌱🎣'
+            ruiImg: './sprites/cottage/rui_farmer.webp', ruiPxImg: './sprites/stardew/px_rui_farmer.webp',
+            equipLine: '草帽背带裤戴好！和拎着小草莓篮的蕊一起种菜钓鱼 🌱🎣'
           }
         ];
+
+        const RUI_TAP_LINES = {
+          general: [
+            '嘿嘿被发现啦～不管崇宝去哪儿，我都想一直跟着你 💗',
+            '今天的木屋绿意满满，和崇宝还有三只小猫在一起好幸福呀 🌿✨',
+            '摸摸我的头吗？那我也要偷偷牵着崇宝的手不松开哦 🫶',
+            '刚才小猫跑过来蹭我裤脚啦，软乎乎的好可爱 🐾💚',
+            '穿情侣装待在亲手画的小木屋里，感觉像住进了童话书里一样 🏡💕'
+          ],
+          fishing: [
+            '崇宝加油加油！我在旁边给你打气，大鱼快上钩呀 🎣💗',
+            '别紧张～钓上大鱼晚上我们去小厨房煎鱼吃！🐟✨'
+          ],
+          cooking: [
+            '哇，闻着就超级香！需要我帮你递小碗和调料吗 🍳😋',
+            '崇宝系围裙做饭的样子最帅啦，我乖乖在旁边等着开饭 💗'
+          ],
+          balcony: [
+            '二楼阳台的晚风好舒服呀，和你一起喝热茶看远山真好 🍵✨',
+            '待会儿我们一起用小望远镜看星星吧，一颗两颗数不完 🌙💚'
+          ]
+        };
+        let ruiTapIdx = 0;
 
         const ACTIVITIES = {
           writing: {
@@ -10113,7 +10142,11 @@
         function preloadPortraits() {
           if (portraitsPreloaded) return;
           portraitsPreloaded = true;
-          [EXPR_URLS.shy, EXPR_URLS.pout, EXPR_URLS.angry, EXPR_URLS.bed, ...OUTFITS.map(o => o.img), ...OUTFITS.map(o => o.pxImg)].forEach(u => {
+          [
+            EXPR_URLS.shy, EXPR_URLS.pout, EXPR_URLS.angry, EXPR_URLS.bed,
+            ...OUTFITS.map(o => o.img), ...OUTFITS.map(o => o.pxImg),
+            ...OUTFITS.map(o => o.ruiImg), ...OUTFITS.map(o => o.ruiPxImg)
+          ].forEach(u => {
             const im = new Image(); im.decoding = 'async'; im.src = u;
           });
         }
@@ -10125,7 +10158,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=25';
+            s.src = './stardew_cottage.js?v=26';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -10698,11 +10731,12 @@
                 <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full truncate ${
                   o.id === 'butler' || o.id === 'maid' ? 'bg-[#fff0f4] text-[#b8476b]' : 'bg-[#f4ebd4] text-[#6d4017]'
                 }">${o.badge}</span>
-                ${active ? '<span class="text-[9px] font-extrabold text-[#2f6e3a]">✓</span>' : ''}
+                ${active ? '<span class="text-[9px] font-extrabold text-[#2f6e3a]">✓ 穿戴中</span>' : ''}
               </div>
-              <div class="flex items-end justify-center gap-2 my-1 w-full">
-                <img src="${o.img}" alt="${o.name}" class="h-16 w-auto object-contain">
-                <img src="${o.pxImg}" alt="${o.name}像素" class="sdv-pixel-img h-14 w-auto object-contain bg-[#f3e4c3] border border-[#c68f4c] rounded-lg px-1 py-0.5">
+              <div class="flex items-end justify-center gap-2 my-1.5 w-full bg-[#f3e4c3] border border-[#c68f4c] rounded-xl px-2 py-1.5">
+                <img src="${o.pxImg}" alt="崇宝-${o.name}" class="sdv-pixel-img object-contain" style="height: 64px; width: auto;">
+                <span class="text-[10px] self-center opacity-70">💚</span>
+                <img src="${o.ruiPxImg}" alt="蕊-${o.name}" class="sdv-pixel-img object-contain" style="height: 60px; width: auto;">
               </div>
               <div class="text-[11px] font-extrabold text-[#4a2810] text-center truncate w-full">${o.icon} ${o.name}</div>
             `;
@@ -10711,9 +10745,12 @@
               c.outfit = o.id; c.bond += 2; mood = (o.id === 'maid') ? 'shy' : 'happy'; pokeCount = 0;
               saveState(); renderWardrobeGrid(); renderHud();
               const mm = getMoodMeta();
-              setDialogue(`换装 · ${o.short}`, o.equipLine, o.id === 'maid' ? EXPR_URLS.shy : o.img, mm.short, mm.color);
+              setDialogue(`情侣换装 · ${o.short}`, o.equipLine, o.id === 'maid' ? EXPR_URLS.shy : o.img, mm.short, mm.color);
               playGiftPopSound();
-              if (engine) engine.triggerReaction(o.id === 'maid' ? 'shy' : 'happy', `${o.icon} 换装!`, '#3b8252');
+              if (engine) {
+                engine.triggerReaction(o.id === 'maid' ? 'shy' : 'happy', `${o.icon} 换装!`, '#3b8252');
+                if (engine.triggerRuiReaction) engine.triggerRuiReaction('cheer', `${o.icon} 情侣装!`, '#d95b86');
+              }
             });
             grid.appendChild(card);
           });
@@ -11136,6 +11173,22 @@
                   playTone(620, 0, 0.06, 'sine', 0.07);
                   setDialogue('崇宝 · 书架小相框', '灯光正好呢～屋里的小植物也想一起看，先喂它喝点水吧 🌱💧', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
                 }
+              },
+              onTapRui: (ctxInfo) => {
+                unlockAllIosAudio(true);
+                const c = ensureCottageState();
+                c.bond += 1;
+                const outfit = getOutfitObj(c.outfit);
+                let pool = RUI_TAP_LINES.general;
+                if (ctxInfo && ctxInfo.fishing) pool = RUI_TAP_LINES.fishing;
+                else if (ctxInfo && (ctxInfo.cooking === 'cooking' || ctxInfo.cooking === 'serving')) pool = RUI_TAP_LINES.cooking;
+                else if (ctxInfo && ctxInfo.map === 'balcony') pool = RUI_TAP_LINES.balcony;
+                const line = pool[ruiTapIdx % pool.length];
+                ruiTapIdx++;
+                playWarmBoyfriendChime();
+                setDialogue('蕊 · 贴贴陪伴', line, outfit.ruiImg, '贴贴+1', '#d95b86');
+                saveState();
+                renderHud();
               },
               onToggleCurtains: (isOpenNow) => {
                 unlockAllIosAudio(true);

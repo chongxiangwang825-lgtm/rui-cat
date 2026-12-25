@@ -40,6 +40,15 @@
     farmer: './sprites/stardew/px_farmer.webp'
   };
 
+  const RUI_OUTFIT_SPRITE_URLS = {
+    butler: './sprites/stardew/px_rui_butler.webp',
+    maid: './sprites/stardew/px_rui_maid.webp',
+    default: './sprites/stardew/px_rui_default.webp',
+    pajama: './sprites/stardew/px_rui_pajama.webp',
+    sweater: './sprites/stardew/px_rui_sweater.webp',
+    farmer: './sprites/stardew/px_rui_farmer.webp'
+  };
+
   const CAT_SPRITE_URLS = {
     liuliu: './sprites/stardew/px_liuliu.webp',
     babao: './sprites/stardew/px_babao.webp',
@@ -323,6 +332,7 @@
       onKitchenEatBite: opts.onKitchenEatBite || function () {},
       onLeaveKitchenTable: opts.onLeaveKitchenTable || function () {},
       onTapPhotoFrame: opts.onTapPhotoFrame || function () {},
+      onTapRui: opts.onTapRui || function () {},
       playSfx: opts.playSfx || function () {}
     };
 
@@ -406,6 +416,7 @@
     loadImg('map_interior_portrait', MAP_URLS.interior_portrait);
     loadImg('map_farm_portrait', MAP_URLS.farm_portrait);
     Object.keys(OUTFIT_SPRITE_URLS).forEach(k => loadImg('out_' + k, OUTFIT_SPRITE_URLS[k]));
+    Object.keys(RUI_OUTFIT_SPRITE_URLS).forEach(k => loadImg('rui_' + k, RUI_OUTFIT_SPRITE_URLS[k]));
     Object.keys(CAT_SPRITE_URLS).forEach(k => loadImg('cat_' + k, CAT_SPRITE_URLS[k]));
 
     // Viewport metrics (Landscape: untouched v12 complete-scene contain-fit; Portrait: native 1:1 full-bleed cover!)
@@ -439,9 +450,10 @@
       if (inLandscape !== lastIsLandscape) {
         portraitPanX = 0;
         lastIsLandscape = inLandscape;
-        // Gently bring any floor-roaming actor/cat back inside canonical interior height when rotating to landscape
+        // Gently bring any floor-roaming actor/rui/cat back inside canonical interior height when rotating to landscape
         if (inLandscape && currentMap === 'interior') {
           if (actor.y > 532) { actor.y = 516; actor.ty = Math.min(actor.ty, 516); }
+          if (rui.y > 532) { rui.y = 516; rui.ty = Math.min(rui.ty, 516); }
           cats.forEach(c => { if (c.zone === 'interior' && c.y > 532) { c.y = 492; c.ty = Math.min(c.ty, 492); } });
         }
       }
@@ -516,6 +528,21 @@
       lastX: ACT_SPOTS.interior.writing.x,
       lastY: ACT_SPOTS.interior.writing.y
     };
+
+    // v26 Companion character: Rui (蕊) — follows Chongbao seamlessly across all maps & activities!
+    const rui = {
+      x: ACT_SPOTS.interior.writing.x + 62,
+      y: ACT_SPOTS.interior.writing.y + 8,
+      tx: ACT_SPOTS.interior.writing.x + 62,
+      ty: ACT_SPOTS.interior.writing.y + 8,
+      facing: -1,
+      moving: false,
+      walkPhase: 0,
+      reactType: null,
+      reactTimer: 0,
+      cheerTimer: 0,
+      ambientTimer: 4.5
+    };
     const tapRipples = [];
     function spawnTapRipple(x, y, color) {
       tapRipples.push({ x, y, color: color || '#8eeb80', life: 0.48, maxLife: 0.48 });
@@ -537,6 +564,8 @@
       blanket.prop = variant || 'shy';
       actor.reactType = variant === 'smirk' ? 'smirk' : 'shy';
       actor.reactTimer = 1.9;
+      rui.reactType = 'shy';
+      rui.reactTimer = 1.9;
       spawnParticles(646, 292, 10, variant === 'smirk' ? '#ffe066' : '#ff8db5', 110, -110, -40, 5, 0.8);
       if (variant === 'clover') spawnBurst(646, 260, '🍀 偷偷抱四叶草!', '#3a8c45');
       else if (variant === 'cat_liuliu') spawnBurst(646, 260, '🧡 六六钻被窝啦!', '#d97b1e');
@@ -610,6 +639,8 @@
     function startFishing() {
       if (fishing.active && fishing.phase !== 'idle') return;
       pendingWater = null;
+      pendingFarm = null;
+      exitSwing(true);
       resetBlanketState();
       setMap('farm', true);
       actor.tx = ACT_SPOTS.farm.fishing.x;
@@ -618,6 +649,7 @@
       actor.facing = 1; actor.moving = false;
 
       fishing.active = true;
+      snapRuiBesideActor();
       fishing.phase = 'casting';
       fishing.timer = 0;
       fishing.waitDur = 1.1 + Math.random() * 0.9;
@@ -2244,10 +2276,40 @@
       drawPixelRect(sx - 15, sy - 1, 30, 5, '#b8763e');
       drawPixelRect(sx - 14, sy - 1, 28, 2, '#dca064');
 
-      // Seated Chongbao swaying right on the swing!
+      // Seated Chongbao swaying right on the swing — with Rui pushing lovingly from behind in sync!
       if (swingState.sitting) {
         const outfitId = (st && st.outfit) || 'butler';
         const mood = (st && st.mood) || 'happy';
+
+        // Rui standing right behind-left of the swing pushing in sync with swingState.phase!
+        const ruiSp = images['rui_' + outfitId] || images.rui_default || images.rui_butler;
+        if (ruiSp && ruiSp.complete && ruiSp.naturalWidth) {
+          const pushAmt = Math.max(0, -Math.sin(swingState.phase)); // strongest push as swing swings back toward Rui
+          const rx = Math.round(cx - 46 + pushAmt * 9);
+          const ry = Math.round(baseY + 2);
+          const rTargetH = 88;
+          const rsc = rTargetH / ruiSp.naturalHeight;
+          const rdw = Math.round(ruiSp.naturalWidth * rsc);
+          const rdh = Math.round(rTargetH);
+          ctx.fillStyle = 'rgba(26, 38, 22, 0.28)';
+          ctx.beginPath(); ctx.ellipse(rx, ry - 1, rdw * 0.34, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.save();
+          ctx.translate(rx, Math.round(ry - pushAmt * 2));
+          ctx.rotate(pushAmt * 0.14);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(ruiSp, Math.round(-rdw / 2), Math.round(-rdh), rdw, rdh);
+          ctx.restore();
+          // Tiny push-hand swoosh arc when giving a push
+          if (pushAmt > 0.65) {
+            ctx.strokeStyle = 'rgba(255, 240, 186, 0.72)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(rx + 24, ry - 40, 8, -0.7, 0.7);
+            ctx.stroke();
+          }
+          drawRuiTag(rx, ry + 3);
+        }
+
         const sprite = images['out_' + outfitId] || images.out_butler;
         if (sprite && sprite.complete && sprite.naturalWidth) {
           const targetH = 82;
@@ -3181,7 +3243,7 @@
       drawChair(cx - 42, cy + 8, true);
       drawChair(cx + 42, cy + 8, false);
 
-      // Seated Chongbao drinking warm tea on left chair!
+      // Seated Chongbao & Rui drinking warm tea across from each other!
       const drinking = (balconySeat.kind === 'tea');
       if (drinking) {
         const outfitId = (st && st.outfit) || 'butler';
@@ -3197,6 +3259,21 @@
           ctx.imageSmoothingEnabled = false;
           ctx.drawImage(sprite, Math.round(-dw / 2), Math.round(-dh + 8), dw, dh);
           ctx.restore();
+        }
+        const ruiSp = images['rui_' + outfitId] || images.rui_default || images.rui_butler;
+        if (ruiSp && ruiSp.complete && ruiSp.naturalWidth) {
+          const rTargetH = 88;
+          const rsc = rTargetH / ruiSp.naturalHeight;
+          const rdw = Math.round(ruiSp.naturalWidth * rsc);
+          const rdh = Math.round(rTargetH);
+          const rBob = Math.sin(time * 2.6 + 1.1) * 1.5;
+          ctx.save();
+          ctx.translate(cx + 38, Math.round(cy + 16 + rBob));
+          ctx.scale(-1, 1);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(ruiSp, Math.round(-rdw / 2), Math.round(-rdh + 8), rdw, rdh);
+          ctx.restore();
+          drawRuiTag(cx + 38, cy + 20);
         }
       }
 
@@ -3886,7 +3963,7 @@
       drawPixelRect(cx + 43, cy + 2, 18, 14, '#e3b67a');
       drawPixelRect(cx + 44, cy + 4, 16, 8, '#f7c5d2'); // pastel blush cushion
 
-      // If Chongbao is eating, render him sitting right on the left chair behind the table surface!
+      // If Chongbao is eating, render BOTH Chongbao (left chair) & Rui (right chair) eating happily together!
       if (eating) {
         const outfitKey = (st && st.outfit) || 'butler';
         const img = images['out_' + outfitKey] || images.out_butler;
@@ -3894,6 +3971,19 @@
           const dw = 68, dh = 96;
           const bob = Math.sin(time * 4.5) * 1.5;
           ctx.drawImage(img, Math.round(cx - 50 - dw * 0.5), Math.round(cy + 20 - dh + bob), dw, dh);
+        }
+        const rImg = images['rui_' + outfitKey] || images.rui_default || images.rui_butler;
+        if (rImg && rImg.complete && rImg.naturalWidth) {
+          const rdh = 92;
+          const rdw = Math.round(rImg.naturalWidth * (rdh / rImg.naturalHeight));
+          const rBob = Math.sin(time * 4.5 + 1.4) * 1.5;
+          ctx.save();
+          ctx.translate(Math.round(cx + 52), Math.round(cy + 20 + rBob));
+          ctx.scale(-1, 1);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(rImg, Math.round(-rdw * 0.5), -rdh, rdw, rdh);
+          ctx.restore();
+          drawRuiTag(cx + 52, cy + 24);
         }
       }
 
@@ -3930,9 +4020,11 @@
         pxEll(cx - 2, cy - 2, 14, 8, '#e6ede2', 2);
         pxEll(cx - 2, cy - 3, 11, 6, kitchenState.dish.color || '#ffe066', 2);
         drawPixelRect(cx - 5, cy - 5, 6, 4, kitchenState.dish.accent || '#ff9944');
-        // Natural bamboo chopsticks beside plate
+        // Natural bamboo chopsticks beside both placemats
         drawPixelRect(cx - 27, cy + 4, 16, 2, '#9e6f3d');
         drawPixelRect(cx - 27, cy + 7, 16, 2, '#9e6f3d');
+        drawPixelRect(cx + 18, cy + 4, 16, 2, '#9e6f3d');
+        drawPixelRect(cx + 18, cy + 7, 16, 2, '#9e6f3d');
       } else {
         // Two fresh ceramic mugs on the woven placemats waiting for mealtime
         drawPixelRect(cx - 32, cy - 6, 8, 8, '#faf6e8');
@@ -4057,6 +4149,129 @@
       else if (type === 'happy' || type === 'smirk') spawnParticles(actor.x, actor.y - 82, 8, '#ffe066', 95, -110, -45, 5, 0.75);
     }
 
+    function triggerRuiReaction(type, text, color) {
+      rui.reactType = type || 'love';
+      rui.reactTimer = 1.65;
+      if (text) spawnBurst(rui.x, rui.y - 102, text, color || '#d95b86');
+      spawnParticles(rui.x, rui.y - 76, 8, type === 'cheer' ? '#ffe066' : '#ff8eb3', 90, -105, -35, 5, 0.78);
+    }
+
+    function computeRuiTarget(st) {
+      const act = (st && st.activity) || 'writing';
+      if (currentMap === 'interior') {
+        if (act === 'sleeping' && !actor.moving && Math.hypot(actor.x - 646, actor.y - 356) < 28) {
+          return { x: 663, y: 357, facing: -1, inBed: true };
+        }
+        if (!actor.moving && !pendingWater) {
+          if (act === 'writing' && Math.hypot(actor.x - 204, actor.y - 396) < 24) return { x: 268, y: 404, facing: -1 };
+          if (act === 'working' && Math.hypot(actor.x - 256, actor.y - 390) < 24) return { x: 320, y: 400, facing: -1 };
+          if (act === 'studying' && Math.hypot(actor.x - 146, actor.y - 410) < 24) return { x: 210, y: 416, facing: -1 };
+        }
+        const side = actor.x > 460 ? -56 : 56;
+        const cl = clampWalkPoint(actor.x + side, Math.min(isPortraitView() ? 608 : 512, actor.y + 8));
+        return { x: cl.x, y: cl.y, facing: cl.x > actor.x ? -1 : 1 };
+      }
+      if (currentMap === 'farm') {
+        if (swingState.sitting) return { x: 150, y: 432, facing: 1, pushingSwing: true };
+        if (fishing.active) return { x: 602, y: 356, facing: 1, cheeringFish: true };
+        const side = actor.x > 520 ? -52 : 52;
+        const cl = clampWalkPoint(actor.x + side, actor.y + 6);
+        return { x: cl.x, y: cl.y, facing: cl.x > actor.x ? -1 : 1 };
+      }
+      if (currentMap === 'balcony') {
+        if (balconySeat.kind === 'tea') return { x: 432, y: 444, facing: -1, seatedTea: true };
+        if (balconySeat.kind === 'chair') return { x: 248, y: 438, facing: -1, besideChair: true };
+        if (telescopeGlint > 0 || (!actor.moving && Math.hypot(actor.x - 564, actor.y - 396) < 34)) {
+          return { x: 516, y: 404, facing: 1, stargazing: true };
+        }
+        const side = actor.x > 480 ? -52 : 52;
+        const cl = clampWalkPoint(actor.x + side, Math.min(498, actor.y + 6));
+        return { x: cl.x, y: cl.y, facing: cl.x > actor.x ? -1 : 1 };
+      }
+      if (currentMap === 'kitchen') {
+        if (kitchenState.phase === 'eating') return { x: 608, y: 446, facing: -1, seatedDining: true };
+        if (kitchenState.phase === 'cooking' || kitchenState.phase === 'serving') {
+          return { x: 392, y: 368, facing: 1, watchingCook: true };
+        }
+        const side = actor.x > 460 ? -52 : 52;
+        const cl = clampWalkPoint(actor.x + side, Math.min(498, actor.y + 6));
+        return { x: cl.x, y: cl.y, facing: cl.x > actor.x ? -1 : 1 };
+      }
+      return { x: actor.x + 54, y: actor.y + 6, facing: -1 };
+    }
+
+    function snapRuiBesideActor() {
+      const st = callbacks.getState() || {};
+      const tgt = computeRuiTarget(st);
+      rui.x = tgt.x; rui.y = tgt.y;
+      rui.tx = tgt.x; rui.ty = tgt.y;
+      rui.facing = tgt.facing;
+      rui.moving = false;
+      rui.walkPhase = 0;
+    }
+
+    function updateRui(dt, st) {
+      if (rui.reactTimer > 0) {
+        rui.reactTimer = Math.max(0, rui.reactTimer - dt);
+        if (rui.reactTimer === 0) rui.reactType = null;
+      }
+      if (rui.cheerTimer > 0) rui.cheerTimer = Math.max(0, rui.cheerTimer - dt);
+
+      const tgt = computeRuiTarget(st);
+      // When integrated into couple furniture (bed / swing / dining / tea), snap cleanly to anchor
+      if (tgt.inBed || tgt.pushingSwing || tgt.seatedDining || tgt.seatedTea) {
+        rui.x = tgt.x; rui.y = tgt.y;
+        rui.tx = tgt.x; rui.ty = tgt.y;
+        rui.facing = tgt.facing;
+        rui.moving = false;
+        return;
+      }
+
+      rui.tx = tgt.x;
+      rui.ty = tgt.y;
+      const rdx = rui.tx - rui.x;
+      const rdy = rui.ty - rui.y;
+      const rdist = Math.hypot(rdx, rdy);
+
+      if (rdist > 4) {
+        // Little energetic trot to catch up whenever Chongbao walks or changes spot
+        const spd = (rdist > 64 ? 176 : 148) * dt;
+        const step = Math.min(rdist, spd);
+        rui.x += (rdx / rdist) * step;
+        rui.y += (rdy / rdist) * step;
+        if (Math.abs(rdx) > 1.5) rui.facing = rdx > 0 ? 1 : -1;
+        rui.moving = true;
+        rui.walkPhase += dt * 12;
+      } else {
+        rui.x = rui.tx; rui.y = rui.ty;
+        rui.moving = false;
+        rui.facing = tgt.facing;
+      }
+
+      // Context-aware sweet companion ambient reactions (lightweight timer, zero per-frame clutter!)
+      rui.ambientTimer -= dt;
+      if (rui.ambientTimer <= 0 && !rui.moving) {
+        if (tgt.cheeringFish && fishing.active) {
+          rui.ambientTimer = 3.2;
+          const cheerTxt = fishing.phase === 'bite' ? '🐟 咬钩啦!' : (fishing.phase === 'reeling' ? '💪 加油崇宝!' : '💚 加油加油~');
+          spawnBurst(rui.x, rui.y - 96, cheerTxt, '#3b8252');
+          rui.cheerTimer = 0.8;
+        } else if (tgt.watchingCook && kitchenState.phase === 'cooking') {
+          rui.ambientTimer = 2.8;
+          const cookTxt = Math.random() < 0.5 ? '😋 好香呀~' : '🧂 给你递调料';
+          spawnBurst(rui.x, rui.y - 96, cookTxt, '#c96f28');
+        } else if (tgt.stargazing) {
+          rui.ambientTimer = 5.5;
+          spawnBurst(rui.x, rui.y - 96, dayTime === 'night' ? '✨ 星星真美' : '🦋 看小蝴蝶', '#5a78b5');
+        } else if (currentMap === 'interior' && st && (st.activity === 'writing' || st.activity === 'working' || st.activity === 'studying')) {
+          rui.ambientTimer = 8.5;
+          spawnParticles(rui.x, rui.y - 84, 2, '#ff9ec4', 24, -36, -18, 4, 1.0);
+        } else {
+          rui.ambientTimer = 7.0;
+        }
+      }
+    }
+
     function resetBlanketState() {
       blanket.phase = 'idle';
       blanket.pull = 0;
@@ -4111,6 +4326,7 @@
         actor.tx = spot.x; actor.ty = spot.y;
         actor.moving = false;
         actor.walkElapsed = 0; actor.stuckTimer = 0;
+        snapRuiBesideActor();
       }
       syncCatsForMap(currentMap);
     }
@@ -4263,9 +4479,16 @@
       resetBlanketState();
       actor.reactType = null;
       actor.reactTimer = 0;
+      rui.reactType = null;
+      rui.reactTimer = 0;
       if (currentMap === 'interior' && actor.x > 552 && actor.y < 442) {
         actor.x = 548;
         actor.y = 398;
+        rui.x = 524;
+        rui.y = 434;
+        rui.tx = 524;
+        rui.ty = 434;
+        rui.facing = 1;
       }
       callbacks.onWakeUp(!!silent);
     }
@@ -4289,6 +4512,15 @@
       }
       const hw = actorW * 0.72;
       return { x: actor.x - hw, y: actor.y - actorH - 10, w: hw * 2, h: actorH + 22 };
+    }
+
+    function getRuiRect(tight) {
+      const isFarmLedge = currentMap === 'farm' && rui.y < 290;
+      const h = currentMap === 'interior' ? 113 : (currentMap === 'kitchen' ? 109 : (currentMap === 'balcony' ? 107 : (isFarmLedge ? 71 : 94)));
+      const w = h * 0.64;
+      if (tight) return { x: rui.x - 24, y: rui.y - 90, w: 48, h: 98 };
+      const hw = w * 0.68;
+      return { x: rui.x - hw, y: rui.y - h - 6, w: hw * 2, h: h + 18 };
     }
 
     function getCatRect(c, tight) {
@@ -4347,6 +4579,9 @@
         if (isOnBalconyTea) return { kind: 'balcony_tea', rx: 394, ry: 424 };
         if (isEatingInKitchen) return { kind: 'kitchen_table', rx: 556, ry: 426 };
         return { kind: 'actor', rx: actor.x, ry: actor.y - 44 };
+      }
+      if (!isSleepingInBed && hitRect(pt, getRuiRect(!!overDecor))) {
+        return { kind: 'rui', rx: rui.x, ry: rui.y - 44 };
       }
 
       for (let i = cats.length - 1; i >= 0; i--) {
@@ -4423,6 +4658,7 @@
 
       if (!isSeated) {
         addCand(distToRect(pt, getActorRect(false)), 16, 2, { kind: 'actor', rx: actor.x, ry: actor.y - 44 });
+        addCand(distToRect(pt, getRuiRect(false)), 14, 3, { kind: 'rui', rx: rui.x, ry: rui.y - 44 });
       }
       cats.forEach(c => {
         if (c.zone !== currentMap) return;
@@ -4544,6 +4780,11 @@
           exitBalconySeat(true);
           exitKitchenDining(true);
           callbacks.onPokeChongbao();
+          return;
+        }
+        if (hit.kind === 'rui') {
+          triggerRuiReaction('love', '💗 贴贴~', '#d95b86');
+          callbacks.onTapRui({ map: currentMap, activity: st.activity, fishing: fishing.active, cooking: kitchenState.phase });
           return;
         }
         if (hit.kind === 'cat') {
@@ -4769,9 +5010,14 @@
         }
       }
 
-      // 3. Cats roaming
+      // 2b. Rui companion update (follows Chongbao across all maps & reacts to activities!)
+      const stForRui = callbacks.getState() || {};
+      updateRui(dt, stForRui);
+
+      // 3. Cats roaming (plus affectionate leg-rubbing with Rui!)
       cats.forEach(c => {
         if (c.hop > 0) c.hop = Math.max(0, c.hop - dt * 2.4);
+        if (c.rubRuiTimer > 0) c.rubRuiTimer = Math.max(0, c.rubRuiTimer - dt);
         if (c.zone !== currentMap) return;
         const cdx = c.tx - c.x, cdy = c.ty - c.y, cd = Math.hypot(cdx, cdy);
         if (cd > 2.5) {
@@ -4781,7 +5027,13 @@
           if (Math.abs(cdx) > 1) c.facing = cdx > 0 ? 1 : -1;
         } else {
           c.pause -= dt;
-          if (catRestIndex(c) >= 0) {
+          if (c.rubbingRui) {
+            c.rubbingRui = false;
+            c.rubRuiTimer = 2.6;
+            c.facing = (rui.x >= c.x) ? 1 : -1;
+            spawnParticles(rui.x, rui.y - 30, 3, '#ff9ec4', 36, -42, -18, 4, 0.9);
+            particles.push({ kind: 'text', x: c.x, y: c.y - 48, vx: 0, vy: -22, text: '💚 蹭蹭~', color: '#468a56', life: 1.3, maxLife: 1.3 });
+          } else if (catRestIndex(c) >= 0) {
             c.zzz = (c.zzz || 0) - dt;
             if (c.zzz <= 0) {
               c.zzz = 1.8;
@@ -4794,7 +5046,15 @@
               ? CAT_REST_SPOTS
               : (currentMap === 'farm' ? FARM_CAT_REST_SPOTS : (currentMap === 'kitchen' ? KITCHEN_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS));
             const free = restPool.filter(r => !cats.some(o => o !== c && o.zone === currentMap && Math.hypot(o.tx - r.x, o.ty - r.y) < 30));
-            if (free.length && Math.random() < 0.36) {
+            const ruiStanding = !rui.moving && !(currentMap === 'interior' && stForRui.activity === 'sleeping') && !(currentMap === 'farm' && swingState.sitting);
+            const roll = Math.random();
+            if (ruiStanding && roll < 0.22) {
+              const side = (c.x < rui.x) ? -22 : 22;
+              c.tx = rui.x + side;
+              c.ty = rui.y + 4;
+              c.rubbingRui = true;
+              c.pause = 3.8 + Math.random() * 2.5;
+            } else if (free.length && roll < 0.54) {
               const r = free[Math.floor(Math.random() * free.length)];
               c.tx = r.x; c.ty = r.y;
               c.pause = 9 + Math.random() * 7;
@@ -4955,6 +5215,7 @@
           fishing.phase = 'caught'; fishing.resultTimer = 1.5; fishing.catchY = fishing.bobberY;
           spawnSplash(fishing.bobberX, fishing.bobberY, '#9ee0ff', 16);
           spawnParticles(actor.x + 28, actor.y - 68, 16, '#ffe066', 140, -150, -60, 5, 0.9);
+          triggerRuiReaction('cheer', '🎉 好厉害!', '#d95b86');
           callbacks.playSfx('catch');
           const note = f.isBottle ? BOTTLE_NOTES[Math.floor(Math.random() * BOTTLE_NOTES.length)] : null;
           callbacks.onFishingComplete({ success: true, fish: f, note });
@@ -5534,7 +5795,7 @@
       if (!sprite || !sprite.complete || !sprite.naturalWidth) return;
 
       const isFarmLedge = (currentMap === 'farm' && actor.y < 290);
-      const targetH = isSleepingInBed ? 108 : (currentMap === 'interior' ? 118 : (currentMap === 'kitchen' ? 114 : (currentMap === 'balcony' ? 112 : (isFarmLedge ? 74 : 98))));
+      const targetH = isSleepingInBed ? 104 : (currentMap === 'interior' ? 118 : (currentMap === 'kitchen' ? 114 : (currentMap === 'balcony' ? 112 : (isFarmLedge ? 74 : 98))));
       const scale = targetH / sprite.naturalHeight;
       const drawW = Math.round(sprite.naturalWidth * scale);
       const drawH = Math.round(targetH);
@@ -5552,9 +5813,12 @@
         ctx.beginPath(); ctx.ellipse(actor.x, actor.y - 2, drawW * 0.36, 7, 0, 0, Math.PI * 2); ctx.fill();
       }
 
+      const drawX = isSleepingInBed ? (actor.x - 20) : actor.x;
+      const bedRot = isSleepingInBed ? (0.05 + rot * 0.5) : rot;
+
       ctx.save();
-      ctx.translate(Math.round(actor.x + ox), Math.round(actor.y + oy));
-      if (rot !== 0) ctx.rotate(rot);
+      ctx.translate(Math.round(drawX + ox), Math.round(actor.y + oy));
+      if (bedRot !== 0) ctx.rotate(bedRot);
       if (actor.facing < 0 && !isSleepingInBed) ctx.scale(-1, 1);
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(sprite, Math.round(-drawW / 2), Math.round(-drawH), drawW, drawH);
@@ -5566,6 +5830,31 @@
         ctx.fillRect(Math.round(drawW * 0.08), Math.round(-drawH * 0.65), 10, 6);
       }
       ctx.restore();
+
+      // v26 Couple cuddling in bed: Chongbao hugs Rui under the checkered green quilt, heads nestled together!
+      if (isSleepingInBed) {
+        const ruiSleepKey = (blanket.pull > 0.15) ? 'rui_pajama' : ('rui_' + outfitId);
+        const ruiSp = images[ruiSleepKey] || images['rui_' + outfitId] || images.rui_default || images.rui_butler;
+        if (ruiSp && ruiSp.complete && ruiSp.naturalWidth) {
+          const rTargetH = 98;
+          const rsc = rTargetH / ruiSp.naturalHeight;
+          const rdw = Math.round(ruiSp.naturalWidth * rsc);
+          const rdh = Math.round(rTargetH);
+          const rOx = blanket.pull > 0.2 ? -Math.sin(time * 28) * 3 : 0;
+          const rOy = blanket.pull > 0.2 ? -Math.abs(Math.sin(time * 16 + 0.7)) * 3 : Math.sin(time * 2.1) * 0.8;
+          ctx.save();
+          ctx.translate(Math.round(actor.x + 21 + rOx), Math.round(actor.y + 2 + rOy));
+          ctx.rotate(-0.07);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(ruiSp, Math.round(-rdw / 2), Math.round(-rdh), rdw, rdh);
+          if (blanket.pull > 0.15 || rui.reactType === 'shy') {
+            ctx.fillStyle = 'rgba(255, 92, 138, 0.76)';
+            ctx.fillRect(Math.round(-rdw * 0.22), Math.round(-rdh * 0.64), 9, 5);
+            ctx.fillRect(Math.round(rdw * 0.09), Math.round(-rdh * 0.64), 9, 5);
+          }
+          ctx.restore();
+        }
+      }
 
       if (isSleepingInBed && blanket.pull > 0.35) {
         if (blanket.prop === 'clover') {
@@ -5597,10 +5886,20 @@
         drawPixelRect(qx, qy + 7, 5, qh - 7, 'rgba(46, 70, 44, 0.28)');
         drawPixelRect(qx + qw - 5, qy + 7, 5, qh - 7, 'rgba(46, 70, 44, 0.28)');
         drawPixelRect(qx, qy + qh - 5, qw, 5, 'rgba(46, 70, 44, 0.35)');
+        // Cozy hugging arm tucked over quilt edge when snuggling peacefully
+        if (blanket.pull < 0.15) {
+          drawPixelRect(qx + 42, qy - 3, 22, 6, '#e8f0df');
+          drawPixelRect(qx + 60, qy - 3, 8, 6, '#f7d2b5');
+        }
         if (blanket.phase === 'yanking' || blanket.phase === 'snug') {
           drawPixelRect(qx + 28, qy - 4, 10, 7, '#f7d2b5');
           drawPixelRect(qx + 76, qy - 4, 10, 7, '#f7d2b5');
         }
+        // Subtle tiny heart between the cuddling couple + Rui nameplate near pillow corner
+        const heartBob = Math.sin(time * 2.8) * 2;
+        drawPixelRect(actor.x - 1, Math.round(256 + heartBob), 6, 5, '#ff7ca3');
+        drawPixelRect(actor.x + 1, Math.round(261 + heartBob), 2, 2, '#ff7ca3');
+        drawRuiTag(actor.x + 28, qy + 10);
       }
 
       if (fishing.active && currentMap === 'farm') {
@@ -5634,8 +5933,93 @@
       }
 
       if (!(fishing.active && fishing.phase === 'bite')) {
-        drawEmoteBubble(actor.x, actor.y - drawH + (isSleepingInBed ? 12 : -4), mood, activity);
+        drawEmoteBubble(isSleepingInBed ? (actor.x - 6) : actor.x, actor.y - drawH + (isSleepingInBed ? 8 : -4), mood, activity);
       }
+    }
+
+    function drawRuiTag(cx, ty) {
+      const tagW = 24;
+      const tx = Math.round(cx - tagW / 2);
+      const y0 = Math.round(ty);
+      drawPixelRect(tx, y0, tagW, 14, 'rgba(92, 46, 62, 0.84)');
+      drawPixelRect(tx + 1, y0 + 1, tagW - 2, 12, '#fff3f6');
+      ctx.fillStyle = '#73314a';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('蕊', Math.round(cx), y0 + 7.5);
+    }
+
+    function drawRui(st) {
+      const outfitId = (st && st.outfit) || 'butler';
+      const activity = (st && st.activity) || 'writing';
+      // Skip standalone draw when rendered directly inside couple bed / swing / balcony tea / kitchen dining
+      if (currentMap === 'interior' && activity === 'sleeping' && !actor.moving && Math.hypot(actor.x - 646, actor.y - 356) < 28) return;
+      if (currentMap === 'farm' && swingState.sitting) return;
+      if (currentMap === 'balcony' && balconySeat.kind === 'tea') return;
+      if (currentMap === 'kitchen' && kitchenState.phase === 'eating') return;
+
+      const sprite = images['rui_' + outfitId] || images.rui_default || images.rui_butler;
+      if (!sprite || !sprite.complete || !sprite.naturalWidth) return;
+
+      const isFarmLedge = (currentMap === 'farm' && rui.y < 290);
+      const baseH = currentMap === 'interior' ? 113 : (currentMap === 'kitchen' ? 109 : (currentMap === 'balcony' ? 107 : (isFarmLedge ? 71 : 94)));
+      const scale = baseH / sprite.naturalHeight;
+      const drawW = Math.round(sprite.naturalWidth * scale);
+      const drawH = Math.round(baseH);
+
+      let ox = 0, oy = 0, rot = 0;
+      if (rui.moving) {
+        oy = -Math.abs(Math.sin(rui.walkPhase)) * 7;
+        rot = Math.sin(rui.walkPhase) * 0.055;
+      } else if (rui.reactType === 'cheer' || rui.cheerTimer > 0) {
+        oy = -Math.abs(Math.sin(time * 14)) * 9;
+        rot = Math.sin(time * 14) * 0.09;
+      } else if (rui.reactType === 'love') {
+        oy = -Math.abs(Math.sin(time * 11)) * 6;
+        rot = Math.sin(time * 10) * 0.06;
+      } else if (currentMap === 'farm' && fishing.active) {
+        oy = -Math.abs(Math.sin(time * 6.5)) * 3.5;
+        rot = Math.sin(time * 6.5) * 0.04;
+      } else {
+        oy = Math.sin(time * 2.9 + 1.2) * 1.8;
+      }
+
+      ctx.fillStyle = 'rgba(26, 38, 22, 0.32)';
+      ctx.beginPath(); ctx.ellipse(rui.x, rui.y - 2, drawW * 0.35, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save();
+      ctx.translate(Math.round(rui.x + ox), Math.round(rui.y + oy));
+      if (rot !== 0) ctx.rotate(rot);
+      if (rui.facing < 0) ctx.scale(-1, 1);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sprite, Math.round(-drawW / 2), Math.round(-drawH), drawW, drawH);
+
+      if (rui.reactType === 'love' || rui.reactType === 'shy') {
+        ctx.fillStyle = 'rgba(255, 110, 150, 0.58)';
+        ctx.fillRect(Math.round(-drawW * 0.22), Math.round(-drawH * 0.62), 9, 5);
+        ctx.fillRect(Math.round(drawW * 0.09), Math.round(-drawH * 0.62), 9, 5);
+      }
+      ctx.restore();
+
+      // Tiny companion vibe icon above Rui during key scenes (fishing cheer / cooking aroma / quiet study / stargazing)
+      if (!rui.moving && (
+        (currentMap === 'farm' && fishing.active) ||
+        (currentMap === 'kitchen' && kitchenState.phase === 'cooking') ||
+        (currentMap === 'balcony' && (telescopeGlint > 0 || Math.hypot(actor.x - 564, actor.y - 396) < 34))
+      )) {
+        const bx = Math.round(rui.x);
+        const by = Math.round(rui.y - drawH - 12 + Math.sin(time * 4 + 0.8) * 2.5);
+        const icon = (currentMap === 'farm' && fishing.active)
+          ? (fishing.phase === 'caught' ? '🎉' : '💗')
+          : (currentMap === 'kitchen' ? '😋' : '✨');
+        drawPixelRect(bx - 12, by - 11, 24, 18, '#5a3544');
+        drawPixelRect(bx - 11, by - 10, 22, 16, '#fff8f9');
+        ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(icon, bx, by - 1);
+      }
+
+      drawRuiTag(rui.x, rui.y + 3);
     }
 
     function drawSingleCat(c) {
@@ -5649,9 +6033,10 @@
       const floatY = c.id === 'xiaoman' ? (Math.sin(time * 3.4) * 5 - 4) : 0;
       const hopY = c.hop > 0 ? -Math.sin(c.hop * Math.PI) * 18 : 0;
       const walkBob = (Math.hypot(c.tx - c.x, c.ty - c.y) > 3) ? -Math.abs(Math.sin(time * 12)) * 4 : 0;
+      const rubOx = c.rubRuiTimer > 0 ? Math.sin(time * 14) * 3.5 : 0;
 
       ctx.fillStyle = c.id === 'xiaoman' ? 'rgba(255, 224, 120, 0.45)' : 'rgba(26, 38, 22, 0.30)';
-      ctx.beginPath(); ctx.ellipse(c.x, c.y - 1, dw * 0.38, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(c.x + rubOx, c.y - 1, dw * 0.38, 5, 0, 0, Math.PI * 2); ctx.fill();
 
       if (c.id === 'xiaoman') {
         const sx = c.x + Math.cos(time * 2.5) * 20, sy = c.y - dh * 0.55 + Math.sin(time * 3.2) * 10;
@@ -5660,7 +6045,7 @@
 
       ctx.save();
       const restPose = catRestIndex(c) >= 0 && !(c.hop > 0);
-      ctx.translate(Math.round(c.x), Math.round(c.y + floatY + hopY + walkBob));
+      ctx.translate(Math.round(c.x + rubOx), Math.round(c.y + floatY + hopY + walkBob));
       if (c.facing < 0) ctx.scale(-1, 1);
       if (restPose) ctx.scale(1.06, 0.86 + Math.sin(time * 1.8) * 0.015);
       ctx.imageSmoothingEnabled = false;
@@ -5944,7 +6329,10 @@
         ctx.beginPath(); ctx.ellipse(actor.tapRing.x, actor.tapRing.y, 18 * (1.3 - a * 0.4), 8 * (1.3 - a * 0.4), 0, 0, Math.PI * 2); ctx.stroke();
       }
 
-      const drawables = [{ y: actor.y, draw: () => drawChongbao(st) }];
+      const drawables = [
+        { y: actor.y, draw: () => drawChongbao(st) },
+        { y: rui.y, draw: () => drawRui(st) }
+      ];
       cats.forEach(c => { if (c.zone === currentMap) drawables.push({ y: c.y, draw: () => drawSingleCat(c) }); });
       if (currentMap === 'interior') {
         drawables.push({ y: 344, draw: drawMonstera });
@@ -6076,7 +6464,7 @@
     return {
       start, stop, resize: resizeCanvas, refresh, whenMapReady, mapsReady, setMap, setDayTime,
       walkToActivity, focusCameraOn: function () {},
-      triggerReaction, triggerBlanketLift, triggerFrameGlow, setFrameRitualReady, spawnPlotFx, spawnBurst,
+      triggerReaction, triggerRuiReaction, triggerBlanketLift, triggerFrameGlow, setFrameRitualReady, spawnPlotFx, spawnBurst,
       setDecorState, getDecorState, fadeTransition: startDoorFade,
       roamCatsShuffle, startFishing, cancelFishing, setFishingHold,
       isFishing: () => fishing.active, isSwinging: () => swingState.sitting,
@@ -6084,6 +6472,7 @@
       isKitchenBusy: () => kitchenState.phase !== 'idle',
       isKitchenEating: () => kitchenState.phase === 'eating',
       isBusy: () => !!(pendingWater || pendingFarm || pendingBalcony || kitchenState.phase === 'cooking' || kitchenState.phase === 'serving' || actor.moving),
+      getRuiPos: () => ({ x: rui.x, y: rui.y, facing: rui.facing, moving: rui.moving }),
       getMap: () => currentMap, FISH_POOL
     };
   }
