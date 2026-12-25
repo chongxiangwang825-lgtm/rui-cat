@@ -65,7 +65,8 @@
     interiorCurtains:    { x: 136, y: 112, w: 130, h: 68 }, // v23 interactive cream-linen & sage-trim curtains
     interiorSill:        { x: 144, y: 182, w: 118, h: 46 }, // windowsill pot row
     interiorTerrarium:   { x: 108, y: 204, w: 35,  h: 46 }, // glass terrarium on desk
-    interiorPothos:      { x: 278, y: 132, w: 134, h: 98 }, // shelf pothos vines
+    interiorFrame:       { x: 376, y: 108, w: 46,  h: 46 }, // v25 subtle small bookshelf keepsake frame
+    interiorPothos:      { x: 278, y: 152, w: 134, h: 78 }, // shelf pothos vines hanging below plank
     interiorMonstera:    { x: 320, y: 236, w: 84,  h: 114 }, // corner monstera between desk & basket
     farmDoor:            { x: 248, y: 288, w: 92,  h: 98 },
     farmWell:            { x: 682, y: 242, w: 96,  h: 112 },
@@ -321,6 +322,7 @@
       onKitchenMealServed: opts.onKitchenMealServed || function () {},
       onKitchenEatBite: opts.onKitchenEatBite || function () {},
       onLeaveKitchenTable: opts.onLeaveKitchenTable || function () {},
+      onTapPhotoFrame: opts.onTapPhotoFrame || function () {},
       playSfx: opts.playSfx || function () {}
     };
 
@@ -653,8 +655,17 @@
       farmLampOn: true,
       balconyWater: { box_left: 0, box_right: 0 },
       balconyLampOn: true,
-      kitchenCooked: 0
+      kitchenCooked: 0,
+      memUnlocked: false
     };
+    let frameGlowTimer = 0;
+    let frameRitualReady = false;
+    function triggerFrameGlow(burst) {
+      frameGlowTimer = burst ? 2.4 : 1.1;
+      spawnParticles(396, 132, burst ? 16 : 6, '#ffe58f', 95, -80, -10, 3.5, 0.95);
+      if (burst) spawnParticles(396, 126, 7, '#ff9eb5', 85, -90, -20, 4, 1.0);
+    }
+    function setFrameRitualReady(ready) { frameRitualReady = !!ready; }
     let curtainClosedAmt = 0; // 0 = fully open, 1 = fully closed (smoothly animated!)
     const curtainCatPeek = { active: false, timer: 0, cooldown: 9, side: 1, catIdx: 0 };
     const decorSway = { sill: 0, terrarium: 0, pothos: 0, monstera: 0 };
@@ -668,6 +679,7 @@
     function hitDecor(pt) {
       if (hitRect(pt, HOTSPOTS.interiorLamp) || hitRect(pt, HOTSPOTS.interiorWinLamp)) return 'lamp';
       if (hitRect(pt, HOTSPOTS.interiorCurtains)) return 'curtains';
+      if (hitRect(pt, HOTSPOTS.interiorFrame)) return 'frame';
       for (let i = 0; i < DECOR_IDS.length; i++) {
         const id = DECOR_IDS[i];
         if (hitRect(pt, HOTSPOTS[DECOR_HOTSPOT_KEY[id]])) return id;
@@ -704,6 +716,7 @@
       if (typeof o.balconyLampOn === 'boolean') decor.balconyLampOn = o.balconyLampOn;
       const kc = Number(o.kitchenCooked);
       if (isFinite(kc) && kc >= 0) decor.kitchenCooked = Math.floor(kc);
+      if (typeof o.memUnlocked === 'boolean') decor.memUnlocked = o.memUnlocked;
     }
     function getDecorState() {
       return {
@@ -714,13 +727,22 @@
         farmLampOn: decor.farmLampOn,
         balconyWater: Object.assign({}, decor.balconyWater),
         balconyLampOn: decor.balconyLampOn,
-        kitchenCooked: decor.kitchenCooked
+        kitchenCooked: decor.kitchenCooked,
+        memUnlocked: decor.memUnlocked
       };
     }
 
     function decorSchedule(delay, fn) { decorTimers.push({ t: delay, fn }); }
 
     function onDecorTap(id) {
+      if (id === 'frame') {
+        callbacks.onTapPhotoFrame({
+          dayTime,
+          lampOn: !!decor.lampOn,
+          unlocked: !!decor.memUnlocked
+        });
+        return;
+      }
       if (id === 'lamp') {
         decor.lampOn = !decor.lampOn;
         spawnParticles(650, 196, decor.lampOn ? 14 : 6, decor.lampOn ? '#ffe27a' : '#cfc4a2', 150, -90, -20, 4, 0.8);
@@ -770,6 +792,7 @@
     }
 
     function updateDecor(dt) {
+      if (frameGlowTimer > 0) frameGlowTimer = Math.max(0, frameGlowTimer - dt);
       DECOR_IDS.forEach(id => { if (decorSway[id] > 0) decorSway[id] = Math.max(0, decorSway[id] - dt * 0.75); });
       for (let i = decorTimers.length - 1; i >= 0; i--) {
         decorTimers[i].t -= dt;
@@ -1680,6 +1703,37 @@
       ctx.restore();
     }
 
+    // Subtle small wooden standing keepsake frame perched naturally on right edge of bookshelf (x=384..408, y=118..146)
+    function drawShelfPhotoFrame() {
+      const fx = 384, fy = 119, fw = 24, fh = 27;
+      // Soft contact shadow on bookshelf plank
+      ctx.fillStyle = 'rgba(38, 20, 8, 0.28)';
+      ctx.fillRect(fx - 1, fy + fh - 1, fw + 3, 3);
+      // Warm carved oak outer frame (blends organically with cabin wood!)
+      drawPixelRect(fx, fy, fw, fh, '#422310');
+      drawPixelRect(fx + 1, fy + 1, fw - 2, fh - 2, '#995e30');
+      drawPixelRect(fx + 2, fy + 1, fw - 4, 2, '#c98b52'); // top edge light
+      // Cream inner paper mat
+      drawPixelRect(fx + 4, fy + 4, fw - 8, fh - 8, '#f2e8d2');
+      // Soft blurred abstract miniature tones inside (unrecognizable at a glance!)
+      drawPixelRect(fx + 6, fy + 6, fw - 12, 7, '#a8c49a');   // soft muted green treetop hint
+      drawPixelRect(fx + 6, fy + 13, fw - 12, 8, '#c2ad90');  // soft warm tone
+      drawPixelRect(fx + 8, fy + 11, 4, 5, '#594235');        // tiny blurry silhouette 1
+      drawPixelRect(fx + 13, fy + 10, 4, 6, '#6e4e39');       // tiny blurry silhouette 2
+
+      // Gentle breathing golden shimmer ONLY when glowing (triggered, ritual ready at night, or already unlocked)
+      const isLit = frameGlowTimer > 0 || decor.memUnlocked || (dayTime === 'night' && decor.lampOn && frameRitualReady);
+      if (isLit) {
+        const pulse = frameGlowTimer > 0 ? 1.0 : (0.45 + 0.55 * Math.sin(time * 2.8));
+        ctx.strokeStyle = `rgba(255, 232, 146, ${(0.55 * pulse).toFixed(2)})`;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(fx - 1, fy - 1, fw + 2, fh + 2);
+        // Tiny twinkling corner star speck
+        const sp = 0.4 + 0.6 * Math.abs(Math.sin(time * 3.6));
+        drawPixelRect(fx + fw - 3, fy - 2, 3, 3, `rgba(255, 246, 186, ${(sp * pulse).toFixed(2)})`);
+      }
+    }
+
     function drawInteriorDecorBack() {
       drawRefinedInteriorRug();
       drawInteriorLivingProps();
@@ -1688,6 +1742,7 @@
       drawInteriorSoftAccents();
       drawSillPlants();
       drawPothos();
+      drawShelfPhotoFrame();
       drawStringLights();
       drawTerrarium();
     }
@@ -1696,6 +1751,20 @@
       if (currentMap !== 'interior') return;
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
+      // 0. Subtle warm golden keepsake halo around bookshelf photo frame when unlocked / ritual ready / triggered
+      const frameActive = frameGlowTimer > 0 || decor.memUnlocked || (dayTime === 'night' && decor.lampOn && frameRitualReady);
+      if (frameActive) {
+        const fp = frameGlowTimer > 0
+          ? Math.min(1, 0.55 + frameGlowTimer * 0.25)
+          : ((dayTime === 'night' ? 0.52 : 0.28) * (0.72 + 0.28 * Math.sin(time * 2.6)));
+        const fr = frameGlowTimer > 0 ? 46 : 30;
+        const fgr = ctx.createRadialGradient(396, 132, 2, 396, 132, fr);
+        fgr.addColorStop(0, `rgba(255, 238, 166, ${(0.62 * fp).toFixed(2)})`);
+        fgr.addColorStop(0.55, `rgba(255, 212, 118, ${(0.24 * fp).toFixed(2)})`);
+        fgr.addColorStop(1, 'rgba(255, 196, 90, 0)');
+        ctx.fillStyle = fgr;
+        ctx.beginPath(); ctx.arc(396, 132, fr, 0, Math.PI * 2); ctx.fill();
+      }
       // 1. Cozy bedside table lamp warm halo (visible gently in daytime, glowing warmly in sunset/night!)
       const lampK = dayTime === 'night' ? 1.0 : (dayTime === 'sunset' ? 0.72 : 0.30);
       const lampR = dayTime === 'night' ? 132 : (dayTime === 'sunset' ? 112 : 76);
@@ -4291,7 +4360,7 @@
       if (currentMap === 'interior') {
         const did = hitDecor(pt);
         if (did) {
-          const dc = DECOR_CENTER[did] || (did === 'curtains' ? { x: 201, y: 146 } : { x: pt.mapX, y: pt.mapY });
+          const dc = DECOR_CENTER[did] || (did === 'curtains' ? { x: 201, y: 146 } : (did === 'frame' ? { x: 396, y: 132 } : { x: pt.mapX, y: pt.mapY }));
           return { kind: 'decor', id: did, rx: dc.x, ry: dc.y };
         }
         const doorRect = isPortraitView() ? { x: 185, y: 634, w: 108, h: 78 } : HOTSPOTS.interiorDoor;
@@ -4372,6 +4441,10 @@
         if (pt.mapY >= 106 && pt.mapY <= 186) {
           const cc = rectCenter(HOTSPOTS.interiorCurtains);
           addCand(distToRect(pt, HOTSPOTS.interiorCurtains), 14, 1, { kind: 'decor', id: 'curtains', rx: cc.x, ry: cc.y });
+        }
+        if (pt.mapY <= 162) {
+          const fc = rectCenter(HOTSPOTS.interiorFrame);
+          addCand(distToRect(pt, HOTSPOTS.interiorFrame), 14, 1, { kind: 'decor', id: 'frame', rx: fc.x, ry: fc.y });
         }
         DECOR_IDS.forEach(id => {
           const r = HOTSPOTS[DECOR_HOTSPOT_KEY[id]];
@@ -4481,7 +4554,7 @@
           return;
         }
         if (hit.kind === 'decor') {
-          if (hit.id !== 'lamp' && hit.id !== 'curtains') exitBedIfSleeping(isSleepingState, true);
+          if (hit.id !== 'lamp' && hit.id !== 'curtains' && hit.id !== 'frame') exitBedIfSleeping(isSleepingState, true);
           onDecorTap(hit.id);
           return;
         }
@@ -6003,7 +6076,7 @@
     return {
       start, stop, resize: resizeCanvas, refresh, whenMapReady, mapsReady, setMap, setDayTime,
       walkToActivity, focusCameraOn: function () {},
-      triggerReaction, triggerBlanketLift, spawnPlotFx, spawnBurst,
+      triggerReaction, triggerBlanketLift, triggerFrameGlow, setFrameRitualReady, spawnPlotFx, spawnBurst,
       setDecorState, getDecorState, fadeTransition: startDoorFade,
       roamCatsShuffle, startFishing, cancelFishing, setFishingHold,
       isFishing: () => fishing.active, isSwinging: () => swingState.sitting,

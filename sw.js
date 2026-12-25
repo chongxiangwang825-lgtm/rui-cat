@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rui-cat-pwa-v24';
+const CACHE_NAME = 'rui-cat-pwa-v25';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -47,7 +47,7 @@ const CORE_ASSETS = [
   './sprites/anim/xiaoman_fly0.webp',
   './sprites/anim/xiaoman_fly1.webp',
   './sprites/stardew/promo_thumb.webp',
-  './stardew_cottage.js?v=24',
+  './stardew_cottage.js?v=25',
   './sprites/stardew/map_interior.webp',
   './sprites/stardew/map_farm.webp',
   './sprites/stardew/map_interior_portrait.webp',
@@ -60,7 +60,16 @@ const CORE_ASSETS = [
   './sprites/stardew/px_farmer.webp',
   './sprites/stardew/px_liuliu.webp',
   './sprites/stardew/px_babao.webp',
-  './sprites/stardew/px_xiaoman.webp'
+  './sprites/stardew/px_xiaoman.webp',
+  './sprites/stardew/m/a1.webp',
+  './sprites/stardew/m/b1.webp',
+  './sprites/stardew/m/a2.webp',
+  './sprites/stardew/m/b2.webp',
+  './sprites/stardew/m/a3.webp',
+  './sprites/stardew/m/b3.webp',
+  './sprites/stardew/m/a4.webp',
+  './sprites/stardew/m/b4.webp',
+  './sprites/stardew/m/n5.webp'
 ];
 
 self.addEventListener('install', (event) => {

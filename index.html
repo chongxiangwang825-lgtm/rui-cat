@@ -955,6 +955,261 @@
       max-width: 660px;
     }
 
+    /* v25 Fullscreen Keepsake 5-Page Flip Album & Botanical Letter Frame */
+    #cottage-keepsake-modal {
+      background: radial-gradient(circle at 50% 24%, rgba(42, 60, 46, 0.96) 0%, rgba(20, 30, 23, 0.98) 65%, rgba(12, 18, 14, 0.99) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      touch-action: pan-y;
+    }
+    .ks-track-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .ks-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .ks-track.ks-dragging {
+      transition: none;
+    }
+    .ks-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 22px 10px;
+      box-sizing: border-box;
+    }
+    #cottage-keepsake-hud-btn.hidden {
+      display: none !important;
+    }
+    .ks-flip-scene {
+      position: relative;
+      perspective: 1200px;
+      -webkit-perspective: 1200px;
+      --ks-w: min(80vw, calc((66vh - 42px) * var(--ks-ar, 1.333) + 16px));
+      width: var(--ks-w);
+      height: calc((var(--ks-w) - 16px) / var(--ks-ar, 1.333) + 42px);
+      cursor: pointer;
+    }
+    #cottage-modal.sdv-is-landscape .ks-flip-scene {
+      --ks-w: min(58vw, calc((68vh - 32px) * var(--ks-ar, 1.333) + 12px));
+      width: var(--ks-w);
+      height: calc((var(--ks-w) - 12px) / var(--ks-ar, 1.333) + 32px);
+    }
+    #cottage-modal.sdv-force-landscape .ks-flip-scene {
+      --ks-w: min(58vh, calc((68vw - 32px) * var(--ks-ar, 1.333) + 12px));
+      width: var(--ks-w);
+      height: calc((var(--ks-w) - 12px) / var(--ks-ar, 1.333) + 32px);
+    }
+    .ks-flip-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ks-flip-card.ks-flipped {
+      transform: rotateY(180deg);
+    }
+    .ks-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: #fdf9ee;
+      border: 2px solid rgba(210, 192, 152, 0.85);
+      border-radius: 16px;
+      padding: 8px 8px 34px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 248, 224, 0.25) inset;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #cottage-modal.sdv-is-landscape .ks-face {
+      padding: 6px 6px 26px;
+      border-radius: 13px;
+    }
+    .ks-face.ks-back {
+      transform: rotateY(180deg);
+    }
+    .ks-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .ks-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #526e53;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+    #cottage-modal.sdv-is-landscape .ks-caption {
+      height: 26px;
+      font-size: 10px;
+    }
+    .ks-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 25;
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      background: rgba(253, 249, 238, 0.16);
+      border: 1.5px solid rgba(253, 249, 238, 0.36);
+      color: #fdf9ee;
+      font-size: 18px;
+      line-height: 1;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+    .ks-nav-prev { left: 5px; }
+    .ks-nav-next { right: 5px; }
+    #cottage-modal.sdv-is-landscape .ks-nav-btn {
+      width: 36px;
+      height: 36px;
+      font-size: 20px;
+    }
+    #cottage-modal.sdv-is-landscape .ks-nav-prev { left: 14px; }
+    #cottage-modal.sdv-is-landscape .ks-nav-next { right: 14px; }
+    .ks-nav-btn:hover { background: rgba(253, 249, 238, 0.28); }
+    .ks-nav-btn:active { transform: translateY(-50%) scale(0.92); }
+    .ks-nav-btn.ks-disabled { opacity: 0.22; pointer-events: none; }
+    .ks-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(253, 249, 238, 0.32);
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      transition: width 0.24s ease, background 0.24s ease;
+    }
+    .ks-dot.ks-active {
+      width: 22px;
+      background: #c8e6be;
+    }
+    /* Page 5 Decorative Botanical Cream Stationery Frame (zero overlap with handwriting!) */
+    .ks-letter-outer {
+      position: relative;
+      background: #fcf8ee;
+      border: 2px solid #b8c9a8;
+      border-radius: 18px;
+      padding: 18px 14px 24px;
+      width: min(80vw, 480px);
+      max-height: 70vh;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), 0 0 0 5px #fcf8ee, 0 0 0 6.5px rgba(154, 182, 138, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+    #cottage-modal.sdv-is-landscape .ks-letter-outer {
+      width: min(70vw, 460px);
+      max-height: 72vh;
+      padding: 12px 18px 18px;
+    }
+    #cottage-modal.sdv-force-landscape .ks-letter-outer {
+      width: min(70vh, 460px);
+      max-height: 72vw;
+    }
+    .ks-letter-inner {
+      position: relative;
+      width: 100%;
+      border: 1px dashed rgba(138, 168, 124, 0.65);
+      border-radius: 12px;
+      padding: 10px 8px;
+      background: #fcf8ee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+    .ks-letter-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 52vh;
+      object-fit: contain;
+      border-radius: 6px;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    #cottage-modal.sdv-is-landscape .ks-letter-img {
+      max-height: 55vh;
+    }
+    #cottage-modal.sdv-force-landscape .ks-letter-img {
+      max-height: 55vw;
+    }
+    .ks-corner-vine {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .ks-wax-seal {
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 32%, #e07b8a 0%, #bf5264 62%, #943949 100%);
+      border: 2px solid #f5d8dc;
+      box-shadow: 0 3px 10px rgba(72, 24, 34, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .ks-paw-mark {
+      position: absolute;
+      bottom: 5px;
+      left: 16px;
+      font-size: 13px;
+      opacity: 0.55;
+      transform: rotate(-14deg);
+      pointer-events: none;
+    }
+
     #cottage-modal.sdv-is-landscape #cottage-outfits-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -2243,8 +2498,11 @@
             </button>
           </div>
 
-          <!-- Right system pills: Day/Night, Pure View, Portrait/Landscape, Sound, Exit -->
+          <!-- Right system pills: Keepsake (unlocked only), Day/Night, Pure View, Portrait/Landscape, Sound, Exit -->
           <div id="cottage-hud-right" class="flex items-center gap-1 flex-nowrap shrink-0">
+            <button id="cottage-keepsake-hud-btn" type="button" class="hidden sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-bold cursor-pointer active:scale-95 transition" title="小相册" aria-label="打开相册">
+              🖼️
+            </button>
             <button id="cottage-daytime-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-bold cursor-pointer active:scale-95 transition" title="切换白天/落日/萤火虫夜" aria-label="切换昼夜">
               ☀️
             </button>
@@ -2423,6 +2681,134 @@
             </div>
             <div id="cottage-outfits-grid" class="grid grid-cols-2 gap-2 mb-3"></div>
             <button id="cottage-wardrobe-done-btn" type="button" class="sdv-btn-emerald w-full py-2 rounded-xl text-xs font-extrabold cursor-pointer">穿好啦 💚</button>
+          </div>
+        </div>
+
+        <!-- v25 Fullscreen 5-Page Secret Keepsake Album (Inside cottage-shell for seamless Portrait & Landscape!) -->
+        <div id="cottage-keepsake-modal" class="hidden absolute inset-0 z-50 flex flex-col select-none" role="dialog" aria-modal="true" aria-label="秘密相册">
+          <!-- Top bar: subtle page counter + prominent close button -->
+          <div class="flex items-center justify-between px-4 pt-3 pb-1 shrink-0" style="padding-top: max(12px, env(safe-area-inset-top));">
+            <div id="ks-page-indicator" class="px-3 py-1 rounded-full text-xs font-bold tracking-wider" style="background: rgba(253, 249, 238, 0.14); color: #e8f3e2; border: 1px solid rgba(253, 249, 238, 0.24);">
+              1 / 5
+            </div>
+            <button id="cottage-keepsake-close-btn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer active:scale-95 transition flex items-center gap-1 shadow-md" style="background: #fdf9ee; color: #3d593e; border: 2px solid #96b88e;" aria-label="关闭相册并返回木屋">
+              <span>✕</span><span>返回木屋</span>
+            </button>
+          </div>
+
+          <!-- Swipeable 5-page horizontal viewport -->
+          <div id="ks-track-wrap" class="ks-track-wrap">
+            <button id="ks-prev-btn" type="button" class="ks-nav-btn ks-nav-prev" aria-label="上一页">‹</button>
+            <button id="ks-next-btn" type="button" class="ks-nav-btn ks-nav-next" aria-label="下一页">›</button>
+
+            <div id="ks-track" class="ks-track">
+              <!-- Page 1 (4:3) -->
+              <div class="ks-slide" data-ks-page="0">
+                <div class="ks-flip-scene" style="--ks-ar: 1.333;" data-ks-card="0">
+                  <div class="ks-flip-card">
+                    <div class="ks-face ks-front">
+                      <img src="./sprites/stardew/m/a1.webp" alt="插画 1" decoding="async" />
+                      <div class="ks-caption"><span>✨</span><span>轻点翻面 · 看真人原图</span></div>
+                    </div>
+                    <div class="ks-face ks-back">
+                      <img src="./sprites/stardew/m/b1.webp" alt="照片 1" decoding="async" />
+                      <div class="ks-caption"><span>🎨</span><span>轻点翻回 · 卡通版</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Page 2 (9:16) -->
+              <div class="ks-slide" data-ks-page="1">
+                <div class="ks-flip-scene" style="--ks-ar: 0.5625;" data-ks-card="1">
+                  <div class="ks-flip-card">
+                    <div class="ks-face ks-front">
+                      <img src="./sprites/stardew/m/a2.webp" alt="插画 2" decoding="async" />
+                      <div class="ks-caption"><span>✨</span><span>轻点翻面 · 看真人原图</span></div>
+                    </div>
+                    <div class="ks-face ks-back">
+                      <img src="./sprites/stardew/m/b2.webp" alt="照片 2" decoding="async" />
+                      <div class="ks-caption"><span>🎨</span><span>轻点翻回 · 卡通版</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Page 3 (3:4) -->
+              <div class="ks-slide" data-ks-page="2">
+                <div class="ks-flip-scene" style="--ks-ar: 0.75;" data-ks-card="2">
+                  <div class="ks-flip-card">
+                    <div class="ks-face ks-front">
+                      <img src="./sprites/stardew/m/a3.webp" alt="插画 3" decoding="async" />
+                      <div class="ks-caption"><span>✨</span><span>轻点翻面 · 看真人原图</span></div>
+                    </div>
+                    <div class="ks-face ks-back">
+                      <img src="./sprites/stardew/m/b3.webp" alt="照片 3" decoding="async" />
+                      <div class="ks-caption"><span>🎨</span><span>轻点翻回 · 卡通版</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Page 4 (4:3) -->
+              <div class="ks-slide" data-ks-page="3">
+                <div class="ks-flip-scene" style="--ks-ar: 1.333;" data-ks-card="3">
+                  <div class="ks-flip-card">
+                    <div class="ks-face ks-front">
+                      <img src="./sprites/stardew/m/a4.webp" alt="插画 4" decoding="async" />
+                      <div class="ks-caption"><span>✨</span><span>轻点翻面 · 看真人原图</span></div>
+                    </div>
+                    <div class="ks-face ks-back">
+                      <img src="./sprites/stardew/m/b4.webp" alt="照片 4" decoding="async" />
+                      <div class="ks-caption"><span>🎨</span><span>轻点翻回 · 卡通版</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Page 5 (Handwritten Note Original inside Decorative Botanical Cream Stationery Frame) -->
+              <div class="ks-slide" data-ks-page="4">
+                <div class="ks-letter-outer">
+                  <!-- Top-left botanical eucalyptus vine corner ornament (strictly outside text box) -->
+                  <svg class="ks-corner-vine" style="top: 4px; left: 4px;" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <path d="M8 52 C10 30, 24 12, 54 8" stroke="#6f9468" stroke-width="2" stroke-linecap="round"/>
+                    <ellipse cx="18" cy="28" rx="7" ry="4" transform="rotate(-38 18 28)" fill="#8db582"/>
+                    <ellipse cx="29" cy="17" rx="7" ry="4" transform="rotate(-18 29 17)" fill="#a4c796"/>
+                    <ellipse cx="14" cy="40" rx="6" ry="3.5" transform="rotate(-65 14 40)" fill="#78a170"/>
+                    <ellipse cx="42" cy="12" rx="6" ry="3.2" transform="rotate(-8 42 12)" fill="#8db582"/>
+                    <circle cx="24" cy="23" r="2.5" fill="#f2b8c4"/>
+                  </svg>
+                  <!-- Bottom-right mirrored botanical vine corner ornament -->
+                  <svg class="ks-corner-vine" style="bottom: 4px; right: 4px; transform: rotate(180deg);" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <path d="M8 52 C10 30, 24 12, 54 8" stroke="#6f9468" stroke-width="2" stroke-linecap="round"/>
+                    <ellipse cx="18" cy="28" rx="7" ry="4" transform="rotate(-38 18 28)" fill="#8db582"/>
+                    <ellipse cx="29" cy="17" rx="7" ry="4" transform="rotate(-18 29 17)" fill="#a4c796"/>
+                    <ellipse cx="14" cy="40" rx="6" ry="3.5" transform="rotate(-65 14 40)" fill="#78a170"/>
+                    <ellipse cx="42" cy="12" rx="6" ry="3.2" transform="rotate(-8 42 12)" fill="#8db582"/>
+                    <circle cx="24" cy="23" r="2.5" fill="#f2b8c4"/>
+                  </svg>
+                  <div class="ks-letter-inner">
+                    <img class="ks-letter-img" src="./sprites/stardew/m/n5.webp" alt="手写信" decoding="async" />
+                  </div>
+                  <span class="ks-paw-mark" aria-hidden="true">🐾</span>
+                  <div class="ks-wax-seal" aria-hidden="true">💚</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom pagination dots & swipe hint -->
+          <div class="flex flex-col items-center gap-1.5 pt-2 pb-4 shrink-0" style="padding-bottom: max(16px, env(safe-area-inset-bottom));">
+            <div id="ks-dots" class="flex items-center gap-2">
+              <button type="button" class="ks-dot ks-active" data-ks-dot="0" aria-label="第1页"></button>
+              <button type="button" class="ks-dot" data-ks-dot="1" aria-label="第2页"></button>
+              <button type="button" class="ks-dot" data-ks-dot="2" aria-label="第3页"></button>
+              <button type="button" class="ks-dot" data-ks-dot="3" aria-label="第4页"></button>
+              <button type="button" class="ks-dot" data-ks-dot="4" aria-label="第5页"></button>
+            </div>
+            <div id="ks-swipe-hint" class="text-[11px] font-medium" style="color: rgba(232, 243, 226, 0.72);">
+              左右滑动翻页 · 点击照片翻看原图
+            </div>
           </div>
         </div>
       </div>
@@ -9658,7 +10044,8 @@
                 water: { sill: 0, terrarium: 0, pothos: 0, monstera: 0 }, lampOn: true,
                 curtainsOpen: true, kitchenCooked: 0,
                 farmWater: { bed_porch: 0, bed_path: 0, bed_garden: 0 }, farmLampOn: true,
-                balconyWater: { box_left: 0, box_right: 0 }, balconyLampOn: true
+                balconyWater: { box_left: 0, box_right: 0 }, balconyLampOn: true,
+                memUnlocked: false
               }
             };
           }
@@ -9695,6 +10082,7 @@
             c.decor.balconyWater[k] = (isFinite(n) && n >= 0) ? Math.floor(n) : 0;
           });
           if (typeof c.decor.balconyLampOn !== 'boolean') c.decor.balconyLampOn = true;
+          if (typeof c.decor.memUnlocked !== 'boolean') c.decor.memUnlocked = false;
           return c;
         }
 
@@ -9702,6 +10090,25 @@
         function getCropObj(id) { return CROPS.find(c => c.id === id) || CROPS[0]; }
         function getFishPool() { return (window.StardewCottageEngine && window.StardewCottageEngine.FISH_POOL) || []; }
         function getFishObj(id) { return getFishPool().find(f => f.id === id) || { id, name: '小鱼', icon: '🐟', reward: 15, desc: '鲜活小鱼' }; }
+
+        let keepsakePreloaded = false;
+        const KEEPSAKE_ASSETS = [
+          './sprites/stardew/m/a1.webp', './sprites/stardew/m/b1.webp',
+          './sprites/stardew/m/a2.webp', './sprites/stardew/m/b2.webp',
+          './sprites/stardew/m/a3.webp', './sprites/stardew/m/b3.webp',
+          './sprites/stardew/m/a4.webp', './sprites/stardew/m/b4.webp',
+          './sprites/stardew/m/n5.webp'
+        ];
+        function preloadKeepsakeAssets() {
+          if (keepsakePreloaded) return;
+          keepsakePreloaded = true;
+          KEEPSAKE_ASSETS.forEach((u) => {
+            const im = new Image();
+            im.decoding = 'async';
+            im.src = u;
+            if (typeof im.decode === 'function') im.decode().catch(() => {});
+          });
+        }
 
         function preloadPortraits() {
           if (portraitsPreloaded) return;
@@ -9718,7 +10125,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=24';
+            s.src = './stardew_cottage.js?v=25';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -9898,6 +10305,9 @@
           const ripeDot = document.getElementById('cottage-farm-ripe-dot');
           if (ripeDot) ripeDot.classList.toggle('hidden', ripeCount === 0);
 
+          const ksHudBtn = document.getElementById('cottage-keepsake-hud-btn');
+          if (ksHudBtn) ksHudBtn.classList.toggle('hidden', !(c.decor && c.decor.memUnlocked));
+
           const pStatus = document.getElementById('cottage-portrait-status-txt');
           if (pStatus) {
             if (currentMap === 'interior') {
@@ -10006,6 +10416,10 @@
           const c = ensureCottageState();
           c.dayTime = (DAYTIME_META[c.dayTime] || DAYTIME_META.day).next;
           const nextMeta = DAYTIME_META[c.dayTime];
+          if (c.dayTime !== 'night') {
+            nightLitWatered = false;
+            syncRitualGlow();
+          }
           if (engine) engine.setDayTime(c.dayTime);
           playGentleStarlightChime();
           setDialogue(`天色切换 ${nextMeta.icon}`, nextMeta.line, getCurrentAvatarForMood(), nextMeta.icon, '#6d5c9c');
@@ -10660,6 +11074,10 @@
                 const c = ensureCottageState();
                 c.decor.water[info.id] = info.count;
                 c.bond += 1; c.leaves += (info.grew ? 3 : 0);
+                if (c.dayTime === 'night' && c.decor.lampOn) {
+                  nightLitWatered = true;
+                  syncRitualGlow();
+                }
                 const names = { sill: '窗台的小盆栽', terrarium: '桌上的生态瓶', pothos: '书架上的绿萝', monstera: '墙角的龟背竹' };
                 const lines = info.grew
                   ? `${names[info.id]}喝饱水，长大一号啦！蕊蕊真是绿手指 🌱`
@@ -10671,9 +11089,53 @@
               onToggleLamp: (on) => {
                 unlockAllIosAudio(true);
                 ensureCottageState().decor.lampOn = on;
+                if (!on) {
+                  nightLitWatered = false;
+                  syncRitualGlow();
+                }
                 playEngineSfx('lamp');
                 setDialogue('崇宝 · 串灯', on ? '小串灯亮起来啦，暖暖的～' : '串灯关掉啦，晚安～', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
                 saveState();
+              },
+              onTapPhotoFrame: () => {
+                unlockAllIosAudio(true);
+                const c = ensureCottageState();
+                const ritualDone = (c.dayTime === 'night' && !!c.decor.lampOn && nightLitWatered);
+                if (c.decor.memUnlocked) {
+                  if (engine && engine.triggerFrameGlow) engine.triggerFrameGlow(ritualDone);
+                  if (ritualDone) {
+                    playMeowChime(1.08);
+                    playGentleStarlightChime();
+                    setDialogue('崇宝 · 书架小相框', '哇，今晚的星光和小猫都来凑热闹啦～相框又闪闪发光咯 ✨🖼️', getCurrentAvatarForMood(), '好暖', '#5e8c5a');
+                    setTimeout(() => { if (isOpen) openKeepsakeAlbum(); }, 300);
+                  } else {
+                    playGentleStarlightChime();
+                    openKeepsakeAlbum();
+                  }
+                  return;
+                }
+                if (ritualDone) {
+                  c.decor.memUnlocked = true;
+                  saveState();
+                  renderHud();
+                  if (engine && engine.setDecorState) engine.setDecorState(c.decor);
+                  if (engine && engine.triggerFrameGlow) engine.triggerFrameGlow(true);
+                  playMeowChime(1.06);
+                  playGentleStarlightChime();
+                  setDialogue('崇宝 · 书架小相框', '哇…书架上的小相框微微发亮了，小猫也跑来喵了一声呢 ✨🖼️', getCurrentAvatarForMood(), '小惊喜', '#5e8c5a');
+                  setTimeout(() => { if (isOpen) openKeepsakeAlbum(); }, 360);
+                  return;
+                }
+                if (c.dayTime !== 'night') {
+                  playTone(540, 0, 0.06, 'sine', 0.07);
+                  setDialogue('崇宝 · 书架小相框', '书架上那个小相框呀…要在夜晚看才有感觉哦 🌙', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                } else if (!c.decor.lampOn) {
+                  playTone(580, 0, 0.06, 'sine', 0.07);
+                  setDialogue('崇宝 · 书架小相框', '夜色很温柔，不过屋里好像还差一点暖暖的光… ✨', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                } else {
+                  playTone(620, 0, 0.06, 'sine', 0.07);
+                  setDialogue('崇宝 · 书架小相框', '灯光正好呢～屋里的小植物也想一起看，先喂它喝点水吧 🌱💧', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                }
               },
               onToggleCurtains: (isOpenNow) => {
                 unlockAllIosAudio(true);
@@ -10921,9 +11383,224 @@
           });
         }
 
+        // ==================== v25 SECRET BOOKSHELF KEEPSAKE ALBUM ====================
+        let nightLitWatered = false;
+        let ksOpen = false;
+        let ksPage = 0;
+        const KS_TOTAL = 5;
+        let ksBound = false;
+
+        function syncRitualGlow() {
+          if (engine && typeof engine.setFrameRitualReady === 'function') {
+            const c = ensureCottageState();
+            engine.setFrameRitualReady(!!(nightLitWatered && c.dayTime === 'night' && c.decor && c.decor.lampOn));
+          }
+        }
+
+        function goKeepsakePage(idx, instant = false) {
+          const clamped = Math.max(0, Math.min(KS_TOTAL - 1, idx));
+          ksPage = clamped;
+          const track = document.getElementById('ks-track');
+          if (track) {
+            if (instant) track.classList.add('ks-dragging');
+            else track.classList.remove('ks-dragging');
+            track.style.transform = `translate3d(${-ksPage * 100}%, 0, 0)`;
+            if (instant) {
+              void track.offsetWidth;
+              track.classList.remove('ks-dragging');
+            }
+          }
+          const ind = document.getElementById('ks-page-indicator');
+          if (ind) ind.textContent = `${ksPage + 1} / ${KS_TOTAL}`;
+          document.querySelectorAll('#ks-dots .ks-dot').forEach((d) => {
+            d.classList.toggle('ks-active', Number(d.dataset.ksDot) === ksPage);
+          });
+          const prevBtn = document.getElementById('ks-prev-btn');
+          const nextBtn = document.getElementById('ks-next-btn');
+          if (prevBtn) prevBtn.classList.toggle('ks-disabled', ksPage === 0);
+          if (nextBtn) nextBtn.classList.toggle('ks-disabled', ksPage === KS_TOTAL - 1);
+          const hint = document.getElementById('ks-swipe-hint');
+          if (hint) {
+            hint.textContent = (ksPage === KS_TOTAL - 1)
+              ? '一封悄悄收好的手写信 💌 · 向右滑可回看照片'
+              : '左右滑动翻页 · 点击照片翻看原图';
+          }
+        }
+
+        function openKeepsakeAlbum() {
+          preloadKeepsakeAssets();
+          const modal = document.getElementById('cottage-keepsake-modal');
+          if (!modal) return;
+          ksOpen = true;
+          modal.querySelectorAll('.ks-flip-card.ks-flipped').forEach((el) => el.classList.remove('ks-flipped'));
+          modal.classList.remove('hidden');
+          goKeepsakePage(0, true);
+        }
+
+        function closeKeepsakeAlbum(silent = false) {
+          const modal = document.getElementById('cottage-keepsake-modal');
+          if (!modal || modal.classList.contains('hidden')) {
+            ksOpen = false;
+            return;
+          }
+          ksOpen = false;
+          modal.classList.add('hidden');
+          if (!silent) playTone(560, 0, 0.055, 'sine', 0.08);
+        }
+
+        function bindKeepsakeAlbum() {
+          if (ksBound) return;
+          ksBound = true;
+          const closeBtn = document.getElementById('cottage-keepsake-close-btn');
+          const hudBtn = document.getElementById('cottage-keepsake-hud-btn');
+          const prevBtn = document.getElementById('ks-prev-btn');
+          const nextBtn = document.getElementById('ks-next-btn');
+          const wrap = document.getElementById('ks-track-wrap');
+          const track = document.getElementById('ks-track');
+
+          if (closeBtn) closeBtn.addEventListener('click', () => closeKeepsakeAlbum(false));
+          if (hudBtn) {
+            hudBtn.addEventListener('click', () => {
+              unlockAllIosAudio(true);
+              if (!ensureCottageState().decor.memUnlocked) return;
+              playGentleStarlightChime();
+              openKeepsakeAlbum();
+            });
+          }
+          if (prevBtn) {
+            prevBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              unlockAllIosAudio(true);
+              if (ksPage > 0) {
+                playTone(540, 0, 0.045, 'sine', 0.06);
+                goKeepsakePage(ksPage - 1);
+              }
+            });
+          }
+          if (nextBtn) {
+            nextBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              unlockAllIosAudio(true);
+              if (ksPage < KS_TOTAL - 1) {
+                playTone(620, 0, 0.045, 'sine', 0.06);
+                goKeepsakePage(ksPage + 1);
+              }
+            });
+          }
+          document.querySelectorAll('#ks-dots .ks-dot').forEach((dot) => {
+            dot.addEventListener('click', () => {
+              unlockAllIosAudio(true);
+              const target = Number(dot.dataset.ksDot);
+              if (isFinite(target) && target !== ksPage) {
+                playTone(600, 0, 0.045, 'sine', 0.06);
+                goKeepsakePage(target);
+              }
+            });
+          });
+
+          if (wrap && track) {
+            let dragActive = false;
+            let dragPid = null;
+            let startX = 0;
+            let startY = 0;
+            let startTime = 0;
+            let moved = false;
+            let draggingTrack = false;
+            let lastEffDx = 0;
+            let wrapWidth = 360;
+            let downScene = null;
+
+            wrap.addEventListener('pointerdown', (e) => {
+              if (!ksOpen) return;
+              if (e.target && e.target.closest && e.target.closest('.ks-nav-btn')) return;
+              dragActive = true;
+              dragPid = e.pointerId;
+              startX = e.clientX;
+              startY = e.clientY;
+              startTime = Date.now();
+              moved = false;
+              draggingTrack = false;
+              lastEffDx = 0;
+              downScene = e.target && e.target.closest ? e.target.closest('.ks-flip-scene') : null;
+              const rect = wrap.getBoundingClientRect();
+              wrapWidth = (forcedLandscapeActive ? rect.height : rect.width) || 360;
+              try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+            });
+
+            wrap.addEventListener('pointermove', (e) => {
+              if (!dragActive || e.pointerId !== dragPid) return;
+              const dx = forcedLandscapeActive ? (e.clientY - startY) : (e.clientX - startX);
+              const dy = forcedLandscapeActive ? -(e.clientX - startX) : (e.clientY - startY);
+              if (Math.hypot(dx, dy) > 10) moved = true;
+              if (!draggingTrack && Math.abs(dx) > 10 && Math.abs(dx) >= Math.abs(dy) * 0.85) {
+                draggingTrack = true;
+                track.classList.add('ks-dragging');
+              }
+              if (draggingTrack) {
+                const atEdge = (ksPage === 0 && dx > 0) || (ksPage === KS_TOTAL - 1 && dx < 0);
+                const effDx = atEdge ? dx * 0.28 : dx;
+                lastEffDx = effDx;
+                const basePx = -ksPage * wrapWidth;
+                track.style.transform = `translate3d(${basePx + effDx}px, 0, 0)`;
+              }
+            });
+
+            const finishPointer = (e) => {
+              if (!dragActive || e.pointerId !== dragPid) return;
+              dragActive = false;
+              dragPid = null;
+              try { wrap.releasePointerCapture(e.pointerId); } catch (_) {}
+              if (draggingTrack) {
+                draggingTrack = false;
+                track.classList.remove('ks-dragging');
+                const elapsed = Math.max(1, Date.now() - startTime);
+                const velocity = Math.abs(lastEffDx) / elapsed;
+                const distThreshold = Math.min(54, wrapWidth * 0.16);
+                if (lastEffDx < -distThreshold || (lastEffDx < -22 && velocity > 0.35)) {
+                  if (ksPage < KS_TOTAL - 1) playTone(620, 0, 0.045, 'sine', 0.06);
+                  goKeepsakePage(ksPage + 1);
+                } else if (lastEffDx > distThreshold || (lastEffDx > 22 && velocity > 0.35)) {
+                  if (ksPage > 0) playTone(540, 0, 0.045, 'sine', 0.06);
+                  goKeepsakePage(ksPage - 1);
+                } else {
+                  goKeepsakePage(ksPage);
+                }
+                downScene = null;
+                return;
+              }
+              if (!moved && e.type === 'pointerup' && downScene) {
+                const card = downScene.querySelector('.ks-flip-card');
+                if (card) {
+                  unlockAllIosAudio(true);
+                  const nowFlipped = card.classList.toggle('ks-flipped');
+                  playTone(nowFlipped ? 760 : 620, 0, 0.06, 'sine', 0.08);
+                }
+              } else {
+                goKeepsakePage(ksPage);
+              }
+              downScene = null;
+            };
+
+            wrap.addEventListener('pointerup', finishPointer);
+            wrap.addEventListener('pointercancel', finishPointer);
+          }
+
+          window.addEventListener('keydown', (e) => {
+            if (!ksOpen) return;
+            if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              if (ksPage > 0) goKeepsakePage(ksPage - 1);
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              if (ksPage < KS_TOTAL - 1) goKeepsakePage(ksPage + 1);
+            }
+          });
+        }
+
         function open() {
           unlockAllIosAudio(true);
           preloadPortraits();
+          preloadKeepsakeAssets();
           const c = ensureCottageState();
           saveState();
           lockRunnerPageScroll();
@@ -10961,6 +11638,7 @@
             if (!isOpen) return;
             eng.setDecorState(c.decor);
             eng.setDayTime(c.dayTime);
+            syncRitualGlow();
             eng.setMap(currentMap, true);
             eng.start();
             syncOrientationLayout();
@@ -10972,9 +11650,12 @@
         function close() {
           if (!isOpen) return;
           isOpen = false;
+          nightLitWatered = false;
+          syncRitualGlow();
           stopTimers();
           hideMiniToast();
           if (engine) engine.stop();
+          closeKeepsakeAlbum(true);
           closeBedModal();
           closeWardrobe();
           orientPref = 'auto';
@@ -10988,6 +11669,8 @@
         }
 
         function handleEscape() {
+          const ksModal = document.getElementById('cottage-keepsake-modal');
+          if (ksModal && !ksModal.classList.contains('hidden')) { closeKeepsakeAlbum(false); return true; }
           if (!document.getElementById('cottage-bed-modal').classList.contains('hidden')) { closeBedModal(); return true; }
           if (!document.getElementById('cottage-wardrobe-modal').classList.contains('hidden')) { closeWardrobe(); return true; }
           if (isOpen) { close(); return true; }
@@ -10995,6 +11678,7 @@
         }
 
         function bind() {
+          bindKeepsakeAlbum();
           document.getElementById('open-cottage-btn').addEventListener('click', open);
           document.getElementById('close-cottage-btn').addEventListener('click', close);
           document.getElementById('cottage-sound-btn').addEventListener('click', openAudioMixer);
