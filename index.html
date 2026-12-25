@@ -584,13 +584,13 @@
       position: relative;
       z-index: 25;
       flex: 0 0 auto;
-      padding: max(0.32rem, env(safe-area-inset-top)) 0.4rem 0.32rem;
+      padding: max(0.32rem, env(safe-area-inset-top)) 0.32rem 0.32rem;
       background: linear-gradient(180deg, #4b2b13 0%, #371e0c 100%);
       border-bottom: 2px solid #a86f33;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.25rem;
+      gap: 4px;
     }
 
     #cottage-stage {
@@ -990,9 +990,6 @@
       justify-content: center;
       padding: 8px 22px 10px;
       box-sizing: border-box;
-    }
-    #cottage-keepsake-hud-btn.hidden {
-      display: none !important;
     }
     .ks-flip-scene {
       position: relative;
@@ -2483,7 +2480,7 @@
         <!-- Crisp Non-Wrapping Stardew Wooden HUD Bar (Top strip in Portrait; Top of Right Sidebar in Landscape!) -->
         <div id="cottage-top-hud">
           <!-- Left resource + map/wardrobe pills -->
-          <div id="cottage-hud-left" class="flex items-center gap-1 flex-nowrap min-w-0">
+          <div id="cottage-hud-left" class="flex items-center flex-nowrap shrink-0" style="gap: 3px;">
             <span class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-extrabold tabular-nums">
               🍃<span id="cottage-leaves-count">66</span>
             </span>
@@ -2498,11 +2495,8 @@
             </button>
           </div>
 
-          <!-- Right system pills: Keepsake (unlocked only), Day/Night, Pure View, Portrait/Landscape, Sound, Exit -->
-          <div id="cottage-hud-right" class="flex items-center gap-1 flex-nowrap shrink-0">
-            <button id="cottage-keepsake-hud-btn" type="button" class="hidden sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-bold cursor-pointer active:scale-95 transition" title="小相册" aria-label="打开相册">
-              🖼️
-            </button>
+          <!-- Right system pills: Day/Night, Pure View, Portrait/Landscape, Sound Mute/Unmute, Exit -->
+          <div id="cottage-hud-right" class="flex items-center flex-nowrap shrink-0" style="gap: 3px;">
             <button id="cottage-daytime-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-bold cursor-pointer active:scale-95 transition" title="切换白天/落日/萤火虫夜" aria-label="切换昼夜">
               ☀️
             </button>
@@ -2512,7 +2506,7 @@
             <button id="cottage-orient-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition" title="切换竖屏/横屏" aria-label="切换竖屏或横屏">
               🔄横屏
             </button>
-            <button id="cottage-sound-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] cursor-pointer active:scale-95 transition" title="音量" aria-label="音量">🔊</button>
+            <button id="cottage-sound-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] cursor-pointer active:scale-95 transition" title="静音/开启背景音乐" aria-label="静音或开启背景音乐">🔊</button>
             <button id="close-cottage-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition" aria-label="退出">
               ✕
             </button>
@@ -8899,9 +8893,11 @@
         const hIcon = document.getElementById('sound-icon');
         const hLabel = document.getElementById('sound-label');
         const rIcon = document.getElementById('runner-audio-icon');
+        const cIcon = document.getElementById('cottage-sound-btn');
         if (hIcon) hIcon.textContent = icon;
         if (hLabel) hLabel.textContent = anyOn ? '声音' : '静音';
         if (rIcon) rIcon.textContent = icon;
+        if (cIcon) cIcon.textContent = (bgmPct === 0) ? '🔇' : '🔊';
 
         // Floating mixer modal controls
         setSliderVisual(document.getElementById('mixer-bgm-slider'), bgmPct);
@@ -8933,6 +8929,7 @@
       function applyAudioSettings(persist = true) {
         soundEnabled = hasAnyAudioEnabled();
         ruthBgm.syncVolumes();
+        if (typeof CottageApp !== 'undefined' && CottageApp.syncBgmVolume) CottageApp.syncBgmVolume();
         syncAudioMixerUI();
         if (persist) saveState();
       }
@@ -9170,6 +9167,7 @@
             pauseBtn.classList.add('hidden');
             pauseBtn.textContent = '⏸ 暂停';
           }
+          if (typeof CottageApp !== 'undefined' && CottageApp.pauseBgm) CottageApp.pauseBgm();
           ruthBgm.stop();
           ruthBgm.prefetchDefault();
           clearRunnerTransientState();
@@ -9228,6 +9226,7 @@
         if (transOv) transOv.classList.add('hidden');
         const errOv = document.getElementById('runner-error-overlay');
         if (errOv) errOv.classList.add('hidden');
+        if (typeof CottageApp !== 'undefined' && CottageApp.resumeBgmIfOpen) CottageApp.resumeBgmIfOpen();
         ruthBgm.releaseMemory();
         // Shrink runner canvas to release GPU backing store on iOS Safari when runner is closed
         const canvas = document.getElementById('runner-canvas');
@@ -9826,37 +9825,37 @@
           {
             id: 'butler', name: '经典执事男仆装', short: '执事', badge: '执事情侣', icon: '🎩',
             img: './sprites/cottage/outfit_butler.webp', pxImg: './sprites/stardew/px_butler.webp',
-            ruiImg: './sprites/cottage/rui_butler.webp', ruiPxImg: './sprites/stardew/px_rui_butler.webp',
+            ruiImg: './sprites/cottage/rui_butler.webp?v=27', ruiPxImg: './sprites/stardew/px_rui_butler.webp?v=27',
             equipLine: '大小姐好～执事崇宝和女仆蕊蕊一起换好装啦，端热抹茶还是捏肩呀？🎩✨'
           },
           {
             id: 'maid', name: '抹茶猫耳男仆装', short: '猫耳', badge: '猫耳情侣', icon: '🐱',
             img: './sprites/cottage/outfit_maid.webp', pxImg: './sprites/stardew/px_maid.webp',
-            ruiImg: './sprites/cottage/rui_maid.webp', ruiPxImg: './sprites/stardew/px_rui_maid.webp',
+            ruiImg: './sprites/cottage/rui_maid.webp?v=27', ruiPxImg: './sprites/stardew/px_rui_maid.webp?v=27',
             equipLine: '呜…和蕊蕊一起戴上抹茶猫耳蕾丝装，两只小猫耳也太配啦！😳🐱💚'
           },
           {
             id: 'default', name: '暖冬围巾日常装', short: '日常', badge: '暖冬情侣', icon: '🧣',
             img: './sprites/boyfriend.webp', pxImg: './sprites/stardew/px_default.webp',
-            ruiImg: './sprites/cottage/rui_default.webp', ruiPxImg: './sprites/stardew/px_rui_default.webp',
+            ruiImg: './sprites/cottage/rui_default.webp?v=27', ruiPxImg: './sprites/stardew/px_rui_default.webp?v=27',
             equipLine: '换回熟悉的围巾羽绒服啦，牵着穿浅蓝羽绒服的蕊去逛院子～ 🍀'
           },
           {
             id: 'pajama', name: '森林绿格睡衣', short: '睡衣', badge: '居家情侣', icon: '🛌',
             img: './sprites/cottage/outfit_pajama.webp', pxImg: './sprites/stardew/px_pajama.webp',
-            ruiImg: './sprites/cottage/rui_pajama.webp', ruiPxImg: './sprites/stardew/px_rui_pajama.webp',
+            ruiImg: './sprites/cottage/rui_pajama.webp?v=27', ruiPxImg: './sprites/stardew/px_rui_pajama.webp?v=27',
             equipLine: '一起换上森林绿格睡衣睡裙啦，钻进绿被窝抱紧蕊赖床 🌙'
           },
           {
             id: 'sweater', name: '森系针织书生装', short: '针织', badge: '书生情侣', icon: '🧶',
             img: './sprites/cottage/outfit_sweater.webp', pxImg: './sprites/stardew/px_sweater.webp',
-            ruiImg: './sprites/cottage/rui_sweater.webp', ruiPxImg: './sprites/stardew/px_rui_sweater.webp',
+            ruiImg: './sprites/cottage/rui_sweater.webp?v=27', ruiPxImg: './sprites/stardew/px_rui_sweater.webp?v=27',
             equipLine: '抹茶针织开衫配橡木书桌，和蕊安静看书写字超治愈 📖💚'
           },
           {
             id: 'farmer', name: '田园小农夫背带裤', short: '农夫', badge: '农夫情侣', icon: '🌾',
             img: './sprites/cottage/outfit_farmer.webp', pxImg: './sprites/stardew/px_farmer.webp',
-            ruiImg: './sprites/cottage/rui_farmer.webp', ruiPxImg: './sprites/stardew/px_rui_farmer.webp',
+            ruiImg: './sprites/cottage/rui_farmer.webp?v=27', ruiPxImg: './sprites/stardew/px_rui_farmer.webp?v=27',
             equipLine: '草帽背带裤戴好！和拎着小草莓篮的蕊一起种菜钓鱼 🌱🎣'
           }
         ];
@@ -10158,7 +10157,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=26';
+            s.src = './stardew_cottage.js?v=27';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -10337,9 +10336,6 @@
           const ripeCount = countRipePlots();
           const ripeDot = document.getElementById('cottage-farm-ripe-dot');
           if (ripeDot) ripeDot.classList.toggle('hidden', ripeCount === 0);
-
-          const ksHudBtn = document.getElementById('cottage-keepsake-hud-btn');
-          if (ksHudBtn) ksHudBtn.classList.toggle('hidden', !(c.decor && c.decor.memUnlocked));
 
           const pStatus = document.getElementById('cottage-portrait-status-txt');
           if (pStatus) {
@@ -11505,21 +11501,12 @@
           if (ksBound) return;
           ksBound = true;
           const closeBtn = document.getElementById('cottage-keepsake-close-btn');
-          const hudBtn = document.getElementById('cottage-keepsake-hud-btn');
           const prevBtn = document.getElementById('ks-prev-btn');
           const nextBtn = document.getElementById('ks-next-btn');
           const wrap = document.getElementById('ks-track-wrap');
           const track = document.getElementById('ks-track');
 
           if (closeBtn) closeBtn.addEventListener('click', () => closeKeepsakeAlbum(false));
-          if (hudBtn) {
-            hudBtn.addEventListener('click', () => {
-              unlockAllIosAudio(true);
-              if (!ensureCottageState().decor.memUnlocked) return;
-              playGentleStarlightChime();
-              openKeepsakeAlbum();
-            });
-          }
           if (prevBtn) {
             prevBtn.addEventListener('click', (e) => {
               e.stopPropagation();
@@ -11650,6 +11637,97 @@
           });
         }
 
+        // ==================== v27 STREAMED COTTAGE SPRING BGM (Single-Track Loop, Zero RAM Bloat!) ====================
+        const COTTAGE_BGM_URL = './bgm_cottage_spring.mp3';
+        let cottageBgmEl = null;
+        let cottageBgmPendingGesture = false;
+        let cottageBgmPausedByRunner = false;
+
+        function ensureCottageBgmEl() {
+          if (typeof Audio === 'undefined') return null;
+          if (!cottageBgmEl) {
+            cottageBgmEl = new Audio();
+            cottageBgmEl.src = COTTAGE_BGM_URL;
+            cottageBgmEl.preload = 'metadata';
+            cottageBgmEl.loop = true;
+            cottageBgmEl.setAttribute('playsinline', '');
+            cottageBgmEl.setAttribute('webkit-playsinline', '');
+            cottageBgmEl.addEventListener('error', () => { cottageBgmPendingGesture = false; });
+          }
+          return cottageBgmEl;
+        }
+
+        function targetCottageBgmVol() {
+          return Math.min(1, Math.max(0, getEffectiveBgmVolume() * 0.45));
+        }
+
+        function startCottageBgm() {
+          if (!isOpen || cottageBgmPausedByRunner) return;
+          const vol = targetCottageBgmVol();
+          if (state.bgmMuted || vol <= 0.002) {
+            pauseCottageBgm();
+            return;
+          }
+          const el = ensureCottageBgmEl();
+          if (!el) return;
+          el.volume = vol;
+          if (!el.paused) {
+            cottageBgmPendingGesture = false;
+            return;
+          }
+          try {
+            const pr = el.play();
+            if (pr && typeof pr.then === 'function') {
+              pr.then(() => { cottageBgmPendingGesture = false; }).catch(() => { cottageBgmPendingGesture = true; });
+            } else {
+              cottageBgmPendingGesture = false;
+            }
+          } catch (e) {
+            cottageBgmPendingGesture = true;
+          }
+        }
+
+        function pauseCottageBgm() {
+          cottageBgmPendingGesture = false;
+          if (cottageBgmEl && !cottageBgmEl.paused) {
+            try { cottageBgmEl.pause(); } catch (e) {}
+          }
+        }
+
+        function syncCottageBgmVolume() {
+          const vol = targetCottageBgmVol();
+          if (cottageBgmEl) cottageBgmEl.volume = vol;
+          if (!isOpen || cottageBgmPausedByRunner) return;
+          if (state.bgmMuted || vol <= 0.002) pauseCottageBgm();
+          else startCottageBgm();
+        }
+
+        function toggleCottageBgmMute() {
+          unlockAllIosAudio(true);
+          if (state.bgmMuted || getEffectiveBgmVolume() <= 0.002) {
+            state.bgmMuted = false;
+            if (!state.bgmVolume || state.bgmVolume <= 0.05) state.bgmVolume = 0.72;
+            applyAudioSettings(true);
+            startCottageBgm();
+            showToast('🎵 星露谷春日背景音乐已开启');
+          } else {
+            state.bgmMuted = true;
+            applyAudioSettings(true);
+            pauseCottageBgm();
+            showToast('🔇 背景音乐已静音');
+          }
+        }
+
+        function pauseBgmForRunner() {
+          cottageBgmPausedByRunner = true;
+          pauseCottageBgm();
+        }
+
+        function resumeBgmAfterRunner() {
+          cottageBgmPausedByRunner = false;
+          if (isOpen) startCottageBgm();
+        }
+
         function open() {
           unlockAllIosAudio(true);
           preloadPortraits();
@@ -11658,7 +11736,11 @@
           saveState();
           lockRunnerPageScroll();
           isOpen = true;
+          cottageBgmPausedByRunner = false;
+          if (typeof ruthBgm !== 'undefined' && ruthBgm.stop) ruthBgm.stop();
           document.getElementById('cottage-modal').classList.remove('hidden');
+          syncAudioMixerUI();
+          startCottageBgm();
           syncOrientationLayout();
           setPanelCollapsed(!!c.panelCollapsed, false);
 
@@ -11703,6 +11785,7 @@
         function close() {
           if (!isOpen) return;
           isOpen = false;
+          pauseCottageBgm();
           nightLitWatered = false;
           syncRitualGlow();
           stopTimers();
@@ -11732,9 +11815,19 @@
 
         function bind() {
           bindKeepsakeAlbum();
+          const cModal = document.getElementById('cottage-modal');
+          if (cModal) {
+            cModal.addEventListener('pointerdown', () => {
+              if (cottageBgmPendingGesture && isOpen && !state.bgmMuted) startCottageBgm();
+            }, { passive: true });
+          }
+          document.addEventListener('visibilitychange', () => {
+            if (document.hidden) pauseCottageBgm();
+            else if (isOpen && !cottageBgmPausedByRunner && !state.bgmMuted) startCottageBgm();
+          });
           document.getElementById('open-cottage-btn').addEventListener('click', open);
           document.getElementById('close-cottage-btn').addEventListener('click', close);
-          document.getElementById('cottage-sound-btn').addEventListener('click', openAudioMixer);
+          document.getElementById('cottage-sound-btn').addEventListener('click', toggleCottageBgmMute);
           document.getElementById('cottage-daytime-btn').addEventListener('click', cycleDayTime);
           document.getElementById('cottage-orient-btn').addEventListener('click', toggleOrientation);
           const pOrientBtn = document.getElementById('cottage-portrait-orient-btn');
@@ -11923,7 +12016,21 @@
           updatePromoCardStatus();
         }
 
-        return { init: bind, open, close, handleEscape, updatePromoCardStatus };
+        return {
+          init: bind, open, close, handleEscape, updatePromoCardStatus,
+          syncBgmVolume: syncCottageBgmVolume,
+          pauseBgm: pauseBgmForRunner,
+          resumeBgmIfOpen: resumeBgmAfterRunner,
+          getBgmState: () => ({
+            hasEl: !!cottageBgmEl,
+            src: cottageBgmEl ? cottageBgmEl.src : '',
+            loop: cottageBgmEl ? cottageBgmEl.loop : false,
+            paused: cottageBgmEl ? cottageBgmEl.paused : true,
+            volume: cottageBgmEl ? cottageBgmEl.volume : 0,
+            muted: !!state.bgmMuted,
+            currentTime: cottageBgmEl ? cottageBgmEl.currentTime : 0
+          })
+        };
       })();
 
       // ==================== INIT ====================
@@ -11938,6 +12045,7 @@
       syncAudioMixerUI();
       bindEvents();
       CottageApp.init();
+      window.__cottageApp = CottageApp;
       initAmbientCanvas();
 
       // One-time intro envelope: after first unlock, go straight into the main home screen!

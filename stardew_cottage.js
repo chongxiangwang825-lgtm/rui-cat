@@ -41,12 +41,12 @@
   };
 
   const RUI_OUTFIT_SPRITE_URLS = {
-    butler: './sprites/stardew/px_rui_butler.webp',
-    maid: './sprites/stardew/px_rui_maid.webp',
-    default: './sprites/stardew/px_rui_default.webp',
-    pajama: './sprites/stardew/px_rui_pajama.webp',
-    sweater: './sprites/stardew/px_rui_sweater.webp',
-    farmer: './sprites/stardew/px_rui_farmer.webp'
+    butler: './sprites/stardew/px_rui_butler.webp?v=27',
+    maid: './sprites/stardew/px_rui_maid.webp?v=27',
+    default: './sprites/stardew/px_rui_default.webp?v=27',
+    pajama: './sprites/stardew/px_rui_pajama.webp?v=27',
+    sweater: './sprites/stardew/px_rui_sweater.webp?v=27',
+    farmer: './sprites/stardew/px_rui_farmer.webp?v=27'
   };
 
   const CAT_SPRITE_URLS = {
