@@ -179,7 +179,7 @@
     ],
     balcony: [],
     kitchen: [
-      { x: 300, y: 226, r: 112 }, { x: 472, y: 230, r: 128 }, { x: 558, y: 396, r: 116 }
+      { x: 384, y: 112, r: 92 }, { x: 556, y: 112, r: 92 }
     ]
   };
 
@@ -1201,37 +1201,9 @@
       ctx.restore();
     }
 
-    // 2. Proportionally-scaled, 3D-shaded, grouped indoor living props (Cat Corner group + Reading Cushions + Bedside group + Woven Jute Desk Mat)
+    // 2. Proportionally-scaled, 3D-shaded, grouped indoor living props (Cat Corner group + Reading Cushions + Bedside group)
     function drawInteriorLivingProps() {
-      // (a) Natural braided hemp/jute mat tucked under desk chair legs (x=152..252, y=338..384) — earthy mid-tone blends seamlessly with oak floor!
-      ctx.save();
-      // Soft feathered ambient floor shadow
-      ctx.fillStyle = 'rgba(42, 22, 8, 0.16)';
-      ctx.fillRect(150, 341, 104, 45);
-      // Natural warm hemp-jute body (close to oak floor luminance so it never floats!)
-      drawPixelRect(152, 339, 100, 43, 'rgba(116, 82, 48, 0.88)'); // braided dark-hemp outer rim
-      drawPixelRect(155, 342, 94, 37, '#a67f54');                  // warm natural jute center
-      // Woven hemp horizontal & vertical cross-hatch texture
-      for (let ry = 344; ry <= 376; ry += 4) {
-        drawPixelRect(156, ry, 92, 2, ry % 8 === 0 ? 'rgba(132, 96, 58, 0.38)' : 'rgba(196, 162, 120, 0.22)');
-      }
-      for (let rx = 160; rx <= 242; rx += 8) {
-        drawPixelRect(rx, 343, 2, 35, 'rgba(104, 72, 40, 0.16)');
-      }
-      // Subtle muted sage-olive stitched inner frame (echoes room greenery without bright stripes)
-      drawPixelRect(158, 345, 88, 2, 'rgba(98, 128, 84, 0.65)');
-      drawPixelRect(158, 374, 88, 2, 'rgba(98, 128, 84, 0.65)');
-      drawPixelRect(158, 345, 2, 31, 'rgba(98, 128, 84, 0.55)');
-      drawPixelRect(244, 345, 2, 31, 'rgba(98, 128, 84, 0.55)');
-      // Soft desk-chair leg & underside contact shadow so the wooden chair visibly rests ON TOP of the mat!
-      ctx.fillStyle = 'rgba(46, 26, 10, 0.22)';
-      ctx.fillRect(168, 339, 68, 12);
-      ctx.fillStyle = 'rgba(38, 20, 8, 0.30)';
-      ctx.fillRect(172, 346, 8, 6);
-      ctx.fillRect(224, 346, 8, 6);
-      ctx.restore();
-
-      // (b) CAT CORNER GROUP (clustered harmoniously beside the left cat tree: x=190..336, y=452..502)
+      // (a) CAT CORNER GROUP (clustered harmoniously beside the left cat tree: x=190..336, y=452..502)
       // (b1) Chunky 3D wood-framed cardboard cat scratcher lounge (x=192..236, y=468..496)
       ctx.fillStyle = 'rgba(38, 20, 8, 0.26)';
       ctx.beginPath(); ctx.ellipse(214, 495, 25, 6, 0, 0, Math.PI * 2); ctx.fill();
@@ -1678,18 +1650,18 @@
       ctx.rect(ix, iy, iw, ih);
       ctx.clip();
 
-      // Warm cozy checkered kitchen floor & golden indoor light peeking beyond archway
+      // Fresh cream-and-sage checkered kitchen floor peeking beyond archway
       const kGrad = ctx.createLinearGradient(0, iy, 0, iy + ih);
-      kGrad.addColorStop(0, dayTime === 'night' ? '#8c6842' : '#d6bc8e');
-      kGrad.addColorStop(1, dayTime === 'night' ? '#5e4328' : '#b89464');
+      kGrad.addColorStop(0, dayTime === 'night' ? '#587058' : '#e6f0de');
+      kGrad.addColorStop(1, dayTime === 'night' ? '#3d5240' : '#c8dec2');
       ctx.fillStyle = kGrad;
       ctx.fillRect(ix, iy, iw, ih);
-      // Tiny warm cream-terracotta kitchen tiles peeking inside
+      // Soft cream-white & pale sage kitchen floor tiles peeking inside
       const tileSz = 12;
       for (let ty = iy + 6; ty < iy + ih; ty += tileSz) {
         for (let tx = ix; tx < ix + iw; tx += tileSz) {
           if (((Math.floor((tx - ix) / tileSz) + Math.floor((ty - iy) / tileSz)) & 1) === 0) {
-            ctx.fillStyle = dayTime === 'night' ? 'rgba(255, 232, 186, 0.14)' : 'rgba(255, 246, 224, 0.34)';
+            ctx.fillStyle = dayTime === 'night' ? 'rgba(232, 245, 224, 0.16)' : 'rgba(255, 253, 244, 0.62)';
             ctx.fillRect(tx, ty, tileSz, tileSz);
           }
         }
@@ -3478,6 +3450,7 @@
     }
 
     // Build cached 800x600 static kitchen base canvas ONCE for silky 60fps mobile rendering!
+    // v24 Fresh Botanical Wood-and-Sage Restyle (exact same layout & hotspots, airy sunlit green/cream/natural-wood palette!)
     function ensureKitchenStaticCanvas() {
       if (kitchenStaticCanvas) return kitchenStaticCanvas;
       const oc = document.createElement('canvas');
@@ -3486,219 +3459,264 @@
       g.imageSmoothingEnabled = false;
       const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
-      // 1. Warm dark cabin border surround
-      rect(0, 0, MAP_W, MAP_H, '#362012');
+      // 1. Soft warm oak surround backdrop
+      rect(0, 0, MAP_W, MAP_H, '#4a2e1a');
 
-      // 2. Outer carved oak timber walls framing the kitchen interior (x=48..752, y=36..560)
-      rect(44, 32, 712, 532, '#3d210f');
-      rect(48, 36, 704, 524, '#8c5528');
-      rect(52, 40, 696, 516, '#b87a42');
-      rect(60, 48, 680, 500, '#543016');
+      // 2. Outer natural honey-birch timber framing around the kitchen interior (x=48..752, y=36..560)
+      rect(44, 32, 712, 532, '#5e3d22');
+      rect(48, 36, 704, 524, '#c79358');
+      rect(52, 40, 696, 516, '#e3ba82');
+      rect(60, 48, 680, 500, '#7d542e');
 
-      // 3. Back wooden kitchen wall (x=64..736, y=52..254)
-      rect(64, 52, 672, 202, '#a86e3e');
-      for (let wy = 52; wy < 252; wy += 18) {
-        rect(64, wy, 672, 2, '#7d4c24');
-        rect(64, wy + 2, 672, 3, 'rgba(226, 174, 114, 0.24)');
+      // 3. Airy Cream-White Beadboard Kitchen Wall (x=64..736, y=52..254) — bright, clean, fresh!
+      rect(64, 52, 672, 202, '#f6f0e1');
+      // Subtle vertical cream-linen beadboard planking for tactile cottage charm
+      for (let wx = 80; wx < 736; wx += 18) {
+        rect(wx, 52, 1, 202, 'rgba(182, 166, 138, 0.24)');
+        rect(wx + 1, 52, 1, 202, 'rgba(255, 253, 245, 0.55)');
       }
-      // Cozy sage-and-cream ceramic tile backsplash behind sink & stove (x=214..554, y=194..258)
-      rect(214, 192, 340, 66, '#5c3b1e');
-      for (let ty = 194; ty < 256; ty += 12) {
+      // Natural light-oak upper crown molding rail along ceiling
+      rect(64, 52, 672, 7, '#cfa066');
+      rect(64, 58, 672, 2, '#a37542');
+      // Soft sage-mint dado trim line separating cream wall from lower counter line
+      rect(64, 246, 672, 8, '#dcebd5');
+
+      // Fresh Mint-Sage & Pearl-Cream Ceramic Tile Backsplash behind sink & stove (x=214..554, y=192..258)
+      rect(213, 190, 342, 68, '#8fae8c');
+      for (let ty = 192; ty < 256; ty += 12) {
         for (let tx = 216; tx < 552; tx += 12) {
-          const alt = (((tx - 216) / 12 + (ty - 194) / 12) & 1) === 0;
-          rect(tx, ty, 11, 11, alt ? '#f2ead4' : '#d6e3cc');
+          const alt = ((Math.floor((tx - 216) / 12) + Math.floor((ty - 192) / 12)) & 1) === 0;
+          const tileCol = alt ? '#faf8f0' : (((tx + ty) % 24 === 0) ? '#d6ebd2' : '#e3f0df');
+          rect(tx, ty, 11, 11, tileCol);
+          rect(tx + 1, ty + 1, 4, 2, 'rgba(255, 255, 255, 0.55)'); // crisp ceramic glaze glint
         }
       }
 
-      // 4. Warm cream-and-honey checkered kitchen floor tiles (x=64..736, y=254..544)
-      const tile = 24;
+      // 4. Airy Cream-White & Soft Sage-Green Checkered Kitchen Floor (x=64..736, y=254..544)
+      const tile = 22;
       for (let ty = 254; ty < 544; ty += tile) {
         for (let tx = 64; tx < 736; tx += tile) {
           const alt = ((Math.floor((tx - 64) / tile) + Math.floor((ty - 254) / tile)) & 1) === 0;
-          rect(tx, ty, tile, tile, alt ? '#d9c49c' : '#c4a274');
-          rect(tx, ty, tile, 1, 'rgba(116, 78, 42, 0.24)');
-          rect(tx, ty, 1, tile, 'rgba(116, 78, 42, 0.20)');
+          rect(tx, ty, tile, tile, alt ? '#f5f2e4' : '#dcead5');
+          rect(tx, ty, tile, 1, 'rgba(134, 166, 130, 0.22)');
+          rect(tx, ty, 1, tile, 'rgba(134, 166, 130, 0.18)');
         }
       }
-      // Subtle floor wall-base shadow
-      rect(64, 254, 672, 10, 'rgba(42, 22, 10, 0.22)');
+      // Subtle sunlit ambient shadow along cabinet plinths
+      rect(64, 254, 672, 8, 'rgba(92, 112, 86, 0.14)');
 
-      // 5. Left: Retro Mint-Green Cottage Refrigerator (x=96..196, y=126..328)
-      rect(96, 324, 104, 10, 'rgba(38, 20, 8, 0.26)');
-      rect(96, 126, 100, 202, '#2d4735');
-      rect(100, 130, 92, 194, '#8db894');  // retro mint enamel body
-      rect(102, 132, 88, 10, '#b8d9ba');   // rounded sunlit top highlight
-      rect(100, 204, 92, 4, '#5a8262');    // freezer/fridge door seam
-      rect(102, 132, 8, 190, 'rgba(255, 255, 240, 0.16)');
-      // Brass vertical fridge handles
-      rect(176, 152, 6, 34, '#5e3c18');
-      rect(177, 154, 4, 30, '#e0b35e');
-      rect(176, 222, 6, 48, '#5e3c18');
-      rect(177, 224, 4, 44, '#e0b35e');
-      // Cute yellow sticky note & tiny cat magnet on fridge door
-      rect(120, 156, 22, 22, '#fff0a8');
-      rect(124, 162, 14, 2, '#9c7838');
-      rect(124, 168, 10, 2, '#9c7838');
-      rect(128, 153, 6, 6, '#e68aa2'); // pink heart magnet
-      // Potted rosemary herb sitting on top of fridge
-      rect(126, 108, 24, 18, '#a65c36');
-      rect(123, 104, 30, 6, '#c77246');
-      rect(128, 86, 20, 18, '#4d8c46');
-      rect(133, 80, 10, 10, '#72b85e');
+      // 5. Left: Iconic Retro Mint-Green Cottage Refrigerator (x=96..196, y=126..328)
+      rect(96, 324, 104, 10, 'rgba(66, 94, 68, 0.20)');
+      rect(96, 126, 100, 202, '#416950');
+      rect(100, 130, 92, 194, '#92cfa3');  // fresh pastel mint enamel
+      rect(102, 132, 88, 12, '#c5ecd0');   // rounded sunlit top sheen
+      rect(100, 204, 92, 4, '#669e77');    // freezer/fridge seam
+      rect(102, 132, 9, 190, 'rgba(255, 255, 245, 0.24)');
+      // Warm brushed-brass handles
+      rect(176, 152, 6, 34, '#8a622a');
+      rect(177, 154, 4, 30, '#f0ca78');
+      rect(176, 222, 6, 48, '#8a622a');
+      rect(177, 224, 4, 44, '#f0ca78');
+      // Cute cream grocery sticky note & pink heart + clover magnet on fridge door
+      rect(118, 156, 24, 22, '#fff7cc');
+      rect(122, 162, 15, 2, '#9e8448');
+      rect(122, 168, 11, 2, '#9e8448');
+      rect(127, 153, 6, 6, '#f094ab');
+      rect(146, 166, 10, 10, '#6db368'); // tiny green clover magnet
+      rect(149, 169, 4, 4, '#c7f0b6');
+      // Lush terracotta potted trailing herb perched on top of fridge
+      rect(124, 108, 28, 18, '#c9764e');
+      rect(121, 104, 34, 6, '#e08e65');
+      rect(122, 86, 32, 18, '#4e9649');
+      rect(128, 78, 20, 12, '#78c464');
+      rect(134, 75, 10, 6, '#a8e38a');
+      // Small trailing leaf sprig draping over left fridge top edge
+      rect(116, 104, 8, 12, '#5ca854');
+      rect(112, 114, 7, 9, '#7ac468');
 
-      // 6. Upper Wooden Wall Cabinets with Glass Doors (x=220..384, y=72..164)
-      rect(220, 72, 164, 92, '#422410');
-      rect(224, 76, 156, 84, '#9c6232');
-      rect(224, 76, 156, 5, '#c98c52');
-      // Two glass-paned cabinet doors with stacked bowls & matcha jars inside
+      // 6. Upper Natural Light-Wood Wall Cabinets with Airy Glass Doors (x=220..384, y=72..164)
+      rect(220, 72, 164, 92, '#7d542e');
+      rect(224, 76, 156, 84, '#d9ab72');   // warm natural light birch/oak
+      rect(224, 76, 156, 5, '#efd09e');    // sunlit top trim
       [230, 306].forEach((cx, idx) => {
-        rect(cx, 84, 68, 68, '#543016');
-        rect(cx + 4, 88, 60, 60, '#70492a');
-        // Glass interior shelf & pottery
-        rect(cx + 4, 118, 60, 4, '#9c6232');
+        rect(cx, 84, 68, 68, '#9e6f3d');
+        rect(cx + 4, 88, 60, 60, '#edf2e6'); // bright sunlit glass cabinet interior!
+        rect(cx + 4, 118, 60, 4, '#cfa066');
         if (idx === 0) {
-          rect(cx + 12, 104, 20, 14, '#f2e6cf'); // stacked cream bowls
-          rect(cx + 14, 98, 16, 6, '#84b378');   // sage bowl on top
-          rect(cx + 38, 96, 16, 22, '#d9f0dc');  // glass matcha jar
-          rect(cx + 40, 104, 12, 12, '#6ca862');
-          rect(cx + 14, 132, 18, 14, '#f2c8d2'); // blush mug
-          rect(cx + 38, 130, 18, 16, '#fff4d8'); // pitcher
+          rect(cx + 10, 104, 22, 14, '#fffaf0'); // stacked cream ceramic bowls
+          rect(cx + 12, 98, 18, 6, '#88bf80');   // sage bowl on top
+          rect(cx + 38, 94, 16, 24, '#e6f5ea');  // clear glass matcha jar
+          rect(cx + 40, 103, 12, 13, '#72b868');
+          rect(cx + 39, 91, 14, 4, '#cfa066');   // bamboo lid
+          rect(cx + 12, 132, 18, 14, '#f7cfd9'); // pastel blush mug
+          rect(cx + 36, 128, 18, 18, '#fff7e2'); // cream milk pitcher
         } else {
-          rect(cx + 10, 96, 16, 22, '#f5e4bc');  // flour jar
-          rect(cx + 32, 100, 22, 18, '#7eb072'); // tea tin
-          rect(cx + 12, 132, 42, 12, '#efe2c6'); // stacked dinner plates
-          rect(cx + 14, 128, 38, 4, '#68935c');
+          rect(cx + 10, 96, 16, 22, '#faf0d7');  // glass oats jar
+          rect(cx + 11, 93, 14, 4, '#cfa066');
+          rect(cx + 32, 100, 22, 18, '#88bf80'); // sage tea caddy
+          rect(cx + 36, 106, 14, 6, '#f6f0e1');
+          rect(cx + 12, 132, 42, 12, '#fffaf0'); // stacked white dinner plates
+          rect(cx + 14, 128, 38, 4, '#92c48c');
         }
-        // Subtle diagonal glass shine
-        rect(cx + 8, 92, 6, 50, 'rgba(255, 250, 232, 0.14)');
+        // Subtle sunlit glass reflection
+        rect(cx + 8, 92, 6, 50, 'rgba(255, 255, 255, 0.36)');
       });
 
-      // 7. Wall Rail Beneath Cabinets: Hanging Copper Pots, Skillet & Dried Herbs/Flowers (x=224..382, y=168..214)
-      rect(226, 170, 152, 3, '#3b2414');
-      // Hanging copper saucepan
-      rect(244, 173, 4, 14, '#4f2c14');
-      rect(236, 186, 20, 16, '#5c2e14');
-      rect(238, 188, 16, 12, '#d47c42');
-      rect(240, 190, 6, 4, '#f2aa6b');
-      // Hanging cast-iron skillet
-      rect(278, 173, 4, 12, '#2d2622');
-      rect(270, 184, 20, 18, '#2d2622');
-      rect(272, 186, 16, 14, '#47403b');
-      // Hanging dried lavender & herb flower bundles (治愈感!)
-      [[312, '#6d9954', '#b894d4'], [342, '#7da85e', '#f0b86c'], [366, '#5c8a48', '#f0a6be']].forEach(([hx, leaf, fl]) => {
-        rect(hx, 173, 2, 10, '#8c6236');
-        rect(hx - 6, 182, 14, 20, leaf);
-        rect(hx - 4, 186, 10, 14, '#4f7a3d');
-        rect(hx - 5, 196, 4, 5, fl);
-        rect(hx + 2, 198, 4, 5, fl);
-        rect(hx - 2, 181, 6, 3, '#d9b072'); // twine bow
+      // 7. Brass Wall Rail Beneath Cabinets: Copper Pot, Sage Skillet & Lush Dried Flowers/Herb Bundles (x=224..382, y=168..214)
+      rect(226, 170, 152, 3, '#a67b3e');
+      rect(226, 170, 152, 1, '#e8c474');
+      // Hanging warm copper saucepan
+      rect(244, 173, 4, 14, '#7d4a22');
+      rect(236, 186, 20, 16, '#8c4c24');
+      rect(238, 188, 16, 12, '#e39054');
+      rect(240, 190, 6, 4, '#fac28e');
+      // Hanging sage-enamel mini pan
+      rect(278, 173, 4, 12, '#4a694c');
+      rect(270, 184, 20, 18, '#4a694c');
+      rect(272, 186, 16, 14, '#88b888');
+      rect(274, 188, 6, 5, '#b5dbb2');
+      // Lush hanging dried lavender, chamomile & rose-herb bundles
+      [[312, '#5c9c52', '#c8a6e8'], [340, '#6db05c', '#f7cf6a'], [366, '#4f8f4a', '#f5a8c0']].forEach(([hx, leaf, fl]) => {
+        rect(hx, 173, 2, 9, '#b88a52');
+        rect(hx - 7, 181, 16, 22, leaf);
+        rect(hx - 5, 185, 12, 15, '#7cc26b');
+        rect(hx - 6, 196, 5, 5, fl);
+        rect(hx + 2, 198, 5, 5, fl);
+        rect(hx - 1, 201, 4, 4, '#fff8de');
+        rect(hx - 3, 180, 8, 3, '#e3ba78'); // natural raffia bow
       });
 
-      // 8. Butcher-Block Oak Countertop & White Porcelain Farmhouse Sink (x=212..392, y=236..328)
-      rect(212, 324, 182, 10, 'rgba(38, 20, 8, 0.24)');
-      rect(212, 236, 180, 92, '#422410');
-      rect(216, 240, 172, 24, '#d9a466'); // butcher-block countertop
-      rect(216, 240, 172, 4, '#edd09c');
-      rect(216, 264, 172, 60, '#965c2c'); // lower oak cabinet body
-      // Lower cabinet doors
+      // 8. Sage-Green Lower Cabinets + Natural Light-Oak Butcher-Block Counter + White Farmhouse Sink (x=212..392, y=236..328)
+      rect(212, 324, 182, 10, 'rgba(66, 94, 68, 0.20)');
+      rect(212, 236, 180, 92, '#587858');   // crisp sage outline
+      rect(216, 240, 172, 24, '#e3b67a');   // bright natural honey-oak countertop
+      rect(216, 240, 172, 5, '#f4d8a6');    // sunlit wood top bevel
+      rect(216, 264, 172, 60, '#8db88b');   // fresh sage-green lower cabinetry!
+      // Framed sage-green shaker cabinet doors with warm wood knobs
       [224, 304].forEach(dx => {
-        rect(dx, 272, 72, 46, '#7a4820');
-        rect(dx + 3, 275, 66, 40, '#a86b38');
-        rect(dx + 32, 282, 8, 4, '#e0b35e');
+        rect(dx, 272, 72, 46, '#719c70');
+        rect(dx + 3, 275, 66, 40, '#a3cca0');
+        rect(dx + 6, 278, 60, 34, '#94bf91');
+        rect(dx + 32, 283, 8, 5, '#d6a468');
+        rect(dx + 33, 284, 6, 2, '#f2d29e');
       });
-      // White ceramic farmhouse sink basin + brass gooseneck faucet (x=254..332, y=238..276)
-      rect(254, 238, 78, 36, '#6e6456');
-      rect(257, 241, 72, 30, '#f7f2e6');
-      rect(261, 245, 64, 18, '#c8d6d9'); // sink basin interior
-      rect(263, 247, 60, 14, '#e3edf0');
-      rect(290, 224, 6, 20, '#a87d32'); // gooseneck faucet stem
-      rect(290, 222, 14, 5, '#e0b35e');
-      rect(300, 226, 4, 7, '#e0b35e');
-      // Wooden cutting board & fresh tomato/carrot on right side of counter
-      rect(340, 244, 38, 16, '#b87a42');
-      rect(342, 246, 34, 12, '#e0b072');
-      rect(348, 248, 8, 7, '#e65545'); // tomato
-      rect(360, 249, 10, 5, '#68b058'); // herbs
+      // Sparkling white ceramic farmhouse sink + warm brass gooseneck faucet
+      rect(254, 238, 78, 36, '#9cb09c');
+      rect(257, 241, 72, 30, '#ffffff');
+      rect(261, 245, 64, 18, '#d4ebe8');
+      rect(263, 247, 60, 14, '#edf7f6');
+      rect(290, 224, 6, 20, '#bd9042');
+      rect(290, 222, 14, 5, '#f0ca78');
+      rect(300, 226, 4, 7, '#f0ca78');
+      // Light wooden cutting board with fresh cherry tomatoes & basil sprigs
+      rect(340, 244, 38, 16, '#cfa066');
+      rect(342, 246, 34, 12, '#ebd09e');
+      rect(348, 248, 8, 7, '#eb5c4d');
+      rect(360, 248, 11, 6, '#5ea854');
+      rect(364, 246, 5, 4, '#8ad476');
 
-      // 9. Cozy Cast-Iron Cooking Stove & Range Hood (x=398..546, y=214..328)
-      // Wooden range hood above stove (y=72..142)
-      rect(404, 72, 136, 70, '#422410');
-      rect(408, 76, 128, 62, '#b57840');
-      rect(408, 124, 128, 14, '#8c5328');
-      rect(412, 134, 120, 4, '#e6b872');
-      // Spice shelf under hood
-      rect(412, 166, 120, 8, '#7a4820');
-      [422, 444, 466, 488, 510].forEach((sx, idx) => {
-        rect(sx, 152, 12, 14, ['#f0d698', '#84b876', '#e88b76', '#f7ecd4', '#d9a452'][idx]);
-        rect(sx + 1, 149, 10, 4, '#6e421c');
+      // 9. Cream-White & Light-Oak Range Hood + Open Botanical Glass-Jar Shelf + Cream-Sage Stove (x=398..546)
+      // Cream plaster cottage range hood with natural light-oak trim mantle (y=72..136)
+      rect(404, 72, 136, 62, '#8c6b48');
+      rect(408, 76, 128, 46, '#faf4e6');   // airy cream hood body
+      rect(410, 78, 124, 6, '#ffffff');
+      rect(406, 122, 132, 12, '#cfa066');  // natural oak mantle trim
+      rect(408, 124, 128, 4, '#ebd09e');
+      // Open natural-wood floating shelf with glass jars & lively mini potted green plant (y=144..176)
+      rect(408, 166, 128, 8, '#9e6f3d');
+      rect(410, 166, 124, 4, '#e3b67a');
+      // Glass jars filled with matcha, strawberries, oats & honey + cute trailing green succulent on shelf!
+      [[416, '#84c472'], [438, '#f094a4'], [460, '#f5d47a'], [482, '#e6f5ea']].forEach(([sx, fill]) => {
+        rect(sx, 149, 14, 17, '#a6bfab');
+        rect(sx + 2, 151, 10, 13, '#f7faf5');
+        rect(sx + 2, 155, 10, 9, fill);
+        rect(sx + 1, 146, 12, 4, '#cfa066'); // wooden lid
       });
-      // Stove body
-      rect(398, 324, 150, 10, 'rgba(38, 20, 8, 0.26)');
-      rect(398, 226, 148, 102, '#2d2622');
-      rect(402, 230, 140, 32, '#4a433e'); // iron stovetop
-      rect(402, 262, 140, 62, '#efe4cc'); // cozy cream enamel stove front
-      rect(406, 266, 132, 12, '#c9ba9c'); // knob panel
-      [420, 444, 496, 520].forEach(kx => rect(kx, 269, 6, 6, '#3d332c'));
-      // Oven door window
-      rect(418, 284, 108, 34, '#54463b');
-      rect(424, 290, 96, 22, '#2e241e');
-      rect(428, 286, 88, 3, '#e0b35e'); // brass oven handle
+      // Mini green trailing plant on right end of open shelf
+      rect(508, 155, 16, 11, '#c9764e');
+      rect(506, 153, 20, 3, '#e08e65');
+      rect(507, 142, 18, 12, '#58a350');
+      rect(511, 138, 10, 7, '#8ad476');
+      rect(522, 156, 6, 12, '#6cb85e');
+
+      // Cream & Sage Enamel Cottage Stove (x=398..546, y=226..328)
+      rect(398, 324, 150, 10, 'rgba(66, 94, 68, 0.20)');
+      rect(398, 226, 148, 102, '#4a5c4c');
+      rect(402, 230, 140, 32, '#474f48'); // sleek matte slate-charcoal stovetop
+      rect(402, 262, 140, 62, '#faf5e8'); // bright cream enamel stove body
+      rect(406, 266, 132, 12, '#d5e6d1'); // soft sage control strip
+      [420, 444, 496, 520].forEach(kx => rect(kx, 269, 6, 6, '#587858'));
+      // Oven door window with brushed brass handle
+      rect(418, 284, 108, 34, '#8db88b');
+      rect(424, 290, 96, 22, '#3d453f');
+      rect(428, 293, 88, 4, 'rgba(255, 250, 230, 0.14)');
+      rect(428, 286, 88, 3, '#e8bf6b');
       // Burners
-      rect(420, 236, 38, 20, '#26211e');
-      rect(486, 236, 38, 20, '#26211e');
+      rect(420, 236, 38, 20, '#2e332f');
+      rect(486, 236, 38, 20, '#2e332f');
 
-      // 10. Right: Sunny Kitchen Window frame + lower oak sideboard (x=576..712, y=82..328)
-      rect(572, 78, 144, 160, '#422410');
-      rect(576, 82, 136, 152, '#a86c3a');
-      // Window glass cutout is painted dynamically each frame for day/sunset/night sky!
-      // Wooden windowsill with basil & mint pots
-      rect(568, 232, 152, 12, '#6e3e1a');
-      rect(570, 234, 148, 6, '#c98e52');
-      // Potted herbs on kitchen sill
-      [[588, '#589e4c'], [626, '#76b85e'], [678, '#4e9148']].forEach(([px, col]) => {
-        rect(px, 218, 18, 14, '#b5633f');
-        rect(px - 2, 215, 22, 4, '#d47c52');
-        rect(px + 2, 204, 14, 12, col);
-        rect(px + 5, 199, 8, 6, '#96d476');
+      // 10. Right: Sunlit Natural-Oak Kitchen Window Frame + Cream-White Sideboard Counter (x=572..716)
+      rect(572, 78, 144, 160, '#7d542e');
+      rect(576, 82, 136, 152, '#d6a468');
+      rect(578, 84, 132, 4, '#efd09e');
+      // Natural wood windowsill
+      rect(568, 232, 152, 12, '#9e6f3d');
+      rect(570, 234, 148, 6, '#e3b67a');
+
+      // Lower Cream-White & Sage Sideboard Counter under window + Kettle, Bread Basket & Mini Plant
+      rect(572, 324, 146, 10, 'rgba(66, 94, 68, 0.18)');
+      rect(572, 260, 144, 68, '#718c6e');
+      rect(576, 264, 136, 16, '#e3b67a'); // natural light-oak top
+      rect(576, 264, 136, 4, '#f4d8a6');
+      rect(576, 280, 136, 44, '#f5efe0'); // bright cream cabinetry
+      rect(584, 286, 56, 32, '#dcead5');  // soft sage inset panels
+      rect(648, 286, 56, 32, '#dcead5');
+      rect(609, 292, 6, 4, '#cfa066');
+      rect(673, 292, 6, 4, '#cfa066');
+      // Sage-green enamel tea kettle on left side of sideboard
+      rect(586, 248, 24, 18, '#466e4c');
+      rect(588, 250, 20, 14, '#88c488');
+      rect(592, 245, 12, 4, '#669e68');
+      rect(610, 252, 6, 8, '#466e4c');
+      rect(581, 253, 6, 4, '#88c488');
+      // Woven basket with warm croissants/buns & bright strawberries/apple
+      rect(632, 252, 44, 14, '#966536');
+      rect(635, 254, 38, 10, '#deb072');
+      rect(639, 247, 14, 9, '#f0be72');
+      rect(642, 248, 8, 3, '#fff0c2');
+      rect(655, 248, 12, 8, '#eb5c52');
+      rect(660, 245, 4, 4, '#5fa854');
+      // Tiny glass herb jar + succulent on right end of sideboard
+      rect(686, 250, 18, 16, '#f7f5eb');
+      rect(688, 254, 14, 10, '#b8e0b2');
+      rect(689, 242, 12, 10, '#62ad56');
+      rect(692, 239, 6, 5, '#96dc7e');
+
+      // 11. Two Warm Woven-Rattan / Cream Ceiling Pendant Lamps (x=384 & x=556, hanging from top oak rail!)
+      [384, 556].forEach(lx => {
+        rect(lx - 1, 56, 2, 20, '#8c6236');       // cord
+        rect(lx - 10, 74, 20, 4, '#b88448');      // wooden lamp neck
+        rect(lx - 16, 78, 32, 11, '#8c6236');     // dome shade outline
+        rect(lx - 14, 79, 28, 9, '#f7ebd0');      // warm cream-linen shade
+        rect(lx - 12, 80, 24, 3, '#fffaf0');      // top sheen
+        rect(lx - 6, 87, 12, 4, '#ffe694');       // warm glowing bulb tip
       });
-      // Lower side counter under kitchen window + cozy kettle & woven bread/fruit basket
-      rect(572, 260, 144, 68, '#422410');
-      rect(576, 264, 136, 16, '#d9a466');
-      rect(576, 280, 136, 44, '#965c2c');
-      rect(584, 288, 56, 30, '#a86b38');
-      rect(648, 288, 56, 30, '#a86b38');
-      // Sage-green enamel tea kettle on left side of counter
-      rect(588, 248, 24, 18, '#36543d');
-      rect(590, 250, 20, 14, '#78a878');
-      rect(594, 245, 12, 4, '#547d58');
-      rect(612, 252, 6, 8, '#36543d');
-      rect(583, 253, 6, 4, '#78a878');
-      // Woven basket with warm bakery buns & red apple
-      rect(636, 252, 44, 14, '#6e421e');
-      rect(639, 254, 38, 10, '#c48d4e');
-      rect(643, 247, 14, 9, '#e8b36b');
-      rect(646, 248, 8, 3, '#fae0a8');
-      rect(659, 248, 12, 8, '#de5246');
-      rect(664, 245, 3, 4, '#5a9448');
-      // Mini ceramic sugar pot
-      rect(688, 252, 16, 14, '#f5ecd8');
-      rect(690, 249, 12, 4, '#8db894');
 
-      // 11. Bottom-Left Return Archway to Living Room ('🪵 回屋里', x=212..332, y=528..598)
-      rect(208, 524, 128, 76, '#361c0c');
-      rect(212, 528, 12, 72, '#8c5328');
-      rect(214, 528, 5, 72, '#c4864b');
-      rect(320, 528, 12, 72, '#8c5328');
-      rect(322, 528, 5, 72, '#c4864b');
-      rect(224, 528, 96, 72, '#9c6436');
+      // 12. Bottom-Left Return Archway to Living Room ('🪵 回屋里', x=212..332, y=528..598)
+      rect(208, 524, 128, 76, '#5c3b1e');
+      rect(212, 528, 12, 72, '#b88248');
+      rect(214, 528, 5, 72, '#e3b67a');
+      rect(320, 528, 12, 72, '#b88248');
+      rect(322, 528, 5, 72, '#e3b67a');
+      rect(224, 528, 96, 72, '#c79358');
       for (let py = 534; py < 596; py += 16) {
-        rect(224, py, 96, 2, '#73441e');
+        rect(224, py, 96, 2, '#9c6b38');
       }
-      // Small cream woven mat inside return doorway
-      rect(236, 498, 72, 22, '#5c3c22');
-      rect(239, 501, 66, 16, '#e2cfa8');
-      rect(242, 504, 60, 3, '#729964');
-      rect(242, 511, 60, 3, '#729964');
+      // Fresh sage-and-cream woven mat inside return doorway
+      rect(236, 498, 72, 22, '#6e8c6a');
+      rect(239, 501, 66, 16, '#f6f0de');
+      rect(242, 504, 60, 3, '#7eb576');
+      rect(242, 511, 60, 3, '#7eb576');
 
       kitchenStaticCanvas = oc;
       return oc;
@@ -3709,49 +3727,50 @@
       const wx = 584, wy = 90, ww = 120, wh = 136;
       const sg = ctx.createLinearGradient(0, wy, 0, wy + wh);
       if (dayTime === 'night') {
-        sg.addColorStop(0, '#162448'); sg.addColorStop(1, '#243c68');
+        sg.addColorStop(0, '#18284e'); sg.addColorStop(1, '#284270');
       } else if (dayTime === 'sunset') {
-        sg.addColorStop(0, '#c86862'); sg.addColorStop(0.55, '#f29e62'); sg.addColorStop(1, '#ffd48a');
+        sg.addColorStop(0, '#d4746a'); sg.addColorStop(0.55, '#f5a96b'); sg.addColorStop(1, '#ffdc96');
       } else {
-        sg.addColorStop(0, '#8ccff0'); sg.addColorStop(0.65, '#c8ecf7'); sg.addColorStop(1, '#e8f5da');
+        sg.addColorStop(0, '#8ad2f5'); sg.addColorStop(0.62, '#cceffc'); sg.addColorStop(1, '#ecf7df');
       }
       ctx.fillStyle = sg;
       ctx.fillRect(wx, wy, ww, wh);
-      // Distant garden treetops outside kitchen window
-      const treeCol = dayTime === 'night' ? '#1c3d2c' : (dayTime === 'sunset' ? '#4d7338' : '#5e9e4a');
-      const treeHi  = dayTime === 'night' ? '#29543d' : (dayTime === 'sunset' ? '#709446' : '#84c462');
-      pxEll(wx + 24, wy + 114, 30, 26, treeCol, 2);
-      pxEll(wx + 86, wy + 110, 34, 30, treeCol, 2);
-      pxEll(wx + 56, wy + 122, 36, 22, treeHi, 2);
+      // Lush sunlit garden treetops outside kitchen window
+      const treeCol = dayTime === 'night' ? '#1e4230' : (dayTime === 'sunset' ? '#547d3d' : '#64ab50');
+      const treeHi  = dayTime === 'night' ? '#2d5c43' : (dayTime === 'sunset' ? '#78a34d' : '#92d46e');
+      pxEll(wx + 24, wy + 112, 32, 28, treeCol, 2);
+      pxEll(wx + 88, wy + 108, 36, 32, treeCol, 2);
+      pxEll(wx + 56, wy + 120, 38, 24, treeHi, 2);
       if (dayTime === 'night') {
         drawPixelRect(wx + 26, wy + 22, 3, 3, '#fff9c4');
         drawPixelRect(wx + 82, wy + 34, 3, 3, '#fff9c4');
         drawPixelRect(wx + 58, wy + 18, 4, 4, '#fff4a8');
       }
-      // Crisp wooden window mullions
-      drawPixelRect(wx + 58, wy, 5, wh, '#8c5328');
-      drawPixelRect(wx, wy + 64, ww, 5, '#8c5328');
-      // Hanging trailing green pothos/ivy draped gracefully from top of kitchen window!
+      // Crisp natural-oak window mullions
+      drawPixelRect(wx + 58, wy, 5, wh, '#b88248');
+      drawPixelRect(wx, wy + 64, ww, 5, '#b88248');
+      // Lush cascading green pothos vines draped gracefully from top of kitchen window!
       const sw = Math.sin(time * 1.4) * 1.6;
       const drawVineStrand = (sx, len) => {
         for (let k = 0; k < len; k += 8) {
           const lx = sx + Math.sin(k * 0.14 + time * 1.2) * 2.5 + sw * (k / len);
           const ly = wy + 4 + k;
-          leafBlob(Math.round(lx), Math.round(ly), 4, 3.2, k % 16 === 0 ? PAL_OLIVE : PAL_DEEP);
+          leafBlob(Math.round(lx), Math.round(ly), 4.2, 3.4, k % 16 === 0 ? PAL_OLIVE : PAL_DEEP);
         }
       };
-      drawVineStrand(wx + 12, 54);
-      drawVineStrand(wx + 34, 36);
-      drawVineStrand(wx + 92, 40);
-      drawVineStrand(wx + 108, 58);
-      // Lush basil & mint terracotta herb pots perched right on the sunny kitchen sill
-      [[592, PAL_OLIVE], [634, PAL_SAGE], [676, PAL_DEEP]].forEach(([px, pal]) => {
-        drawPixelRect(px, 218, 18, 14, '#a65735');
-        drawPixelRect(px - 2, 215, 22, 4, '#c97149');
-        drawPixelRect(px + 2, 219, 4, 10, '#cf7d55');
-        leafBlob(px + 5, 211, 5.5, 4.5, pal);
-        leafBlob(px + 13, 211, 5.5, 4.5, PAL_OLIVE);
-        leafBlob(px + 9, 206, 6, 5, pal);
+      drawVineStrand(wx + 12, 58);
+      drawVineStrand(wx + 32, 38);
+      drawVineStrand(wx + 90, 42);
+      drawVineStrand(wx + 108, 60);
+      // 3 vibrant basil, mint & flowering herb terracotta pots perched right on the sunny kitchen sill
+      [[590, PAL_OLIVE, '#fff4a8'], [634, PAL_SAGE, '#ffd0dc'], [676, PAL_DEEP, '#fff8d4']].forEach(([px, pal, bud]) => {
+        drawPixelRect(px, 218, 18, 14, '#c46c44');
+        drawPixelRect(px - 2, 215, 22, 4, '#de855b');
+        drawPixelRect(px + 2, 219, 4, 10, '#e6946c');
+        leafBlob(px + 5, 210, 5.8, 4.8, pal);
+        leafBlob(px + 13, 210, 5.8, 4.8, PAL_OLIVE);
+        leafBlob(px + 9, 205, 6.2, 5.2, pal);
+        drawPixelRect(px + 8, 202, 3, 3, bud);
       });
 
       // 2. Stove cookware + glowing flame & jiggling pan when cooking!
@@ -3759,44 +3778,44 @@
       const jiggle = cooking ? Math.round(Math.sin(time * 28) * 1.5) : 0;
       if (cooking) {
         const glowA = 0.55 + 0.35 * Math.sin(time * 14);
-        drawPixelRect(424, 240, 30, 12, `rgba(255, 138, 44, ${glowA.toFixed(2)})`);
-        drawPixelRect(490, 240, 30, 12, `rgba(255, 152, 54, ${glowA.toFixed(2)})`);
+        drawPixelRect(424, 240, 30, 12, `rgba(255, 148, 54, ${glowA.toFixed(2)})`);
+        drawPixelRect(490, 240, 30, 12, `rgba(255, 162, 64, ${glowA.toFixed(2)})`);
       }
-      // Copper simmering soup pot on left burner
-      drawPixelRect(426, 224 + (cooking ? jiggle : 0), 26, 20, '#4f2810');
-      drawPixelRect(428, 226 + (cooking ? jiggle : 0), 22, 16, '#d47c42');
-      drawPixelRect(428, 224 + (cooking ? jiggle : 0), 22, 4, '#f2b878'); // lid
-      drawPixelRect(436, 220 + (cooking ? jiggle : 0), 6, 4, '#e0b35e');
-      // Cast-iron skillet on right burner
-      drawPixelRect(488, 232 - jiggle, 32, 14, '#241e1b');
-      drawPixelRect(491, 234 - jiggle, 26, 10, '#453e39');
-      drawPixelRect(518, 237 - jiggle, 16, 4, '#241e1b'); // skillet handle
+      // Warm copper simmering soup pot on left burner
+      drawPixelRect(426, 224 + (cooking ? jiggle : 0), 26, 20, '#6e3b18');
+      drawPixelRect(428, 226 + (cooking ? jiggle : 0), 22, 16, '#e39054');
+      drawPixelRect(428, 224 + (cooking ? jiggle : 0), 22, 4, '#fac792');
+      drawPixelRect(436, 220 + (cooking ? jiggle : 0), 6, 4, '#f0ca78');
+      // Sleek cast-iron skillet on right burner
+      drawPixelRect(488, 232 - jiggle, 32, 14, '#292e2a');
+      drawPixelRect(491, 234 - jiggle, 26, 10, '#49524b');
+      drawPixelRect(518, 237 - jiggle, 16, 4, '#292e2a');
       if (cooking && kitchenState.dish) {
         drawPixelRect(495, 236 - jiggle, 18, 6, kitchenState.dish.color || '#ffe066');
         drawPixelRect(500, 237 - jiggle, 8, 4, kitchenState.dish.accent || '#ff9944');
       }
     }
 
-    // Y-sorted Cozy Kitchen Dining Table + Chairs + Seated Eating Chongbao + Steaming Dish!
+    // Y-sorted Natural-Oak Kitchen Dining Table + Woven Placemats + Fresh Wildflower Vase + Seated Eating Chongbao!
     function drawKitchenDiningTable(st) {
       const cx = 556, cy = 426;
       const eating = (kitchenState.phase === 'eating');
 
-      // Soft floor shadow
-      ctx.fillStyle = 'rgba(38, 20, 8, 0.24)';
-      ctx.beginPath(); ctx.ellipse(cx, cy + 28, 66, 16, 0, 0, Math.PI * 2); ctx.fill();
+      // Soft airy floor shadow
+      ctx.fillStyle = 'rgba(66, 94, 68, 0.20)';
+      ctx.beginPath(); ctx.ellipse(cx, cy + 28, 68, 16, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Left wooden chair (Chongbao sits here when eating!)
-      drawPixelRect(cx - 64, cy - 18, 24, 38, '#3b200e');
-      drawPixelRect(cx - 61, cy - 15, 18, 16, '#9c6030');
-      drawPixelRect(cx - 61, cy + 2, 18, 14, '#bd8046');
-      drawPixelRect(cx - 60, cy + 4, 16, 8, '#7ea870'); // sage chair cushion
+      // Left light-oak dining chair (Chongbao sits here when eating!)
+      drawPixelRect(cx - 64, cy - 18, 24, 38, '#734b26');
+      drawPixelRect(cx - 61, cy - 15, 18, 16, '#cfa066');
+      drawPixelRect(cx - 61, cy + 2, 18, 14, '#e3b67a');
+      drawPixelRect(cx - 60, cy + 4, 16, 8, '#88bf80'); // fresh sage cushion
 
-      // Right wooden chair (reserved for Ruirui!)
-      drawPixelRect(cx + 40, cy - 18, 24, 38, '#3b200e');
-      drawPixelRect(cx + 43, cy - 15, 18, 16, '#9c6030');
-      drawPixelRect(cx + 43, cy + 2, 18, 14, '#bd8046');
-      drawPixelRect(cx + 44, cy + 4, 16, 8, '#f0beca'); // blush chair cushion
+      // Right light-oak dining chair (reserved for Ruirui!)
+      drawPixelRect(cx + 40, cy - 18, 24, 38, '#734b26');
+      drawPixelRect(cx + 43, cy - 15, 18, 16, '#cfa066');
+      drawPixelRect(cx + 43, cy + 2, 18, 14, '#e3b67a');
+      drawPixelRect(cx + 44, cy + 4, 16, 8, '#f7c5d2'); // pastel blush cushion
 
       // If Chongbao is eating, render him sitting right on the left chair behind the table surface!
       if (eating) {
@@ -3809,34 +3828,47 @@
         }
       }
 
-      // Cozy Oak Dining Table Legs + Table Top
-      drawPixelRect(cx - 38, cy + 12, 8, 22, '#5c3416');
-      drawPixelRect(cx + 30, cy + 12, 8, 22, '#5c3416');
-      drawPixelRect(cx - 46, cy - 20, 92, 38, '#3b200e');
-      drawPixelRect(cx - 43, cy - 17, 86, 30, '#bd8046');
-      drawPixelRect(cx - 43, cy - 17, 86, 5, '#d99f62');
-      // Cream & sage woven table runner across center
-      drawPixelRect(cx - 16, cy - 17, 32, 30, '#f2e6cf');
-      drawPixelRect(cx - 12, cy - 17, 24, 30, '#dce8d2');
-      // Tiny ceramic bud vase with chamomile blossom on far edge
-      drawPixelRect(cx + 22, cy - 26, 10, 12, '#f7f0de');
-      drawPixelRect(cx + 25, cy - 34, 2, 8, '#5a944a');
-      drawPixelRect(cx + 23, cy - 36, 6, 4, '#fff8d4');
-      drawPixelRect(cx + 25, cy - 35, 2, 2, '#f0b842');
+      // Natural Light-Oak Dining Table Legs + Tabletop
+      drawPixelRect(cx - 38, cy + 12, 8, 22, '#9e6f3d');
+      drawPixelRect(cx + 30, cy + 12, 8, 22, '#9e6f3d');
+      drawPixelRect(cx - 46, cy - 20, 92, 38, '#734b26');
+      drawPixelRect(cx - 43, cy - 17, 86, 30, '#deb074'); // bright natural wood top
+      drawPixelRect(cx - 43, cy - 17, 86, 5, '#f2d29e');  // sunlit top edge highlight
+
+      // Two natural-linen woven placemats on left & right seats + sage-cream center runner
+      drawPixelRect(cx - 39, cy - 11, 22, 18, '#c79e69');
+      drawPixelRect(cx - 37, cy - 9, 18, 14, '#f2e4c4');
+      drawPixelRect(cx + 17, cy - 11, 22, 18, '#c79e69');
+      drawPixelRect(cx + 19, cy - 9, 18, 14, '#f2e4c4');
+      // Soft sage-and-cream linen center runner
+      drawPixelRect(cx - 14, cy - 17, 28, 30, '#faf6e8');
+      drawPixelRect(cx - 11, cy - 17, 3, 30, '#96c48c');
+      drawPixelRect(cx + 8, cy - 17, 3, 30, '#96c48c');
+
+      // Glass flower vase with fresh garden bouquet (daisy + pink bloom + eucalyptus leaves!)
+      drawPixelRect(cx + 22, cy - 26, 10, 12, '#d4ebe6');
+      drawPixelRect(cx + 24, cy - 25, 6, 10, '#eef7f5');
+      drawPixelRect(cx + 26, cy - 35, 2, 9, '#5ca350');
+      drawPixelRect(cx + 22, cy - 33, 5, 4, '#7ac468');  // green leaf
+      drawPixelRect(cx + 28, cy - 32, 5, 4, '#5ca350');
+      drawPixelRect(cx + 23, cy - 39, 6, 5, '#fff6b8');  // sunny daisy
+      drawPixelRect(cx + 25, cy - 37, 2, 2, '#f0b842');
+      drawPixelRect(cx + 29, cy - 37, 5, 5, '#f7b2c4');  // pink blossom
 
       // Freshly cooked steaming dish plate on table!
       if (kitchenState.dish && (eating || kitchenState.phase === 'serving')) {
-        pxEll(cx - 2, cy - 2, 18, 11, '#fffaf0', 2);
-        pxEll(cx - 2, cy - 2, 14, 8, '#e3d8c2', 2);
+        pxEll(cx - 2, cy - 2, 18, 11, '#ffffff', 2);
+        pxEll(cx - 2, cy - 2, 14, 8, '#e6ede2', 2);
         pxEll(cx - 2, cy - 3, 11, 6, kitchenState.dish.color || '#ffe066', 2);
         drawPixelRect(cx - 5, cy - 5, 6, 4, kitchenState.dish.accent || '#ff9944');
-        // Pair of chopsticks beside plate
-        drawPixelRect(cx - 26, cy + 4, 16, 2, '#6e4219');
-        drawPixelRect(cx - 26, cy + 7, 16, 2, '#6e4219');
+        // Natural bamboo chopsticks beside plate
+        drawPixelRect(cx - 27, cy + 4, 16, 2, '#9e6f3d');
+        drawPixelRect(cx - 27, cy + 7, 16, 2, '#9e6f3d');
       } else {
-        // Two cozy empty ceramic mugs waiting for mealtime
-        drawPixelRect(cx - 18, cy - 8, 8, 8, '#f7ecd4');
-        drawPixelRect(cx + 8, cy - 4, 8, 8, '#a6cfa0');
+        // Two fresh ceramic mugs on the woven placemats waiting for mealtime
+        drawPixelRect(cx - 32, cy - 6, 8, 8, '#faf6e8');
+        drawPixelRect(cx - 30, cy - 5, 4, 4, '#88c47a'); // matcha tea
+        drawPixelRect(cx + 24, cy - 4, 8, 8, '#f7cad6'); // blush cup
       }
 
       if (eating) {
@@ -3849,30 +3881,41 @@
       if (currentMap !== 'kitchen') return;
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
-      // Daytime gentle sunlight stream from kitchen window
+      // Crisp morning/afternoon sunlight streaming in from the lush garden window
       if (dayTime === 'day') {
-        const kb = ctx.createLinearGradient(644, 140, 560, 420);
-        kb.addColorStop(0, 'rgba(255, 250, 212, 0.22)');
+        const kb = ctx.createLinearGradient(644, 130, 520, 440);
+        kb.addColorStop(0, 'rgba(255, 253, 224, 0.28)');
+        kb.addColorStop(0.6, 'rgba(255, 250, 214, 0.12)');
         kb.addColorStop(1, 'rgba(255, 248, 200, 0)');
         ctx.fillStyle = kb;
         ctx.beginPath();
-        ctx.moveTo(584, 120); ctx.lineTo(704, 120); ctx.lineTo(660, 420); ctx.lineTo(500, 420);
+        ctx.moveTo(584, 110); ctx.lineTo(704, 110); ctx.lineTo(646, 440); ctx.lineTo(474, 440);
         ctx.closePath(); ctx.fill();
       }
-      // Warm stove burner glow while cooking or cozy under-cabinet pendant glow at sunset/night
-      const k = dayTime === 'night' ? 0.92 : (dayTime === 'sunset' ? 0.52 : (kitchenState.phase === 'cooking' ? 0.48 : 0.16));
+      // Gentle, cozy warm-yellow pendant lamp halos (soft & soothing at sunset/night, never harsh glare!)
+      const pAlpha = dayTime === 'night' ? 0.42 : (dayTime === 'sunset' ? 0.30 : 0.14);
+      [384, 556].forEach(lx => {
+        const pg = ctx.createRadialGradient(lx, 96, 4, lx, 128, 126);
+        pg.addColorStop(0, `rgba(255, 228, 152, ${pAlpha})`);
+        pg.addColorStop(0.55, `rgba(255, 210, 124, ${(pAlpha * 0.45).toFixed(2)})`);
+        pg.addColorStop(1, 'rgba(255, 196, 104, 0)');
+        ctx.fillStyle = pg;
+        ctx.beginPath(); ctx.arc(lx, 128, 126, 0, Math.PI * 2); ctx.fill();
+      });
+      // Soft warm stove & dining table ambiance when cooking or at dusk/night
+      const k = dayTime === 'night' ? 0.48 : (dayTime === 'sunset' ? 0.34 : (kitchenState.phase === 'cooking' ? 0.42 : 0.08));
       if (k > 0.1) {
-        const gr = ctx.createRadialGradient(472, 248, 6, 472, 248, 128);
-        gr.addColorStop(0, `rgba(255, 216, 134, ${0.56 * k})`);
-        gr.addColorStop(1, 'rgba(255, 178, 86, 0)');
+        const gr = ctx.createRadialGradient(472, 248, 6, 472, 248, 118);
+        gr.addColorStop(0, `rgba(255, 218, 138, ${(0.52 * k).toFixed(2)})`);
+        gr.addColorStop(1, 'rgba(255, 184, 96, 0)');
         ctx.fillStyle = gr;
-        ctx.beginPath(); ctx.arc(472, 248, 128, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(472, 248, 118, 0, Math.PI * 2); ctx.fill();
 
-        const tg = ctx.createRadialGradient(556, 404, 6, 556, 404, 110);
-        tg.addColorStop(0, `rgba(255, 224, 142, ${0.42 * k})`);
-        tg.addColorStop(1, 'rgba(255, 180, 90, 0)');
+        const tg = ctx.createRadialGradient(556, 412, 6, 556, 412, 108);
+        tg.addColorStop(0, `rgba(255, 228, 154, ${(0.44 * k).toFixed(2)})`);
+        tg.addColorStop(1, 'rgba(255, 192, 108, 0)');
         ctx.fillStyle = tg;
-        ctx.beginPath(); ctx.arc(556, 404, 110, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(556, 412, 108, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
     }
