@@ -732,14 +732,15 @@
       transform: translate(-50%, 0);
     }
     #cottage-modal.sdv-is-landscape #cottage-mini-toast {
-      bottom: 12px;
-      max-width: min(74%, 460px);
+      top: 10px;
+      bottom: auto;
+      max-width: min(62%, 420px);
     }
 
-    /* PORTRAIT-ONLY HARMONIOUS LAYOUT (v21: slightly larger cozy scene + smooth collapsible controls!) */
+    /* PORTRAIT-ONLY HARMONIOUS LAYOUT (v22: full-width unclipped room expanded & comfortably enlarged centered when collapsed!) */
     #cottage-modal:not(.sdv-is-landscape) #cottage-stage {
       flex: 0 0 auto;
-      height: min(56dvh, 105vw);
+      height: min(50dvh, 96vw);
       min-height: 320px;
       border-bottom: 2.5px solid #b57a3b;
       box-shadow: 0 4px 14px rgba(10, 5, 2, 0.45);
@@ -9704,7 +9705,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=21';
+            s.src = './stardew_cottage.js?v=22';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -10577,6 +10578,7 @@
               getPlotProgress,
               isForcedLandscape: () => forcedLandscapeActive,
               isLandscape: () => document.getElementById('cottage-modal').classList.contains('sdv-is-landscape'),
+              isPanelCollapsed: () => panelCollapsed,
               onPokeChongbao: pokeChongbao,
               onTapCat: onTapCanvasCat,
               onTapFarmPlot,
