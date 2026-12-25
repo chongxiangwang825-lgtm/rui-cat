@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rui-cat-pwa-v18';
+const CACHE_NAME = 'rui-cat-pwa-v19';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -47,7 +47,7 @@ const CORE_ASSETS = [
   './sprites/anim/xiaoman_fly0.webp',
   './sprites/anim/xiaoman_fly1.webp',
   './sprites/stardew/promo_thumb.webp',
-  './stardew_cottage.js?v=18',
+  './stardew_cottage.js?v=19',
   './sprites/stardew/map_interior.webp',
   './sprites/stardew/map_farm.webp',
   './sprites/stardew/map_interior_portrait.webp',

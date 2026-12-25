@@ -9361,8 +9361,25 @@
             shyLines: ['唔…被窝里被戳醒脸好热 😳🛏️'],
             poutLines: ['呜呜刚睡着就被逗，拉起被子蒙住头 🥺🌙'],
             angryLines: ['再闹就把宝宝一起拽进被窝啦！💢😏']
+          },
+          swinging: {
+            label: '荡秋千', icon: '🌿',
+            ambientLines: ['坐在院子秋千上吹吹风～轻轻晃呀晃真治愈 🌿💚', '蕊蕊再来推我一把嘛，荡秋千好开心 ✨🌿'],
+            shyLines: ['呀！秋千晃着呢，被摸一下差点脸红到耳根 😳🌿'],
+            poutLines: ['呜…正晃得开心呢，要抱抱才肯下来 🥺🌿'],
+            angryLines: ['哼！再逗我就荡到天上去找小满玩啦！😤🌿']
           }
         };
+
+        const SCARECROW_QUOTES = [
+          '稻草人歪了歪草帽：「别看我站着不动，乌鸦都被我帅跑啦！」👒✨',
+          '稻草人扶正草帽：「偷偷告诉你，这片菜地都是崇宝每天帮蕊蕊浇的～」🌱💚',
+          '稻草人晃了晃稻草手：「今天的风里全是草莓和抹茶的甜味呢！」🍓🍵',
+          '稻草人眨眨纽扣眼：「六六刚才路过想挠我草帽，被我假装打喷嚏吓跑啦！」🐱👒',
+          '稻草人认真值班中：「有我在，一棵四叶草都不会被偷吃，六六大顺！」🍀✨',
+          '稻草人轻轻鞠躬：「欢迎小花园主人蕊蕊巡视！花坛浇水会越开越盛哦～」🌸👒'
+        ];
+        let scarecrowQuoteIdx = 0;
 
         const AUTO_CYCLE_ACTS = ['writing', 'working', 'studying', 'daydream'];
 
@@ -9435,7 +9452,10 @@
             state.cottage = {
               outfit: 'butler', leaves: 66, bond: 100, plots: defaultPlots(),
               basket: [], fish: [], fishDex: [], dayTime: 'day', fortuneCount: 0,
-              decor: { water: { sill: 0, terrarium: 0, pothos: 0, monstera: 0 }, lampOn: true }
+              decor: {
+                water: { sill: 0, terrarium: 0, pothos: 0, monstera: 0 }, lampOn: true,
+                farmWater: { bed_porch: 0, bed_path: 0, bed_garden: 0 }, farmLampOn: true
+              }
             };
           }
           const c = state.cottage;
@@ -9455,6 +9475,12 @@
             c.decor.water[k] = (isFinite(n) && n >= 0) ? Math.floor(n) : 0;
           });
           if (typeof c.decor.lampOn !== 'boolean') c.decor.lampOn = true;
+          if (!c.decor.farmWater || typeof c.decor.farmWater !== 'object') c.decor.farmWater = {};
+          ['bed_porch', 'bed_path', 'bed_garden'].forEach(k => {
+            const n = Number(c.decor.farmWater[k]);
+            c.decor.farmWater[k] = (isFinite(n) && n >= 0) ? Math.floor(n) : 0;
+          });
+          if (typeof c.decor.farmLampOn !== 'boolean') c.decor.farmLampOn = true;
           return c;
         }
 
@@ -9478,7 +9504,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=18';
+            s.src = './stardew_cottage.js?v=19';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -9652,6 +9678,11 @@
             mood = 'happy';
             pokeCount = 0;
             closeBedModal();
+          }
+          if (currentMap === 'interior' && activity === 'swinging') {
+            activity = 'daydream';
+            mood = 'happy';
+            pokeCount = 0;
           }
           if (engine) engine.setMap(currentMap, instantSnap, focusTarget);
           renderHud();
@@ -10249,8 +10280,8 @@
           stopTimers();
           autoTimer = setInterval(() => {
             if (!isOpen || document.hidden) return;
-            if (activity === 'sleeping' || mood === 'angry' || mood === 'pout') return;
-            if (engine && engine.isFishing()) return;
+            if (activity === 'sleeping' || activity === 'swinging' || mood === 'angry' || mood === 'pout') return;
+            if (engine && (engine.isFishing() || (engine.isSwinging && engine.isSwinging()))) return;
             if (Date.now() - lastPokeTs < 14000) return;
             const choices = AUTO_CYCLE_ACTS.filter(a => a !== activity);
             mood = 'happy';
@@ -10341,6 +10372,63 @@
                 playEngineSfx('lamp');
                 setDialogue('崇宝 · 串灯', on ? '小串灯亮起来啦，暖暖的～' : '串灯关掉啦，晚安～', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
                 saveState();
+              },
+              onWaterFlowerbed: (info) => {
+                unlockAllIosAudio(true);
+                const c = ensureCottageState();
+                c.decor.farmWater[info.id] = info.count;
+                c.bond += 1; c.leaves += (info.grew ? 3 : 0);
+                const names = { bed_porch: '屋前小花坛', bed_path: '栅栏边花坛', bed_garden: '菜园南边花坛' };
+                const line = info.grew
+                  ? `${names[info.id]}开得更盛啦！满院都是花香，送蕊蕊 +3🍃 🌸💚`
+                  : `轻轻给${names[info.id]}浇了水，花瓣随风飘起来还冒出小爱心啦 🌸💗`;
+                playEngineSfx('water');
+                setDialogue('崇宝 · 院子浇花', line, getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                saveState(); renderHud();
+              },
+              onToggleFarmLamp: (on) => {
+                unlockAllIosAudio(true);
+                ensureCottageState().decor.farmLampOn = on;
+                playEngineSfx('lamp');
+                setDialogue('崇宝 · 蘑菇灯', on ? '小径两边的蘑菇灯打开啦，黄昏和夜晚会亮起暖呼呼的光 🍄✨' : '小蘑菇灯关掉啦，省电晚安 🌙', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                saveState();
+              },
+              onSitSwing: () => {
+                unlockAllIosAudio(true);
+                activity = 'swinging';
+                mood = 'happy';
+                pokeCount = 0;
+                playTone(660, 0, 0.08, 'sine', 0.1);
+                setDialogue('崇宝 · 荡秋千中', '坐上院子秋千轻轻晃呀晃～再点秋千可以推我，点草地我就下来陪你 🌿💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                renderHud();
+              },
+              onPushSwing: () => {
+                unlockAllIosAudio(true);
+                const c = ensureCottageState();
+                c.bond += 1;
+                mood = 'happy';
+                playTone(784, 0, 0.09, 'sine', 0.11);
+                setDialogue('崇宝 · 荡秋千中', '哇～被蕊蕊轻轻推了一下，荡得好舒服！风里都是院子的花香 🌿✨', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                saveState(); renderHud();
+              },
+              onLeaveSwing: (silent = false) => {
+                if (activity === 'swinging') {
+                  activity = 'daydream';
+                  mood = 'happy';
+                  pokeCount = 0;
+                }
+                if (!silent) {
+                  setDialogue('崇宝 · 下秋千啦', '从秋千上轻快跳下来啦～我过来找蕊蕊玩 💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                }
+                renderHud();
+              },
+              onTapScarecrow: () => {
+                unlockAllIosAudio(true);
+                const quote = SCARECROW_QUOTES[scarecrowQuoteIdx % SCARECROW_QUOTES.length];
+                scarecrowQuoteIdx++;
+                playTone(587.33, 0, 0.06, 'triangle', 0.1);
+                playTone(739.99, 0.06, 0.08, 'triangle', 0.09);
+                setDialogue('院子稻草人 · 歪歪帽', quote, getCurrentAvatarForMood(), '值班中', '#789c46');
               },
               playSfx: playEngineSfx
             });

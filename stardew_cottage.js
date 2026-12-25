@@ -1,4 +1,4 @@
-/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v17 ROBUST MAP LOADING + v16 STATE RESET + TOUCH FEEL + GREENERY PACK) ==================== */
+/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v19 FARM GARDEN PACK + v17 ROBUST MAP LOADING + v16 STATE RESET) ==================== */
 /* Landscape: 100% preserved v12 complete-scene contain-fit with seamless mirrored woodland/cabin wings.
    Portrait: Native full-bleed 1:1 Stardew portrait maps (ZERO fake extension strips, ZERO floating props,
    ZERO tiled grass or cut-off roads — 100% real Stardew pixel art with every key element visible!) */
@@ -55,7 +55,17 @@
     interiorPothos:    { x: 278, y: 132, w: 134, h: 98 }, // shelf pothos vines
     interiorMonstera:  { x: 320, y: 236, w: 84,  h: 114 }, // corner monstera between desk & basket
     farmDoor:          { x: 248, y: 288, w: 92,  h: 98 },
-    farmWell:          { x: 682, y: 242, w: 96,  h: 112 }
+    farmWell:          { x: 682, y: 242, w: 96,  h: 112 },
+    // v19 院子花园包 hotspots (strictly outside farmDoor, farmWell, and FARM_PLOTS)
+    farmSwing:         { x: 164, y: 366, w: 66,  h: 72 },
+    farmScarecrow:     { x: 404, y: 426, w: 38,  h: 66 },
+    farmBedPorch:      { x: 354, y: 360, w: 46,  h: 28 },
+    farmBedPath:       { x: 302, y: 454, w: 64,  h: 30 },
+    farmBedGarden:     { x: 506, y: 556, w: 78,  h: 30 },
+    farmLamp1:         { x: 278, y: 404, w: 24,  h: 26 },
+    farmLamp2:         { x: 446, y: 376, w: 24,  h: 26 },
+    farmLamp3:         { x: 556, y: 372, w: 24,  h: 26 },
+    farmLamp4:         { x: 594, y: 204, w: 24,  h: 26 }
   };
 
   const ACT_SPOTS = {
@@ -72,13 +82,17 @@
       water_monstera:  { x: 426, y: 414 }
     },
     farm: {
-      writing:  { x: 424, y: 392 },
-      working:  { x: 388, y: 472 },
-      studying: { x: 304, y: 266 },
-      daydream: { x: 304, y: 266 },
-      resting:  { x: 424, y: 392 },
-      sleeping: { x: 304, y: 266 },
-      fishing:  { x: 658, y: 342 }
+      writing:          { x: 424, y: 392 },
+      working:          { x: 388, y: 472 },
+      studying:         { x: 304, y: 266 },
+      daydream:         { x: 304, y: 266 },
+      resting:          { x: 424, y: 392 },
+      sleeping:         { x: 304, y: 266 },
+      fishing:          { x: 658, y: 342 },
+      swinging:         { x: 196, y: 424 },
+      water_bed_porch:  { x: 376, y: 404 },
+      water_bed_path:   { x: 334, y: 452 },
+      water_bed_garden: { x: 545, y: 554 }
     }
   };
 
@@ -88,7 +102,7 @@
       { x: 148, y: 486 }, { x: 582, y: 492 }, { x: 382, y: 416 }
     ],
     farm: [
-      { x: 226, y: 458 }, { x: 356, y: 442 }, { x: 556, y: 384 },
+      { x: 266, y: 466 }, { x: 356, y: 442 }, { x: 556, y: 384 },
       { x: 626, y: 374 }, { x: 252, y: 264 }, { x: 344, y: 524 }
     ]
   };
@@ -121,6 +135,31 @@
   const CAT_REST_SPOTS = [
     { x: 362, y: 388, id: 'monstera' },   // 龟背竹脚边
     { x: 256, y: 416, id: 'sill' }        // 窗边阳光地板
+  ];
+
+  // ---- v19 院子花园包 (overlay-only; canonical 800x600 original-map coords) ----
+  const FARM_FLOWER_STAGE_AT = [2, 5]; // waterings needed for lush bloom stage 2 / 3
+  const FARM_BED_IDS = ['bed_porch', 'bed_path', 'bed_garden'];
+  const FARM_BED_HOTSPOT_KEY = {
+    bed_porch:  'farmBedPorch',
+    bed_path:   'farmBedPath',
+    bed_garden: 'farmBedGarden'
+  };
+  const FARM_BED_CENTER = {
+    bed_porch:  { x: 377, y: 374 },
+    bed_path:   { x: 334, y: 469 },
+    bed_garden: { x: 545, y: 571 }
+  };
+  const FARM_LAMPS = [
+    { id: 'farmLamp1', x: 290, y: 424 },
+    { id: 'farmLamp2', x: 458, y: 396 },
+    { id: 'farmLamp3', x: 568, y: 392 },
+    { id: 'farmLamp4', x: 606, y: 224 }
+  ];
+  const FARM_CAT_REST_SPOTS = [
+    { x: 258, y: 454, id: 'swing' },      // 秋千旁
+    { x: 334, y: 446, id: 'flowerbed' },  // 花坛边
+    { x: 688, y: 194, id: 'arch' }        // 拱门下阴凉处
   ];
 
   const FISH_POOL = [
@@ -171,6 +210,12 @@
       onFishingComplete: opts.onFishingComplete || function () {},
       onWaterPlant: opts.onWaterPlant || function () {},
       onToggleLamp: opts.onToggleLamp || function () {},
+      onWaterFlowerbed: opts.onWaterFlowerbed || function () {},
+      onToggleFarmLamp: opts.onToggleFarmLamp || function () {},
+      onSitSwing: opts.onSitSwing || function () {},
+      onPushSwing: opts.onPushSwing || function () {},
+      onLeaveSwing: opts.onLeaveSwing || function () {},
+      onTapScarecrow: opts.onTapScarecrow || function () {},
       playSfx: opts.playSfx || function () {}
     };
 
@@ -467,7 +512,12 @@
     }
 
     // ==================== v14 INDOOR GREENERY PACK (overlay layers, interior only) ====================
-    const decor = { water: { sill: 0, terrarium: 0, pothos: 0, monstera: 0 }, lampOn: true };
+    const decor = {
+      water: { sill: 0, terrarium: 0, pothos: 0, monstera: 0 },
+      lampOn: true,
+      farmWater: { bed_porch: 0, bed_path: 0, bed_garden: 0 },
+      farmLampOn: true
+    };
     const decorSway = { sill: 0, terrarium: 0, pothos: 0, monstera: 0 };
     let pendingWater = null;
     const decorTimers = [];
@@ -494,8 +544,22 @@
         });
       }
       if (typeof o.lampOn === 'boolean') decor.lampOn = o.lampOn;
+      if (o.farmWater && typeof o.farmWater === 'object') {
+        FARM_BED_IDS.forEach(id => {
+          const n = Number(o.farmWater[id]);
+          if (isFinite(n) && n >= 0) decor.farmWater[id] = Math.floor(n);
+        });
+      }
+      if (typeof o.farmLampOn === 'boolean') decor.farmLampOn = o.farmLampOn;
     }
-    function getDecorState() { return { water: Object.assign({}, decor.water), lampOn: decor.lampOn }; }
+    function getDecorState() {
+      return {
+        water: Object.assign({}, decor.water),
+        lampOn: decor.lampOn,
+        farmWater: Object.assign({}, decor.farmWater),
+        farmLampOn: decor.farmLampOn
+      };
+    }
 
     function decorSchedule(delay, fn) { decorTimers.push({ t: delay, fn }); }
 
@@ -893,11 +957,586 @@
       ctx.restore();
     }
 
+    // ==================== v19 FARM GARDEN PACK (overlay layers, farm only) ====================
+    const farmBedSway = { bed_porch: 0, bed_path: 0, bed_garden: 0 };
+    let scarecrowWobble = 0;
+    const swingState = { sitting: false, phase: 0, amp: 0 };
+    let pendingFarm = null; // { kind: 'water_bed'|'swing', id, t }
+
+    function farmBedStage(id) {
+      const n = decor.farmWater[id] || 0;
+      return n >= FARM_FLOWER_STAGE_AT[1] ? 3 : (n >= FARM_FLOWER_STAGE_AT[0] ? 2 : 1);
+    }
+
+    function hitFarmDecor(pt) {
+      if (currentMap !== 'farm') return null;
+      if (hitRect(pt, HOTSPOTS.farmSwing)) return { kind: 'farm_swing', rx: 196, ry: 404 };
+      if (hitRect(pt, HOTSPOTS.farmScarecrow)) return { kind: 'farm_scarecrow', rx: 422, ry: 456 };
+      for (let i = 0; i < FARM_BED_IDS.length; i++) {
+        const id = FARM_BED_IDS[i];
+        if (hitRect(pt, HOTSPOTS[FARM_BED_HOTSPOT_KEY[id]])) {
+          const c = FARM_BED_CENTER[id];
+          return { kind: 'farm_bed', id, rx: c.x, ry: c.y };
+        }
+      }
+      for (let i = 0; i < FARM_LAMPS.length; i++) {
+        const lm = FARM_LAMPS[i];
+        if (hitRect(pt, HOTSPOTS[lm.id])) return { kind: 'farm_lamp', id: lm.id, rx: lm.x, ry: lm.y - 8 };
+      }
+      return null;
+    }
+
+    function exitSwing(silent) {
+      if (!swingState.sitting && !(pendingFarm && pendingFarm.kind === 'swing')) return;
+      const wasSitting = swingState.sitting;
+      swingState.sitting = false;
+      swingState.amp = 0;
+      if (pendingFarm && pendingFarm.kind === 'swing') pendingFarm = null;
+      if (wasSitting) {
+        if (currentMap === 'farm' && Math.hypot(actor.x - 196, actor.y - 424) < 34) {
+          actor.x = 236;
+          actor.y = 442;
+        }
+        actor.reactType = null;
+        actor.reactTimer = 0;
+        callbacks.onLeaveSwing(!!silent);
+      }
+    }
+
+    function spawnPetals(x, y, count, colors) {
+      const cols = colors || ['#ff9ec4', '#ffe27a', '#fff4f8', '#b8e994'];
+      for (let i = 0; i < count; i++) {
+        if (particles.length >= 80) particles.shift();
+        particles.push({
+          kind: 'petal',
+          x: x + (Math.random() - 0.5) * 44,
+          y: y - 4 - Math.random() * 14,
+          vx: (Math.random() - 0.5) * 34,
+          vy: -28 - Math.random() * 24,
+          g: 42,
+          phase: Math.random() * 6.28,
+          color: cols[i % cols.length],
+          size: 4,
+          life: 1.35 + Math.random() * 0.45,
+          maxLife: 1.8
+        });
+      }
+    }
+
+    function performFarmWater(id) {
+      const c = FARM_BED_CENTER[id];
+      if (!c) return;
+      const before = farmBedStage(id);
+      decor.farmWater[id] = (decor.farmWater[id] || 0) + 1;
+      const after = farmBedStage(id);
+      farmBedSway[id] = 1.0;
+      actor.facing = c.x >= actor.x ? 1 : -1;
+      const palette = id === 'bed_porch'
+        ? ['#ff9eb8', '#ffd1dc', '#fff6b3', '#ffe6f0']
+        : (id === 'bed_path'
+          ? ['#caa6ff', '#ffb685', '#ffe875', '#fff8ec']
+          : ['#8fd3ff', '#ff928b', '#ffe066', '#c2f0a8']);
+      spawnPetals(c.x, c.y, 10, palette);
+      decorSchedule(0.16, () => {
+        spawnParticles(c.x, c.y - 4, 6, '#84d8ff', 42, -55, -20, 4, 0.65);
+        callbacks.playSfx('water');
+      });
+      decorSchedule(0.42, () => {
+        spawnBurst(c.x + (Math.random() - 0.5) * 14, c.y - 18, after > before ? '🌸 开得更盛啦!' : '💗', '#d6577a');
+      });
+      if (after > before) {
+        decorSchedule(0.68, () => {
+          spawnPetals(c.x, c.y - 8, 12, palette);
+        });
+      }
+      callbacks.onWaterFlowerbed({ id, count: decor.farmWater[id], stage: after, grew: after > before });
+    }
+
+    function onFarmDecorTap(hit) {
+      if (!hit) return;
+      if (hit.kind === 'farm_lamp') {
+        decor.farmLampOn = !decor.farmLampOn;
+        spawnParticles(hit.rx, hit.ry, decor.farmLampOn ? 12 : 6, decor.farmLampOn ? '#ffe27a' : '#b8b09c', 90, -75, -20, 4, 0.72);
+        spawnBurst(hit.rx, hit.ry - 16, decor.farmLampOn ? '🍄 亮啦' : '🌙 关灯', decor.farmLampOn ? '#c98a10' : '#5a6a96');
+        callbacks.onToggleFarmLamp(decor.farmLampOn);
+        return;
+      }
+      if (hit.kind === 'farm_scarecrow') {
+        scarecrowWobble = 1.0;
+        spawnParticles(422, 444, 10, '#f5d26b', 110, -85, -25, 4, 0.7);
+        callbacks.playSfx('step');
+        callbacks.onTapScarecrow();
+        return;
+      }
+      if (hit.kind === 'farm_swing') {
+        if (fishing.active) cancelFishing();
+        pendingFarm = null;
+        if (swingState.sitting) {
+          swingState.amp = 1.25;
+          spawnParticles(196, 404, 8, '#ffe27a', 90, -80, -25, 4, 0.7);
+          spawnBurst(196, 356, '🌿 荡高一点~', '#2e7d47');
+          callbacks.onPushSwing();
+          return;
+        }
+        const sp = ACT_SPOTS.farm.swinging;
+        startWalkTo(sp.x, sp.y);
+        actor.tapRing = { x: sp.x, y: sp.y, life: 0.55 };
+        pendingFarm = { kind: 'swing', id: 'swing', t: 0 };
+        callbacks.playSfx('step');
+        return;
+      }
+      if (hit.kind === 'farm_bed') {
+        if (fishing.active) cancelFishing();
+        exitSwing(true);
+        const sp = ACT_SPOTS.farm['water_' + hit.id];
+        if (!sp) return;
+        startWalkTo(sp.x, sp.y);
+        actor.tapRing = { x: sp.x, y: sp.y, life: 0.55 };
+        pendingFarm = { kind: 'water_bed', id: hit.id, t: 0 };
+        callbacks.playSfx('step');
+      }
+    }
+
+    function updateFarmDecor(dt) {
+      for (let i = 0; i < FARM_BED_IDS.length; i++) {
+        const id = FARM_BED_IDS[i];
+        if (farmBedSway[id] > 0) farmBedSway[id] = Math.max(0, farmBedSway[id] - dt * 0.85);
+      }
+      if (scarecrowWobble > 0) scarecrowWobble = Math.max(0, scarecrowWobble - dt * 1.15);
+      if (swingState.sitting) {
+        swingState.phase += dt * 2.35;
+        swingState.amp += (1.0 - swingState.amp) * Math.min(1, dt * 1.8);
+      } else if (swingState.amp > 0.01) {
+        swingState.phase += dt * 1.9;
+        swingState.amp = Math.max(0, swingState.amp - dt * 0.65);
+      }
+      if (pendingFarm) {
+        pendingFarm.t += dt;
+        if (currentMap !== 'farm') {
+          pendingFarm = null;
+        } else if (pendingFarm.kind === 'swing') {
+          const sp = ACT_SPOTS.farm.swinging;
+          if (Math.hypot(actor.x - sp.x, actor.y - sp.y) < 8) {
+            pendingFarm = null;
+            actor.x = sp.x; actor.y = sp.y; actor.tx = sp.x; actor.ty = sp.y; actor.moving = false;
+            actor.facing = 1;
+            swingState.sitting = true;
+            swingState.phase = 0;
+            swingState.amp = 1.0;
+            spawnBurst(196, 358, '🌿 荡秋千~', '#2e7d47');
+            callbacks.onSitSwing();
+          } else if (pendingFarm.t > 7) {
+            pendingFarm = null;
+          }
+        } else if (pendingFarm.kind === 'water_bed') {
+          const sp = ACT_SPOTS.farm['water_' + pendingFarm.id];
+          if (!sp) pendingFarm = null;
+          else if (Math.hypot(actor.x - sp.x, actor.y - sp.y) < 8) {
+            const bid = pendingFarm.id;
+            pendingFarm = null;
+            performFarmWater(bid);
+          } else if (pendingFarm.t > 7) {
+            pendingFarm = null;
+          }
+        }
+      }
+    }
+
+    // --- 1. Vine Archway (藤蔓拱门) over upper-right entrance path (x=656..720, y=104..184) ---
+    function drawFarmVineArchBack() {
+      const lx = 656, rx = 720, by = 184, topY = 114;
+      // Soft ground shadows under posts
+      ctx.fillStyle = 'rgba(26, 40, 20, 0.30)';
+      ctx.fillRect(lx - 5, by - 2, 16, 6);
+      ctx.fillRect(rx - 5, by - 2, 16, 6);
+      // Warm oak trellis posts
+      [lx, rx].forEach(px => {
+        drawPixelRect(px - 2, topY, 10, by - topY, '#3d2210');
+        drawPixelRect(px, topY + 2, 6, by - topY - 4, '#8c552b');
+        drawPixelRect(px + 1, topY + 2, 2, by - topY - 4, '#b87a42');
+        // Small trellis rungs
+        for (let ry = topY + 14; ry < by - 10; ry += 16) {
+          drawPixelRect(px - 3, ry, 12, 3, '#5c3417');
+          drawPixelRect(px - 2, ry + 1, 10, 1, '#a66b38');
+        }
+        // Climbing vines along posts
+        for (let vy = by - 12; vy > topY + 4; vy -= 10) {
+          const off = ((vy / 10) % 2 === 0) ? -3 : 4;
+          drawPixelRect(px + off, vy, 5, 5, OUT_LEAF);
+          drawPixelRect(px + off + 1, vy + 1, 3, 3, PAL_OLIVE[2]);
+        }
+      });
+    }
+
+    function drawFarmVineArchTop() {
+      const lx = 656, rx = 720, cx = 688, topY = 114;
+      // Curved wooden arch beam (pixel segments)
+      for (let i = 0; i <= 12; i++) {
+        const t = i / 12;
+        const ax = Math.round(lx + t * (rx - lx));
+        const ay = Math.round(topY - Math.sin(t * Math.PI) * 20);
+        drawPixelRect(ax - 3, ay - 3, 8, 9, '#3d2210');
+        drawPixelRect(ax - 2, ay - 2, 6, 6, '#965d30');
+        drawPixelRect(ax - 1, ay - 2, 4, 2, '#c78c52');
+      }
+      // Lush leafy vine crown on top of arch
+      const canopy = [
+        [-30, 0, 9, 6], [-20, -9, 10, 7], [-9, -15, 11, 7], [2, -17, 11, 7],
+        [13, -14, 10, 7], [23, -8, 10, 6], [31, 0, 9, 6]
+      ];
+      for (let i = 0; i < canopy.length; i++) {
+        const c = canopy[i];
+        const sw = Math.sin(time * 1.4 + i * 0.9) * 0.8;
+        leafBlob(cx + c[0] + sw, topY + c[1] - 2, c[2], c[3], i % 2 ? PAL_OLIVE : PAL_DEEP);
+      }
+      // Gently swaying trailing vines & little blossoms hanging from the arch
+      const strands = [
+        { x: 664, y: 112, len: 18, col: '#ff9ec4' },
+        { x: 676, y: 102, len: 22, col: '#ffe87c' },
+        { x: 688, y: 98,  len: 20, col: '#fff5f8' },
+        { x: 700, y: 102, len: 23, col: '#ff9ec4' },
+        { x: 712, y: 112, len: 17, col: '#ffe87c' }
+      ];
+      for (let i = 0; i < strands.length; i++) {
+        const st = strands[i];
+        const sw = Math.sin(time * 1.7 + i * 1.3) * 2.2;
+        for (let k = 0; k < st.len; k += 4) {
+          const frac = k / st.len;
+          const vx = Math.round(st.x + sw * frac * frac);
+          const vy = Math.round(st.y + k);
+          drawPixelRect(vx - 1, vy, 3, 4, OUT_LEAF);
+          drawPixelRect(vx, vy + 1, 2, 2, PAL_OLIVE[2]);
+          if (k % 8 === 4) {
+            drawPixelRect(vx + (i % 2 ? 2 : -4), vy, 4, 3, PAL_SAGE[2]);
+          }
+        }
+        // Tiny blossom at vine tip
+        const fx = Math.round(st.x + sw);
+        const fy = Math.round(st.y + st.len);
+        drawPixelRect(fx - 2, fy - 1, 5, 5, '#4a2812');
+        drawPixelRect(fx - 1, fy, 3, 3, st.col);
+        drawPixelRect(fx, fy + 1, 1, 1, '#fff8c4');
+      }
+      // Crown accent blossoms
+      const crownFlowers = [[-22, -10, '#ff9ec4'], [-6, -18, '#fff7d6'], [8, -17, '#ff9ec4'], [22, -9, '#ffe27a']];
+      for (let i = 0; i < crownFlowers.length; i++) {
+        const cf = crownFlowers[i];
+        drawPixelRect(cx + cf[0] - 2, topY + cf[1] - 2, 5, 5, '#3b2414');
+        drawPixelRect(cx + cf[0] - 1, topY + cf[1] - 1, 3, 3, cf[2]);
+      }
+    }
+
+    // --- 5. Lotus Pond (池塘点缀: 荷叶 + 荷花 + 漂浮小灯笼) beside wishing well (cx=638, cy=300) ---
+    function drawFarmLotusPond() {
+      const cx = 638, cy = 300;
+      // Mossy grass halo & stone rim
+      pxEll(cx, cy + 1, 39, 22, '#3d6328', 2);
+      pxEll(cx, cy, 36, 20, '#5a5a58', 2);
+      pxEll(cx, cy, 33, 18, '#8a8c84', 2);
+      // Sparkling pixel water
+      pxEll(cx, cy + 1, 30, 15, '#256c8a', 2);
+      pxEll(cx, cy + 2, 27, 12, '#3c96b8', 2);
+      pxEll(cx - 2, cy + 3, 21, 9, '#55b4d1', 2);
+      // Gentle water shimmer lines
+      const sh = Math.round(Math.sin(time * 2.0) * 2);
+      drawPixelRect(cx - 16 + sh, cy - 3, 8, 2, 'rgba(210, 245, 255, 0.65)');
+      drawPixelRect(cx + 6 - sh, cy + 6, 9, 2, 'rgba(210, 245, 255, 0.55)');
+
+      // Mossy pebbles around rim
+      const pebbles = [[-30, -8], [-22, -16], [0, -18], [24, -14], [32, -4], [26, 12], [-26, 12]];
+      for (let i = 0; i < pebbles.length; i++) {
+        const px = cx + pebbles[i][0], py = cy + pebbles[i][1];
+        drawPixelRect(px - 3, py - 2, 7, 5, '#424744');
+        drawPixelRect(px - 2, py - 1, 5, 3, i % 2 ? '#9ea399' : '#7b857a');
+        if (i % 2 === 0) drawPixelRect(px - 2, py - 2, 3, 2, '#6fa146');
+      }
+
+      // 3 Lotus Pads (荷叶) with tiny notch & gentle drift
+      const bob1 = Math.sin(time * 1.6) * 1.1;
+      const bob2 = Math.sin(time * 1.5 + 2.1) * 1.1;
+      const pads = [
+        { x: cx - 14 + bob1 * 0.6, y: cy + 2 + bob1 * 0.4, rx: 10, ry: 6 },
+        { x: cx + 2 - bob2 * 0.5,  y: cy - 5 + bob2 * 0.4, rx: 8,  ry: 5 },
+        { x: cx + 12 + bob1 * 0.4, y: cy + 5 - bob2 * 0.4, rx: 9,  ry: 5 }
+      ];
+      for (let i = 0; i < pads.length; i++) {
+        const pd = pads[i];
+        pxEll(pd.x, pd.y + 1, pd.rx + 1, pd.ry + 1, '#1e4d3a', 2);
+        pxEll(pd.x, pd.y, pd.rx, pd.ry, '#458f44', 2);
+        pxEll(pd.x - 1, pd.y - 1, Math.max(3, pd.rx - 3), Math.max(2, pd.ry - 2), '#6ebe58', 2);
+        // Pad V-notch
+        drawPixelRect(Math.round(pd.x + pd.rx * 0.4), Math.round(pd.y - 1), 4, 2, '#3c96b8');
+      }
+
+      // 1 Blooming Pink Lotus Flower (一朵荷花) on left-center pad
+      const lx = Math.round(pads[0].x + 1), ly = Math.round(pads[0].y - 3);
+      drawPixelRect(lx - 6, ly - 2, 12, 6, '#9c3259');
+      drawPixelRect(lx - 5, ly - 3, 10, 5, '#f279a6');
+      drawPixelRect(lx - 4, ly - 5, 8, 5, '#ffb3cf');
+      drawPixelRect(lx - 2, ly - 6, 4, 4, '#ffe4ee');
+      drawPixelRect(lx - 1, ly - 4, 2, 2, '#ffe055');
+
+      // 1 Floating Paper Lantern (一盏小灯笼) gently bobbing on right-side water
+      const fx = Math.round(cx + 14 + Math.sin(time * 1.2 + 0.8) * 2.2);
+      const fy = Math.round(cy - 1 + Math.sin(time * 2.2) * 1.3);
+      // Warm reflection ripple under lantern
+      drawPixelRect(fx - 6, fy + 5, 12, 3, dayTime === 'day' ? 'rgba(255, 224, 145, 0.35)' : 'rgba(255, 220, 120, 0.72)');
+      // Wooden floating tray
+      drawPixelRect(fx - 6, fy + 2, 12, 4, '#4a2812');
+      drawPixelRect(fx - 5, fy + 2, 10, 2, '#9c6230');
+      // Glowing paper lantern body
+      drawPixelRect(fx - 5, fy - 7, 10, 9, '#6e3a16');
+      drawPixelRect(fx - 4, fy - 6, 8, 7, dayTime === 'day' ? '#fff3cf' : '#ffe082');
+      drawPixelRect(fx - 2, fy - 4, 4, 4, '#fffbe0');
+      drawPixelRect(fx - 4, fy - 8, 8, 2, '#8c4c22');
+    }
+
+    // --- 2. Flowerbeds (花坛 x3 along house wall / fence edges; 3 bloom stages) ---
+    function drawSingleFlowerbed(id, rect, flowerColors) {
+      const stg = farmBedStage(id);
+      const sw = farmBedSway[id] > 0 ? Math.sin(time * 18) * farmBedSway[id] * 2.2 : Math.sin(time * 1.6 + rect.x * 0.05) * 0.5;
+      const x = rect.x, y = rect.y, w = rect.w, h = rect.h;
+      // Timber/stone border & dark soil
+      drawPixelRect(x - 2, y + 6, w + 4, h - 4, '#452814');
+      drawPixelRect(x, y + 8, w, h - 8, '#87552d');
+      drawPixelRect(x + 2, y + 10, w - 4, h - 12, '#54351c');
+      // Rich green foliage cushion (grows fuller with stage!)
+      const leafCount = stg === 3 ? Math.floor(w / 7) : (stg === 2 ? Math.floor(w / 9) : Math.floor(w / 11));
+      for (let i = 0; i < leafCount; i++) {
+        const fx = x + 6 + (i / Math.max(1, leafCount - 1)) * (w - 12);
+        const fy = y + 12 + (i % 2) * 3;
+        leafBlob(fx + sw * 0.4, fy, stg === 3 ? 6.5 : 5.5, stg === 3 ? 4.5 : 3.8, i % 2 ? PAL_OLIVE : PAL_DEEP);
+      }
+      // Blossoms — count & size scale cleanly across stages 1 -> 2 -> 3
+      const bloomCount = stg === 3 ? Math.max(8, Math.floor(w / 7)) : (stg === 2 ? Math.max(5, Math.floor(w / 10)) : 3);
+      for (let i = 0; i < bloomCount; i++) {
+        const frac = bloomCount === 1 ? 0.5 : i / (bloomCount - 1);
+        const bx = Math.round(x + 6 + frac * (w - 12) + sw);
+        const rowOff = (i % 3) * 3;
+        const by = Math.round(y + (stg === 3 ? 4 : (stg === 2 ? 6 : 8)) + rowOff);
+        const col = flowerColors[i % flowerColors.length];
+        // Stem
+        drawPixelRect(bx, by + 3, 2, 6, '#3c6e26');
+        // Petals
+        if (stg >= 2) {
+          drawPixelRect(bx - 3, by - 2, 7, 7, '#3a2212');
+          drawPixelRect(bx - 2, by - 1, 5, 5, col);
+          drawPixelRect(bx - 1, by - 2, 3, 7, col);
+          drawPixelRect(bx - 2, by, 7, 3, col);
+          drawPixelRect(bx, by, 2, 2, '#fff5a8');
+        } else {
+          drawPixelRect(bx - 2, by - 1, 5, 5, '#3a2212');
+          drawPixelRect(bx - 1, by, 3, 3, col);
+          drawPixelRect(bx, by + 1, 1, 1, '#fff5a8');
+        }
+      }
+    }
+
+    function drawFarmFlowerbeds() {
+      drawSingleFlowerbed('bed_porch', HOTSPOTS.farmBedPorch, ['#ff8fb8', '#ffe47a', '#fff6fa', '#ff9e7d']);
+      drawSingleFlowerbed('bed_path', HOTSPOTS.farmBedPath, ['#c89cff', '#ffaa78', '#fff07c', '#ff8fb8']);
+      drawSingleFlowerbed('bed_garden', HOTSPOTS.farmBedGarden, ['#7dc8ff', '#ff8282', '#ffe066', '#ffb6d9']);
+    }
+
+    // --- 3. Garden Swing (秋千) at x=166..226, baseY=432 ---
+    function drawFarmSwing(st) {
+      const cx = 196, topY = 372, baseY = 432, halfW = 28;
+      // Ground shadow under A-frame
+      ctx.fillStyle = 'rgba(26, 38, 22, 0.30)';
+      ctx.beginPath(); ctx.ellipse(cx, baseY + 1, 32, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Back A-frame timber legs
+      [cx - halfW, cx + halfW].forEach(lx => {
+        ctx.strokeStyle = '#3d2210'; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(lx, topY + 2); ctx.lineTo(lx - 4, baseY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(lx, topY + 2); ctx.lineTo(lx + 4, baseY); ctx.stroke();
+        ctx.strokeStyle = '#8c552b'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(lx, topY + 2); ctx.lineTo(lx - 4, baseY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(lx, topY + 2); ctx.lineTo(lx + 4, baseY); ctx.stroke();
+      });
+
+      // Top beam + flowering green vine
+      drawPixelRect(cx - halfW - 6, topY - 3, halfW * 2 + 12, 9, '#3d2210');
+      drawPixelRect(cx - halfW - 4, topY - 1, halfW * 2 + 8, 5, '#9e6233');
+      drawPixelRect(cx - halfW - 4, topY - 1, halfW * 2 + 8, 2, '#c98c52');
+      // Little vine leaves & flowers draped on top beam
+      for (let i = -24; i <= 24; i += 10) {
+        drawPixelRect(cx + i - 2, topY - 4, 6, 5, OUT_LEAF);
+        drawPixelRect(cx + i - 1, topY - 3, 4, 3, i % 20 === 0 ? PAL_OLIVE[2] : PAL_SAGE[2]);
+        if (i === -14 || i === 16) {
+          drawPixelRect(cx + i, topY - 5, 3, 3, '#ff9ec4');
+        }
+      }
+
+      // Compute gentle swing oscillation (active sitting vs idle breeze)
+      const angle = swingState.sitting
+        ? Math.sin(swingState.phase) * 0.22 * swingState.amp
+        : Math.sin(time * 1.3) * 0.025;
+      const ropeLen = 40;
+      const seatOffsetX = Math.sin(angle) * ropeLen * 0.65;
+      const seatOffsetY = (1 - Math.cos(angle)) * -8;
+      const sx = Math.round(cx + seatOffsetX);
+      const sy = Math.round(topY + ropeLen + seatOffsetY);
+
+      // Back ropes
+      ctx.strokeStyle = '#d4b47c'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 13, topY + 4); ctx.lineTo(sx - 13, sy);
+      ctx.moveTo(cx + 13, topY + 4); ctx.lineTo(sx + 13, sy);
+      ctx.stroke();
+
+      // Wooden seat plank
+      drawPixelRect(sx - 17, sy - 2, 34, 7, '#3d2210');
+      drawPixelRect(sx - 15, sy - 1, 30, 5, '#b8763e');
+      drawPixelRect(sx - 14, sy - 1, 28, 2, '#dca064');
+
+      // Seated Chongbao swaying right on the swing!
+      if (swingState.sitting) {
+        const outfitId = (st && st.outfit) || 'butler';
+        const mood = (st && st.mood) || 'happy';
+        const sprite = images['out_' + outfitId] || images.out_butler;
+        if (sprite && sprite.complete && sprite.naturalWidth) {
+          const targetH = 82;
+          const sc = targetH / sprite.naturalHeight;
+          const dw = Math.round(sprite.naturalWidth * sc);
+          const dh = Math.round(targetH);
+          ctx.save();
+          ctx.translate(sx, sy + 6);
+          ctx.rotate(angle * 0.45);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(sprite, Math.round(-dw / 2), Math.round(-dh + 10), dw, dh);
+          ctx.restore();
+          // Front grip rope accents over hands
+          drawPixelRect(sx - 14, sy - 16, 3, 14, '#e6c892');
+          drawPixelRect(sx + 11, sy - 16, 3, 14, '#e6c892');
+          drawEmoteBubble(sx, sy - dh + 6, mood, 'swinging');
+        }
+      }
+    }
+
+    // --- 6. Cute Scarecrow (稻草人) beside vegetable garden (x=422, baseY=488) ---
+    function drawFarmScarecrow() {
+      const cx = 422, by = 488;
+      // Ground shadow
+      ctx.fillStyle = 'rgba(26, 38, 22, 0.32)';
+      ctx.beginPath(); ctx.ellipse(cx, by + 1, 13, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      // Wooden post
+      drawPixelRect(cx - 3, by - 36, 6, 37, '#3d2210');
+      drawPixelRect(cx - 2, by - 35, 4, 35, '#8c562c');
+      // Crossbar arms + golden straw tufts
+      drawPixelRect(cx - 18, by - 34, 36, 5, '#3d2210');
+      drawPixelRect(cx - 16, by - 33, 32, 3, '#a46936');
+      drawPixelRect(cx - 21, by - 35, 5, 7, '#e8c45a');
+      drawPixelRect(cx + 16, by - 35, 5, 7, '#e8c45a');
+      // Cozy plaid garden tunic
+      drawPixelRect(cx - 10, by - 36, 20, 21, '#3d2210');
+      drawPixelRect(cx - 8, by - 34, 16, 17, '#589452');
+      drawPixelRect(cx - 8, by - 27, 16, 3, '#3c6e38');
+      drawPixelRect(cx - 2, by - 34, 3, 17, '#3c6e38');
+      drawPixelRect(cx + 2, by - 24, 5, 5, '#d98a4a'); // cute patch
+      // Straw skirt edge
+      drawPixelRect(cx - 9, by - 17, 18, 4, '#e6be50');
+      // Burlap head with cute button eyes & rosy cheeks
+      drawPixelRect(cx - 8, by - 50, 16, 15, '#4a2e16');
+      drawPixelRect(cx - 6, by - 48, 12, 11, '#e8cfa0');
+      drawPixelRect(cx - 4, by - 44, 2, 2, '#2d1c10');
+      drawPixelRect(cx + 2, by - 44, 2, 2, '#2d1c10');
+      drawPixelRect(cx - 6, by - 42, 2, 2, '#f28ca6');
+      drawPixelRect(cx + 4, by - 42, 2, 2, '#f28ca6');
+      drawPixelRect(cx - 2, by - 40, 4, 1, '#5a351a');
+      // Wobbling straw sunhat!
+      const tilt = scarecrowWobble > 0 ? Math.sin(time * 24) * scarecrowWobble * 0.28 : Math.sin(time * 1.5) * 0.03;
+      const bounceY = scarecrowWobble > 0 ? -Math.abs(Math.sin(time * 18)) * scarecrowWobble * 4 : 0;
+      ctx.save();
+      ctx.translate(cx, Math.round(by - 50 + bounceY));
+      ctx.rotate(tilt);
+      // Brim
+      drawPixelRect(-15, -3, 30, 6, '#593616');
+      drawPixelRect(-13, -2, 26, 4, '#f0cb60');
+      // Crown
+      drawPixelRect(-9, -11, 18, 9, '#593616');
+      drawPixelRect(-7, -10, 14, 7, '#f5d97a');
+      // Green ribbon & tiny daisy on hat
+      drawPixelRect(-8, -4, 16, 3, '#4c8c42');
+      drawPixelRect(4, -8, 4, 4, '#fff8e6');
+      drawPixelRect(5, -7, 2, 2, '#ff9ec4');
+      ctx.restore();
+    }
+
+    // --- 4. Mushroom Lamps (蘑菇灯 x4) along the yard paths ---
+    function drawFarmMushroomLamp(lamp) {
+      const x = lamp.x, y = lamp.y;
+      const lit = decor.farmLampOn;
+      const warmNight = lit && (dayTime === 'night' || dayTime === 'sunset');
+      // Mossy ground shadow
+      ctx.fillStyle = 'rgba(24, 36, 20, 0.30)';
+      ctx.beginPath(); ctx.ellipse(x, y + 1, 9, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+      // Cream stem
+      drawPixelRect(x - 4, y - 10, 8, 11, '#4a2b16');
+      drawPixelRect(x - 3, y - 9, 6, 9, warmNight ? '#fff2c9' : '#e8dcc0');
+      // Cute domed mushroom cap
+      drawPixelRect(x - 10, y - 18, 20, 10, '#4a2314');
+      drawPixelRect(x - 8, y - 21, 16, 4, '#4a2314');
+      const capCol = lit ? (warmNight ? '#ffad4d' : '#e87846') : '#9c5b4a';
+      const capHi  = lit ? (warmNight ? '#ffe999' : '#f7a568') : '#ba7a68';
+      drawPixelRect(x - 9, y - 17, 18, 8, capCol);
+      drawPixelRect(x - 7, y - 20, 14, 4, capCol);
+      drawPixelRect(x - 6, y - 19, 10, 3, capHi);
+      // Mushroom spots
+      const spotCol = lit ? '#fff8d4' : '#ded2bc';
+      drawPixelRect(x - 6, y - 15, 3, 3, spotCol);
+      drawPixelRect(x + 2, y - 16, 3, 3, spotCol);
+      drawPixelRect(x - 1, y - 19, 2, 2, spotCol);
+      // Warm under-gill glow strip when lit
+      if (lit) {
+        drawPixelRect(x - 7, y - 10, 14, 2, warmNight ? '#fff3a8' : '#ffd98a');
+      }
+    }
+
+    function drawFarmDecorBack() {
+      drawFarmLotusPond();
+      drawFarmFlowerbeds();
+    }
+
+    function drawFarmDecorGlow() {
+      if (currentMap !== 'farm') return;
+      const isDark = (dayTime === 'night' || dayTime === 'sunset');
+      if (!isDark) return;
+      const k = dayTime === 'night' ? 1.0 : 0.55;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      // Mushroom lamp warm pools when switched ON
+      if (decor.farmLampOn) {
+        for (let i = 0; i < FARM_LAMPS.length; i++) {
+          const lm = FARM_LAMPS[i];
+          const tw = 0.92 + 0.08 * Math.sin(time * 2.8 + i * 1.7);
+          const r = (34 + 16 * k) * tw;
+          const gr = ctx.createRadialGradient(lm.x, lm.y - 12, 2, lm.x, lm.y - 12, r);
+          gr.addColorStop(0, `rgba(255, 230, 140, ${0.72 * k})`);
+          gr.addColorStop(0.5, `rgba(255, 188, 92, ${0.30 * k})`);
+          gr.addColorStop(1, 'rgba(255, 170, 70, 0)');
+          ctx.fillStyle = gr;
+          ctx.beginPath(); ctx.arc(lm.x, lm.y - 12, r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      // Floating pond lantern warm reflection halo
+      const fx = 652 + Math.sin(time * 1.2 + 0.8) * 2.2;
+      const fy = 298 + Math.sin(time * 2.2) * 1.3;
+      const lr = 28 * (0.9 + 0.1 * Math.sin(time * 3.1));
+      const lgr = ctx.createRadialGradient(fx, fy, 2, fx, fy, lr);
+      lgr.addColorStop(0, `rgba(255, 232, 145, ${0.65 * k})`);
+      lgr.addColorStop(1, 'rgba(255, 188, 90, 0)');
+      ctx.fillStyle = lgr;
+      ctx.beginPath(); ctx.arc(fx, fy, lr, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     function catRestIndex(c) {
-      if (currentMap !== 'interior' || c.zone !== 'interior') return -1;
+      if (c.zone !== currentMap) return -1;
       if (Math.hypot(c.tx - c.x, c.ty - c.y) > 2.5) return -1;
-      for (let i = 0; i < CAT_REST_SPOTS.length; i++) {
-        if (Math.hypot(c.x - CAT_REST_SPOTS[i].x, c.y - CAT_REST_SPOTS[i].y) < 12) return i;
+      const list = currentMap === 'interior' ? CAT_REST_SPOTS : FARM_CAT_REST_SPOTS;
+      for (let i = 0; i < list.length; i++) {
+        if (Math.hypot(c.x - list[i].x, c.y - list[i].y) < 12) return i;
       }
       return -1;
     }
@@ -905,6 +1544,7 @@
     // ==================== PARTICLES ====================
     function spawnParticles(x, y, count, color, vxRange, vyMin, vyMax, size, life) {
       for (let i = 0; i < count; i++) {
+        if (particles.length >= 80) particles.shift();
         particles.push({
           kind: 'dot',
           x: x + (Math.random() - 0.5) * 14,
@@ -973,6 +1613,9 @@
         particles.length = 0;
         portraitPanX = 0;
         pendingWater = null;
+        pendingFarm = null;
+        scarecrowWobble = 0;
+        exitSwing(true);
         if (fishing.active && newMap !== 'farm') cancelFishing();
         if (newMap !== 'interior') {
           resetBlanketState();
@@ -1026,6 +1669,10 @@
       const sp = ACT_SPOTS[currentMap] && ACT_SPOTS[currentMap][actKey];
       if (!sp) return;
       pendingWater = null;
+      pendingFarm = null;
+      if (actKey !== 'swinging') {
+        exitSwing(true);
+      }
       if (actKey !== 'sleeping') {
         resetBlanketState();
         actor.reactType = null;
@@ -1127,29 +1774,36 @@
       return { x: actor.x - hw, y: actor.y - actorH - 10, w: hw * 2, h: actorH + 22 };
     }
 
-    function getCatRect(c) {
+    function getCatRect(c, tight) {
+      if (tight) return { x: c.x - 20, y: c.y - 44, w: 40, h: 48 };
       return { x: c.x - 34, y: c.y - 62, w: 68, h: 76 };
     }
 
     // Two-stage hotspot resolver: exact hit first, then magnetic snap to nearest hotspot within mobile touch radius
     function resolveTapTarget(pt, isSleepingInBed) {
+      const isOnSwing = (currentMap === 'farm' && swingState.sitting);
       // Stage 1: Exact hits (strict priority)
       if (isSleepingInBed && hitRect(pt, HOTSPOTS.interiorBed)) {
         return { kind: 'bed_lift', rx: pt.mapX, ry: pt.mapY };
+      }
+      if (isOnSwing && hitRect(pt, HOTSPOTS.farmSwing)) {
+        return { kind: 'farm_swing', rx: 196, ry: 404 };
       }
       if (currentMap === 'interior' && hitRect(pt, HOTSPOTS.interiorLamp)) {
         return { kind: 'decor', id: 'lamp', rx: pt.mapX, ry: pt.mapY };
       }
 
-      const overDecor = currentMap === 'interior' && hitDecor(pt);
+      const overDecor = (currentMap === 'interior' && hitDecor(pt)) || (currentMap === 'farm' && hitFarmDecor(pt));
       if (hitRect(pt, getActorRect(!!overDecor))) {
-        return { kind: isSleepingInBed ? 'bed_lift' : 'actor', rx: actor.x, ry: actor.y - 44 };
+        if (isSleepingInBed) return { kind: 'bed_lift', rx: actor.x, ry: actor.y - 44 };
+        if (isOnSwing) return { kind: 'farm_swing', rx: 196, ry: 404 };
+        return { kind: 'actor', rx: actor.x, ry: actor.y - 44 };
       }
 
       for (let i = cats.length - 1; i >= 0; i--) {
         const c = cats[i];
         if (c.zone !== currentMap) continue;
-        if (hitRect(pt, getCatRect(c))) {
+        if (hitRect(pt, getCatRect(c, !!overDecor))) {
           return { kind: 'cat', cat: c, rx: c.x, ry: c.y - 24 };
         }
       }
@@ -1183,16 +1837,18 @@
           const c = rectCenter(HOTSPOTS.farmWell);
           return { kind: 'well', rx: c.x, ry: c.y };
         }
+        const fhit = hitFarmDecor(pt);
+        if (fhit) return fhit;
       }
 
       // Stage 2: Magnetic near-hit (generous mobile touch padding; pick strictly nearest target!)
-      // Note: interiorBed has NO outward snap so tapping floor/rug near bed never traps the user on the bed.
+      // Note: interiorBed & seated farmSwing have NO outward snap so tapping nearby ground never traps the user.
       const candidates = [];
       const addCand = (dist, maxPad, prio, payload) => {
         if (dist <= maxPad) candidates.push({ dist, prio, payload });
       };
 
-      if (!isSleepingInBed) {
+      if (!isSleepingInBed && !isOnSwing) {
         addCand(distToRect(pt, getActorRect(false)), 16, 2, { kind: 'actor', rx: actor.x, ry: actor.y - 44 });
       }
       cats.forEach(c => {
@@ -1223,6 +1879,18 @@
         addCand(distToRect(pt, HOTSPOTS.farmDoor), 20, 2, { kind: 'door', target: 'interior', rx: dc.x, ry: dc.y });
         const wc = rectCenter(HOTSPOTS.farmWell);
         addCand(distToRect(pt, HOTSPOTS.farmWell), 22, 2, { kind: 'well', rx: wc.x, ry: wc.y });
+        if (!isOnSwing) {
+          addCand(distToRect(pt, HOTSPOTS.farmSwing), 14, 2, { kind: 'farm_swing', rx: 196, ry: 404 });
+        }
+        addCand(distToRect(pt, HOTSPOTS.farmScarecrow), 18, 2, { kind: 'farm_scarecrow', rx: 422, ry: 456 });
+        FARM_BED_IDS.forEach(id => {
+          const r = HOTSPOTS[FARM_BED_HOTSPOT_KEY[id]];
+          const bc = FARM_BED_CENTER[id];
+          addCand(distToRect(pt, r), 16, 2, { kind: 'farm_bed', id, rx: bc.x, ry: bc.y });
+        });
+        FARM_LAMPS.forEach(lm => {
+          addCand(distToRect(pt, HOTSPOTS[lm.id]), 18, 2, { kind: 'farm_lamp', id: lm.id, rx: lm.x, ry: lm.y - 8 });
+        });
       }
 
       if (candidates.length > 0) {
@@ -1248,6 +1916,7 @@
         }
         if (hit.kind === 'actor') {
           if (isSleepingState) exitBedIfSleeping(true, true);
+          exitSwing(true);
           callbacks.onPokeChongbao();
           return;
         }
@@ -1263,8 +1932,13 @@
           onDecorTap(hit.id);
           return;
         }
+        if (hit.kind === 'farm_swing' || hit.kind === 'farm_scarecrow' || hit.kind === 'farm_bed' || hit.kind === 'farm_lamp') {
+          onFarmDecorTap(hit);
+          return;
+        }
         if (hit.kind === 'door') {
           exitBedIfSleeping(isSleepingState, true);
+          exitSwing(true);
           callbacks.onTapDoor(hit.target);
           return;
         }
@@ -1274,6 +1948,8 @@
         }
         if (hit.kind === 'plot') {
           exitBedIfSleeping(isSleepingState, true);
+          exitSwing(true);
+          pendingFarm = null;
           const r = FARM_PLOTS[hit.idx];
           actor.facing = 1;
           startWalkTo(396, Math.min(525, Math.max(430, r.y + 24)));
@@ -1282,23 +1958,28 @@
         }
         if (hit.kind === 'well') {
           exitBedIfSleeping(isSleepingState, true);
+          exitSwing(true);
+          pendingFarm = null;
           callbacks.onTapWell();
           return;
         }
       }
 
-      // Tap-to-walk on floor / yard: cleanly leave bed (if sleeping) or any desk/rest/fishing/watering state!
+      // Tap-to-walk on floor / yard: cleanly leave bed (if sleeping), swing (if swinging), or any activity!
       if (fishing.active && (fishing.phase === 'caught' || fishing.phase === 'escaped')) {
         cancelFishing();
       }
       if (isSleepingState) {
         exitBedIfSleeping(true, false);
+      } else if (swingState.sitting) {
+        exitSwing(false);
       } else if (st.activity && st.activity !== 'daydream') {
         actor.reactType = null;
         actor.reactTimer = 0;
         callbacks.onLeaveActivity();
       }
       pendingWater = null;
+      pendingFarm = null;
       const cl = clampWalkPoint(pt.mapX, pt.mapY);
       startWalkTo(cl.x, cl.y);
       actor.tapRing = { x: cl.x, y: cl.y, life: 0.55 };
@@ -1399,6 +2080,7 @@
           actor.moving = false;
           actor.walkElapsed = 0; actor.stuckTimer = 0;
           pendingWater = null;
+          pendingFarm = null;
         } else if (Math.random() < dt * 7) {
           particles.push({
             kind: 'dot', x: actor.x + (Math.random() - 0.5) * 14, y: actor.y - 2,
@@ -1464,8 +2146,9 @@
           }
           if (c.pause <= 0) {
             const wps = CAT_WAYPOINTS[currentMap];
-            const free = CAT_REST_SPOTS.filter(r => currentMap === 'interior' && !cats.some(o => o !== c && o.zone === 'interior' && Math.hypot(o.tx - r.x, o.ty - r.y) < 30));
-            if (free.length && Math.random() < 0.3) {
+            const restPool = currentMap === 'interior' ? CAT_REST_SPOTS : FARM_CAT_REST_SPOTS;
+            const free = restPool.filter(r => !cats.some(o => o !== c && o.zone === currentMap && Math.hypot(o.tx - r.x, o.ty - r.y) < 30));
+            if (free.length && Math.random() < 0.34) {
               const r = free[Math.floor(Math.random() * free.length)];
               c.tx = r.x; c.ty = r.y;
               c.pause = 9 + Math.random() * 7;
@@ -1529,6 +2212,7 @@
       }
 
       if (currentMap === 'interior' || pendingWater || decorTimers.length) updateDecor(dt);
+      if (currentMap === 'farm' || pendingFarm) updateFarmDecor(dt);
       if (fishing.active) updateFishing(dt);
 
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -1536,6 +2220,7 @@
         p.life -= dt;
         if (p.life <= 0) { particles.splice(i, 1); continue; }
         p.x += (p.vx || 0) * dt;
+        if (p.kind === 'petal') p.x += Math.sin(time * 4.2 + (p.phase || 0)) * 22 * dt;
         p.y += (p.vy || 0) * dt;
         if (p.g) p.vy += p.g * dt;
       }
@@ -2088,13 +2773,14 @@
         ctx.fillStyle = '#4772b8'; ctx.font = 'bold 16px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(Math.floor(time * 2) % 2 === 0 ? 'Zz' : 'Zzz', mx, my + 1);
       } else {
-        const icons = { writing: '✍️', working: '💻', studying: '📖', daydream: '☁️', resting: '🍵' };
+        const icons = { writing: '✍️', working: '💻', studying: '📖', daydream: '☁️', resting: '🍵', swinging: '🌿' };
         ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(fishing.active ? '🎣' : (icons[activity] || '💚'), mx, my + 1);
       }
     }
 
     function drawChongbao(st) {
+      if (currentMap === 'farm' && swingState.sitting) return;
       const outfitId = (st && st.outfit) || 'butler';
       const mood = (st && st.mood) || 'happy';
       const activity = (st && st.activity) || 'writing';
@@ -2347,6 +3033,11 @@
         if (p.kind === 'smoke') {
           const sz = p.size * (1 + (1 - a) * 0.9);
           drawPixelRect(p.x - sz / 2, p.y - sz / 2, sz, sz, 'rgba(255, 252, 244, 0.72)');
+        } else if (p.kind === 'petal') {
+          ctx.translate(Math.round(p.x), Math.round(p.y));
+          ctx.rotate(Math.sin(time * 5 + (p.phase || 0)) * 0.7);
+          drawPixelRect(-3, -2, 6, 3, p.color);
+          drawPixelRect(-1, -1, 2, 1, '#fffdf5');
         } else if (p.kind === 'text') {
           ctx.font = 'bold 17px sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -2399,7 +3090,10 @@
         drawPixelRect(172, 242, 44, 24, `rgba(148, 245, 198, ${gAlpha})`);
       }
 
-      if (currentMap === 'farm') drawStardewCrops();
+      if (currentMap === 'farm') {
+        drawStardewCrops();
+        drawFarmDecorBack();
+      }
       if (currentMap === 'interior') drawInteriorDecorBack();
 
       if (actor.tapRing) {
@@ -2410,7 +3104,15 @@
 
       const drawables = [{ y: actor.y, draw: () => drawChongbao(st) }];
       cats.forEach(c => { if (c.zone === currentMap) drawables.push({ y: c.y, draw: () => drawSingleCat(c) }); });
-      if (currentMap === 'interior') drawables.push({ y: 344, draw: drawMonstera });
+      if (currentMap === 'interior') {
+        drawables.push({ y: 344, draw: drawMonstera });
+      } else {
+        drawables.push({ y: 184, draw: drawFarmVineArchBack });
+        drawables.push({ y: 198, draw: drawFarmVineArchTop });
+        drawables.push({ y: 432, draw: () => drawFarmSwing(st) });
+        drawables.push({ y: 488, draw: drawFarmScarecrow });
+        FARM_LAMPS.forEach(lm => drawables.push({ y: lm.y, draw: () => drawFarmMushroomLamp(lm) }));
+      }
       drawables.sort((a, b) => a.y - b.y);
       drawables.forEach(d => d.draw());
 
@@ -2425,6 +3127,7 @@
 
       drawDayNightLighting(visL, visT, visR, visB);
       drawDecorGlow();
+      drawFarmDecorGlow();
       drawParticles();
       if (tapRipples.length) {
         tapRipples.forEach(rp => {
@@ -2486,6 +3189,9 @@
       if (rafId) cancelAnimationFrame(rafId);
       rafId = null;
       pendingWater = null;
+      pendingFarm = null;
+      scarecrowWobble = 0;
+      exitSwing(true);
       resetBlanketState();
       tapRipples.length = 0;
       cancelFishing();
@@ -2497,7 +3203,7 @@
       triggerReaction, triggerBlanketLift, spawnPlotFx, spawnBurst,
       setDecorState, getDecorState,
       roamCatsShuffle, startFishing, cancelFishing, setFishingHold,
-      isFishing: () => fishing.active, getMap: () => currentMap, FISH_POOL
+      isFishing: () => fishing.active, isSwinging: () => swingState.sitting, getMap: () => currentMap, FISH_POOL
     };
   }
 
