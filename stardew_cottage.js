@@ -1,4 +1,4 @@
-/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v19 FARM GARDEN PACK + v17 ROBUST MAP LOADING + v16 STATE RESET) ==================== */
+/* ==================== STARDEW VALLEY 16-BIT PIXEL COTTAGE ENGINE (v20 INDEPENDENT 2F BALCONY + v19 FARM GARDEN PACK + v17 ROBUST LOADING) ==================== */
 /* Landscape: 100% preserved v12 complete-scene contain-fit with seamless mirrored woodland/cabin wings.
    Portrait: Native full-bleed 1:1 Stardew portrait maps (ZERO fake extension strips, ZERO floating props,
    ZERO tiled grass or cut-off roads — 100% real Stardew pixel art with every key element visible!) */
@@ -19,7 +19,8 @@
   // Every desk, bed, blanket, plot, well, lamp & cat coordinate aligns pixel-for-pixel automatically!
   const PORTRAIT_BOUNDS = {
     interior: { x: 38, y: 34, w: 724, h: 678 },
-    farm:     { x: 114, y: -46, w: 664, h: 646 }
+    farm:     { x: 114, y: -46, w: 664, h: 646 },
+    balcony:  { x: 80, y: 0, w: 640, h: 600 }
   };
 
   const OUTFIT_SPRITE_URLS = {
@@ -65,7 +66,15 @@
     farmLamp1:         { x: 278, y: 404, w: 24,  h: 26 },
     farmLamp2:         { x: 446, y: 376, w: 24,  h: 26 },
     farmLamp3:         { x: 556, y: 372, w: 24,  h: 26 },
-    farmLamp4:         { x: 594, y: 204, w: 24,  h: 26 }
+    farmLamp4:         { x: 594, y: 204, w: 24,  h: 26 },
+    // v20 二楼阳台独立空间 hotspots (well-separated; door strictly at bottom y>=526)
+    balconyDoor:       { x: 212, y: 526, w: 120, h: 72 },
+    balconyChair:      { x: 148, y: 344, w: 88,  h: 108 },
+    balconyTea:        { x: 332, y: 382, w: 124, h: 80 },
+    balconyBoxLeft:    { x: 218, y: 266, w: 98,  h: 48 },
+    balconyBoxRight:   { x: 444, y: 266, w: 98,  h: 48 },
+    balconyTelescope:  { x: 556, y: 318, w: 74,  h: 86 },
+    balconyLights:     { x: 118, y: 254, w: 564, h: 42 }
   };
 
   const ACT_SPOTS = {
@@ -76,6 +85,7 @@
       daydream:        { x: 428, y: 446 },
       resting:         { x: 498, y: 454 },
       sleeping:        { x: 646, y: 356 },
+      from_balcony:    { x: 244, y: 506 },
       water_sill:      { x: 204, y: 396 },
       water_terrarium: { x: 146, y: 396 },
       water_pothos:    { x: 326, y: 396 },
@@ -84,15 +94,29 @@
     farm: {
       writing:          { x: 424, y: 392 },
       working:          { x: 388, y: 472 },
-      studying:         { x: 304, y: 266 },
-      daydream:         { x: 304, y: 266 },
+      studying:         { x: 338, y: 396 },
+      daydream:         { x: 360, y: 422 },
       resting:          { x: 424, y: 392 },
-      sleeping:         { x: 304, y: 266 },
+      sleeping:         { x: 338, y: 396 },
       fishing:          { x: 658, y: 342 },
       swinging:         { x: 196, y: 424 },
       water_bed_porch:  { x: 376, y: 404 },
       water_bed_path:   { x: 334, y: 452 },
       water_bed_garden: { x: 545, y: 554 }
+    },
+    balcony: {
+      writing:          { x: 316, y: 486 },
+      working:          { x: 316, y: 486 },
+      studying:         { x: 316, y: 486 },
+      daydream:         { x: 294, y: 488 },
+      resting:          { x: 354, y: 444 },
+      sleeping:         { x: 294, y: 488 },
+      from_interior:    { x: 276, y: 492 },
+      balcony_chair:    { x: 192, y: 432 },
+      balcony_tea:      { x: 354, y: 444 },
+      water_box_left:   { x: 216, y: 364 },
+      water_box_right:  { x: 542, y: 364 },
+      telescope:        { x: 564, y: 396 }
     }
   };
 
@@ -104,6 +128,10 @@
     farm: [
       { x: 266, y: 466 }, { x: 356, y: 442 }, { x: 556, y: 384 },
       { x: 626, y: 374 }, { x: 252, y: 264 }, { x: 344, y: 524 }
+    ],
+    balcony: [
+      { x: 282, y: 488 }, { x: 418, y: 500 }, { x: 528, y: 474 },
+      { x: 320, y: 368 }, { x: 462, y: 360 }, { x: 542, y: 432 }
     ]
   };
 
@@ -114,7 +142,8 @@
     ],
     interior: [
       { x: 518, y: 238, r: 96 }, { x: 196, y: 158, r: 76 }
-    ]
+    ],
+    balcony: []
   };
 
   // ---- v14 室内绿意包 (overlay-only; canonical 800x600 original-map coords) ----
@@ -160,6 +189,23 @@
     { x: 258, y: 454, id: 'swing' },      // 秋千旁
     { x: 334, y: 446, id: 'flowerbed' },  // 花坛边
     { x: 688, y: 194, id: 'arch' }        // 拱门下阴凉处
+  ];
+
+  // ---- v20 二楼阳台独立空间 (overlay-only; canonical 800x600 world coords) ----
+  const BALCONY_BOX_STAGE_AT = [2, 5];
+  const BALCONY_BOX_IDS = ['box_left', 'box_right'];
+  const BALCONY_BOX_HOTSPOT_KEY = {
+    box_left:  'balconyBoxLeft',
+    box_right: 'balconyBoxRight'
+  };
+  const BALCONY_BOX_CENTER = {
+    box_left:  { x: 267, y: 288 },
+    box_right: { x: 493, y: 288 }
+  };
+  const BALCONY_CAT_REST_SPOTS = [
+    { x: 256, y: 458, id: 'balcony_chair' },   // 吊椅旁
+    { x: 492, y: 348, id: 'balcony_planter' }, // 栏杆花箱下
+    { x: 470, y: 432, id: 'balcony_tea' }      // 茶桌边
   ];
 
   const FISH_POOL = [
@@ -216,6 +262,14 @@
       onPushSwing: opts.onPushSwing || function () {},
       onLeaveSwing: opts.onLeaveSwing || function () {},
       onTapScarecrow: opts.onTapScarecrow || function () {},
+      onWaterBalconyBox: opts.onWaterBalconyBox || function () {},
+      onToggleBalconyLamp: opts.onToggleBalconyLamp || function () {},
+      onBalconyChairSit: opts.onBalconyChairSit || function () {},
+      onBalconyChairPush: opts.onBalconyChairPush || function () {},
+      onBalconyTeaSit: opts.onBalconyTeaSit || function () {},
+      onBalconyTeaSip: opts.onBalconyTeaSip || function () {},
+      onLeaveBalconySeat: opts.onLeaveBalconySeat || function () {},
+      onTapTelescope: opts.onTapTelescope || function () {},
       playSfx: opts.playSfx || function () {}
     };
 
@@ -265,12 +319,15 @@
       });
     }
     function mapsReady() {
+      if (currentMap === 'balcony') return true;
       return REQUIRED_MAPS.every(imgOk) || (imgOk('map_' + currentMap) && imgOk('map_' + currentMap + '_portrait'));
     }
     function whenMapReady(timeoutMs) {
+      if (currentMap === 'balcony') return Promise.resolve(true);
       return new Promise(function (resolve) {
         const t0 = Date.now();
         (function poll() {
+          if (currentMap === 'balcony') return resolve(true);
           const k = 'map_' + currentMap + (isPortraitView() ? '_portrait' : '');
           if (imgOk(k) || Date.now() - t0 > (timeoutMs || 6000)) return resolve(imgOk(k));
           setTimeout(poll, 80);
@@ -516,7 +573,9 @@
       water: { sill: 0, terrarium: 0, pothos: 0, monstera: 0 },
       lampOn: true,
       farmWater: { bed_porch: 0, bed_path: 0, bed_garden: 0 },
-      farmLampOn: true
+      farmLampOn: true,
+      balconyWater: { box_left: 0, box_right: 0 },
+      balconyLampOn: true
     };
     const decorSway = { sill: 0, terrarium: 0, pothos: 0, monstera: 0 };
     let pendingWater = null;
@@ -551,13 +610,22 @@
         });
       }
       if (typeof o.farmLampOn === 'boolean') decor.farmLampOn = o.farmLampOn;
+      if (o.balconyWater && typeof o.balconyWater === 'object') {
+        BALCONY_BOX_IDS.forEach(id => {
+          const n = Number(o.balconyWater[id]);
+          if (isFinite(n) && n >= 0) decor.balconyWater[id] = Math.floor(n);
+        });
+      }
+      if (typeof o.balconyLampOn === 'boolean') decor.balconyLampOn = o.balconyLampOn;
     }
     function getDecorState() {
       return {
         water: Object.assign({}, decor.water),
         lampOn: decor.lampOn,
         farmWater: Object.assign({}, decor.farmWater),
-        farmLampOn: decor.farmLampOn
+        farmLampOn: decor.farmLampOn,
+        balconyWater: Object.assign({}, decor.balconyWater),
+        balconyLampOn: decor.balconyLampOn
       };
     }
 
@@ -1531,10 +1599,971 @@
       ctx.restore();
     }
 
+    // ==================== v20 INDEPENDENT 2F BALCONY & SMOOTH DOOR TRANSITION ====================
+    const fadeState = { phase: 'idle', alpha: 0, onMidpoint: null };
+    function startDoorFade(onMidpoint) {
+      if (fadeState.phase === 'out') return;
+      fadeState.phase = 'out';
+      fadeState.onMidpoint = onMidpoint;
+    }
+    function updateFade(dt) {
+      if (fadeState.phase === 'out') {
+        fadeState.alpha = Math.min(1, fadeState.alpha + dt / 0.16);
+        if (fadeState.alpha >= 1) {
+          const fn = fadeState.onMidpoint;
+          fadeState.onMidpoint = null;
+          fadeState.phase = 'in';
+          if (fn) fn();
+        }
+      } else if (fadeState.phase === 'in') {
+        fadeState.alpha = Math.max(0, fadeState.alpha - dt / 0.22);
+        if (fadeState.alpha <= 0) {
+          fadeState.alpha = 0;
+          fadeState.phase = 'idle';
+        }
+      }
+    }
+    function drawFadeOverlay(visL, visT, visR, visB) {
+      if (fadeState.alpha <= 0.005) return;
+      ctx.save();
+      ctx.fillStyle = `rgba(34, 21, 12, ${fadeState.alpha.toFixed(3)})`;
+      ctx.fillRect(visL - 20, visT - 20, (visR - visL) + 40, (visB - visT) + 40);
+      ctx.restore();
+    }
+
+    function drawDoorSign(cx, y, label) {
+      const bob = Math.round(Math.sin(time * 2.8) * 1.4);
+      const w = 78, h = 22;
+      const sx = Math.round(cx - w / 2), sy = Math.round(y - h / 2 + bob);
+      drawPixelRect(sx - 2, sy - 2, w + 4, h + 4, '#3b200e');
+      drawPixelRect(sx, sy, w, h, '#c98e4c');
+      drawPixelRect(sx + 2, sy + 2, w - 4, h - 4, '#fff6df');
+      ctx.fillStyle = '#4a2912';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, Math.round(cx), sy + h / 2 + 0.5);
+    }
+
+    const balconyBoxSway = { box_left: 0, box_right: 0 };
+    const balconySeat = { kind: null, phase: 0, amp: 0, steamTimer: 0 }; // kind: null | 'chair' | 'tea'
+    let telescopeGlint = 0;
+    let pendingBalcony = null; // { kind: 'chair'|'tea'|'water_box'|'telescope', id, t }
+    let balconyStaticCanvas = null;
+    let balconyStaticKey = '';
+
+    function balconyBoxStage(id) {
+      const n = decor.balconyWater[id] || 0;
+      return n >= BALCONY_BOX_STAGE_AT[1] ? 3 : (n >= BALCONY_BOX_STAGE_AT[0] ? 2 : 1);
+    }
+
+    function hitBalconyDecor(pt) {
+      if (currentMap !== 'balcony') return null;
+      if (hitRect(pt, HOTSPOTS.balconyChair)) return { kind: 'balcony_chair', rx: 192, ry: 404 };
+      if (hitRect(pt, HOTSPOTS.balconyTea)) return { kind: 'balcony_tea', rx: 394, ry: 424 };
+      if (hitRect(pt, HOTSPOTS.balconyTelescope)) return { kind: 'balcony_telescope', rx: 592, ry: 362 };
+      for (let i = 0; i < BALCONY_BOX_IDS.length; i++) {
+        const id = BALCONY_BOX_IDS[i];
+        if (hitRect(pt, HOTSPOTS[BALCONY_BOX_HOTSPOT_KEY[id]])) {
+          const c = BALCONY_BOX_CENTER[id];
+          return { kind: 'balcony_box', id, rx: c.x, ry: c.y };
+        }
+      }
+      if (hitRect(pt, HOTSPOTS.balconyLights)) return { kind: 'balcony_lamp', rx: pt.mapX, ry: 274 };
+      return null;
+    }
+
+    function exitBalconySeat(silent) {
+      const wasSeated = !!balconySeat.kind;
+      const prevKind = balconySeat.kind;
+      balconySeat.kind = null;
+      balconySeat.amp = 0;
+      balconySeat.steamTimer = 0;
+      if (pendingBalcony && (pendingBalcony.kind === 'chair' || pendingBalcony.kind === 'tea')) {
+        pendingBalcony = null;
+      }
+      if (wasSeated) {
+        if (currentMap === 'balcony') {
+          if (prevKind === 'chair' && Math.hypot(actor.x - 192, actor.y - 432) < 42) {
+            actor.x = 242; actor.y = 460;
+          } else if (prevKind === 'tea' && Math.hypot(actor.x - 354, actor.y - 444) < 42) {
+            actor.x = 342; actor.y = 482;
+          }
+        }
+        actor.reactType = null;
+        actor.reactTimer = 0;
+        callbacks.onLeaveBalconySeat(!!silent, prevKind);
+      }
+    }
+
+    function performBalconyWater(id) {
+      const c = BALCONY_BOX_CENTER[id];
+      if (!c) return;
+      const before = balconyBoxStage(id);
+      decor.balconyWater[id] = (decor.balconyWater[id] || 0) + 1;
+      const after = balconyBoxStage(id);
+      balconyBoxSway[id] = 1.0;
+      actor.facing = c.x >= actor.x ? 1 : -1;
+      const palette = id === 'box_left'
+        ? ['#ff9ec4', '#ffe47a', '#fff6fa', '#a8e69a']
+        : ['#b8d8ff', '#ffaa85', '#ffe875', '#ffd1e3'];
+      spawnPetals(c.x, c.y + 4, 10, palette);
+      decorSchedule(0.16, () => {
+        spawnParticles(c.x, c.y, 6, '#84d8ff', 42, -55, -20, 4, 0.65);
+        callbacks.playSfx('water');
+      });
+      decorSchedule(0.42, () => {
+        spawnBurst(c.x + (Math.random() - 0.5) * 14, c.y - 16, after > before ? '🌸 花箱开盛啦!' : '💗', '#d6577a');
+      });
+      if (after > before) {
+        decorSchedule(0.68, () => spawnPetals(c.x, c.y - 4, 12, palette));
+      }
+      callbacks.onWaterBalconyBox({ id, count: decor.balconyWater[id], stage: after, grew: after > before });
+    }
+
+    function onBalconyDecorTap(hit) {
+      if (!hit) return;
+      if (hit.kind === 'balcony_lamp') {
+        decor.balconyLampOn = !decor.balconyLampOn;
+        spawnParticles(hit.rx, hit.ry, decor.balconyLampOn ? 12 : 6, decor.balconyLampOn ? '#ffe27a' : '#b8b09c', 90, -70, -20, 4, 0.72);
+        spawnBurst(hit.rx, hit.ry - 16, decor.balconyLampOn ? '✨ 串灯亮啦' : '🌙 关灯', decor.balconyLampOn ? '#c98a10' : '#5a6a96');
+        callbacks.onToggleBalconyLamp(decor.balconyLampOn);
+        return;
+      }
+      if (hit.kind === 'balcony_chair') {
+        pendingBalcony = null;
+        if (balconySeat.kind === 'chair') {
+          balconySeat.amp = 1.3;
+          spawnParticles(192, 400, 8, '#ffe27a', 90, -80, -25, 4, 0.7);
+          spawnBurst(192, 344, '🌿 轻轻晃~', '#2e7d47');
+          callbacks.onBalconyChairPush();
+          return;
+        }
+        if (balconySeat.kind === 'tea') exitBalconySeat(true);
+        const sp = ACT_SPOTS.balcony.balcony_chair;
+        startWalkTo(sp.x, sp.y);
+        actor.tapRing = { x: sp.x, y: sp.y, life: 0.55 };
+        pendingBalcony = { kind: 'chair', id: 'chair', t: 0 };
+        callbacks.playSfx('step');
+        return;
+      }
+      if (hit.kind === 'balcony_tea') {
+        pendingBalcony = null;
+        if (balconySeat.kind === 'tea') {
+          spawnParticles(384, 404, 6, '#fffdf5', 34, -44, -18, 4, 0.85);
+          spawnBurst(386, 362, '🍵 暖茶一口~', '#3d7d47');
+          callbacks.onBalconyTeaSip();
+          return;
+        }
+        if (balconySeat.kind === 'chair') exitBalconySeat(true);
+        const sp = ACT_SPOTS.balcony.balcony_tea;
+        startWalkTo(sp.x, sp.y);
+        actor.tapRing = { x: sp.x, y: sp.y, life: 0.55 };
+        pendingBalcony = { kind: 'tea', id: 'tea', t: 0 };
+        callbacks.playSfx('step');
+        return;
+      }
+      if (hit.kind === 'balcony_box') {
+        exitBalconySeat(true);
+        const sp = ACT_SPOTS.balcony['water_' + hit.id];
+        if (!sp) return;
+        startWalkTo(sp.x, sp.y);
+        actor.tapRing = { x: sp.x, y: sp.y, life: 0.55 };
+        pendingBalcony = { kind: 'water_box', id: hit.id, t: 0 };
+        callbacks.playSfx('step');
+        return;
+      }
+      if (hit.kind === 'balcony_telescope') {
+        exitBalconySeat(true);
+        const sp = ACT_SPOTS.balcony.telescope;
+        startWalkTo(sp.x, sp.y);
+        actor.tapRing = { x: sp.x, y: sp.y, life: 0.55 };
+        pendingBalcony = { kind: 'telescope', id: 'telescope', t: 0 };
+        callbacks.playSfx('step');
+      }
+    }
+
+    function updateBalconyDecor(dt) {
+      for (let i = 0; i < BALCONY_BOX_IDS.length; i++) {
+        const id = BALCONY_BOX_IDS[i];
+        if (balconyBoxSway[id] > 0) balconyBoxSway[id] = Math.max(0, balconyBoxSway[id] - dt * 0.85);
+      }
+      if (telescopeGlint > 0) telescopeGlint = Math.max(0, telescopeGlint - dt * 1.1);
+      if (balconySeat.kind === 'chair') {
+        balconySeat.phase += dt * 2.15;
+        balconySeat.amp += (1.0 - balconySeat.amp) * Math.min(1, dt * 1.7);
+      } else if (balconySeat.amp > 0.01) {
+        balconySeat.phase += dt * 1.7;
+        balconySeat.amp = Math.max(0, balconySeat.amp - dt * 0.65);
+      }
+      if (currentMap === 'balcony') {
+        balconySeat.steamTimer += dt;
+        const interval = balconySeat.kind === 'tea' ? 0.55 : 1.15;
+        if (balconySeat.steamTimer >= interval) {
+          balconySeat.steamTimer = 0;
+          particles.push({
+            kind: 'smoke',
+            x: 386 + (Math.random() - 0.5) * 14,
+            y: 406,
+            vx: (Math.random() - 0.5) * 6,
+            vy: -16 - Math.random() * 6,
+            size: 4.5 + Math.random() * 2,
+            life: 1.2,
+            maxLife: 1.2
+          });
+        }
+      }
+      if (pendingBalcony) {
+        pendingBalcony.t += dt;
+        if (currentMap !== 'balcony') {
+          pendingBalcony = null;
+        } else if (pendingBalcony.kind === 'chair') {
+          const sp = ACT_SPOTS.balcony.balcony_chair;
+          if (Math.hypot(actor.x - sp.x, actor.y - sp.y) < 10) {
+            pendingBalcony = null;
+            actor.x = sp.x; actor.y = sp.y; actor.tx = sp.x; actor.ty = sp.y; actor.moving = false;
+            actor.facing = 1;
+            balconySeat.kind = 'chair';
+            balconySeat.phase = 0;
+            balconySeat.amp = 1.0;
+            spawnBurst(192, 344, '🌿 坐上吊椅~', '#2e7d47');
+            callbacks.onBalconyChairSit();
+          } else if (pendingBalcony.t > 7) {
+            pendingBalcony = null;
+          }
+        } else if (pendingBalcony.kind === 'tea') {
+          const sp = ACT_SPOTS.balcony.balcony_tea;
+          if (Math.hypot(actor.x - sp.x, actor.y - sp.y) < 10) {
+            pendingBalcony = null;
+            actor.x = sp.x; actor.y = sp.y; actor.tx = sp.x; actor.ty = sp.y; actor.moving = false;
+            actor.facing = 1;
+            balconySeat.kind = 'tea';
+            spawnBurst(386, 362, '🍵 泡壶热茶~', '#3a7a42');
+            callbacks.onBalconyTeaSit();
+          } else if (pendingBalcony.t > 7) {
+            pendingBalcony = null;
+          }
+        } else if (pendingBalcony.kind === 'water_box') {
+          const sp = ACT_SPOTS.balcony['water_' + pendingBalcony.id];
+          if (!sp) pendingBalcony = null;
+          else if (Math.hypot(actor.x - sp.x, actor.y - sp.y) < 10) {
+            const bid = pendingBalcony.id;
+            pendingBalcony = null;
+            performBalconyWater(bid);
+          } else if (pendingBalcony.t > 7) {
+            pendingBalcony = null;
+          }
+        } else if (pendingBalcony.kind === 'telescope') {
+          const sp = ACT_SPOTS.balcony.telescope;
+          if (Math.hypot(actor.x - sp.x, actor.y - sp.y) < 12) {
+            pendingBalcony = null;
+            actor.facing = 1;
+            telescopeGlint = 1.0;
+            const isNight = (dayTime === 'night');
+            spawnParticles(600, 344, isNight ? 12 : 8, isNight ? '#fff099' : '#9ee8ff', 95, -80, -24, 4, 0.8);
+            spawnBurst(594, 314, isNight ? '✨ 满天星星' : '🔭 远山绿意', isNight ? '#4c5da6' : '#3a7d44');
+            callbacks.onTapTelescope(dayTime);
+          } else if (pendingBalcony.t > 7) {
+            pendingBalcony = null;
+          }
+        }
+      }
+    }
+
+    // Build & cache static 800x600 balcony base canvas (rebuilt ONLY on dayTime or farmLampOn change!)
+    function ensureBalconyStaticCanvas() {
+      const key = dayTime + '|' + (decor.farmLampOn ? 1 : 0);
+      if (balconyStaticCanvas && balconyStaticKey === key) return balconyStaticCanvas;
+      if (!balconyStaticCanvas) {
+        balconyStaticCanvas = document.createElement('canvas');
+        balconyStaticCanvas.width = MAP_W;
+        balconyStaticCanvas.height = MAP_H;
+      }
+      balconyStaticKey = key;
+      const b = balconyStaticCanvas.getContext('2d');
+      b.imageSmoothingEnabled = false;
+      const pr = (x, y, w, h, col) => { b.fillStyle = col; b.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+
+      // 1. Sky gradient (y = 0..162)
+      const sg = b.createLinearGradient(0, 0, 0, 162);
+      if (dayTime === 'night') {
+        sg.addColorStop(0, '#0f183b');
+        sg.addColorStop(0.55, '#1d2d63');
+        sg.addColorStop(1, '#2b3f78');
+      } else if (dayTime === 'sunset') {
+        sg.addColorStop(0, '#d86c5a');
+        sg.addColorStop(0.5, '#f4a26c');
+        sg.addColorStop(1, '#ffd99e');
+      } else {
+        sg.addColorStop(0, '#6bbff0');
+        sg.addColorStop(0.6, '#a8e2ff');
+        sg.addColorStop(1, '#d8f5e0');
+      }
+      b.fillStyle = sg;
+      b.fillRect(0, 0, MAP_W, 166);
+
+      // 2. Distant rolling pixel green mountains & pine treeline (y = 88..168)
+      const mFar = dayTime === 'night' ? '#1c324a' : (dayTime === 'sunset' ? '#6d6d5a' : '#6ea878');
+      const mMid = dayTime === 'night' ? '#163830' : (dayTime === 'sunset' ? '#4f6d45' : '#4a9150');
+      const mNear = dayTime === 'night' ? '#112e22' : (dayTime === 'sunset' ? '#345830' : '#2d7034');
+      for (let hx = 0; hx < MAP_W + 16; hx += 16) {
+        const h1 = 48 + Math.round(Math.sin(hx * 0.0085 + 0.4) * 20 + Math.cos(hx * 0.021) * 10);
+        pr(hx, 152 - h1, 18, h1 + 24, mFar);
+        const h2 = 28 + Math.round(Math.cos(hx * 0.013 + 1.1) * 13 + Math.sin(hx * 0.03) * 6);
+        pr(hx, 156 - h2, 18, h2 + 22, mMid);
+      }
+      // Distant woodland canopy edge
+      for (let tx = 0; tx < MAP_W + 24; tx += 22) {
+        const th = 10 + Math.round(hash2(tx * 0.17) * 12);
+        pr(tx - 4, 158 - th, 26, th + 14, mNear);
+        pr(tx + 1, 155 - th, 16, 8, dayTime === 'night' ? '#1d4530' : '#4b8f42');
+      }
+
+      // 3. Miniature Overlook of the v19 Yard below (y = 158..276)
+      const grassBase = dayTime === 'night' ? '#1f442a' : (dayTime === 'sunset' ? '#587c38' : '#5e9940');
+      const grassLt   = dayTime === 'night' ? '#295736' : (dayTime === 'sunset' ? '#709644' : '#77b34c');
+      const grassDk   = dayTime === 'night' ? '#163320' : (dayTime === 'sunset' ? '#42612a' : '#457a30');
+      pr(0, 158, MAP_W, 120, grassBase);
+      // Soft rolling meadow stripes & tiny trees framing the miniature yard
+      for (let gx = 0; gx < MAP_W; gx += 32) {
+        const h = hash2(gx * 0.29);
+        pr(gx + 4, 166 + (gx % 3) * 18, 22, 8, h > 0.5 ? grassLt : grassDk);
+        pr(gx + 10, 214 + ((gx / 32) % 2) * 16, 18, 7, grassLt);
+      }
+      // Tiny flanking yard bushes/trees
+      [[62, 186], [116, 212], [218, 174], [344, 172], [492, 174], [716, 184], [752, 224]].forEach(([bx, by]) => {
+        pr(bx - 16, by - 4, 32, 14, grassDk);
+        pr(bx - 12, by - 12, 24, 14, dayTime === 'night' ? '#1c4a2b' : '#357834');
+        pr(bx - 8, by - 15, 16, 7, grassLt);
+      });
+      // Winding miniature sandy yard path (connects from vine arch top-right down across yard!)
+      const pathCol = dayTime === 'night' ? '#5e4f36' : (dayTime === 'sunset' ? '#c99756' : '#d6a95e');
+      const pathEdge = dayTime === 'night' ? '#453927' : '#a87d3e';
+      pr(568, 158, 34, 62, pathEdge);
+      pr(572, 158, 26, 60, pathCol);
+      pr(212, 204, 386, 22, pathEdge);
+      pr(216, 207, 378, 16, pathCol);
+      pr(214, 208, 28, 66, pathEdge);
+      pr(218, 208, 20, 66, pathCol);
+      // Miniature garden fence lines
+      for (let fx = 128; fx <= 676; fx += 18) {
+        if (fx >= 202 && fx <= 254) continue;
+        if (fx >= 554 && fx <= 608) continue;
+        pr(fx, 184, 4, 12, '#4d2c15');
+        pr(fx + 1, 185, 2, 10, '#8c582e');
+      }
+      pr(128, 188, 74, 2, '#7d4c26');
+      pr(256, 188, 298, 2, '#7d4c26');
+      pr(610, 188, 68, 2, '#7d4c26');
+
+      // Mini v19 Feature A: Vine Archway (藤蔓拱门) over tiny upper-right path (x=564..606, y=162..194)
+      pr(566, 166, 4, 28, '#543016');
+      pr(600, 166, 4, 28, '#543016');
+      pr(566, 162, 38, 6, '#3c6e2c');
+      pr(570, 160, 30, 5, '#59a649');
+      pr(574, 162, 3, 3, '#ff9ec4');
+      pr(586, 160, 3, 3, '#ffe47a');
+      pr(594, 163, 3, 3, '#ff9ec4');
+
+      // Mini v19 Feature B: Garden Swing (秋千) on left yard lawn (x=156..196, y=214..246)
+      pr(160, 218, 3, 24, '#593317');
+      pr(190, 218, 3, 24, '#593317');
+      pr(158, 216, 37, 4, '#7d4c26');
+      pr(164, 215, 26, 3, '#4e9643');
+      pr(170, 220, 1, 16, '#d6b984');
+      pr(182, 220, 1, 16, '#d6b984');
+      pr(168, 235, 16, 4, '#b8763e');
+
+      // Mini v19 Feature C: Vegetable Garden Plots + Tiny Scarecrow (x=378..490, y=224..258)
+      pr(378, 224, 114, 36, dayTime === 'night' ? '#4a3822' : '#c2924c');
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 3; c++) {
+          const px = 386 + c * 34, py = 228 + r * 15;
+          pr(px, py, 26, 11, '#7a4d24');
+          pr(px + 4, py + 3, 5, 5, '#54b84b');
+          pr(px + 14, py + 3, 5, 5, r === 0 && c === 1 ? '#f2586c' : '#6cd45d');
+        }
+      }
+      // Tiny scarecrow beside mini plots
+      pr(366, 230, 3, 18, '#6e421e');
+      pr(362, 234, 11, 6, '#4f8c47');
+      pr(363, 227, 9, 4, '#f0cb60');
+
+      // Mini v19 Feature D: Colorful Flowerbeds (花坛) along tiny path & garden edge
+      [[272, 224, 42], [404, 258, 62], [298, 194, 38]].forEach(([fx, fy, fw]) => {
+        pr(fx, fy, fw, 9, '#5e391c');
+        pr(fx + 2, fy + 1, fw - 4, 6, '#3c7a36');
+        const cols = ['#ff8fb8', '#ffe47a', '#c89cff', '#fff6fa', '#ff9e7d'];
+        for (let i = 0; i < Math.floor(fw / 7); i++) {
+          pr(fx + 3 + i * 7, fy + 1 + (i % 2), 4, 4, cols[i % cols.length]);
+        }
+      });
+
+      // Mini v19 Feature E: Lotus Pond + Wishing Well on right yard (x=602..682, y=214..242)
+      pr(602, 218, 42, 20, '#6e736c');
+      pr(605, 220, 36, 15, dayTime === 'night' ? '#1e5270' : '#409ec2');
+      pr(610, 224, 9, 6, '#4fa34d');
+      pr(613, 223, 4, 4, '#ff9ec4'); // tiny pink lotus!
+      pr(626, 225, 8, 5, '#4fa34d');
+      pr(630, 222, 5, 5, dayTime === 'day' ? '#fff3cf' : '#ffe078'); // tiny floating lantern!
+      // Tiny stone wishing well next to pond
+      pr(656, 216, 22, 16, '#5c6166');
+      pr(658, 218, 18, 11, '#8c9299');
+      pr(660, 220, 14, 6, '#2d5c78');
+
+      // Mini v19 Feature F: Mushroom Lamps (蘑菇灯) along the tiny yard path
+      [[252, 212], [362, 208], [476, 208], [556, 194]].forEach(([lx, ly]) => {
+        pr(lx - 1, ly + 2, 3, 4, '#e6d8ba');
+        pr(lx - 4, ly - 2, 9, 5, decor.farmLampOn ? (dayTime === 'day' ? '#e87846' : '#ffba52') : '#8c5344');
+        pr(lx - 2, ly - 1, 2, 2, '#fff5cc');
+      });
+
+      // Soft atmospheric depth haze over yard below so it reads clearly as 1 floor below the balcony
+      b.fillStyle = dayTime === 'night'
+        ? 'rgba(18, 30, 68, 0.28)'
+        : (dayTime === 'sunset' ? 'rgba(255, 178, 120, 0.16)' : 'rgba(220, 246, 232, 0.18)');
+      b.fillRect(0, 156, MAP_W, 118);
+
+      // 4. Stardew Wooden Balcony Railing (y = 266..318) matching map_farm.webp timber style!
+      // Drop shadow onto deck right behind railing
+      pr(86, 314, 628, 8, 'rgba(38, 20, 8, 0.34)');
+      // Turned balusters across railing
+      for (let rx = 104; rx <= 692; rx += 16) {
+        pr(rx - 3, 276, 7, 36, '#3b200e');
+        pr(rx - 2, 277, 5, 34, '#8c552b');
+        pr(rx - 1, 278, 2, 32, '#ba7c45');
+      }
+      // Horizontal oak bottom rail & thick top handrail
+      pr(86, 306, 628, 10, '#3b200e');
+      pr(88, 308, 624, 6, '#875026');
+      pr(88, 308, 624, 2, '#b0713b');
+      pr(84, 266, 632, 13, '#3b200e');
+      pr(86, 268, 628, 9, '#9c6030');
+      pr(86, 268, 628, 3, '#c98c52');
+      // Sturdy square timber corner & intermediate posts with carved finials
+      [92, 206, 326, 434, 552, 696].forEach(px => {
+        pr(px - 6, 258, 14, 58, '#3b200e');
+        pr(px - 4, 260, 10, 54, '#94592c');
+        pr(px - 3, 260, 4, 54, '#c4864b');
+        pr(px - 7, 256, 16, 6, '#3b200e');
+        pr(px - 5, 258, 12, 3, '#d1965c');
+      });
+
+      // 5. Warm Golden-Oak Balcony Deck Floor (y = 316..556) matching map_interior.webp!
+      pr(86, 316, 628, 240, '#9c6232');
+      for (let py = 316; py < 556; py += 20) {
+        const alt = ((py - 316) / 20) % 2 === 0;
+        pr(86, py, 628, 18, alt ? '#a86c3a' : '#996030');
+        pr(86, py, 628, 3, alt ? '#bc804a' : '#ad723f');
+        pr(86, py + 18, 628, 2, '#693d1b');
+        // Staggered vertical board seams & tiny nail pegs
+        const seamOff = alt ? 0 : 48;
+        for (let sx = 120 + seamOff; sx < 700; sx += 96) {
+          pr(sx, py, 2, 19, '#6e401d');
+          pr(sx - 5, py + 8, 2, 2, '#5c3416');
+          pr(sx + 5, py + 8, 2, 2, '#5c3416');
+        }
+      }
+      // Subtle sunlit diagonal warmth on deck during daytime
+      if (dayTime === 'day') {
+        b.fillStyle = 'rgba(255, 246, 200, 0.09)';
+        b.beginPath();
+        b.moveTo(140, 316); b.lineTo(360, 316); b.lineTo(430, 530); b.lineTo(190, 530);
+        b.closePath(); b.fill();
+      }
+
+      // Side wooden balcony curb rails (left x=84..104, right x=696..716)
+      [84, 696].forEach(sx => {
+        pr(sx, 314, 20, 242, '#3b200e');
+        pr(sx + 2, 316, 16, 238, '#875026');
+        pr(sx + 4, 316, 6, 238, '#b57740');
+      });
+
+      // Cozy woven sage-green outdoor mat under the tea table (cx=394, cy=432)
+      const drawEllOn = (cx, cy, rx, ry, col) => {
+        b.fillStyle = col;
+        for (let dy = -ry; dy <= ry; dy += 2) {
+          const t = dy / ry;
+          const hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - t * t)));
+          if (hw > 0) b.fillRect(Math.round(cx - hw), Math.round(cy + dy), hw * 2, 2);
+        }
+      };
+      drawEllOn(394, 434, 76, 36, '#3f6339');
+      drawEllOn(394, 433, 72, 33, '#639458');
+      drawEllOn(394, 433, 62, 27, '#79ad6a');
+      drawEllOn(394, 433, 50, 21, '#66995b');
+      drawEllOn(394, 433, 36, 15, '#83b874');
+
+      // Decorative corner terracotta potted ferns (pure visual framing, well outside walk/hotspots)
+      [[118, 336], [678, 336]].forEach(([px, py]) => {
+        pr(px - 10, py - 2, 20, 16, '#452412');
+        pr(px - 8, py, 16, 12, '#b8623d');
+        pr(px - 11, py - 5, 22, 6, '#cf754c');
+        pr(px - 13, py - 18, 26, 14, '#2b612e');
+        pr(px - 10, py - 22, 20, 12, '#4ea34b');
+        pr(px - 5, py - 25, 10, 8, '#7ad46c');
+      });
+
+      // 6. Lower Balcony Wall Trim & Recessed Stairs/Doorway Back Indoors (x=212..332, y=528..600)
+      pr(0, 540, MAP_W, 60, '#2b1c17');
+      pr(84, 534, 632, 16, '#3b200e');
+      pr(86, 536, 628, 10, '#8c5429');
+      pr(86, 536, 628, 3, '#b87a44');
+      // Recessed wooden stairway/door opening at x=216..328
+      pr(212, 530, 120, 70, '#3b200e');
+      pr(218, 534, 108, 66, '#6e411d');
+      for (let s = 0; s < 3; s++) {
+        const sy = 536 + s * 20;
+        pr(222, sy, 100, 17, s % 2 === 0 ? '#a8703e' : '#966134');
+        pr(222, sy, 100, 3, '#c78c56');
+        pr(222, sy + 16, 100, 3, '#4a2b14');
+      }
+      // Cozy doormat right at the top of the stairs
+      pr(232, 502, 80, 24, '#472812');
+      pr(235, 505, 74, 18, '#c79154');
+      pr(240, 508, 64, 12, '#e0b376');
+      pr(269, 511, 6, 6, '#3d7d3d');
+
+      return balconyStaticCanvas;
+    }
+
+    function drawBalconySurroundings(visL, visT, visR, visB) {
+      const vw = visR - visL;
+      // Exact sky gradient matching ensureBalconyStaticCanvas (y = visT..166)
+      const sg = ctx.createLinearGradient(0, 0, 0, 162);
+      if (dayTime === 'night') {
+        sg.addColorStop(0, '#0f183b'); sg.addColorStop(0.55, '#1d2d63'); sg.addColorStop(1, '#2b3f78');
+      } else if (dayTime === 'sunset') {
+        sg.addColorStop(0, '#d86c5a'); sg.addColorStop(0.5, '#f4a26c'); sg.addColorStop(1, '#ffd99e');
+      } else {
+        sg.addColorStop(0, '#6bbff0'); sg.addColorStop(0.6, '#a8e2ff'); sg.addColorStop(1, '#d8f5e0');
+      }
+      ctx.fillStyle = sg;
+      ctx.fillRect(visL, visT, vw, Math.max(0, 166 - visT));
+
+      // Seamless rolling mountains & woodland treeline across full landscape width (zero seam at x=0 / x=800!)
+      const mFar = dayTime === 'night' ? '#1c324a' : (dayTime === 'sunset' ? '#6d6d5a' : '#6ea878');
+      const mMid = dayTime === 'night' ? '#163830' : (dayTime === 'sunset' ? '#4f6d45' : '#4a9150');
+      const mNear = dayTime === 'night' ? '#112e22' : (dayTime === 'sunset' ? '#345830' : '#2d7034');
+      const hxStart = Math.floor(visL / 16) * 16;
+      for (let hx = hxStart; hx < visR + 16; hx += 16) {
+        if (hx >= 0 && hx < MAP_W) continue;
+        const h1 = 48 + Math.round(Math.sin(hx * 0.0085 + 0.4) * 20 + Math.cos(hx * 0.021) * 10);
+        drawPixelRect(hx, 152 - h1, 18, h1 + 24, mFar);
+        const h2 = 28 + Math.round(Math.cos(hx * 0.013 + 1.1) * 13 + Math.sin(hx * 0.03) * 6);
+        drawPixelRect(hx, 156 - h2, 18, h2 + 22, mMid);
+      }
+      const txStart = Math.floor(visL / 22) * 22;
+      for (let tx = txStart; tx < visR + 24; tx += 22) {
+        if (tx >= 0 && tx < MAP_W) continue;
+        const th = 10 + Math.round(hash2(tx * 0.17) * 12);
+        drawPixelRect(tx - 4, 158 - th, 26, th + 14, mNear);
+        drawPixelRect(tx + 1, 155 - th, 16, 8, dayTime === 'night' ? '#1d4530' : '#4b8f42');
+      }
+      // Seamless distant yard meadow + identical atmospheric depth haze on wings
+      const grassBase = dayTime === 'night' ? '#1f442a' : (dayTime === 'sunset' ? '#587c38' : '#5e9940');
+      drawPixelRect(visL, 158, vw, 118, grassBase);
+      ctx.fillStyle = dayTime === 'night'
+        ? 'rgba(18, 30, 68, 0.28)'
+        : (dayTime === 'sunset' ? 'rgba(255, 178, 120, 0.16)' : 'rgba(220, 246, 232, 0.18)');
+      ctx.fillRect(visL, 156, vw, 118);
+
+      // Warm dark-oak framing beyond left/right balcony edges & bottom
+      drawPixelRect(visL, 274, vw, Math.max(0, visB - 274), '#2b1c17');
+      for (let py = 278; py < visB; py += 26) {
+        drawPixelRect(visL, py, vw, 2, '#211410');
+        drawPixelRect(visL, py + 2, vw, 5, 'rgba(84, 52, 32, 0.18)');
+      }
+    }
+
+    function drawBalconySkyDynamic() {
+      if (dayTime === 'night') {
+        // Twinkling pixel stars
+        for (let s = 0; s < 36; s++) {
+          const sx = 88 + hash2(s + 11) * 624;
+          const sy = 12 + hash2(s + 77) * 96;
+          const tw = 0.35 + 0.65 * Math.abs(Math.sin(time * 2.1 + s * 1.9));
+          ctx.fillStyle = `rgba(255, 250, 208, ${tw.toFixed(2)})`;
+          const sz = (s % 5 === 0) ? 4 : 3;
+          ctx.fillRect(Math.round(sx), Math.round(sy), sz, sz);
+        }
+        // Crisp pixel crescent moon (pure pixel crescent silhouette, no mismatched dark cutout box)
+        const mx = 612, my = 46;
+        ctx.fillStyle = 'rgba(255, 240, 160, 0.16)';
+        ctx.beginPath(); ctx.arc(mx, my, 26, 0, Math.PI * 2); ctx.fill();
+        drawPixelRect(mx - 6, my - 13, 12, 4, '#fff2a6');
+        drawPixelRect(mx - 11, my - 9, 9, 4, '#fff2a6');
+        drawPixelRect(mx - 13, my - 5, 7, 10, '#fff2a6');
+        drawPixelRect(mx - 11, my + 5, 9, 4, '#fff2a6');
+        drawPixelRect(mx - 6, my + 9, 12, 4, '#fff2a6');
+        drawPixelRect(mx - 10, my - 4, 3, 8, '#fffce0');
+      } else {
+        // Warm sun & drifting clouds
+        const sx = 178, sy = 44;
+        ctx.fillStyle = dayTime === 'sunset' ? 'rgba(255, 196, 110, 0.34)' : 'rgba(255, 248, 184, 0.34)';
+        ctx.beginPath(); ctx.arc(sx, sy, 34, 0, Math.PI * 2); ctx.fill();
+        drawPixelRect(sx - 13, sy - 13, 26, 26, dayTime === 'sunset' ? '#ffd178' : '#fff5a8');
+        drawPixelRect(sx - 16, sy - 8, 32, 16, dayTime === 'sunset' ? '#ffd178' : '#fff5a8');
+        const cloudCol = dayTime === 'sunset' ? '#ffe0c2' : '#ffffff';
+        const cloudShade = dayTime === 'sunset' ? '#f2b191' : '#d8effa';
+        for (let i = 0; i < clouds.length; i++) {
+          const cl = clouds[i];
+          const cy = 24 + (i % 3) * 26;
+          drawPixelRect(cl.x, cy + 8, cl.w * 0.72, 11, cloudShade);
+          drawPixelRect(cl.x + 6, cy + 2, cl.w * 0.60, 11, cloudCol);
+          drawPixelRect(cl.x + 16, cy - 4, cl.w * 0.32, 9, cloudCol);
+        }
+      }
+    }
+
+    function drawBalconyRailingDecor() {
+      // 1. Railing String Lights (串灯沿栏杆一圈)
+      const posts = [94, 206, 326, 434, 552, 696];
+      const on = decor.balconyLampOn;
+      const bulbCols = ['#fff3a8', '#ffd27d', '#c5f7b8', '#ffcad8'];
+      ctx.strokeStyle = '#3d2514';
+      ctx.lineWidth = 2;
+      for (let s = 0; s < posts.length - 1; s++) {
+        const x1 = posts[s], x2 = posts[s + 1];
+        ctx.beginPath();
+        ctx.moveTo(x1, 268);
+        ctx.quadraticCurveTo((x1 + x2) * 0.5, 286, x2, 268);
+        ctx.stroke();
+        const count = 4;
+        for (let k = 1; k <= count; k++) {
+          const t = k / (count + 1);
+          const bx = Math.round(x1 + (x2 - x1) * t);
+          const by = Math.round(268 + Math.sin(t * Math.PI) * 10);
+          drawPixelRect(bx - 1, by - 1, 2, 2, '#4a2b16');
+          drawPixelRect(bx - 2, by + 1, 5, 6, on ? bulbCols[(s * 4 + k) % bulbCols.length] : '#8a8275');
+          if (on) drawPixelRect(bx - 1, by + 2, 2, 2, '#fffef2');
+        }
+      }
+
+      // 2. Railing Flower Boxes x2 (栏杆花箱: trailing vines + 3 bloom stages!)
+      const boxes = [
+        { id: 'box_left',  rect: HOTSPOTS.balconyBoxLeft,  cols: ['#ff8fb8', '#ffe47a', '#fff6fa', '#ff9e7d'] },
+        { id: 'box_right', rect: HOTSPOTS.balconyBoxRight, cols: ['#8fd3ff', '#ffaa78', '#ffe066', '#d1a8ff'] }
+      ];
+      for (let bi = 0; bi < boxes.length; bi++) {
+        const bx = boxes[bi];
+        const r = bx.rect;
+        const stg = balconyBoxStage(bx.id);
+        const sw = balconyBoxSway[bx.id] > 0
+          ? Math.sin(time * 18) * balconyBoxSway[bx.id] * 2.4
+          : Math.sin(time * 1.6 + bi * 1.9) * 0.9;
+        // Wooden planter box hooked over handrail
+        drawPixelRect(r.x + 2, r.y + 10, r.w - 4, 18, '#3b200e');
+        drawPixelRect(r.x + 4, r.y + 12, r.w - 8, 14, '#9c5d2e');
+        drawPixelRect(r.x + 4, r.y + 12, r.w - 8, 4, '#c4834b');
+        drawPixelRect(r.x + 6, r.y + 16, r.w - 12, 4, '#54351c');
+        // Lush leafy crown inside box
+        const leafN = stg === 3 ? 9 : (stg === 2 ? 7 : 5);
+        for (let i = 0; i < leafN; i++) {
+          const lx = r.x + 12 + (i / Math.max(1, leafN - 1)) * (r.w - 24);
+          leafBlob(lx + sw * 0.4, r.y + 12 + (i % 2) * 3, stg === 3 ? 8 : 6.5, stg === 3 ? 5 : 4.2, i % 2 ? PAL_OLIVE : PAL_DEEP);
+        }
+        // Trailing greenery strands hanging gracefully down the railing
+        const trailCount = stg === 3 ? 5 : (stg === 2 ? 4 : 3);
+        for (let i = 0; i < trailCount; i++) {
+          const tx = r.x + 14 + (i / Math.max(1, trailCount - 1)) * (r.w - 28);
+          const len = (stg === 3 ? 22 : (stg === 2 ? 17 : 12)) + (i % 2) * 4;
+          for (let d = 0; d < len; d += 5) {
+            const vx = Math.round(tx + sw * (d / len));
+            const vy = Math.round(r.y + 24 + d);
+            drawPixelRect(vx - 2, vy, 5, 5, OUT_LEAF);
+            drawPixelRect(vx - 1, vy + 1, 3, 3, d % 10 === 0 ? PAL_SAGE[2] : PAL_OLIVE[2]);
+          }
+        }
+        // Flowers scaling across 3 bloom stages
+        const bloomN = stg === 3 ? 9 : (stg === 2 ? 6 : 3);
+        for (let i = 0; i < bloomN; i++) {
+          const fx = Math.round(r.x + 12 + (i / Math.max(1, bloomN - 1)) * (r.w - 24) + sw * 0.7);
+          const fy = Math.round(r.y + (stg === 3 ? 4 : (stg === 2 ? 6 : 8)) + (i % 3) * 3);
+          const col = bx.cols[i % bx.cols.length];
+          if (stg >= 2) {
+            drawPixelRect(fx - 3, fy - 2, 7, 7, '#3a2212');
+            drawPixelRect(fx - 2, fy - 1, 5, 5, col);
+            drawPixelRect(fx - 1, fy - 2, 3, 7, col);
+            drawPixelRect(fx - 2, fy, 7, 3, col);
+            drawPixelRect(fx, fy, 2, 2, '#fff5a8');
+          } else {
+            drawPixelRect(fx - 2, fy - 1, 5, 5, '#3a2212');
+            drawPixelRect(fx - 1, fy, 3, 3, col);
+            drawPixelRect(fx, fy + 1, 1, 1, '#fff5a8');
+          }
+        }
+      }
+    }
+
+    // Hanging Rattan Chair (吊椅) on left balcony deck (cx=192, baseY=438)
+    function drawBalconyHangingChair(st) {
+      const cx = 192, topY = 348, baseY = 438;
+      // Floor shadow & sturdy curved oak stand base
+      ctx.fillStyle = 'rgba(38, 22, 10, 0.28)';
+      ctx.beginPath(); ctx.ellipse(cx, baseY + 2, 34, 8, 0, 0, Math.PI * 2); ctx.fill();
+      drawPixelRect(cx - 28, baseY - 4, 56, 7, '#3b200e');
+      drawPixelRect(cx - 26, baseY - 3, 52, 4, '#875026');
+      // Curved wooden support arm rising on left side & arching over top
+      ctx.strokeStyle = '#3b200e'; ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(cx - 24, baseY - 2);
+      ctx.quadraticCurveTo(cx - 38, topY + 26, cx - 2, topY);
+      ctx.stroke();
+      ctx.strokeStyle = '#9c6030'; ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx - 24, baseY - 2);
+      ctx.quadraticCurveTo(cx - 38, topY + 26, cx - 2, topY);
+      ctx.stroke();
+      // Little ivy accent on the stand arm
+      drawPixelRect(cx - 32, topY + 34, 7, 6, OUT_LEAF);
+      drawPixelRect(cx - 31, topY + 35, 5, 4, PAL_OLIVE[2]);
+      drawPixelRect(cx - 22, topY + 14, 7, 6, OUT_LEAF);
+      drawPixelRect(cx - 21, topY + 15, 5, 4, PAL_SAGE[2]);
+      drawPixelRect(cx - 19, topY + 13, 3, 3, '#ff9ec4');
+
+      // Pendulum sway calculation
+      const sitting = (balconySeat.kind === 'chair');
+      const ang = sitting
+        ? Math.sin(balconySeat.phase) * 0.18 * balconySeat.amp
+        : Math.sin(time * 1.2) * 0.025;
+      const sx = Math.round(cx + Math.sin(ang) * 24);
+      const sy = Math.round(topY + 46 + (1 - Math.cos(ang)) * -6);
+
+      // Suspension chain
+      ctx.strokeStyle = '#5c3c22'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(cx - 2, topY + 2); ctx.lineTo(sx, sy - 26); ctx.stroke();
+
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(ang * 0.55);
+      // Woven egg-basket rattan back shell
+      pxEll(0, -2, 26, 30, '#4a2b14', 2);
+      pxEll(0, -2, 23, 27, '#c78c4e', 2);
+      pxEll(0, -2, 19, 23, '#a66d38', 2);
+      // Rattan weave accent bars
+      drawPixelRect(-16, -12, 32, 2, '#d9a466');
+      drawPixelRect(-18, -2, 36, 2, '#d9a466');
+      drawPixelRect(-16, 8, 32, 2, '#d9a466');
+      // Soft sage-green cushion inside
+      pxEll(0, 12, 17, 9, '#4c8049', 2);
+      pxEll(0, 11, 14, 6, '#84bf78', 2);
+
+      // Seated Chongbao swaying gently inside the hanging chair!
+      if (sitting) {
+        const outfitId = (st && st.outfit) || 'butler';
+        const sprite = images['out_' + outfitId] || images.out_butler;
+        if (sprite && sprite.complete && sprite.naturalWidth) {
+          const targetH = 88;
+          const sc = targetH / sprite.naturalHeight;
+          const dw = Math.round(sprite.naturalWidth * sc);
+          const dh = Math.round(targetH);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(sprite, Math.round(-dw / 2), Math.round(-dh + 22), dw, dh);
+        }
+      }
+      // Front wicker rim lip
+      drawPixelRect(-17, 17, 34, 5, '#4a2b14');
+      drawPixelRect(-15, 18, 30, 3, '#d9a466');
+      ctx.restore();
+
+      if (sitting) {
+        const mood = (st && st.mood) || 'happy';
+        drawEmoteBubble(sx, sy - 66, mood, 'balcony_chair');
+      }
+    }
+
+    // Small Tea Table + 2 Wooden Chairs (小茶桌 + 两把椅子) at center deck (cx=394, baseY=440)
+    function drawBalconyTeaTable(st) {
+      const cx = 394, cy = 426;
+      const drawChair = (x, y, faceRight) => {
+        drawPixelRect(x - 13, y + 6, 26, 6, 'rgba(38, 22, 10, 0.25)');
+        // Legs
+        drawPixelRect(x - 10, y - 4, 4, 15, '#452410');
+        drawPixelRect(x + 6, y - 4, 4, 15, '#452410');
+        // Backrest (left side for left chair, right side for right chair)
+        const bx = faceRight ? x - 12 : x + 6;
+        drawPixelRect(bx, y - 24, 6, 24, '#3b200e');
+        drawPixelRect(bx + 1, y - 22, 4, 20, '#9c6030');
+        // Seat & sage cushion
+        drawPixelRect(x - 12, y - 6, 24, 8, '#3b200e');
+        drawPixelRect(x - 10, y - 5, 20, 5, '#b87a42');
+        drawPixelRect(x - 8, y - 7, 16, 4, '#79b36b');
+      };
+
+      // Left & right wooden chairs
+      drawChair(cx - 42, cy + 8, true);
+      drawChair(cx + 42, cy + 8, false);
+
+      // Seated Chongbao drinking warm tea on left chair!
+      const drinking = (balconySeat.kind === 'tea');
+      if (drinking) {
+        const outfitId = (st && st.outfit) || 'butler';
+        const sprite = images['out_' + outfitId] || images.out_butler;
+        if (sprite && sprite.complete && sprite.naturalWidth) {
+          const targetH = 92;
+          const sc = targetH / sprite.naturalHeight;
+          const dw = Math.round(sprite.naturalWidth * sc);
+          const dh = Math.round(targetH);
+          const sipBob = Math.sin(time * 2.6) * 1.5;
+          ctx.save();
+          ctx.translate(cx - 38, Math.round(cy + 16 + sipBob));
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(sprite, Math.round(-dw / 2), Math.round(-dh + 8), dw, dh);
+          ctx.restore();
+        }
+      }
+
+      // Round wooden tea table shadow & pedestal
+      ctx.fillStyle = 'rgba(38, 22, 10, 0.28)';
+      ctx.beginPath(); ctx.ellipse(cx, cy + 16, 26, 7, 0, 0, Math.PI * 2); ctx.fill();
+      drawPixelRect(cx - 5, cy - 2, 10, 20, '#3b200e');
+      drawPixelRect(cx - 3, cy, 6, 16, '#8c552b');
+      drawPixelRect(cx - 14, cy + 13, 28, 5, '#3b200e');
+      drawPixelRect(cx - 12, cy + 14, 24, 3, '#9c6030');
+      // Round tabletop with cream-green lace runner
+      pxEll(cx, cy - 6, 30, 14, '#3b200e', 2);
+      pxEll(cx, cy - 7, 28, 12, '#b87a42', 2);
+      pxEll(cx, cy - 8, 24, 9, '#d1985c', 2);
+      pxEll(cx, cy - 8, 17, 6, '#e8f2dc', 2);
+
+      // Ceramic matcha teapot + 2 cozy teacups + clover cookie plate
+      // Teapot (center-right)
+      drawPixelRect(cx + 1, cy - 19, 12, 10, '#3a6e43');
+      drawPixelRect(cx + 2, cy - 18, 10, 8, '#6bb872');
+      drawPixelRect(cx + 4, cy - 21, 6, 3, '#4c8f54');
+      drawPixelRect(cx + 12, cy - 16, 4, 3, '#6bb872'); // spout
+      // Two teacups
+      drawPixelRect(cx - 14, cy - 13, 7, 6, '#fff8e8');
+      drawPixelRect(cx - 13, cy - 13, 5, 2, '#78c96c');
+      drawPixelRect(cx + 9, cy - 9, 7, 6, '#fff8e8');
+      drawPixelRect(cx + 10, cy - 9, 5, 2, '#78c96c');
+      // Mini warm tea-light candle on table (glows at sunset/night!)
+      drawPixelRect(cx - 4, cy - 10, 6, 5, '#fff4d4');
+      if (dayTime !== 'day') {
+        drawPixelRect(cx - 2, cy - 13, 2, 3, '#ffe066');
+      }
+
+      if (drinking) {
+        const mood = (st && st.mood) || 'happy';
+        drawEmoteBubble(cx - 38, cy - 72, mood, 'balcony_tea');
+      }
+    }
+
+    // Small Stargazing Telescope (小望远镜) on right balcony deck (cx=592, baseY=398)
+    function drawBalconyTelescope() {
+      const cx = 592, by = 398;
+      ctx.fillStyle = 'rgba(38, 22, 10, 0.28)';
+      ctx.beginPath(); ctx.ellipse(cx, by + 1, 18, 5, 0, 0, Math.PI * 2); ctx.fill();
+      // Wooden tripod legs
+      ctx.strokeStyle = '#3b200e'; ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(cx, by - 34); ctx.lineTo(cx - 15, by);
+      ctx.moveTo(cx, by - 34); ctx.lineTo(cx + 15, by);
+      ctx.moveTo(cx, by - 34); ctx.lineTo(cx, by + 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#9c6030'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, by - 34); ctx.lineTo(cx - 15, by);
+      ctx.moveTo(cx, by - 34); ctx.lineTo(cx + 15, by);
+      ctx.moveTo(cx, by - 34); ctx.lineTo(cx, by + 2);
+      ctx.stroke();
+      // Brass pivot & tilted telescope tube pointing up over the railing!
+      const wobble = telescopeGlint > 0 ? Math.sin(time * 22) * telescopeGlint * 0.08 : 0;
+      ctx.save();
+      ctx.translate(cx, by - 38);
+      ctx.rotate(-0.46 + wobble);
+      drawPixelRect(-18, -6, 40, 12, '#4a2e12');
+      drawPixelRect(-16, -4, 34, 8, '#d9a84e');
+      drawPixelRect(-16, -4, 34, 3, '#f7d983');
+      // Brass rings & eyepiece
+      drawPixelRect(-22, -4, 6, 8, '#5c3c1c');
+      drawPixelRect(14, -7, 10, 14, '#4a2e12');
+      drawPixelRect(16, -5, 7, 10, '#e8be66');
+      drawPixelRect(22, -5, 3, 10, '#8fe0ff'); // sky-reflecting objective lens
+      ctx.restore();
+      // Subtle star glint on lens at night or after tap
+      if (dayTime === 'night' || telescopeGlint > 0.05) {
+        const a = telescopeGlint > 0.05 ? telescopeGlint : (0.35 + 0.55 * Math.abs(Math.sin(time * 3.2)));
+        ctx.save();
+        ctx.globalAlpha = a;
+        drawPixelRect(cx + 16, by - 52, 8, 2, '#fff9c4');
+        drawPixelRect(cx + 19, by - 55, 2, 8, '#fff9c4');
+        ctx.restore();
+      }
+    }
+
+    function drawBalconyGlow() {
+      if (currentMap !== 'balcony') return;
+      const isDark = (dayTime === 'night' || dayTime === 'sunset');
+      if (!isDark) return;
+      const k = dayTime === 'night' ? 1.0 : 0.52;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      // 1. Railing string lights warm halos when switched ON
+      if (decor.balconyLampOn) {
+        const posts = [94, 206, 326, 434, 552, 696];
+        for (let s = 0; s < posts.length - 1; s++) {
+          const x1 = posts[s], x2 = posts[s + 1];
+          for (let m = 0; m < 2; m++) {
+            const t = m === 0 ? 0.33 : 0.67;
+            const gx = x1 + (x2 - x1) * t;
+            const gy = 278;
+            const tw = 0.92 + 0.08 * Math.sin(time * 3.0 + s * 1.4 + m * 2.1);
+            const r = (36 + 16 * k) * tw;
+            const gr = ctx.createRadialGradient(gx, gy, 2, gx, gy, r);
+            gr.addColorStop(0, `rgba(255, 228, 138, ${0.68 * k})`);
+            gr.addColorStop(0.5, `rgba(255, 186, 92, ${0.26 * k})`);
+            gr.addColorStop(1, 'rgba(255, 170, 70, 0)');
+            ctx.fillStyle = gr;
+            ctx.beginPath(); ctx.arc(gx, gy, r, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+      // 2. Cozy warm candle glow on the tea table
+      const cr = 34 * (0.94 + 0.06 * Math.sin(time * 5.2));
+      const cgr = ctx.createRadialGradient(393, 414, 2, 393, 414, cr);
+      cgr.addColorStop(0, `rgba(255, 224, 132, ${0.58 * k})`);
+      cgr.addColorStop(1, 'rgba(255, 180, 80, 0)');
+      ctx.fillStyle = cgr;
+      ctx.beginPath(); ctx.arc(393, 414, cr, 0, Math.PI * 2); ctx.fill();
+
+      // 3. Miniature yard mushroom lamps & floating pond lantern glinting warmly below!
+      if (decor.farmLampOn) {
+        [[252, 212], [362, 208], [476, 208], [556, 194]].forEach(([lx, ly], idx) => {
+          const r = 16 * (0.9 + 0.1 * Math.sin(time * 2.5 + idx));
+          const gr = ctx.createRadialGradient(lx, ly, 1, lx, ly, r);
+          gr.addColorStop(0, `rgba(255, 226, 132, ${0.62 * k})`);
+          gr.addColorStop(1, 'rgba(255, 180, 80, 0)');
+          ctx.fillStyle = gr;
+          ctx.beginPath(); ctx.arc(lx, ly, r, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+      const pgr = ctx.createRadialGradient(632, 224, 1, 632, 224, 14);
+      pgr.addColorStop(0, `rgba(255, 230, 140, ${0.58 * k})`);
+      pgr.addColorStop(1, 'rgba(255, 180, 80, 0)');
+      ctx.fillStyle = pgr;
+      ctx.beginPath(); ctx.arc(632, 224, 14, 0, Math.PI * 2); ctx.fill();
+
+      // 4. Gentle fireflies drifting over the overlook & railing
+      for (let i = 0; i < Math.min(8, fireflies.length); i++) {
+        const f = fireflies[i];
+        const fy = 152 + (f.y % 150);
+        const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(f.phase));
+        if (dayTime === 'sunset' && a < 0.65) continue;
+        ctx.fillStyle = `rgba(255, 240, 120, ${a * 0.28})`;
+        ctx.beginPath(); ctx.arc(f.x, fy, f.r * 2.8, 0, Math.PI * 2); ctx.fill();
+        drawPixelRect(f.x - 1, fy - 1, 3, 3, `rgba(255, 250, 175, ${a})`);
+      }
+      ctx.restore();
+    }
+
     function catRestIndex(c) {
       if (c.zone !== currentMap) return -1;
       if (Math.hypot(c.tx - c.x, c.ty - c.y) > 2.5) return -1;
-      const list = currentMap === 'interior' ? CAT_REST_SPOTS : FARM_CAT_REST_SPOTS;
+      const list = currentMap === 'interior'
+        ? CAT_REST_SPOTS
+        : (currentMap === 'farm' ? FARM_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS);
       for (let i = 0; i < list.length; i++) {
         if (Math.hypot(c.x - list[i].x, c.y - list[i].y) < 12) return i;
       }
@@ -1606,7 +2635,8 @@
     }
 
     function setMap(newMap, instantSnap) {
-      if (newMap !== 'interior' && newMap !== 'farm') return;
+      if (newMap !== 'interior' && newMap !== 'farm' && newMap !== 'balcony') return;
+      const prevMap = currentMap;
       const changed = currentMap !== newMap;
       currentMap = newMap;
       if (changed) {
@@ -1614,8 +2644,11 @@
         portraitPanX = 0;
         pendingWater = null;
         pendingFarm = null;
+        pendingBalcony = null;
         scarecrowWobble = 0;
+        telescopeGlint = 0;
         exitSwing(true);
+        exitBalconySeat(true);
         if (fishing.active && newMap !== 'farm') cancelFishing();
         if (newMap !== 'interior') {
           resetBlanketState();
@@ -1625,7 +2658,14 @@
       }
       const st = callbacks.getState();
       const actKey = (st && st.activity) || 'writing';
-      const spot = (ACT_SPOTS[currentMap] && ACT_SPOTS[currentMap][actKey]) || ACT_SPOTS[currentMap].writing;
+      let spot;
+      if (changed && newMap === 'balcony' && prevMap === 'interior') {
+        spot = ACT_SPOTS.balcony.from_interior;
+      } else if (changed && newMap === 'interior' && prevMap === 'balcony') {
+        spot = ACT_SPOTS.interior.from_balcony;
+      } else {
+        spot = (ACT_SPOTS[currentMap] && ACT_SPOTS[currentMap][actKey]) || ACT_SPOTS[currentMap].writing;
+      }
       if (instantSnap || changed) {
         actor.x = spot.x; actor.y = spot.y;
         actor.tx = spot.x; actor.ty = spot.y;
@@ -1635,14 +2675,19 @@
       syncCatsForMap(currentMap);
     }
 
+    function otherMapForCat(mapName) {
+      if (mapName === 'interior') return Math.random() < 0.5 ? 'balcony' : 'farm';
+      if (mapName === 'balcony') return 'interior';
+      return 'interior';
+    }
+
     function syncCatsForMap(mapName) {
-      const wps = CAT_WAYPOINTS[mapName];
       const inZone = cats.filter(c => c.zone === mapName);
       if (inZone.length < 2) {
         const order = cats.slice().sort(() => Math.random() - 0.5);
         order.forEach((cat, idx) => {
-          cat.zone = idx < 2 ? mapName : (Math.random() < 0.65 ? mapName : (mapName === 'interior' ? 'farm' : 'interior'));
-          const targetWps = CAT_WAYPOINTS[cat.zone];
+          cat.zone = idx < 2 ? mapName : (Math.random() < 0.65 ? mapName : otherMapForCat(mapName));
+          const targetWps = CAT_WAYPOINTS[cat.zone] || CAT_WAYPOINTS.interior;
           const wp = targetWps[(idx * 2 + Math.floor(Math.random() * 2)) % targetWps.length];
           cat.x = wp.x; cat.y = wp.y; cat.tx = wp.x; cat.ty = wp.y;
           cat.pause = 2.5 + Math.random() * 4;
@@ -1653,8 +2698,8 @@
     function roamCatsShuffle() {
       const order = cats.slice().sort(() => Math.random() - 0.5);
       order.forEach((cat, idx) => {
-        cat.zone = (idx < 2 || Math.random() < 0.55) ? currentMap : (currentMap === 'interior' ? 'farm' : 'interior');
-        const wps = CAT_WAYPOINTS[cat.zone];
+        cat.zone = (idx < 2 || Math.random() < 0.55) ? currentMap : otherMapForCat(currentMap);
+        const wps = CAT_WAYPOINTS[cat.zone] || CAT_WAYPOINTS.interior;
         const wp = wps[(idx * 2 + Math.floor(Math.random() * wps.length)) % wps.length];
         cat.tx = wp.x; cat.ty = wp.y;
         if (cat.zone !== currentMap) { cat.x = wp.x; cat.y = wp.y; }
@@ -1670,8 +2715,12 @@
       if (!sp) return;
       pendingWater = null;
       pendingFarm = null;
+      pendingBalcony = null;
       if (actKey !== 'swinging') {
         exitSwing(true);
+      }
+      if (actKey !== 'balcony_chair' && actKey !== 'balcony_tea') {
+        exitBalconySeat(true);
       }
       if (actKey !== 'sleeping') {
         resetBlanketState();
@@ -1697,6 +2746,15 @@
         if (cx > 552 && cy < 442) {
           if ((cx - 552) <= (442 - cy)) cx = 548;
           else cy = 446;
+        }
+        return { x: cx, y: cy };
+      }
+      if (currentMap === 'balcony') {
+        let cx = Math.max(146, Math.min(654, x));
+        let cy = Math.max(348, Math.min(516, y));
+        // Keep walk target gently outside the center tea table footprint
+        if (cx > 362 && cx < 426 && cy > 394 && cy < 448) {
+          cy = cy < 421 ? 390 : 454;
         }
         return { x: cx, y: cy };
       }
@@ -1764,8 +2822,8 @@
     }
 
     function getActorRect(tight) {
-      const isBalcony = currentMap === 'farm' && actor.y < 290;
-      const actorH = currentMap === 'interior' ? 118 : (isBalcony ? 74 : 98);
+      const isFarmLedge = currentMap === 'farm' && actor.y < 290;
+      const actorH = currentMap === 'interior' ? 118 : (currentMap === 'balcony' ? 112 : (isFarmLedge ? 74 : 98));
       const actorW = actorH * 0.68;
       if (tight) {
         return { x: actor.x - 28, y: actor.y - 96, w: 56, h: 104 };
@@ -1782,6 +2840,10 @@
     // Two-stage hotspot resolver: exact hit first, then magnetic snap to nearest hotspot within mobile touch radius
     function resolveTapTarget(pt, isSleepingInBed) {
       const isOnSwing = (currentMap === 'farm' && swingState.sitting);
+      const isOnBalconyChair = (currentMap === 'balcony' && balconySeat.kind === 'chair');
+      const isOnBalconyTea = (currentMap === 'balcony' && balconySeat.kind === 'tea');
+      const isSeated = isSleepingInBed || isOnSwing || isOnBalconyChair || isOnBalconyTea;
+
       // Stage 1: Exact hits (strict priority)
       if (isSleepingInBed && hitRect(pt, HOTSPOTS.interiorBed)) {
         return { kind: 'bed_lift', rx: pt.mapX, ry: pt.mapY };
@@ -1789,14 +2851,36 @@
       if (isOnSwing && hitRect(pt, HOTSPOTS.farmSwing)) {
         return { kind: 'farm_swing', rx: 196, ry: 404 };
       }
+      if (isOnBalconyChair && hitRect(pt, HOTSPOTS.balconyChair)) {
+        return { kind: 'balcony_chair', rx: 192, ry: 404 };
+      }
+      if (isOnBalconyTea && hitRect(pt, HOTSPOTS.balconyTea)) {
+        return { kind: 'balcony_tea', rx: 394, ry: 424 };
+      }
       if (currentMap === 'interior' && hitRect(pt, HOTSPOTS.interiorLamp)) {
         return { kind: 'decor', id: 'lamp', rx: pt.mapX, ry: pt.mapY };
       }
+      if (currentMap === 'balcony' && pt.mapY <= 314) {
+        for (let i = 0; i < BALCONY_BOX_IDS.length; i++) {
+          const id = BALCONY_BOX_IDS[i];
+          if (hitRect(pt, HOTSPOTS[BALCONY_BOX_HOTSPOT_KEY[id]])) {
+            const c = BALCONY_BOX_CENTER[id];
+            return { kind: 'balcony_box', id, rx: c.x, ry: c.y };
+          }
+        }
+        if (hitRect(pt, HOTSPOTS.balconyLights)) {
+          return { kind: 'balcony_lamp', rx: pt.mapX, ry: 274 };
+        }
+      }
 
-      const overDecor = (currentMap === 'interior' && hitDecor(pt)) || (currentMap === 'farm' && hitFarmDecor(pt));
+      const overDecor = (currentMap === 'interior' && hitDecor(pt))
+        || (currentMap === 'farm' && hitFarmDecor(pt))
+        || (currentMap === 'balcony' && hitBalconyDecor(pt));
       if (hitRect(pt, getActorRect(!!overDecor))) {
         if (isSleepingInBed) return { kind: 'bed_lift', rx: actor.x, ry: actor.y - 44 };
         if (isOnSwing) return { kind: 'farm_swing', rx: 196, ry: 404 };
+        if (isOnBalconyChair) return { kind: 'balcony_chair', rx: 192, ry: 404 };
+        if (isOnBalconyTea) return { kind: 'balcony_tea', rx: 394, ry: 424 };
         return { kind: 'actor', rx: actor.x, ry: actor.y - 44 };
       }
 
@@ -1817,12 +2901,12 @@
         const doorRect = isPortraitView() ? { x: 185, y: 634, w: 108, h: 78 } : HOTSPOTS.interiorDoor;
         if (hitRect(pt, doorRect)) {
           const c = rectCenter(doorRect);
-          return { kind: 'door', target: 'farm', rx: c.x, ry: c.y };
+          return { kind: 'door', target: 'balcony', rx: c.x, ry: c.y };
         }
         if (hitRect(pt, HOTSPOTS.interiorBed)) {
           return { kind: 'bed', rx: pt.mapX, ry: pt.mapY };
         }
-      } else {
+      } else if (currentMap === 'farm') {
         for (let i = 0; i < FARM_PLOTS.length; i++) {
           if (hitRect(pt, FARM_PLOTS[i])) {
             const c = rectCenter(FARM_PLOTS[i]);
@@ -1839,16 +2923,23 @@
         }
         const fhit = hitFarmDecor(pt);
         if (fhit) return fhit;
+      } else if (currentMap === 'balcony') {
+        const bhit = hitBalconyDecor(pt);
+        if (bhit) return bhit;
+        if (hitRect(pt, HOTSPOTS.balconyDoor)) {
+          const c = rectCenter(HOTSPOTS.balconyDoor);
+          return { kind: 'door', target: 'interior', rx: c.x, ry: c.y };
+        }
       }
 
       // Stage 2: Magnetic near-hit (generous mobile touch padding; pick strictly nearest target!)
-      // Note: interiorBed & seated farmSwing have NO outward snap so tapping nearby ground never traps the user.
+      // Note: seated furniture has NO outward snap so tapping nearby floor never traps the user.
       const candidates = [];
       const addCand = (dist, maxPad, prio, payload) => {
         if (dist <= maxPad) candidates.push({ dist, prio, payload });
       };
 
-      if (!isSleepingInBed && !isOnSwing) {
+      if (!isSeated) {
         addCand(distToRect(pt, getActorRect(false)), 16, 2, { kind: 'actor', rx: actor.x, ry: actor.y - 44 });
       }
       cats.forEach(c => {
@@ -1868,9 +2959,11 @@
           addCand(distToRect(pt, r), pad, 1, { kind: 'decor', id, rx: dc.x, ry: dc.y });
         });
         const doorRect = isPortraitView() ? { x: 185, y: 634, w: 108, h: 78 } : HOTSPOTS.interiorDoor;
-        const dc = rectCenter(doorRect);
-        addCand(distToRect(pt, doorRect), 22, 3, { kind: 'door', target: 'farm', rx: dc.x, ry: dc.y });
-      } else {
+        if (pt.mapY >= (isPortraitView() ? 610 : 504)) {
+          const dc = rectCenter(doorRect);
+          addCand(distToRect(pt, doorRect), 18, 3, { kind: 'door', target: 'balcony', rx: dc.x, ry: dc.y });
+        }
+      } else if (currentMap === 'farm') {
         FARM_PLOTS.forEach((r, idx) => {
           const c = rectCenter(r);
           addCand(distToRect(pt, r), 14, 1, { kind: 'plot', idx, rx: c.x, ry: c.y });
@@ -1891,6 +2984,27 @@
         FARM_LAMPS.forEach(lm => {
           addCand(distToRect(pt, HOTSPOTS[lm.id]), 18, 2, { kind: 'farm_lamp', id: lm.id, rx: lm.x, ry: lm.y - 8 });
         });
+      } else if (currentMap === 'balcony') {
+        if (!isOnBalconyChair) {
+          addCand(distToRect(pt, HOTSPOTS.balconyChair), 14, 2, { kind: 'balcony_chair', rx: 192, ry: 404 });
+        }
+        if (!isOnBalconyTea) {
+          addCand(distToRect(pt, HOTSPOTS.balconyTea), 14, 2, { kind: 'balcony_tea', rx: 394, ry: 424 });
+        }
+        addCand(distToRect(pt, HOTSPOTS.balconyTelescope), 18, 2, { kind: 'balcony_telescope', rx: 592, ry: 362 });
+        BALCONY_BOX_IDS.forEach(id => {
+          const r = HOTSPOTS[BALCONY_BOX_HOTSPOT_KEY[id]];
+          const bc = BALCONY_BOX_CENTER[id];
+          addCand(distToRect(pt, r), 18, 1, { kind: 'balcony_box', id, rx: bc.x, ry: bc.y });
+        });
+        if (pt.mapY <= 316) {
+          addCand(distToRect(pt, HOTSPOTS.balconyLights), 16, 2, { kind: 'balcony_lamp', rx: Math.max(120, Math.min(680, pt.mapX)), ry: 274 });
+        }
+        // Strict bottom-only snap for balconyDoor so tapping deck floor/decor NEVER teleports downstairs!
+        if (pt.mapY >= 514) {
+          const bdc = rectCenter(HOTSPOTS.balconyDoor);
+          addCand(distToRect(pt, HOTSPOTS.balconyDoor), 14, 3, { kind: 'door', target: 'interior', rx: bdc.x, ry: bdc.y });
+        }
       }
 
       if (candidates.length > 0) {
@@ -1903,6 +3017,7 @@
     let dragState = null;
 
     function handleTapAt(pt) {
+      if (fadeState.phase === 'out') return;
       const st = callbacks.getState() || {};
       const isSleepingState = (st.activity === 'sleeping');
       const isSleepingInBed = (currentMap === 'interior' && isSleepingState && !actor.moving && Math.hypot(actor.x - 646, actor.y - 356) < 28);
@@ -1917,6 +3032,7 @@
         if (hit.kind === 'actor') {
           if (isSleepingState) exitBedIfSleeping(true, true);
           exitSwing(true);
+          exitBalconySeat(true);
           callbacks.onPokeChongbao();
           return;
         }
@@ -1936,10 +3052,16 @@
           onFarmDecorTap(hit);
           return;
         }
+        if (hit.kind === 'balcony_chair' || hit.kind === 'balcony_tea' || hit.kind === 'balcony_box' || hit.kind === 'balcony_lamp' || hit.kind === 'balcony_telescope') {
+          onBalconyDecorTap(hit);
+          return;
+        }
         if (hit.kind === 'door') {
           exitBedIfSleeping(isSleepingState, true);
           exitSwing(true);
-          callbacks.onTapDoor(hit.target);
+          exitBalconySeat(true);
+          const targetMap = hit.target;
+          startDoorFade(() => callbacks.onTapDoor(targetMap));
           return;
         }
         if (hit.kind === 'bed') {
@@ -1965,7 +3087,7 @@
         }
       }
 
-      // Tap-to-walk on floor / yard: cleanly leave bed (if sleeping), swing (if swinging), or any activity!
+      // Tap-to-walk on floor / yard / balcony deck: cleanly leave bed, swing, balcony seat, or any activity; NEVER teleports!
       if (fishing.active && (fishing.phase === 'caught' || fishing.phase === 'escaped')) {
         cancelFishing();
       }
@@ -1973,6 +3095,8 @@
         exitBedIfSleeping(true, false);
       } else if (swingState.sitting) {
         exitSwing(false);
+      } else if (balconySeat.kind) {
+        exitBalconySeat(false);
       } else if (st.activity && st.activity !== 'daydream') {
         actor.reactType = null;
         actor.reactTimer = 0;
@@ -1980,6 +3104,7 @@
       }
       pendingWater = null;
       pendingFarm = null;
+      pendingBalcony = null;
       const cl = clampWalkPoint(pt.mapX, pt.mapY);
       startWalkTo(cl.x, cl.y);
       actor.tapRing = { x: cl.x, y: cl.y, life: 0.55 };
@@ -2057,6 +3182,7 @@
     function update(dt) {
       time += dt;
       resizeCanvas();
+      if (fadeState.phase !== 'idle') updateFade(dt);
 
       // 1. Chongbao walk (with anti-stuck watchdog so he never twitches or locks up)
       const dx = actor.tx - actor.x;
@@ -2081,11 +3207,12 @@
           actor.walkElapsed = 0; actor.stuckTimer = 0;
           pendingWater = null;
           pendingFarm = null;
+          pendingBalcony = null;
         } else if (Math.random() < dt * 7) {
           particles.push({
             kind: 'dot', x: actor.x + (Math.random() - 0.5) * 14, y: actor.y - 2,
             vx: -actor.facing * (12 + Math.random() * 14), vy: -14 - Math.random() * 12,
-            g: 35, color: currentMap === 'interior' ? '#d9bc91' : '#c9a675', size: 4, life: 0.36, maxLife: 0.36
+            g: 35, color: currentMap === 'farm' ? '#c9a675' : '#d9bc91', size: 4, life: 0.36, maxLife: 0.36
           });
         }
       } else {
@@ -2145,10 +3272,12 @@
             }
           }
           if (c.pause <= 0) {
-            const wps = CAT_WAYPOINTS[currentMap];
-            const restPool = currentMap === 'interior' ? CAT_REST_SPOTS : FARM_CAT_REST_SPOTS;
+            const wps = CAT_WAYPOINTS[currentMap] || CAT_WAYPOINTS.interior;
+            const restPool = currentMap === 'interior'
+              ? CAT_REST_SPOTS
+              : (currentMap === 'farm' ? FARM_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS);
             const free = restPool.filter(r => !cats.some(o => o !== c && o.zone === currentMap && Math.hypot(o.tx - r.x, o.ty - r.y) < 30));
-            if (free.length && Math.random() < 0.34) {
+            if (free.length && Math.random() < 0.36) {
               const r = free[Math.floor(Math.random() * free.length)];
               c.tx = r.x; c.ty = r.y;
               c.pause = 9 + Math.random() * 7;
@@ -2162,11 +3291,13 @@
         }
       });
 
-      // 4. Clouds, smoke, steam, butterflies, fireflies
-      clouds.forEach(cl => {
-        cl.x += cl.speed * dt;
-        if (cl.x > MAP_W + 180) cl.x = -180;
-      });
+      // 4. Clouds, smoke, steam, butterflies, fireflies (only update active map animations!)
+      if (currentMap === 'farm' || currentMap === 'balcony') {
+        clouds.forEach(cl => {
+          cl.x += cl.speed * dt;
+          if (cl.x > MAP_W + 180) cl.x = -180;
+        });
+      }
 
       if (currentMap === 'farm') {
         smokeTimer += dt;
@@ -2187,6 +3318,18 @@
           if (b.y < 140) b.y = 140;
           if (b.y > 460) b.y = 460;
         });
+      } else if (currentMap === 'balcony') {
+        if (dayTime !== 'night') {
+          butterflies.forEach(b => {
+            b.phase += dt * 6.5;
+            b.x += b.vx * 0.85 * dt;
+            b.y += Math.sin(b.phase * 0.45) * 16 * dt;
+            if (b.x < 96) { b.x = 96; b.vx = Math.abs(b.vx); }
+            if (b.x > MAP_W - 96) { b.x = MAP_W - 96; b.vx = -Math.abs(b.vx); }
+            if (b.y < 92) b.y = 92;
+            if (b.y > 246) b.y = 246;
+          });
+        }
       } else {
         steamTimer += dt;
         if (steamTimer > 0.55) {
@@ -2199,7 +3342,7 @@
         }
       }
 
-      if (dayTime === 'night' || dayTime === 'sunset') {
+      if ((currentMap === 'farm' || currentMap === 'balcony') && (dayTime === 'night' || dayTime === 'sunset')) {
         fireflies.forEach(f => {
           f.phase += dt * 2.8;
           f.x += (f.vx + Math.sin(f.phase * 0.7) * 10) * dt;
@@ -2213,6 +3356,7 @@
 
       if (currentMap === 'interior' || pendingWater || decorTimers.length) updateDecor(dt);
       if (currentMap === 'farm' || pendingFarm) updateFarmDecor(dt);
+      if (currentMap === 'balcony' || pendingBalcony) updateBalconyDecor(dt);
       if (fishing.active) updateFishing(dt);
 
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -2773,7 +3917,7 @@
         ctx.fillStyle = '#4772b8'; ctx.font = 'bold 16px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(Math.floor(time * 2) % 2 === 0 ? 'Zz' : 'Zzz', mx, my + 1);
       } else {
-        const icons = { writing: '✍️', working: '💻', studying: '📖', daydream: '☁️', resting: '🍵', swinging: '🌿' };
+        const icons = { writing: '✍️', working: '💻', studying: '📖', daydream: '☁️', resting: '🍵', swinging: '🌿', balcony_chair: '🌿', balcony_tea: '🍵' };
         ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(fishing.active ? '🎣' : (icons[activity] || '💚'), mx, my + 1);
       }
@@ -2781,6 +3925,7 @@
 
     function drawChongbao(st) {
       if (currentMap === 'farm' && swingState.sitting) return;
+      if (currentMap === 'balcony' && (balconySeat.kind === 'chair' || balconySeat.kind === 'tea')) return;
       const outfitId = (st && st.outfit) || 'butler';
       const mood = (st && st.mood) || 'happy';
       const activity = (st && st.activity) || 'writing';
@@ -2790,8 +3935,8 @@
       const sprite = images[sleepSpriteKey] || images['out_' + outfitId] || images.out_butler;
       if (!sprite || !sprite.complete || !sprite.naturalWidth) return;
 
-      const isBalcony = (currentMap === 'farm' && actor.y < 290);
-      const targetH = isSleepingInBed ? 108 : (currentMap === 'interior' ? 118 : (isBalcony ? 74 : 98));
+      const isFarmLedge = (currentMap === 'farm' && actor.y < 290);
+      const targetH = isSleepingInBed ? 108 : (currentMap === 'interior' ? 118 : (currentMap === 'balcony' ? 112 : (isFarmLedge ? 74 : 98)));
       const scale = targetH / sprite.naturalHeight;
       const drawW = Math.round(sprite.naturalWidth * scale);
       const drawH = Math.round(targetH);
@@ -2898,8 +4043,8 @@
     function drawSingleCat(c) {
       const im = images['cat_' + c.id];
       if (!im || !im.complete || !im.naturalWidth) return;
-      const isBalcony = currentMap === 'farm' && c.y < 290;
-      const targetH = currentMap === 'interior' ? 56 : (isBalcony ? 42 : 50);
+      const isFarmLedge = currentMap === 'farm' && c.y < 290;
+      const targetH = currentMap === 'interior' ? 56 : (currentMap === 'balcony' ? 54 : (isFarmLedge ? 42 : 50));
       const scale = targetH / im.naturalHeight;
       const dw = Math.round(im.naturalWidth * scale), dh = Math.round(targetH);
 
@@ -2947,25 +4092,29 @@
 
       const washTop = isPortraitView() ? visT : Math.max(0, visT);
       if (dayTime === 'sunset') {
-        ctx.fillStyle = 'rgba(255, 134, 58, 0.18)';
+        ctx.fillStyle = currentMap === 'balcony' ? 'rgba(255, 134, 58, 0.14)' : 'rgba(255, 134, 58, 0.18)';
         ctx.fillRect(visL, washTop, visR - visL, visB - washTop);
       } else if (dayTime === 'night') {
-        ctx.fillStyle = currentMap === 'farm' ? 'rgba(16, 26, 66, 0.44)' : 'rgba(20, 26, 60, 0.32)';
+        ctx.fillStyle = currentMap === 'farm'
+          ? 'rgba(16, 26, 66, 0.44)'
+          : (currentMap === 'balcony' ? 'rgba(14, 22, 58, 0.30)' : 'rgba(20, 26, 60, 0.32)');
         ctx.fillRect(visL, washTop, visR - visL, visB - washTop);
       }
 
       const lights = NIGHT_LIGHTS[currentMap] || [];
-      ctx.save();
-      ctx.globalCompositeOperation = 'screen';
-      lights.forEach(l => {
-        const flicker = 1 + Math.sin(time * 5 + l.x) * 0.04;
-        const gr = ctx.createRadialGradient(l.x, l.y, 4, l.x, l.y, l.r * flicker);
-        gr.addColorStop(0, dayTime === 'night' ? 'rgba(255, 224, 132, 0.72)' : 'rgba(255, 214, 128, 0.38)');
-        gr.addColorStop(1, 'rgba(255, 190, 90, 0)');
-        ctx.fillStyle = gr;
-        ctx.beginPath(); ctx.arc(l.x, l.y, l.r * flicker, 0, Math.PI * 2); ctx.fill();
-      });
-      ctx.restore();
+      if (lights.length) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        lights.forEach(l => {
+          const flicker = 1 + Math.sin(time * 5 + l.x) * 0.04;
+          const gr = ctx.createRadialGradient(l.x, l.y, 4, l.x, l.y, l.r * flicker);
+          gr.addColorStop(0, dayTime === 'night' ? 'rgba(255, 224, 132, 0.72)' : 'rgba(255, 214, 128, 0.38)');
+          gr.addColorStop(1, 'rgba(255, 190, 90, 0)');
+          ctx.fillStyle = gr;
+          ctx.beginPath(); ctx.arc(l.x, l.y, l.r * flicker, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+      }
 
       if (currentMap === 'farm') {
         fireflies.forEach(f => {
@@ -3066,7 +4215,20 @@
       // 1. Draw Map Background
       // v17: stale/broken image self-heal check (cheap, throttled)
       if (!bgCheckTs || time - bgCheckTs > 1.5) { bgCheckTs = time; revalidateImages(); }
-      if (isPortraitView()) {
+      if (currentMap === 'balcony') {
+        if (!isPortraitView()) drawBalconySurroundings(visL, visT, visR, visB);
+        ctx.drawImage(ensureBalconyStaticCanvas(), 0, 0, MAP_W, MAP_H);
+        drawBalconySkyDynamic();
+        if (dayTime !== 'night') {
+          butterflies.forEach(b => {
+            const by = Math.min(246, b.y);
+            const flap = Math.sin(b.phase) > 0 ? 3 : 2;
+            drawPixelRect(b.x - flap - 1, by - 2, flap, 3, b.color);
+            drawPixelRect(b.x + 1, by - 2, flap, 3, b.wing);
+          });
+        }
+        drawBalconyRailingDecor();
+      } else if (isPortraitView()) {
         const b = getActiveBounds();
         const pBg = images['map_' + currentMap + '_portrait'];
         if (pBg && imgOk('map_' + currentMap + '_portrait')) {
@@ -3106,12 +4268,16 @@
       cats.forEach(c => { if (c.zone === currentMap) drawables.push({ y: c.y, draw: () => drawSingleCat(c) }); });
       if (currentMap === 'interior') {
         drawables.push({ y: 344, draw: drawMonstera });
-      } else {
+      } else if (currentMap === 'farm') {
         drawables.push({ y: 184, draw: drawFarmVineArchBack });
         drawables.push({ y: 198, draw: drawFarmVineArchTop });
         drawables.push({ y: 432, draw: () => drawFarmSwing(st) });
         drawables.push({ y: 488, draw: drawFarmScarecrow });
         FARM_LAMPS.forEach(lm => drawables.push({ y: lm.y, draw: () => drawFarmMushroomLamp(lm) }));
+      } else if (currentMap === 'balcony') {
+        drawables.push({ y: 398, draw: drawBalconyTelescope });
+        drawables.push({ y: 438, draw: () => drawBalconyHangingChair(st) });
+        drawables.push({ y: 440, draw: () => drawBalconyTeaTable(st) });
       }
       drawables.sort((a, b) => a.y - b.y);
       drawables.forEach(d => d.draw());
@@ -3125,9 +4291,17 @@
         });
       }
 
+      // Clear door/stairs navigation signs
+      if (currentMap === 'interior') {
+        drawDoorSign(239, isPortraitView() ? 658 : 558, '🪜 上阳台');
+      } else if (currentMap === 'balcony') {
+        drawDoorSign(272, 558, '🪵 回屋里');
+      }
+
       drawDayNightLighting(visL, visT, visR, visB);
       drawDecorGlow();
       drawFarmDecorGlow();
+      drawBalconyGlow();
       drawParticles();
       if (tapRipples.length) {
         tapRipples.forEach(rp => {
@@ -3149,6 +4323,7 @@
         });
       }
       drawFishingMapOverlay();
+      drawFadeOverlay(visL, visT, visR, visB);
       ctx.restore();
     }
 
@@ -3190,9 +4365,17 @@
       rafId = null;
       pendingWater = null;
       pendingFarm = null;
+      pendingBalcony = null;
       scarecrowWobble = 0;
+      telescopeGlint = 0;
       exitSwing(true);
+      exitBalconySeat(true);
       resetBlanketState();
+      fadeState.phase = 'idle';
+      fadeState.alpha = 0;
+      fadeState.onMidpoint = null;
+      balconyStaticCanvas = null;
+      balconyStaticKey = '';
       tapRipples.length = 0;
       cancelFishing();
     }
@@ -3201,9 +4384,12 @@
       start, stop, resize: resizeCanvas, refresh, whenMapReady, mapsReady, setMap, setDayTime,
       walkToActivity, focusCameraOn: function () {},
       triggerReaction, triggerBlanketLift, spawnPlotFx, spawnBurst,
-      setDecorState, getDecorState,
+      setDecorState, getDecorState, fadeTransition: startDoorFade,
       roamCatsShuffle, startFishing, cancelFishing, setFishingHold,
-      isFishing: () => fishing.active, isSwinging: () => swingState.sitting, getMap: () => currentMap, FISH_POOL
+      isFishing: () => fishing.active, isSwinging: () => swingState.sitting,
+      isBalconySeated: () => !!balconySeat.kind,
+      isBusy: () => !!(pendingWater || pendingFarm || pendingBalcony || actor.moving),
+      getMap: () => currentMap, FISH_POOL
     };
   }
 

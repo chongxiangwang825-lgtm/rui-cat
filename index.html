@@ -9368,6 +9368,20 @@
             shyLines: ['呀！秋千晃着呢，被摸一下差点脸红到耳根 😳🌿'],
             poutLines: ['呜…正晃得开心呢，要抱抱才肯下来 🥺🌿'],
             angryLines: ['哼！再逗我就荡到天上去找小满玩啦！😤🌿']
+          },
+          balcony_tea: {
+            label: '阳台喝茶', icon: '🍵',
+            ambientLines: ['在二楼阳台晒着微风喝热抹茶，对面位置留给蕊蕊 🍵💚', '俯瞰着下面的小院子喝口热茶，好惬意呀 ✨🍵'],
+            shyLines: ['呀！端着茶杯呢，被摸头差点洒出来 😳🍵'],
+            poutLines: ['呜…刚吹凉的一口茶被你逗笑呛到啦 🥺🍵'],
+            angryLines: ['哼！罚宝宝坐我对面陪我喝完这壶抹茶！😤🍵']
+          },
+          balcony_chair: {
+            label: '晃吊椅', icon: '🌿',
+            ambientLines: ['窝在阳台藤编吊椅里轻轻晃着，风里全是花箱的香味 🌿✨', '二楼视野真好呀，点地板我就下来陪你 💚'],
+            shyLines: ['呀！吊椅晃来晃去的，靠这么近好害羞 😳🌿'],
+            poutLines: ['呜…人家正窝在软垫上发懒呢 🥺🌿'],
+            angryLines: ['哼！拉宝宝一起挤在吊椅里晃悠！😤🌿']
           }
         };
 
@@ -9380,6 +9394,20 @@
           '稻草人轻轻鞠躬：「欢迎小花园主人蕊蕊巡视！花坛浇水会越开越盛哦～」🌸👒'
         ];
         let scarecrowQuoteIdx = 0;
+
+        const TELESCOPE_NIGHT_QUOTES = [
+          '透过望远镜望向夜空：「最亮的那颗星星，正偷偷眨眼祝蕊蕊好梦呢 🌙✨」',
+          '调了调黄铜焦距：「今晚的银河好温柔，好像小满在云朵后面拍翅膀 ✨🐾」',
+          '仰望二楼阳台外的星空：「不用等流星啦，你想要的小心愿崇宝都帮你实现 💫💚」',
+          '望远镜里映出弯弯月亮：「晚风配星星，还有楼下亮着的小蘑菇灯，真像童话 🌙🍄」'
+        ];
+        const TELESCOPE_DAY_QUOTES = [
+          '透过望远镜眺望远山：「绿油油的山坡上有小蝴蝶在飞，风吹过树梢沙沙响 🦋🌿」',
+          '顺着镜头往下看：「楼下院子的藤蔓拱门和小秋千变得好迷你，像精致的小模型呢 🏡✨」',
+          '望着远方的软绵白云：「今天云朵像刚打发的抹茶奶盖，回头带蕊蕊去喝一杯 ☁️🍵」',
+          '眺望葱郁的远方树林：「站在二楼吹吹风，感觉一整天的烦恼都被绿意吹散啦 🌿💚」'
+        ];
+        let telescopeQuoteIdx = 0;
 
         const AUTO_CYCLE_ACTS = ['writing', 'working', 'studying', 'daydream'];
 
@@ -9409,9 +9437,21 @@
         ];
 
         const CAT_QUOTES = {
-          liuliu: { interior: '喵呜～六六巡视木屋，顺便蹭蹭蕊蕊姐姐 🧡', farm: '喵！六六在草地抓蝴蝶，保佑今天六六大顺 🍀' },
-          babao:  { interior: '喵～晒太阳暖烘烘，八宝在地毯上打滚等你摸 🐾', farm: '喵呜～八宝闻到草莓和鱼儿的香味啦 🍓🐟' },
-          xiaoman:{ interior: '喵～小满拍着小白翅膀来看你们啦！崇宝陪着你真好 ✨', farm: '✨ 喵星阳光祝福！菜地生长中的作物统统加速啦 ✨🌱' }
+          liuliu: {
+            interior: '喵呜～六六巡视木屋，顺便蹭蹭蕊蕊姐姐 🧡',
+            farm: '喵！六六在草地抓蝴蝶，保佑今天六六大顺 🍀',
+            balcony: '喵呜～六六趴在二楼阳台栏杆边吹风看小院子 🧡🌿'
+          },
+          babao: {
+            interior: '喵～晒太阳暖烘烘，八宝在地毯上打滚等你摸 🐾',
+            farm: '喵呜～八宝闻到草莓和鱼儿的香味啦 🍓🐟',
+            balcony: '喵～八宝蜷在阳台吊椅旁晒太阳打盹，呼噜呼噜 🐾☀️'
+          },
+          xiaoman: {
+            interior: '喵～小满拍着小白翅膀来看你们啦！崇宝陪着你真好 ✨',
+            farm: '✨ 喵星阳光祝福！菜地生长中的作物统统加速啦 ✨🌱',
+            balcony: '喵～小满飞到二楼阳台陪你们看远山和星星啦 ✨🌙'
+          }
         };
 
         const DAYTIME_META = {
@@ -9452,9 +9492,11 @@
             state.cottage = {
               outfit: 'butler', leaves: 66, bond: 100, plots: defaultPlots(),
               basket: [], fish: [], fishDex: [], dayTime: 'day', fortuneCount: 0,
+              lastMap: 'interior',
               decor: {
                 water: { sill: 0, terrarium: 0, pothos: 0, monstera: 0 }, lampOn: true,
-                farmWater: { bed_porch: 0, bed_path: 0, bed_garden: 0 }, farmLampOn: true
+                farmWater: { bed_porch: 0, bed_path: 0, bed_garden: 0 }, farmLampOn: true,
+                balconyWater: { box_left: 0, box_right: 0 }, balconyLampOn: true
               }
             };
           }
@@ -9468,6 +9510,7 @@
           if (!Array.isArray(c.fishDex)) c.fishDex = [];
           if (!DAYTIME_META[c.dayTime]) c.dayTime = 'day';
           if (typeof c.fortuneCount !== 'number') c.fortuneCount = 0;
+          if (c.lastMap !== 'interior' && c.lastMap !== 'farm' && c.lastMap !== 'balcony') c.lastMap = 'interior';
           if (!c.decor || typeof c.decor !== 'object') c.decor = {};
           if (!c.decor.water || typeof c.decor.water !== 'object') c.decor.water = {};
           ['sill', 'terrarium', 'pothos', 'monstera'].forEach(k => {
@@ -9481,6 +9524,12 @@
             c.decor.farmWater[k] = (isFinite(n) && n >= 0) ? Math.floor(n) : 0;
           });
           if (typeof c.decor.farmLampOn !== 'boolean') c.decor.farmLampOn = true;
+          if (!c.decor.balconyWater || typeof c.decor.balconyWater !== 'object') c.decor.balconyWater = {};
+          ['box_left', 'box_right'].forEach(k => {
+            const n = Number(c.decor.balconyWater[k]);
+            c.decor.balconyWater[k] = (isFinite(n) && n >= 0) ? Math.floor(n) : 0;
+          });
+          if (typeof c.decor.balconyLampOn !== 'boolean') c.decor.balconyLampOn = true;
           return c;
         }
 
@@ -9504,7 +9553,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=19';
+            s.src = './stardew_cottage.js?v=20';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -9630,7 +9679,7 @@
           setTxt('cottage-daytime-btn', dtMeta.icon);
           setTxt('cottage-basket-count', c.basket.length);
           setTxt('cottage-fish-count', c.fish.length);
-          setTxt('cottage-map-toggle-btn', currentMap === 'interior' ? '🏡院子' : '🪵木屋');
+          setTxt('cottage-map-toggle-btn', currentMap === 'interior' ? '🏡院子' : (currentMap === 'balcony' ? '🪵回屋里' : '🪵木屋'));
 
           const ripeCount = countRipePlots();
           const ripeDot = document.getElementById('cottage-farm-ripe-dot');
@@ -9641,7 +9690,9 @@
             if (currentMap === 'interior') {
               pStatus.textContent = (activity === 'sleeping')
                 ? '🛏️ 绿被窝小憩中 · 点被子掀被窝、点地板就能下床哦'
-                : '🪵 温馨木屋 · 点地板走动、点门去院子、点床睡觉';
+                : '🪵 温馨木屋 · 点楼梯上阳台、点床睡觉、点地板走动';
+            } else if (currentMap === 'balcony') {
+              pStatus.textContent = '🌅 二楼阳台 · 喝茶、晃吊椅、浇花箱、看星星，点门回屋里';
             } else {
               pStatus.textContent = ripeCount > 0
                 ? `🌾 田园院子 · 有 ${ripeCount} 块作物熟透啦！点土块收获`
@@ -9672,23 +9723,32 @@
         }
 
         function setMap(newMap, instantSnap = false, focusTarget = null) {
-          currentMap = newMap === 'farm' ? 'farm' : 'interior';
-          if (currentMap === 'farm' && activity === 'sleeping') {
+          const validMap = (newMap === 'farm' || newMap === 'balcony') ? newMap : 'interior';
+          currentMap = validMap;
+          const c = ensureCottageState();
+          c.lastMap = currentMap;
+          if (currentMap !== 'interior' && activity === 'sleeping') {
             activity = 'daydream';
             mood = 'happy';
             pokeCount = 0;
             closeBedModal();
           }
-          if (currentMap === 'interior' && activity === 'swinging') {
+          if (currentMap !== 'farm' && activity === 'swinging') {
+            activity = 'daydream';
+            mood = 'happy';
+            pokeCount = 0;
+          }
+          if (currentMap !== 'balcony' && (activity === 'balcony_tea' || activity === 'balcony_chair')) {
             activity = 'daydream';
             mood = 'happy';
             pokeCount = 0;
           }
           if (engine) engine.setMap(currentMap, instantSnap, focusTarget);
+          saveState();
           renderHud();
         }
 
-        function setMode(newMode, silent = false) {
+        function setMode(newMode, silent = false, preserveMap = false) {
           mode = newMode;
           document.querySelectorAll('.cottage-mode-tab').forEach(btn => {
             const active = btn.dataset.mode === mode;
@@ -9709,7 +9769,7 @@
             else if (engine) engine.focusCameraOn(650, 320, false);
           } else if (mode === 'room') {
             if (engine && engine.isFishing()) engine.cancelFishing();
-            if (currentMap !== 'interior') setMap('interior', true);
+            if (!preserveMap && currentMap !== 'interior') setMap('interior', true);
           } else if (mode === 'play') {
             if (engine && engine.isFishing()) engine.cancelFishing();
           }
@@ -10280,8 +10340,9 @@
           stopTimers();
           autoTimer = setInterval(() => {
             if (!isOpen || document.hidden) return;
-            if (activity === 'sleeping' || activity === 'swinging' || mood === 'angry' || mood === 'pout') return;
-            if (engine && (engine.isFishing() || (engine.isSwinging && engine.isSwinging()))) return;
+            if (currentMap === 'balcony') return;
+            if (activity === 'sleeping' || activity === 'swinging' || activity === 'balcony_tea' || activity === 'balcony_chair' || mood === 'angry' || mood === 'pout') return;
+            if (engine && (engine.isFishing() || (engine.isSwinging && engine.isSwinging()) || (engine.isBalconySeated && engine.isBalconySeated()) || (engine.isBusy && engine.isBusy()))) return;
             if (Date.now() - lastPokeTs < 14000) return;
             const choices = AUTO_CYCLE_ACTS.filter(a => a !== activity);
             mood = 'happy';
@@ -10322,10 +10383,17 @@
               onTapCat: onTapCanvasCat,
               onTapFarmPlot,
               onTapDoor: (targetMap) => {
+                const prevMap = currentMap;
                 unlockAllIosAudio(true); playTone(540, 0, 0.06, 'sine', 0.09);
                 setMap(targetMap, true, targetMap === 'farm' ? 'farmPlots' : null);
                 if (targetMap === 'farm' && mode === 'room') setMode('farm', true);
                 else if (targetMap === 'interior' && (mode === 'farm' || mode === 'fish')) setMode('room', true);
+                else if (targetMap === 'balcony') {
+                  if (mode !== 'room') setMode('room', true, true);
+                  setDialogue('崇宝 · 上二楼阳台', '推开木门走上二楼小阳台啦～微风轻轻吹，还能俯瞰下面的院子呢 🌿✨', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                } else if (targetMap === 'interior' && prevMap === 'balcony') {
+                  setDialogue('崇宝 · 回到木屋', '沿着木楼梯回到温馨一楼木屋啦 🪵💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                }
               },
               onTapBed: suggestSleep,
               onLiftBlanket: () => liftBlanket(false),
@@ -10430,6 +10498,85 @@
                 playTone(739.99, 0.06, 0.08, 'triangle', 0.09);
                 setDialogue('院子稻草人 · 歪歪帽', quote, getCurrentAvatarForMood(), '值班中', '#789c46');
               },
+              onWaterBalconyBox: (info) => {
+                unlockAllIosAudio(true);
+                const c = ensureCottageState();
+                c.decor.balconyWater[info.id] = info.count;
+                c.bond += 1; c.leaves += (info.grew ? 3 : 0);
+                const names = { box_left: '左侧栏杆花箱', box_right: '右侧栏杆花箱' };
+                const line = info.grew
+                  ? `${names[info.id]}的垂吊小花开得更茂盛啦！风一吹好香呀 +3🍃 🌸💚`
+                  : `给${names[info.id]}浇了水，花瓣飘过栏杆还冒出小爱心啦 🌸💗`;
+                playEngineSfx('water');
+                setDialogue('崇宝 · 阳台浇花', line, getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                saveState(); renderHud();
+              },
+              onToggleBalconyLamp: (on) => {
+                unlockAllIosAudio(true);
+                ensureCottageState().decor.balconyLampOn = on;
+                playEngineSfx('lamp');
+                setDialogue('崇宝 · 阳台串灯', on ? '栏杆一圈的小串灯点亮啦，黄昏和晚上亮起暖光超治愈 ✨' : '阳台串灯关掉啦，吹吹晚风看星星 🌙', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                saveState();
+              },
+              onBalconyChairSit: () => {
+                unlockAllIosAudio(true);
+                activity = 'balcony_chair';
+                mood = 'happy';
+                pokeCount = 0;
+                playTone(660, 0, 0.08, 'sine', 0.1);
+                setDialogue('崇宝 · 晃吊椅中', '窝在阳台藤编吊椅里轻轻晃呀晃～再点吊椅可以推我，点地板我就下来 🌿💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                renderHud();
+              },
+              onBalconyChairPush: () => {
+                unlockAllIosAudio(true);
+                const c = ensureCottageState();
+                c.bond += 1;
+                mood = 'happy';
+                playTone(784, 0, 0.09, 'sine', 0.11);
+                setDialogue('崇宝 · 晃吊椅中', '哇～被蕊蕊轻轻一推，晃着看楼下小院子好舒服呀 🌿✨', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                saveState(); renderHud();
+              },
+              onBalconyTeaSit: () => {
+                unlockAllIosAudio(true);
+                activity = 'balcony_tea';
+                mood = 'happy';
+                pokeCount = 0;
+                playTone(620, 0, 0.08, 'sine', 0.1);
+                setDialogue('崇宝 · 阳台喝茶中', '热腾腾的抹茶泡好啦，对面那把椅子专门留给蕊蕊～点地板我就起身 🍵💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                renderHud();
+              },
+              onBalconyTeaSip: () => {
+                unlockAllIosAudio(true);
+                const c = ensureCottageState();
+                c.bond += 1;
+                mood = 'happy';
+                playTone(720, 0, 0.08, 'sine', 0.1);
+                setDialogue('崇宝 · 阳台喝茶中', '吹吹热气抿一口抹茶，和蕊蕊在二楼吹风真是太幸福啦 🍵✨', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                saveState(); renderHud();
+              },
+              onLeaveBalconySeat: (silent = false, prevKind = '') => {
+                if (activity === 'balcony_chair' || activity === 'balcony_tea') {
+                  activity = 'daydream';
+                  mood = 'happy';
+                  pokeCount = 0;
+                }
+                if (!silent) {
+                  const msg = prevKind === 'tea'
+                    ? '放下茶杯起身啦～在阳台上陪蕊蕊走走 🍵💚'
+                    : '从吊椅上轻快下来啦～我过来找蕊蕊玩 🌿💚';
+                  setDialogue('崇宝 · 阳台漫步', msg, getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                }
+                renderHud();
+              },
+              onTapTelescope: (dtMode) => {
+                unlockAllIosAudio(true);
+                const isNight = (dtMode === 'night');
+                const pool = isNight ? TELESCOPE_NIGHT_QUOTES : TELESCOPE_DAY_QUOTES;
+                const quote = pool[telescopeQuoteIdx % pool.length];
+                telescopeQuoteIdx++;
+                playGentleStarlightChime();
+                setDialogue(isNight ? '崇宝 · 阳台看星星' : '崇宝 · 眺望远山', quote, getCurrentAvatarForMood(), isNight ? '观星中' : '望远中', isNight ? '#5868b0' : '#4a8b5f');
+              },
               playSfx: playEngineSfx
             });
             engine.setDecorState(ensureCottageState().decor);
@@ -10447,10 +10594,24 @@
           document.getElementById('cottage-modal').classList.remove('hidden');
           syncOrientationLayout();
 
+          // Safely restore lastMap (interior / farm / balcony); fallback to interior on legacy/invalid saves
+          const savedMap = (c.lastMap === 'balcony' || c.lastMap === 'farm') ? c.lastMap : 'interior';
+          currentMap = savedMap;
+          if (savedMap !== 'interior' && activity === 'sleeping') activity = 'daydream';
+          if (savedMap !== 'farm' && activity === 'swinging') activity = 'daydream';
+          if (savedMap !== 'balcony' && (activity === 'balcony_tea' || activity === 'balcony_chair')) activity = 'daydream';
+
           const act = ACTIVITIES[activity] || ACTIVITIES.writing;
-          const outfit = getOutfitObj(c.outfit);
-          setDialogue(`崇宝 · ${act.label}中`, `欢迎蕊蕊回家～点地板走动、点我互动、点床睡觉还能掀被子哦 💚`, getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
-          setMode('room', true);
+          if (savedMap === 'balcony') {
+            setDialogue('崇宝 · 二楼阳台', '欢迎回到二楼小阳台～喝杯热茶、晃晃吊椅或看看星星吧，点楼梯门回屋里 🌿✨', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+            setMode('room', true, true);
+          } else if (savedMap === 'farm') {
+            setDialogue(`崇宝 · ${act.label}中`, '欢迎回到田园院子～种菜、钓鱼、荡秋千或给花坛浇浇水吧 🏡💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+            setMode('farm', true);
+          } else {
+            setDialogue(`崇宝 · ${act.label}中`, '欢迎蕊蕊回家～点地板走动、点楼梯上二楼阳台、点床睡觉还能掀被子哦 💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+            setMode('room', true);
+          }
           playOpenEnvelopeSound();
           startTimers();
 
@@ -10515,7 +10676,11 @@
           document.getElementById('cottage-map-toggle-btn').addEventListener('click', () => {
             unlockAllIosAudio(true); playTone(580, 0, 0.06, 'sine', 0.08);
             const nextMap = currentMap === 'interior' ? 'farm' : 'interior';
-            setMap(nextMap, true, nextMap === 'farm' ? 'farmPlots' : null);
+            if (currentMap === 'balcony' && engine && engine.fadeTransition) {
+              engine.fadeTransition(() => setMap('interior', true));
+            } else {
+              setMap(nextMap, true, nextMap === 'farm' ? 'farmPlots' : null);
+            }
           });
 
           document.getElementById('cottage-btn-poke').addEventListener('click', pokeChongbao);
