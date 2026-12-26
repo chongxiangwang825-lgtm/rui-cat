@@ -20,7 +20,8 @@
     interior: { x: 38, y: 34, w: 724, h: 678 },
     farm:     { x: 114, y: -46, w: 664, h: 646 },
     balcony:  { x: 80, y: 0, w: 640, h: 600 },
-    kitchen:  { x: 64, y: 0, w: 672, h: 600 }
+    kitchen:  { x: 64, y: 0, w: 672, h: 600 },
+    pond:     { x: 80, y: 0, w: 640, h: 600 }
   };
 
   // v23 Portrait expanded camera framing (full room width visible, zero side clipping, all bottom doorways clean!)
@@ -28,7 +29,8 @@
     interior: { x: 46, y: 50, w: 708, h: 660 },
     farm:     { x: 114, y: -46, w: 664, h: 646 },
     balcony:  { x: 80, y: 0, w: 640, h: 600 },
-    kitchen:  { x: 64, y: 0, w: 672, h: 600 }
+    kitchen:  { x: 64, y: 0, w: 672, h: 600 },
+    pond:     { x: 80, y: 0, w: 640, h: 600 }
   };
 
   const OUTFIT_SPRITE_URLS = {
@@ -78,7 +80,7 @@
     interiorPothos:      { x: 278, y: 152, w: 134, h: 78 }, // shelf pothos vines hanging below plank
     interiorMonstera:    { x: 320, y: 236, w: 84,  h: 114 }, // corner monstera between desk & basket
     farmDoor:            { x: 248, y: 288, w: 92,  h: 98 },
-    farmWell:            { x: 682, y: 242, w: 96,  h: 112 },
+    farmWell:            { x: 656, y: 232, w: 122, h: 122 }, // v29 pond & well fishing signpost entry
     // v19 院子花园包 hotspots (strictly outside farmDoor, farmWell, and FARM_PLOTS)
     farmSwing:           { x: 164, y: 366, w: 66,  h: 72 },
     farmScarecrow:       { x: 404, y: 426, w: 38,  h: 66 },
@@ -101,7 +103,10 @@
     // v23 独立小厨房 hotspots (door strictly at bottom y>=526; stove & dining table well-separated)
     kitchenDoor:         { x: 212, y: 526, w: 120, h: 72 },
     kitchenStove:        { x: 398, y: 214, w: 148, h: 118 },
-    kitchenTable:        { x: 472, y: 372, w: 172, h: 102 }
+    kitchenTable:        { x: 472, y: 372, w: 172, h: 102 },
+    // v29 独立钓鱼小池塘 hotspots (return signpost on left mossy bank; wide open pond water on right!)
+    pondExit:            { x: 88,  y: 454, w: 112, h: 86 },
+    pondWater:           { x: 336, y: 212, w: 460, h: 376 }
   };
 
   const ACT_SPOTS = {
@@ -128,6 +133,7 @@
       resting:          { x: 424, y: 392 },
       sleeping:         { x: 338, y: 396 },
       from_interior:    { x: 356, y: 422 },
+      from_pond:        { x: 642, y: 352 },
       fishing:          { x: 658, y: 342 },
       swinging:         { x: 196, y: 424 },
       water_bed_porch:  { x: 376, y: 404 },
@@ -159,6 +165,16 @@
       from_interior:    { x: 280, y: 486 },
       stove:            { x: 472, y: 354 },
       dining:           { x: 506, y: 444 }
+    },
+    pond: {
+      writing:          { x: 312, y: 418 },
+      working:          { x: 312, y: 418 },
+      studying:         { x: 312, y: 418 },
+      daydream:         { x: 312, y: 418 },
+      resting:          { x: 312, y: 418 },
+      sleeping:         { x: 312, y: 418 },
+      from_farm:        { x: 312, y: 418 },
+      fishing:          { x: 312, y: 418 }
     }
   };
 
@@ -178,6 +194,10 @@
     kitchen: [
       { x: 352, y: 476 }, { x: 446, y: 468 }, { x: 642, y: 372 },
       { x: 222, y: 406 }, { x: 558, y: 496 }, { x: 646, y: 464 }
+    ],
+    pond: [
+      { x: 204, y: 448 }, { x: 274, y: 452 }, { x: 162, y: 392 },
+      { x: 186, y: 518 }, { x: 236, y: 452 }, { x: 146, y: 432 }
     ]
   };
 
@@ -192,6 +212,9 @@
     balcony: [],
     kitchen: [
       { x: 384, y: 112, r: 92 }, { x: 556, y: 112, r: 92 }
+    ],
+    pond: [
+      { x: 194, y: 350, r: 78 }, { x: 316, y: 384, r: 62 }
     ]
   };
 
@@ -271,6 +294,29 @@
     { x: 468, y: 466, id: 'kitchen_table' },   // 小餐桌旁等开饭
     { x: 640, y: 468, id: 'kitchen_chair' }    // 餐桌另一侧
   ];
+
+  // ---- v29 独立钓鱼小池塘 (wooden pier, bait system, 3 water zones, underwater fish shadows!) ----
+  const POND_CAT_REST_SPOTS = [
+    { x: 278, y: 446, id: 'pond_pier_edge' },   // 蹲在木码头边缘盯水面鱼影
+    { x: 204, y: 448, id: 'pond_pier_stool' },  // 蹲在蕊小板凳旁边陪钓
+    { x: 164, y: 392, id: 'pond_moss_bank' }    // 趴在岸边草丛看蝴蝶/萤火虫
+  ];
+  const POND_RAIN_SHELTER_SPOTS = [
+    { x: 158, y: 374, id: 'pond_willow_left' },
+    { x: 192, y: 382, id: 'pond_willow_mid' },
+    { x: 136, y: 392, id: 'pond_willow_right' }
+  ];
+  const BAIT_DEFS = [
+    { id: 'worm',    name: '蚯蚓',       icon: '🪱', desc: '菜园浇水/收获可得 · 咬钩更快，吸引清晨/雨天及底层鱼', waitMult: 0.84, sizeBonus: 0.04, rareMult: 1.15, bonusMult: 1.0 },
+    { id: 'corn',    name: '玉米粒',     icon: '🌽', desc: '菜园种甜玉米收获 · 吸引锦鲤/鲈鱼/中水大鱼，尺寸+10%', waitMult: 0.94, sizeBonus: 0.11, rareMult: 1.32, bonusMult: 1.05 },
+    { id: 'bread',   name: '面包屑',     icon: '🍞', desc: '小厨房做菜可得 · 吸引圆滚滚/晚霞鱼，宝箱漂流瓶概率↑', waitMult: 0.92, sizeBonus: 0.06, rareMult: 1.22, bonusMult: 1.45 },
+    { id: 'sparkle', name: '闪光特制饵', icon: '✨', desc: '宝箱/成就奖励 · 强力吸引稀有与传说大鱼，尺寸+18%！', waitMult: 0.86, sizeBonus: 0.18, rareMult: 2.25, bonusMult: 1.35 }
+  ];
+  const CAST_ZONES = {
+    shallow: { id: 'shallow', label: '近岸浅水', short: '浅水', xMin: 356, xMax: 432, yMin: 368, yMax: 446, waitMult: 0.82, sizeBonus: -0.02, rareMult: 0.85 },
+    mid:     { id: 'mid',     label: '中水荷叶', short: '中水', xMin: 448, xMax: 544, yMin: 320, yMax: 422, waitMult: 0.96, sizeBonus: 0.06,  rareMult: 1.22 },
+    deep:    { id: 'deep',    label: '远水深水', short: '深水', xMin: 556, xMax: 664, yMin: 286, yMax: 396, waitMult: 1.08, sizeBonus: 0.15,  rareMult: 1.65 }
+  };
 
   // ---- v28 FISHING 2.0: 24 SPECIES (7 legacy preserved + 17 brand-new across Morning/Day/Sunset/Night & Rain, incl. 3 Legendaries!) ----
   const FISH_POOL = [
@@ -495,6 +541,7 @@
       onTapWell: opts.onTapWell || function () {},
       onFishingStateChange: opts.onFishingStateChange || function () {},
       onFishingComplete: opts.onFishingComplete || function () {},
+      onConsumeBait: opts.onConsumeBait || null,
       onWaterPlant: opts.onWaterPlant || function () {},
       onToggleLamp: opts.onToggleLamp || function () {},
       onWaterFlowerbed: opts.onWaterFlowerbed || function () {},
@@ -567,16 +614,19 @@
         if (!images[key] && m.status !== 'loading') { clearTimeout(m.timer); m.status = 'idle'; loadImg(key, m.url); }
       });
     }
+    function isProceduralMap(m) {
+      return m === 'balcony' || m === 'kitchen' || m === 'pond';
+    }
     function mapsReady() {
-      if (currentMap === 'balcony') return true;
+      if (isProceduralMap(currentMap)) return true;
       return REQUIRED_MAPS.every(imgOk) || (imgOk('map_' + currentMap) && imgOk('map_' + currentMap + '_portrait'));
     }
     function whenMapReady(timeoutMs) {
-      if (currentMap === 'balcony') return Promise.resolve(true);
+      if (isProceduralMap(currentMap)) return Promise.resolve(true);
       return new Promise(function (resolve) {
         const t0 = Date.now();
         (function poll() {
-          if (currentMap === 'balcony') return resolve(true);
+          if (isProceduralMap(currentMap)) return resolve(true);
           const k = 'map_' + currentMap + (isPortraitView() ? '_portrait' : '');
           if (imgOk(k) || Date.now() - t0 > (timeoutMs || 6000)) return resolve(imgOk(k));
           setTimeout(poll, 80);
@@ -831,13 +881,35 @@
     let smokeTimer = 0;
     let steamTimer = 0;
 
-    // ==================== v28 FISHING 2.0 (TIMING STRIKE BAR + WEATHER/TIME SPECIES + SIZE + BONUS) ====================
+    // ==================== v29 FULL 5-STAGE POND FISHING (BAIT -> CHARGE CAST -> WAIT/BITE -> TIMING -> TENSION REEL) ====================
+    // Pooled underwater swimming fish shadows in the dedicated pond scene (zero per-frame allocations!)
+    const pondShadows = [
+      { x: 392, y: 416, vx: 14,  vy: 3.5, size: 14, rare: false, phase: 0.2, zone: 'shallow' },
+      { x: 432, y: 360, vx: -13, vy: 2.5, size: 16, rare: false, phase: 1.5, zone: 'shallow' },
+      { x: 492, y: 386, vx: 16,  vy: -3,  size: 20, rare: false, phase: 2.7, zone: 'mid' },
+      { x: 528, y: 330, vx: -15, vy: 3,   size: 22, rare: true,  phase: 3.9, zone: 'mid' },
+      { x: 604, y: 344, vx: 15,  vy: -3.5,size: 25, rare: false, phase: 4.8, zone: 'deep' },
+      { x: 644, y: 312, vx: -17, vy: 2.5, size: 28, rare: true,  phase: 5.9, zone: 'deep' }
+    ];
+
     const fishing = {
       active: false,
-      phase: 'idle', // 'idle' | 'casting' | 'waiting' | 'bite' | 'timing' | 'caught' | 'escaped'
+      phase: 'idle', // 'idle' | 'charging' | 'casting' | 'waiting' | 'bite' | 'timing' | 'reeling' | 'caught' | 'escaped'
       timer: 0,
       waitDur: 1.45,
       holding: false,
+      // Stage 1: Bait
+      baitId: 'worm',
+      // Stage 2: Charge Cast & 3 Zones
+      castPower: 0.5,
+      castDir: 1,
+      castZone: 'mid', // 'shallow' | 'mid' | 'deep'
+      castFromX: 356,
+      castFromY: 342,
+      castToX: 492,
+      castToY: 368,
+      castProgress: 1,
+      // Stage 3: Timing Strike Bar
       timingPos: 0.15,
       timingDir: 1,
       timingSpeed: 1.15,
@@ -845,14 +917,52 @@
       goodWidth: 0.38,
       perfectWidth: 0.13,
       grade: null, // 'perfect' | 'good' | 'miss'
+      // Stage 4: Tension Reel Mini-Game
+      tension: 0.50,        // 0..1; safe green zone is [0.26, 0.74]
+      tensionSafeMin: 0.26,
+      tensionSafeMax: 0.74,
+      stamina: 1.0,         // drains from 1.0 -> 0.0 to land the fish!
+      fishPull: 0,
+      surgeTimer: 0,
+      surging: false,
+      dangerTimer: 0,
+      // Stage 5: Catch / Result
       caughtCm: 0,
       caughtBonus: null,
       targetFish: null,
       resultTimer: 0,
-      bobberX: 726,
-      bobberY: 290,
-      catchY: 290
+      bobberX: 492,
+      bobberY: 368,
+      catchY: 368
     };
+
+    function getBaitDef(id) {
+      return BAIT_DEFS.find(b => b.id === id) || null;
+    }
+
+    function setBait(baitId) {
+      fishing.baitId = (baitId && BAIT_DEFS.some(b => b.id === baitId)) ? baitId : 'none';
+    }
+
+    function zoneFromPower(power) {
+      if (power < 0.36) return 'shallow';
+      if (power < 0.72) return 'mid';
+      return 'deep';
+    }
+
+    function castTargetFromPower(power) {
+      const p = Math.max(0.05, Math.min(1, Number(power) || 0.5));
+      const zoneId = zoneFromPower(p);
+      const z = CAST_ZONES[zoneId];
+      // Map power smoothly across pond horizontal reach (x=362..662) and natural gentle curve in y
+      const tx = Math.round(356 + p * 308);
+      const ty = Math.round(418 - p * 92 + Math.sin(p * Math.PI * 2) * 16);
+      return {
+        zone: zoneId,
+        x: Math.max(z.xMin, Math.min(z.xMax, tx)),
+        y: Math.max(z.yMin, Math.min(z.yMax, ty))
+      };
+    }
 
     function getAvailableFishPool() {
       const isRain = (weather === 'rainy');
@@ -864,15 +974,37 @@
       return eligible.length ? eligible : FISH_POOL.slice(0, 4);
     }
 
-    function pickWeightedFish() {
+    function pickWeightedFish(zoneId, baitId) {
       const pool = getAvailableFishPool();
       const isRain = (weather === 'rainy');
+      const z = CAST_ZONES[zoneId] || CAST_ZONES.mid;
+      const b = getBaitDef(baitId);
       let totalW = 0;
       const weights = pool.map(f => {
         let w = f.weight || 10;
+        // Weather bonus
         if (isRain) {
           if (f.weather === 'rainy') w *= 1.45;
-          if (f.stars >= 3) w *= 1.35;
+          if (f.stars >= 3) w *= 1.32;
+        }
+        // Cast Zone attraction (shallow = nimble/small; mid = lotus/koi/balanced; deep = big/rare/legendary!)
+        if (zoneId === 'shallow') {
+          if (f.stars === 1) w *= 1.45;
+          if (f.stars >= 3) w *= z.rareMult;
+        } else if (zoneId === 'mid') {
+          if (f.stars === 2 || f.stars === 3) w *= z.rareMult;
+          if (f.id === 'lotus_betta' || f.id === 'lucky_koi' || f.id === 'clover_shrimp') w *= 1.35;
+        } else if (zoneId === 'deep') {
+          if (f.stars >= 3) w *= z.rareMult;
+          if (f.stars >= 4) w *= 1.45;
+          if (f.maxCm >= 40) w *= 1.25;
+        }
+        // Bait attraction
+        if (b) {
+          if (b.id === 'worm' && (f.weather === 'rainy' || f.pattern === 'long' || (f.times && f.times.indexOf('morning') >= 0))) w *= 1.35;
+          if (b.id === 'corn' && (f.pattern === 'koi' || f.maxCm >= 32 || f.stars === 2 || f.stars === 3)) w *= 1.38;
+          if (b.id === 'bread' && (f.pattern === 'round' || (f.times && f.times.indexOf('sunset') >= 0) || f.stars === 2)) w *= 1.38;
+          if (b.id === 'sparkle' && f.stars >= 3) w *= b.rareMult;
         }
         totalW += w;
         return w;
@@ -885,20 +1017,25 @@
       return pool[0];
     }
 
-    function rollFishSize(fish, grade) {
+    function rollFishSize(fish, grade, zoneId, baitId) {
       const min = fish.minCm || 10;
       const max = fish.maxCm || 30;
-      // Soft bell curve skewed upward on PERFECT strike!
+      const z = CAST_ZONES[zoneId] || CAST_ZONES.mid;
+      const b = getBaitDef(baitId);
       let u = (Math.random() + Math.random()) * 0.5;
-      if (grade === 'perfect') u = Math.min(1.14, u * 0.72 + 0.42);
+      if (grade === 'perfect') u += 0.24;
+      u += (z.sizeBonus || 0) + (b ? (b.sizeBonus || 0) : 0);
+      u = Math.max(0.04, Math.min(1.18, u));
       const val = min + (max - min) * u;
       return Math.round(val * 10) / 10;
     }
 
-    function rollFishingBonus(grade) {
-      const chance = grade === 'perfect' ? 0.28 : 0.17;
+    function rollFishingBonus(grade, baitId) {
+      const b = getBaitDef(baitId);
+      const bMult = b ? (b.bonusMult || 1) : 1;
+      const chance = Math.min(0.45, (grade === 'perfect' ? 0.28 : 0.17) * bMult);
       if (Math.random() > chance) return null;
-      if (Math.random() < 0.52) {
+      if (Math.random() < 0.54) {
         const loot = TREASURE_LOOT[Math.floor(Math.random() * TREASURE_LOOT.length)];
         return { kind: 'treasure', loot };
       }
@@ -909,64 +1046,153 @@
     function configureTimingWindow(f) {
       const stars = f.stars || 1;
       const rainPad = weather === 'rainy' ? 0.05 : 0;
-      fishing.goodWidth = Math.max(0.24, (0.44 - (stars - 1) * 0.055) + rainPad);
-      fishing.perfectWidth = Math.max(0.09, (0.14 - (stars - 1) * 0.015) + rainPad * 0.35);
+      fishing.goodWidth = Math.max(0.26, (0.46 - (stars - 1) * 0.052) + rainPad);
+      fishing.perfectWidth = Math.max(0.10, (0.15 - (stars - 1) * 0.014) + rainPad * 0.35);
       fishing.goodCenter = 0.40 + Math.random() * 0.20;
       fishing.timingPos = Math.random() < 0.5 ? 0.06 : 0.94;
       fishing.timingDir = fishing.timingPos < 0.5 ? 1 : -1;
-      fishing.timingSpeed = (0.95 + (f.speed || 1) * 0.42) * (stars >= 4 ? 1.08 : 1.0);
+      fishing.timingSpeed = (0.92 + (f.speed || 1) * 0.38) * (stars >= 4 ? 1.06 : 1.0);
     }
 
-    function startFishing() {
-      if (fishing.active && fishing.phase !== 'idle') return;
+    function positionCoupleForPondFishing() {
+      actor.tx = ACT_SPOTS.pond.fishing.x;
+      actor.ty = ACT_SPOTS.pond.fishing.y;
+      actor.x = actor.tx; actor.y = actor.ty;
+      actor.facing = 1; actor.moving = false;
+      snapRuiBesideActor();
+    }
+
+    function beginCastCharge() {
+      if (fishing.active && fishing.phase !== 'idle') return false;
       pendingWater = null;
       pendingFarm = null;
       exitSwing(true);
       resetBlanketState();
-      setMap('farm', true);
-      actor.tx = ACT_SPOTS.farm.fishing.x;
-      actor.ty = ACT_SPOTS.farm.fishing.y;
-      actor.x = actor.tx; actor.y = actor.ty;
-      actor.facing = 1; actor.moving = false;
+      if (currentMap !== 'pond') setMap('pond', true);
+      positionCoupleForPondFishing();
 
       fishing.active = true;
-      snapRuiBesideActor();
-      fishing.phase = 'casting';
+      fishing.phase = 'charging';
       fishing.timer = 0;
-      // Rain makes fish bite noticeably faster!
-      const rainMult = weather === 'rainy' ? 0.72 : 1.0;
-      fishing.waitDur = (0.95 + Math.random() * 0.95) * rainMult;
-      fishing.holding = false;
+      fishing.holding = true;
+      fishing.castPower = 0.12;
+      fishing.castDir = 1;
+      fishing.castZone = 'shallow';
       fishing.grade = null;
       fishing.caughtCm = 0;
       fishing.caughtBonus = null;
-      fishing.targetFish = pickWeightedFish();
-      configureTimingWindow(fishing.targetFish);
-      fishing.bobberX = 726; fishing.bobberY = 290;
+      fishing.targetFish = null;
 
-      spawnSplash(726, 290, '#7ccdf5', 8);
+      // Rui hands Chongbao bait right before casting!
+      const bDef = getBaitDef(fishing.baitId);
+      triggerRuiReaction('cheer', bDef ? `${bDef.icon} 给你递饵~` : '🎣 甩远一点!', '#3b8252');
+      callbacks.onFishingStateChange({ phase: 'charging', active: true, zone: fishing.castZone, power: fishing.castPower, baitId: fishing.baitId, weather, dayTime });
+      return true;
+    }
+
+    function releaseCastCharge(forcedPower) {
+      if (!fishing.active || fishing.phase !== 'charging') return false;
+      if (typeof forcedPower === 'number' && isFinite(forcedPower)) {
+        fishing.castPower = Math.max(0.05, Math.min(1, forcedPower));
+      }
+      fishing.holding = false;
+      const target = castTargetFromPower(fishing.castPower);
+      fishing.castZone = target.zone;
+      fishing.castFromX = Math.round(actor.x + 56);
+      fishing.castFromY = Math.round(actor.y - 82);
+      fishing.castToX = target.x;
+      fishing.castToY = target.y;
+      fishing.bobberX = fishing.castFromX;
+      fishing.bobberY = fishing.castFromY;
+      fishing.castProgress = 0;
+      fishing.phase = 'casting';
+      fishing.timer = 0;
+
+      // Consume 1 selected bait (if controller has stock, else falls back cleanly to bare hook)
+      let activeBait = fishing.baitId;
+      if (callbacks.onConsumeBait) {
+        const used = callbacks.onConsumeBait(fishing.baitId);
+        if (used === false) activeBait = 'none';
+        else if (typeof used === 'string') activeBait = used;
+      }
+      fishing.baitId = activeBait;
+
+      const zDef = CAST_ZONES[fishing.castZone] || CAST_ZONES.mid;
+      const bDef = getBaitDef(activeBait);
+      const rainMult = weather === 'rainy' ? 0.76 : 1.0;
+      const baitMult = bDef ? (bDef.waitMult || 1.0) : 1.08;
+      fishing.waitDur = Math.max(0.65, (1.05 + Math.random() * 0.95) * zDef.waitMult * rainMult * baitMult);
+      fishing.targetFish = pickWeightedFish(fishing.castZone, activeBait);
+      configureTimingWindow(fishing.targetFish);
+
       callbacks.playSfx('cast');
-      callbacks.onFishingStateChange({ phase: 'casting', active: true, weather, dayTime });
+      callbacks.onFishingStateChange({
+        phase: 'casting', active: true, zone: fishing.castZone, zoneLabel: zDef.label,
+        power: fishing.castPower, baitId: activeBait, weather, dayTime
+      });
+      return true;
+    }
+
+    // Compatibility helper: enters pond and immediately casts (or starts charge) cleanly
+    function startFishing(forcedPower) {
+      if (fishing.active && fishing.phase !== 'idle') return;
+      beginCastCharge();
+      if (typeof forcedPower === 'number') {
+        releaseCastCharge(forcedPower);
+      }
+    }
+
+    function beginTensionReel(f, grade) {
+      const stars = (f && f.stars) || 1;
+      fishing.grade = grade;
+      fishing.phase = 'reeling';
+      fishing.timer = 0;
+      fishing.holding = false;
+      fishing.tension = 0.48;
+      // Generous mobile-friendly green safe zone; slightly tighter on 4-star legendaries
+      const pad = stars >= 4 ? 0.21 : (stars === 3 ? 0.23 : 0.25);
+      fishing.tensionSafeMin = 0.50 - pad;
+      fishing.tensionSafeMax = 0.50 + pad;
+      // Perfect strike drains a huge head-start chunk of fish stamina!
+      fishing.stamina = grade === 'perfect' ? 0.70 : 0.88;
+      fishing.surgeTimer = 0.7 + Math.random() * 0.6;
+      fishing.surging = false;
+      fishing.dangerTimer = 0;
+
+      spawnSplash(fishing.bobberX, fishing.bobberY, '#9ee0ff', grade === 'perfect' ? 16 : 10);
+      if (grade === 'perfect') {
+        spawnBurst(actor.x + 18, actor.y - 114, '✨ 完美中钩! 快收线!', '#d9860b');
+        callbacks.playSfx('perfect');
+      } else {
+        spawnBurst(actor.x + 18, actor.y - 110, '💚 咬实啦! 稳住张力!', '#2e7d47');
+        callbacks.playSfx('bite');
+      }
+      triggerRuiReaction('cheer', stars >= 3 ? '🌟 是大鱼! 稳住!' : '💪 加油收线!', '#d95b86');
+      callbacks.onFishingStateChange({
+        phase: 'reeling', active: true, fish: f, grade,
+        zone: fishing.castZone, tension: fishing.tension, stamina: fishing.stamina
+      });
     }
 
     function finishFishingCatch(f, grade, forcedBonus) {
-      const cm = rollFishSize(f, grade);
-      const bonus = forcedBonus !== undefined ? forcedBonus : rollFishingBonus(grade);
+      const cm = rollFishSize(f, grade, fishing.castZone, fishing.baitId);
+      const bonus = forcedBonus !== undefined ? forcedBonus : rollFishingBonus(grade, fishing.baitId);
       fishing.targetFish = f;
       fishing.grade = grade;
       fishing.caughtCm = cm;
       fishing.caughtBonus = bonus;
       fishing.phase = 'caught';
+      fishing.holding = false;
       fishing.resultTimer = f.stars >= 3 ? 2.1 : 1.55;
       fishing.catchY = fishing.bobberY;
 
-      spawnSplash(fishing.bobberX, fishing.bobberY, '#9ee0ff', grade === 'perfect' ? 22 : 16);
+      spawnSplash(fishing.bobberX, fishing.bobberY, '#9ee0ff', grade === 'perfect' ? 24 : 16);
       spawnParticles(actor.x + 28, actor.y - 68, grade === 'perfect' ? 24 : 16, grade === 'perfect' ? '#ffe055' : '#94eb88', 155, -165, -55, 5, 0.95);
       if (grade === 'perfect') {
-        spawnBurst(actor.x + 20, actor.y - 118, '✨ 完美判定!', '#d9860b');
+        spawnBurst(actor.x + 20, actor.y - 118, '✨ 完美上岸!', '#d9860b');
         callbacks.playSfx('perfect');
       } else {
-        spawnBurst(actor.x + 20, actor.y - 112, '💚 不错哦!', '#2e7d47');
+        spawnBurst(actor.x + 20, actor.y - 112, '💚 钓上来啦!', '#2e7d47');
         callbacks.playSfx('catch');
       }
       if (f.stars >= 4) {
@@ -984,66 +1210,102 @@
         grade,
         cm,
         bonus,
+        zone: fishing.castZone,
+        baitId: fishing.baitId,
         weather,
         dayTime
       });
-      callbacks.onFishingStateChange({ phase: 'caught', active: true, fish: f, grade, cm, bonus });
+      callbacks.onFishingStateChange({ phase: 'caught', active: true, fish: f, grade, cm, bonus, zone: fishing.castZone });
     }
 
-    function finishFishingEscape(f) {
+    function finishFishingEscape(f, reason) {
       fishing.phase = 'escaped';
       fishing.grade = 'miss';
-      fishing.resultTimer = 1.15;
-      spawnSplash(fishing.bobberX, fishing.bobberY, '#b5dcfa', 10);
-      spawnBurst(actor.x + 18, actor.y - 108, '💦 脱钩溜走啦', '#4f7ea8');
+      fishing.holding = false;
+      fishing.resultTimer = 1.25;
+      spawnSplash(fishing.bobberX, fishing.bobberY, '#b5dcfa', 12);
+      const pop = reason === 'snap' ? '💦 拉太紧断线啦' : (reason === 'slack' ? '💦 松线溜走啦' : '💦 脱钩溜走啦');
+      spawnBurst(actor.x + 18, actor.y - 108, pop, '#4f7ea8');
       triggerRuiReaction('love', '💗 没关系再试!', '#d95b86');
       callbacks.playSfx('escape');
-      callbacks.onFishingComplete({ success: false, fish: f, grade: 'miss', weather, dayTime });
-      callbacks.onFishingStateChange({ phase: 'escaped', active: true });
+      callbacks.onFishingComplete({ success: false, fish: f, grade: 'miss', reason: reason || 'timing', zone: fishing.castZone, weather, dayTime });
+      callbacks.onFishingStateChange({ phase: 'escaped', active: true, reason: reason || 'timing' });
     }
 
     function triggerFishingStrike() {
       if (!fishing.active) return false;
       if (fishing.phase === 'waiting') {
-        // Gentle early nudge speeds up bite slightly
-        fishing.timer += 0.3;
+        fishing.timer += 0.35;
         return false;
       }
       if (fishing.phase === 'bite') {
-        // Quick reflex during bite jumps straight into timing bar!
         fishing.phase = 'timing';
         fishing.timer = 0;
-        callbacks.onFishingStateChange({ phase: 'timing', active: true, fish: fishing.targetFish });
+        callbacks.onFishingStateChange({ phase: 'timing', active: true, fish: fishing.targetFish, zone: fishing.castZone });
         return true;
       }
       if (fishing.phase === 'timing') {
         const dist = Math.abs(fishing.timingPos - fishing.goodCenter);
         const f = fishing.targetFish || FISH_POOL[0];
         if (dist <= fishing.perfectWidth * 0.5) {
-          finishFishingCatch(f, 'perfect');
+          beginTensionReel(f, 'perfect');
         } else if (dist <= fishing.goodWidth * 0.5) {
-          finishFishingCatch(f, 'good');
+          beginTensionReel(f, 'good');
         } else {
-          finishFishingEscape(f);
+          finishFishingEscape(f, 'timing');
         }
         return true;
       }
       return false;
     }
 
-    // Deterministic verification helper for automated testing of rare fish, treasures, bottles, & escapes
+    // Deterministic verification helpers for automated testing of every fishing stage!
+    function debugSetFishingState(opts) {
+      const o = opts || {};
+      if (currentMap !== 'pond') setMap('pond', true);
+      positionCoupleForPondFishing();
+      const f = (o.fishId && FISH_POOL.find(x => x.id === o.fishId)) || fishing.targetFish || FISH_POOL[0];
+      fishing.active = true;
+      fishing.targetFish = f;
+      if (o.zone && CAST_ZONES[o.zone]) {
+        fishing.castZone = o.zone;
+        const p = o.zone === 'shallow' ? 0.18 : (o.zone === 'deep' ? 0.90 : 0.54);
+        const t = castTargetFromPower(p);
+        fishing.castPower = p;
+        fishing.castToX = t.x; fishing.castToY = t.y;
+        fishing.bobberX = t.x; fishing.bobberY = t.y;
+      }
+      if (o.phase === 'charging') {
+        fishing.phase = 'charging';
+        fishing.castPower = typeof o.power === 'number' ? o.power : 0.82;
+        fishing.castZone = zoneFromPower(fishing.castPower);
+        callbacks.onFishingStateChange({ phase: 'charging', active: true, zone: fishing.castZone, power: fishing.castPower });
+      } else if (o.phase === 'timing') {
+        configureTimingWindow(f);
+        fishing.phase = 'timing';
+        fishing.timingPos = fishing.goodCenter;
+        fishing.timer = 0;
+        callbacks.onFishingStateChange({ phase: 'timing', active: true, fish: f, zone: fishing.castZone });
+      } else if (o.phase === 'reeling') {
+        beginTensionReel(f, o.grade || 'perfect');
+        if (typeof o.tension === 'number') fishing.tension = o.tension;
+        if (typeof o.stamina === 'number') fishing.stamina = o.stamina;
+      }
+      return getFishingState();
+    }
+
     function debugForceCatch(opts) {
       const o = opts || {};
       const f = (o.fishId && FISH_POOL.find(x => x.id === o.fishId)) || fishing.targetFish || FISH_POOL[0];
       if (!fishing.active) {
-        setMap('farm', true);
-        actor.x = ACT_SPOTS.farm.fishing.x; actor.y = ACT_SPOTS.farm.fishing.y;
-        actor.tx = actor.x; actor.ty = actor.y; actor.facing = 1; actor.moving = false;
+        if (currentMap !== 'pond') setMap('pond', true);
+        positionCoupleForPondFishing();
         fishing.active = true;
-        snapRuiBesideActor();
+        fishing.bobberX = 540; fishing.bobberY = 354;
       }
+      if (o.zone && CAST_ZONES[o.zone]) fishing.castZone = o.zone;
       if (o.escape) {
-        finishFishingEscape(f);
+        finishFishingEscape(f, o.reason || 'timing');
         return { escaped: true, fish: f };
       }
       let bonus = null;
@@ -1051,7 +1313,22 @@
       else if (o.bonus === 'bottle') bonus = { kind: 'bottle', note: BOTTLE_NOTES[0] };
       else if (o.bonus === undefined) bonus = null;
       finishFishingCatch(f, o.grade || 'perfect', bonus);
-      return { fish: f, grade: fishing.grade, cm: fishing.caughtCm, bonus: fishing.caughtBonus };
+      return { fish: f, grade: fishing.grade, cm: fishing.caughtCm, bonus: fishing.caughtBonus, zone: fishing.castZone };
+    }
+
+    function getFishingState() {
+      return {
+        active: fishing.active,
+        phase: fishing.phase,
+        zone: fishing.castZone,
+        power: fishing.castPower,
+        baitId: fishing.baitId,
+        tension: fishing.tension,
+        stamina: fishing.stamina,
+        bobberX: fishing.bobberX,
+        bobberY: fishing.bobberY,
+        targetFishId: fishing.targetFish ? fishing.targetFish.id : null
+      };
     }
 
     function cancelFishing() {
@@ -1061,9 +1338,26 @@
     }
 
     function setFishingHold(isDown) {
-      if (!fishing.active) return;
-      fishing.holding = !!isDown;
-      if (isDown) triggerFishingStrike();
+      if (!fishing.active) {
+        if (isDown && currentMap === 'pond') beginCastCharge();
+        return;
+      }
+      if (fishing.phase === 'charging') {
+        if (!isDown) releaseCastCharge();
+        else fishing.holding = true;
+        return;
+      }
+      if (fishing.phase === 'bite' || fishing.phase === 'timing') {
+        if (isDown) triggerFishingStrike();
+        return;
+      }
+      if (fishing.phase === 'reeling') {
+        fishing.holding = !!isDown;
+        return;
+      }
+      if (fishing.phase === 'waiting' && isDown) {
+        fishing.timer += 0.3;
+      }
     }
 
     // ==================== v14 INDOOR GREENERY PACK + v23 CURTAINS/KITCHEN + v28 AQUARIUM STATE ====================
@@ -4625,12 +4919,511 @@
       ctx.restore();
     }
 
+    // ==================== v29 DEDICATED FISHING POND SCENE (WOODEN PIER, LOTUS, REEDS, SWIMMING FISH SHADOWS) ====================
+    let pondStaticCanvas = null;
+    let pondStaticMode = '';
+    function ensurePondStaticCanvas() {
+      const modeKey = dayTime;
+      if (pondStaticCanvas && pondStaticMode === modeKey) return pondStaticCanvas;
+      if (!pondStaticCanvas) {
+        pondStaticCanvas = document.createElement('canvas');
+        pondStaticCanvas.width = MAP_W;
+        pondStaticCanvas.height = MAP_H;
+      }
+      pondStaticMode = modeKey;
+      const b = pondStaticCanvas.getContext('2d');
+      b.imageSmoothingEnabled = false;
+      const pr = (x, y, w, h, col) => {
+        b.fillStyle = col;
+        b.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      };
+      const isNight = dayTime === 'night';
+      const isSunset = dayTime === 'sunset';
+      const isMorning = dayTime === 'morning';
+
+      // 1. Sky Backdrop Gradient (y = 0..162)
+      const sg = b.createLinearGradient(0, 0, 0, 162);
+      if (isNight) {
+        sg.addColorStop(0, '#0d1638'); sg.addColorStop(0.55, '#192a5e'); sg.addColorStop(1, '#283d73');
+      } else if (isSunset) {
+        sg.addColorStop(0, '#cf6458'); sg.addColorStop(0.5, '#f29e68'); sg.addColorStop(1, '#ffd999');
+      } else if (isMorning) {
+        sg.addColorStop(0, '#78c9e6'); sg.addColorStop(0.55, '#b8ebd9'); sg.addColorStop(1, '#ffe6ba');
+      } else {
+        sg.addColorStop(0, '#5db9eb'); sg.addColorStop(0.55, '#9cdff7'); sg.addColorStop(1, '#d7f4e2');
+      }
+      b.fillStyle = sg;
+      b.fillRect(0, 0, MAP_W, 168);
+
+      // 2. Distant Rolling Green Mountains & Lush Far-Bank Treeline (y = 104..216)
+      const mFar  = isNight ? '#1b3048' : (isSunset ? '#6c6a5a' : (isMorning ? '#6ba983' : '#6ca87a'));
+      const mMid  = isNight ? '#15362e' : (isSunset ? '#4e6c45' : (isMorning ? '#4d9658' : '#4a9252'));
+      const mNear = isNight ? '#112c22' : (isSunset ? '#345730' : '#2d6f35');
+      for (let hx = 0; hx < MAP_W; hx += 16) {
+        const h1 = 44 + Math.round(Math.sin(hx * 0.009 + 0.7) * 18 + Math.cos(hx * 0.022) * 9);
+        pr(hx, 158 - h1, 18, h1 + 28, mFar);
+        const h2 = 26 + Math.round(Math.cos(hx * 0.014 + 0.5) * 12 + Math.sin(hx * 0.028) * 6);
+        pr(hx, 164 - h2, 18, h2 + 28, mMid);
+      }
+      // Subtle distant cottage roof peek on upper-left hillside (world continuity with the yard!)
+      const cRoof = isNight ? '#4c2c24' : '#b85c3a';
+      const cWall = isNight ? '#4a3a2d' : '#c9935a';
+      pr(136, 146, 36, 18, cWall);
+      pr(132, 140, 44, 8, cRoof);
+      pr(138, 134, 32, 6, cRoof);
+      pr(146, 129, 16, 5, cRoof);
+      pr(148, 151, 8, 8, isNight ? '#ffe082' : '#78b2cc');
+      pr(160, 126, 6, 12, isNight ? '#3c3430' : '#7d695b');
+
+      // Far grassy shoreline + dense pixel pine & willow trees (y = 160..216)
+      const bankCol = isNight ? '#1d3f29' : (isSunset ? '#547838' : '#589c45');
+      const bankHi  = isNight ? '#275235' : (isSunset ? '#73994a' : '#7ac259');
+      pr(0, 166, MAP_W, 48, bankCol);
+      for (let tx = 8; tx < MAP_W; tx += 28) {
+        const th = 14 + Math.round(hash2(tx * 0.19) * 18);
+        pr(tx - 4, 168 - th, 28, th + 14, mNear);
+        pr(tx + 1, 164 - th, 18, Math.max(8, th - 2), isNight ? '#1c4430' : (isSunset ? '#497a3b' : '#438f44'));
+        pr(tx + 5, 162 - th, 10, 6, isNight ? '#265c3f' : '#6cc25b');
+      }
+      // Curved mossy far edge dipping into pond water
+      for (let ex = 0; ex < MAP_W; ex += 12) {
+        const drop = 204 + Math.round(Math.sin(ex * 0.015) * 7 + Math.cos(ex * 0.036) * 4);
+        pr(ex, 188, 14, drop - 188, bankHi);
+        pr(ex, drop - 4, 14, 5, isNight ? '#163022' : '#3d7033');
+        // Little white/yellow lakeside wildflowers
+        if (hash2(ex * 0.31) > 0.72) {
+          pr(ex + 4, drop - 12, 3, 3, hash2(ex) > 0.5 ? '#fff8d4' : '#ffb8cf');
+        }
+      }
+
+      // 3. Wide Shimmering Pond Water (y = 202..600, 3 natural depth tones left->right!)
+      const wg = b.createLinearGradient(220, 204, 720, 560);
+      if (isNight) {
+        wg.addColorStop(0, '#18445c'); wg.addColorStop(0.45, '#133752'); wg.addColorStop(1, '#0d2542');
+      } else if (isSunset) {
+        wg.addColorStop(0, '#4d9299'); wg.addColorStop(0.45, '#3b748c'); wg.addColorStop(1, '#2b5275');
+      } else if (isMorning) {
+        wg.addColorStop(0, '#5ac2b8'); wg.addColorStop(0.45, '#3a9eb5'); wg.addColorStop(1, '#27789c');
+      } else {
+        wg.addColorStop(0, '#54c4ba'); wg.addColorStop(0.48, '#349ab8'); wg.addColorStop(1, '#206f99');
+      }
+      b.fillStyle = wg;
+      b.fillRect(0, 202, MAP_W, 398);
+
+      // Soft shoreline reflection shadow along top far bank
+      pr(0, 202, MAP_W, 12, isNight ? 'rgba(8, 20, 34, 0.36)' : 'rgba(26, 78, 72, 0.24)');
+
+      // Underwater pebble highlights in the shallow left zone (x=220..420)
+      const pebCol = isNight ? 'rgba(88, 134, 152, 0.16)' : 'rgba(182, 240, 224, 0.22)';
+      for (let i = 0; i < 24; i++) {
+        const px = 228 + Math.round(hash2(i * 1.7 + 3) * 195);
+        const py = 248 + Math.round(hash2(i * 2.3 + 9) * 290);
+        pr(px, py, 6 + (i % 3) * 2, 4, pebCol);
+      }
+
+      // 4. Mossy Left Bank & Grassy Entry Shoreline (x = 0..236, y = 264..600)
+      const gMain = isNight ? '#1f452c' : (isSunset ? '#587f3a' : '#60a647');
+      const gLight = isNight ? '#295738' : (isSunset ? '#6f9948' : '#7cc25a');
+      const gEdge = isNight ? '#153020' : '#3a6e2e';
+      for (let sy = 268; sy < 600; sy += 6) {
+        // Organic curved bank protruding gently toward pier at y=360..470
+        const bulge = Math.sin((sy - 268) * 0.015) * 38 + Math.cos(sy * 0.04) * 10;
+        const bw = Math.round(184 + bulge);
+        pr(0, sy, bw + 6, 7, isNight ? 'rgba(12, 32, 44, 0.40)' : 'rgba(28, 92, 92, 0.26)');
+        pr(0, sy, bw, 6, gEdge);
+        pr(0, sy, bw - 4, 6, gMain);
+        if ((sy / 6) % 2 === 0) pr(0, sy, Math.max(0, bw - 18), 4, gLight);
+      }
+      // Soft weeping willow canopy overhanging upper-left bank (x=80..210, y=220..324) — shelters cats in rain!
+      const wLeaf1 = isNight ? '#163d28' : '#2d7536';
+      const wLeaf2 = isNight ? '#215437' : '#4ca34a';
+      const wLeaf3 = isNight ? '#2c6b47' : '#79cf65';
+      pr(104, 294, 18, 72, isNight ? '#3d2515' : '#6e4321');
+      pr(108, 294, 6, 72, isNight ? '#54351e' : '#945d31');
+      pr(76, 232, 128, 52, wLeaf1);
+      pr(86, 220, 108, 44, wLeaf2);
+      pr(98, 214, 82, 24, wLeaf3);
+      // Hanging willow fronds
+      for (let fx = 86; fx <= 194; fx += 14) {
+        const fh = 32 + Math.round(hash2(fx * 0.23) * 26);
+        pr(fx, 266, 5, fh, (fx % 28 === 0) ? wLeaf2 : wLeaf1);
+        pr(fx + 1, 270, 2, Math.max(10, fh - 10), wLeaf3);
+      }
+
+      // Mossy stepping-stone path leading to the '回院子' exit (left-bottom x=94..198, y=458..540)
+      [[112, 498, 24, 14], [144, 488, 26, 15], [174, 468, 24, 14], [192, 444, 22, 14]].forEach(([sx, sy, sw, sh]) => {
+        pr(sx - 2, sy - 2, sw + 4, sh + 4, '#473625');
+        pr(sx, sy, sw, sh, isNight ? '#6e7278' : '#b8b2a2');
+        pr(sx + 2, sy + 2, sw - 6, sh - 6, isNight ? '#878b91' : '#d6d0c0');
+      });
+
+      // Cute wildflowers & mossy rocks on bank
+      [[126, 396, '#ffe57a'], [152, 434, '#ffb5cc'], [148, 526, '#fff7d4'], [182, 366, '#ffd27a']].forEach(([fx, fy, fc]) => {
+        pr(fx, fy + 2, 2, 5, '#2d6e34');
+        pr(fx - 2, fy - 1, 6, 5, fc);
+        pr(fx, fy, 2, 2, '#fffdf5');
+      });
+
+      // Warm Wooden Lantern Post by pier entrance (x=194, y=344..394)
+      pr(190, 354, 8, 42, '#3d2210');
+      pr(192, 354, 4, 40, '#8c552b');
+      pr(186, 342, 16, 14, '#3d2210');
+      pr(188, 344, 12, 10, (isNight || isSunset) ? '#ffe285' : '#e8d8b0');
+      pr(184, 338, 20, 5, '#4a2912');
+
+      // Small wooden bait barrel beside lantern (x=214, y=362)
+      pr(208, 366, 20, 22, '#3d2210');
+      pr(210, 368, 16, 18, '#9c6030');
+      pr(210, 372, 16, 3, '#573218');
+      pr(210, 381, 16, 3, '#573218');
+      pr(212, 366, 12, 4, '#c78c52');
+
+      // 5. Sturdy Warm-Oak Wooden Pier Jutting Into Pond (x = 186..344, y = 382..452)
+      // Underwater timber pilings + reflection shadow
+      pr(192, 452, 152, 12, 'rgba(10, 30, 44, 0.36)');
+      [204, 256, 308, 334].forEach(px => {
+        pr(px - 5, 448, 12, 28, '#2d180a');
+        pr(px - 3, 450, 8, 24, '#6b3e1d');
+        pr(px - 2, 450, 3, 24, '#8f582d');
+        // Waterline ripple collar around piling
+        pr(px - 7, 468, 16, 3, isNight ? 'rgba(120, 180, 210, 0.32)' : 'rgba(214, 248, 255, 0.58)');
+      });
+      // Pier side apron & warm oak vertical planks
+      pr(184, 380, 162, 74, '#3b200e');
+      pr(186, 444, 158, 8, '#6e401d');
+      for (let x = 188; x < 342; x += 14) {
+        const alt = ((x - 188) / 14) % 2 === 0;
+        pr(x, 382, 12, 62, alt ? '#ad713c' : '#9c6230');
+        pr(x, 382, 12, 4, alt ? '#c98e54' : '#ba7f47');
+        pr(x + 12, 382, 2, 62, '#693c1a');
+        // Cute wood peg nails
+        pr(x + 5, 388, 2, 2, '#542e14');
+        pr(x + 5, 436, 2, 2, '#542e14');
+      }
+      // Low pier bollard posts along back edge (x=200, 266, 330, y=374)
+      [198, 332].forEach(bx => {
+        pr(bx - 5, 372, 12, 16, '#3b200e');
+        pr(bx - 3, 374, 8, 12, '#995f2e');
+        pr(bx - 2, 374, 3, 12, '#c78c52');
+      });
+
+      // 6. Rui's Cozy Wooden Fishing Stool + Mint Bait Bucket on the Pier (x=248, y=414)
+      pr(232, 412, 32, 10, '#3b200e');
+      pr(234, 414, 28, 6, '#c4864b');
+      pr(236, 414, 24, 2, '#e0ab72');
+      pr(236, 422, 5, 11, '#5e3518');
+      pr(255, 422, 5, 11, '#5e3518');
+      pr(239, 427, 18, 3, '#7a4722');
+      // Little mint-green tackle / bait bucket right next to Rui's stool (x=276, y=394)
+      pr(270, 392, 16, 16, '#264f3a');
+      pr(272, 394, 12, 12, '#6ec492');
+      pr(273, 395, 5, 10, '#9be8ba');
+      pr(270, 392, 16, 3, '#d9f5e4');
+
+      // 7. Bottom-Left Wooden Exit Signpost Pillar (x=134, y=476)
+      pr(130, 488, 8, 28, '#3b200e');
+      pr(132, 488, 4, 26, '#8c5428');
+
+      return pondStaticCanvas;
+    }
+
+    function drawPondSurroundings(visL, visT, visR, visB) {
+      const vw = visR - visL;
+      const isNight = dayTime === 'night';
+      const isSunset = dayTime === 'sunset';
+      const isMorning = dayTime === 'morning';
+      // Seamless sky band
+      const sg = ctx.createLinearGradient(0, 0, 0, 162);
+      if (isNight) {
+        sg.addColorStop(0, '#0d1638'); sg.addColorStop(0.55, '#192a5e'); sg.addColorStop(1, '#283d73');
+      } else if (isSunset) {
+        sg.addColorStop(0, '#cf6458'); sg.addColorStop(0.5, '#f29e68'); sg.addColorStop(1, '#ffd999');
+      } else if (isMorning) {
+        sg.addColorStop(0, '#78c9e6'); sg.addColorStop(0.55, '#b8ebd9'); sg.addColorStop(1, '#ffe6ba');
+      } else {
+        sg.addColorStop(0, '#5db9eb'); sg.addColorStop(0.55, '#9cdff7'); sg.addColorStop(1, '#d7f4e2');
+      }
+      ctx.fillStyle = sg;
+      ctx.fillRect(visL, visT, vw, Math.max(0, 168 - visT));
+
+      // Seamless hills & pine treeline on wings
+      const mFar  = isNight ? '#1b3048' : (isSunset ? '#6c6a5a' : (isMorning ? '#6ba983' : '#6ca87a'));
+      const mMid  = isNight ? '#15362e' : (isSunset ? '#4e6c45' : (isMorning ? '#4d9658' : '#4a9252'));
+      const mNear = isNight ? '#112c22' : (isSunset ? '#345730' : '#2d6f35');
+      const bankCol = isNight ? '#1d3f29' : (isSunset ? '#547838' : '#589c45');
+      const bankHi  = isNight ? '#275235' : (isSunset ? '#73994a' : '#7ac259');
+      const hxStart = Math.floor(visL / 16) * 16;
+      for (let hx = hxStart; hx < visR + 16; hx += 16) {
+        if (hx >= 0 && hx < MAP_W) continue;
+        const h1 = 44 + Math.round(Math.sin(hx * 0.009 + 0.7) * 18 + Math.cos(hx * 0.022) * 9);
+        drawPixelRect(hx, 158 - h1, 18, h1 + 28, mFar);
+        const h2 = 26 + Math.round(Math.cos(hx * 0.014 + 0.5) * 12 + Math.sin(hx * 0.028) * 6);
+        drawPixelRect(hx, 164 - h2, 18, h2 + 28, mMid);
+      }
+      drawPixelRect(visL, 166, vw, 42, bankCol);
+      const txStart = Math.floor(visL / 28) * 28 + 8;
+      for (let tx = txStart; tx < visR + 28; tx += 28) {
+        if (tx >= 0 && tx < MAP_W) continue;
+        const th = 14 + Math.round(hash2(Math.abs(tx) * 0.19 + 3) * 18);
+        drawPixelRect(tx - 4, 168 - th, 28, th + 14, mNear);
+        drawPixelRect(tx + 1, 164 - th, 18, Math.max(8, th - 2), isNight ? '#1c4430' : (isSunset ? '#497a3b' : '#438f44'));
+        drawPixelRect(tx + 5, 162 - th, 10, 6, isNight ? '#265c3f' : '#6cc25b');
+      }
+      const exStart = Math.floor(visL / 12) * 12;
+      for (let ex = exStart; ex < visR + 12; ex += 12) {
+        if (ex >= 0 && ex < MAP_W) continue;
+        const drop = 204 + Math.round(Math.sin(ex * 0.015) * 7 + Math.cos(ex * 0.036) * 4);
+        drawPixelRect(ex, 188, 14, drop - 188, bankHi);
+        drawPixelRect(ex, drop - 4, 14, 5, isNight ? '#163022' : '#3d7033');
+      }
+      // Seamless left mossy grass extension (visL..0) and right deep water extension (800..visR)
+      if (visL < 0) {
+        drawPixelRect(visL, 202, -visL + 2, Math.max(0, visB - 202), isNight ? '#1f452c' : (isSunset ? '#587f3a' : '#60a647'));
+      }
+      if (visR > MAP_W) {
+        const deepWater = isNight ? '#0d2542' : (isSunset ? '#2b5275' : (isMorning ? '#2b7ea1' : '#206f99'));
+        drawPixelRect(MAP_W - 2, 202, visR - MAP_W + 4, Math.max(0, visB - 202), deepWater);
+      }
+      if (visB > MAP_H) {
+        drawPixelRect(visL, MAP_H, vw, visB - MAP_H + 4, isNight ? '#0d2542' : (isSunset ? '#2b5275' : '#206f99'));
+      }
+    }
+
+    function drawPondDynamic() {
+      const isNight = dayTime === 'night';
+      const isSunset = dayTime === 'sunset';
+
+      // 1. Dynamic Sky: Stars & Crescent Moon at Night, or Warm Sun & Drifting Clouds by Day
+      if (isNight) {
+        for (let s = 0; s < 36; s++) {
+          const sx = 86 + hash2(s + 17) * 628;
+          const sy = 10 + hash2(s + 63) * 98;
+          const tw = 0.35 + 0.65 * Math.abs(Math.sin(time * 2.0 + s * 1.7));
+          ctx.fillStyle = `rgba(255, 250, 210, ${tw.toFixed(2)})`;
+          const sz = (s % 5 === 0) ? 4 : 3;
+          ctx.fillRect(Math.round(sx), Math.round(sy), sz, sz);
+        }
+        const mx = 612, my = 48;
+        ctx.fillStyle = 'rgba(255, 240, 160, 0.17)';
+        ctx.beginPath(); ctx.arc(mx, my, 28, 0, Math.PI * 2); ctx.fill();
+        drawPixelRect(mx - 6, my - 13, 12, 4, '#fff2a6');
+        drawPixelRect(mx - 11, my - 9, 9, 4, '#fff2a6');
+        drawPixelRect(mx - 13, my - 5, 7, 10, '#fff2a6');
+        drawPixelRect(mx - 11, my + 5, 9, 4, '#fff2a6');
+        drawPixelRect(mx - 6, my + 9, 12, 4, '#fff2a6');
+        drawPixelRect(mx - 10, my - 4, 3, 8, '#fffce0');
+        // Shimmering moonlight column reflected on deep pond water!
+        for (let ry = 222; ry < 370; ry += 14) {
+          const rw = 28 + Math.round(Math.sin(time * 2.2 + ry * 0.14) * 10);
+          const rx = mx - rw * 0.5 + Math.sin(time * 1.6 + ry * 0.2) * 5;
+          drawPixelRect(rx, ry, rw, 3, 'rgba(255, 244, 178, 0.22)');
+        }
+      } else {
+        const sx = isSunset ? 604 : 584, sy = isSunset ? 86 : 46;
+        ctx.fillStyle = isSunset ? 'rgba(255, 190, 105, 0.36)' : 'rgba(255, 248, 186, 0.34)';
+        ctx.beginPath(); ctx.arc(sx, sy, 34, 0, Math.PI * 2); ctx.fill();
+        drawPixelRect(sx - 13, sy - 13, 26, 26, isSunset ? '#ffd078' : '#fff5a8');
+        drawPixelRect(sx - 16, sy - 8, 32, 16, isSunset ? '#ffd078' : '#fff5a8');
+        // Warm sun-glint reflection stripes across pond water!
+        const glintCol = isSunset ? 'rgba(255, 212, 134, 0.30)' : 'rgba(255, 255, 224, 0.28)';
+        for (let ry = 224; ry < 350; ry += 16) {
+          const rw = 34 + Math.round(Math.sin(time * 2.5 + ry * 0.18) * 12);
+          const rx = sx - rw * 0.5 + Math.cos(time * 1.8 + ry * 0.12) * 6;
+          drawPixelRect(rx, ry, rw, 3, glintCol);
+        }
+        const cloudCol = isSunset ? '#ffe0c2' : '#ffffff';
+        const cloudShade = isSunset ? '#f2b191' : '#d8effa';
+        for (let i = 0; i < clouds.length; i++) {
+          const cl = clouds[i];
+          const cy = 22 + (i % 3) * 26;
+          drawPixelRect(cl.x, cy + 8, cl.w * 0.72, 11, cloudShade);
+          drawPixelRect(cl.x + 8, cy, cl.w * 0.55, 12, cloudCol);
+          drawPixelRect(cl.x + 2, cy + 6, cl.w * 0.68, 9, cloudCol);
+        }
+      }
+
+      // 2. Animated Gentle Pond Water Shimmer Lines
+      const shimCol = isNight ? 'rgba(130, 194, 232, 0.22)' : (isSunset ? 'rgba(255, 218, 162, 0.28)' : 'rgba(218, 252, 255, 0.34)');
+      for (let i = 0; i < 16; i++) {
+        const bx = 250 + ((i * 73 + Math.round(time * 10)) % 455);
+        const by = 228 + (i * 23) % 320;
+        if (bx < 346 && by > 370 && by < 468) continue; // keep pier planks clean
+        const w = 14 + Math.round(Math.sin(time * 2.6 + i) * 6);
+        drawPixelRect(bx, by, w, 2, shimCol);
+      }
+
+      // 3. Underwater Swaying Green Watergrass Tufts
+      const wgCol = isNight ? 'rgba(22, 68, 56, 0.55)' : 'rgba(42, 118, 86, 0.42)';
+      [[372, 504], [430, 536], [516, 488], [620, 456], [568, 258], [412, 252]].forEach(([gx, gy], idx) => {
+        const sw = Math.round(Math.sin(time * 2.2 + idx) * 3);
+        drawPixelRect(gx + sw, gy - 14, 3, 14, wgCol);
+        drawPixelRect(gx + 5 + sw, gy - 10, 3, 10, wgCol);
+        drawPixelRect(gx - 4 - sw, gy - 11, 3, 11, wgCol);
+      });
+
+      // 4. Swimming Underwater Fish Shadows (sizes vary; rare shadows emit soft cyan/gold shimmer!)
+      pondShadows.forEach(sh => {
+        const dir = sh.vx >= 0 ? 1 : -1;
+        const wag = Math.sin(time * 5.2 + sh.phase) * 2.2;
+        ctx.save();
+        ctx.translate(Math.round(sh.x), Math.round(sh.y));
+        ctx.scale(dir, 1);
+        if (sh.rare) {
+          const ga = 0.20 + 0.14 * Math.sin(time * 3.8 + sh.phase);
+          ctx.fillStyle = isNight ? `rgba(140, 232, 255, ${ga.toFixed(2)})` : `rgba(255, 232, 128, ${ga.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, sh.size * 0.92, sh.size * 0.42, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const sCol = isNight ? 'rgba(6, 18, 34, 0.56)' : 'rgba(14, 58, 72, 0.42)';
+        const bw = sh.size;
+        const bh = Math.max(5, Math.round(sh.size * 0.36));
+        drawPixelRect(-bw * 0.45, -bh * 0.5, bw * 0.85, bh, sCol);
+        drawPixelRect(-bw * 0.30, -bh * 0.72, bw * 0.55, bh * 1.44, sCol);
+        drawPixelRect(-bw * 0.76, -bh * 0.55 + wag * 0.6, bw * 0.32, bh * 1.1, sCol);
+        ctx.restore();
+      });
+
+      // 5. Floating Lotus Pads & Blooming Pink/Cream Lotus Flowers!
+      const pads = [
+        { x: 454, y: 318, r: 16, bloom: 'pink' },
+        { x: 486, y: 334, r: 13, bloom: null },
+        { x: 468, y: 356, r: 15, bloom: 'cream' },
+        { x: 514, y: 310, r: 12, bloom: null },
+        { x: 618, y: 266, r: 16, bloom: 'pink' },
+        { x: 648, y: 278, r: 12, bloom: null },
+        { x: 392, y: 522, r: 15, bloom: 'cream' },
+        { x: 422, y: 536, r: 12, bloom: null }
+      ];
+      pads.forEach((pd, idx) => {
+        const bob = Math.sin(time * 2.1 + idx * 1.3) * 1.5;
+        const py = Math.round(pd.y + bob);
+        // Subtle water shadow under lily pad
+        drawPixelRect(pd.x - pd.r + 2, py + 3, pd.r * 2 - 2, pd.r * 0.72, 'rgba(10, 42, 54, 0.28)');
+        drawPixelRect(pd.x - pd.r, py - pd.r * 0.35, pd.r * 2, pd.r * 0.75, isNight ? '#1f5e3b' : '#358c44');
+        drawPixelRect(pd.x - pd.r + 3, py - pd.r * 0.25, pd.r * 2 - 6, pd.r * 0.5, isNight ? '#2d7a4e' : '#58b85a');
+        // Classic lily pad V-notch
+        drawPixelRect(pd.x + pd.r * 0.35, py - 1, pd.r * 0.65, 3, isNight ? '#143852' : '#349ab8');
+        if (pd.bloom) {
+          const pet = pd.bloom === 'pink' ? '#ff9ebc' : '#fff5d6';
+          const petHi = pd.bloom === 'pink' ? '#ffd4e2' : '#ffffff';
+          drawPixelRect(pd.x - 6, py - 8, 12, 6, pet);
+          drawPixelRect(pd.x - 4, py - 11, 8, 6, petHi);
+          drawPixelRect(pd.x - 2, py - 7, 4, 3, '#ffe055');
+        }
+      });
+
+      // 6. Subtle 3-Zone Cast Target Guides & Live Parabolic Aiming Reticle during 'charging'!
+      if (fishing.active && fishing.phase === 'charging') {
+        const zInfo = [
+          { id: 'shallow', x: 394, y: 408, label: '近岸浅水' },
+          { id: 'mid',     x: 496, y: 368, label: '中水荷叶' },
+          { id: 'deep',    x: 612, y: 336, label: '远水深水✨' }
+        ];
+        zInfo.forEach(z => {
+          const active = fishing.castZone === z.id;
+          ctx.save();
+          ctx.strokeStyle = active ? 'rgba(255, 240, 130, 0.85)' : 'rgba(255, 255, 255, 0.26)';
+          ctx.lineWidth = active ? 2.5 : 1.5;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.ellipse(z.x, z.y, 40, 18, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = active ? '#fff4a3' : 'rgba(255,255,255,0.68)';
+          ctx.fillText(z.label, z.x, z.y + 28);
+          ctx.restore();
+        });
+        const tgt = castTargetFromPower(fishing.castPower);
+        const pulse = 8 + Math.sin(time * 12) * 2.5;
+        ctx.strokeStyle = '#ffe45e';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(tgt.x, tgt.y, pulse * 1.5, pulse * 0.72, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        drawPixelRect(tgt.x - 2, tgt.y - 2, 4, 4, '#fff8c4');
+      }
+
+      // 7. Swaying Far-Shore & Left-Shore Reeds + Cattails
+      const rCol = isNight ? '#1c4d2e' : '#3a803b';
+      const rHi  = isNight ? '#2c6b42' : '#65b554';
+      const catCol = isNight ? '#4a2b18' : '#7a4522';
+      [[242, 224], [254, 228], [336, 218], [348, 222], [688, 226], [702, 232], [202, 344], [214, 352]].forEach(([rx, ry], idx) => {
+        const sw = Math.round(Math.sin(time * 2.4 + idx * 0.9) * 2.5);
+        drawPixelRect(rx + sw, ry - 26, 3, 26, rCol);
+        drawPixelRect(rx + 4 + sw, ry - 20, 2, 20, rHi);
+        if (idx % 2 === 0) {
+          drawPixelRect(rx - 1 + sw, ry - 29, 5, 9, catCol);
+        }
+      });
+
+      // 8. Daytime Pond Butterflies fluttering near reeds & lotus (paused in rain/night!)
+      if (!isNight && weather !== 'rainy') {
+        butterflies.forEach(bf => {
+          const bx = 240 + ((bf.x - 160) % 440);
+          const by = 228 + ((bf.y - 180) % 160);
+          const flap = Math.sin(bf.phase) > 0 ? 5 : 2;
+          const up = Math.sin(bf.phase) > 0 ? -1 : 1;
+          drawPixelRect(bx - flap - 1, by - 3 + up, flap, 4, bf.color);
+          drawPixelRect(bx + 1, by - 3 + up, flap, 4, bf.wing);
+          drawPixelRect(bx - 1, by - 2, 2, 5, '#4a2b12');
+        });
+      }
+    }
+
+    function drawPondForegroundReeds() {
+      const isNight = dayTime === 'night';
+      const rCol = isNight ? '#153d24' : '#2d6e32';
+      const rHi  = isNight ? '#255c38' : '#56ab4c';
+      const catCol = isNight ? '#3d2212' : '#6e3c1c';
+      // Cozy foreground reed clusters framing bottom edges without blocking pier or exit!
+      [[102, 588], [114, 594], [662, 584], [678, 592], [696, 586]].forEach(([rx, ry], idx) => {
+        const sw = Math.round(Math.sin(time * 2.1 + idx * 1.1) * 3);
+        drawPixelRect(rx + sw, ry - 44, 4, 44, rCol);
+        drawPixelRect(rx + 6 + sw, ry - 34, 3, 34, rHi);
+        if (idx % 2 === 0) drawPixelRect(rx - 1 + sw, ry - 48, 6, 12, catCol);
+      });
+    }
+
+    function drawPondGlow() {
+      if (currentMap !== 'pond') return;
+      if (dayTime === 'night' || dayTime === 'sunset') {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const k = dayTime === 'night' ? 1.0 : 0.45;
+        const gr = ctx.createRadialGradient(194, 349, 4, 194, 349, 86);
+        gr.addColorStop(0, `rgba(255, 224, 134, ${(0.72 * k).toFixed(2)})`);
+        gr.addColorStop(1, 'rgba(255, 184, 92, 0)');
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(194, 349, 86, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      // Night/sunset fireflies dancing over the lotus pads & shoreline reeds (paused in rain)
+      if ((dayTime === 'night' || dayTime === 'sunset') && weather !== 'rainy') {
+        fireflies.forEach((f, idx) => {
+          const fx = 230 + ((f.x * 1.1 + idx * 31) % 460);
+          const fy = 228 + ((f.y * 0.9 + idx * 19) % 240);
+          const a = 0.34 + 0.66 * (0.5 + 0.5 * Math.sin(f.phase));
+          if (dayTime === 'sunset' && a < 0.68) return;
+          ctx.fillStyle = `rgba(220, 255, 132, ${(a * 0.34).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(fx, fy, f.r * 3.4, 0, Math.PI * 2); ctx.fill();
+          drawPixelRect(fx - 2, fy - 2, 4, 4, `rgba(255, 252, 188, ${a.toFixed(2)})`);
+        });
+      }
+    }
+
     function catRestIndex(c) {
       if (c.zone !== currentMap) return -1;
       if (Math.hypot(c.tx - c.x, c.ty - c.y) > 2.5) return -1;
       const list = currentMap === 'interior'
         ? CAT_REST_SPOTS
-        : (currentMap === 'farm' ? FARM_CAT_REST_SPOTS : (currentMap === 'kitchen' ? KITCHEN_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS));
+        : (currentMap === 'farm'
+          ? FARM_CAT_REST_SPOTS
+          : (currentMap === 'kitchen'
+            ? KITCHEN_CAT_REST_SPOTS
+            : (currentMap === 'pond' ? POND_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS)));
       for (let i = 0; i < list.length; i++) {
         if (Math.hypot(c.x - list[i].x, c.y - list[i].y) < 12) return i;
       }
@@ -4741,6 +5534,13 @@
         const cl = clampWalkPoint(actor.x + side, Math.min(498, actor.y + 6));
         return { x: cl.x, y: cl.y, facing: cl.x > actor.x ? -1 : 1 };
       }
+      if (currentMap === 'pond') {
+        if (fishing.active || actor.x >= 232) {
+          return { x: 248, y: 424, facing: 1, seatedPondStool: true, cheeringFish: true };
+        }
+        const cl = clampWalkPoint(actor.x + 48, actor.y + 4);
+        return { x: cl.x, y: cl.y, facing: cl.x > actor.x ? -1 : 1 };
+      }
       return { x: actor.x + 54, y: actor.y + 6, facing: -1 };
     }
 
@@ -4797,7 +5597,9 @@
       if (rui.ambientTimer <= 0 && !rui.moving) {
         if (tgt.cheeringFish && fishing.active) {
           rui.ambientTimer = 3.2;
-          const cheerTxt = fishing.phase === 'bite' ? '🐟 咬钩啦!' : (fishing.phase === 'reeling' ? '💪 加油崇宝!' : '💚 加油加油~');
+          const cheerTxt = fishing.phase === 'bite'
+            ? '🐟 咬钩啦!'
+            : (fishing.phase === 'reeling' ? '💪 稳住张力!' : (fishing.phase === 'charging' ? '🎯 瞄准深水!' : '💚 我陪你等鱼~'));
           spawnBurst(rui.x, rui.y - 96, cheerTxt, '#3b8252');
           rui.cheerTimer = 0.8;
         } else if (tgt.watchingCook && kitchenState.phase === 'cooking') {
@@ -4825,7 +5627,7 @@
     }
 
     function setMap(newMap, instantSnap) {
-      if (newMap !== 'interior' && newMap !== 'farm' && newMap !== 'balcony' && newMap !== 'kitchen') return;
+      if (newMap !== 'interior' && newMap !== 'farm' && newMap !== 'balcony' && newMap !== 'kitchen' && newMap !== 'pond') return;
       const prevMap = currentMap;
       const changed = currentMap !== newMap;
       currentMap = newMap;
@@ -4840,7 +5642,7 @@
         exitSwing(true);
         exitBalconySeat(true);
         exitKitchenDining(true);
-        if (fishing.active && newMap !== 'farm') cancelFishing();
+        if (fishing.active && newMap !== 'pond') cancelFishing();
         if (newMap !== 'interior') {
           resetBlanketState();
           actor.reactType = null;
@@ -4856,6 +5658,10 @@
         spot = ACT_SPOTS.interior.from_balcony;
       } else if (changed && newMap === 'farm' && prevMap === 'interior') {
         spot = ACT_SPOTS.farm.from_interior;
+      } else if (changed && newMap === 'farm' && prevMap === 'pond') {
+        spot = ACT_SPOTS.farm.from_pond;
+      } else if (changed && newMap === 'pond') {
+        spot = ACT_SPOTS.pond.from_farm;
       } else if (changed && newMap === 'interior' && prevMap === 'farm') {
         spot = ACT_SPOTS.interior.from_farm;
       } else if (changed && newMap === 'kitchen' && prevMap === 'interior') {
@@ -4868,6 +5674,7 @@
       if (instantSnap || changed) {
         actor.x = spot.x; actor.y = spot.y;
         actor.tx = spot.x; actor.ty = spot.y;
+        if (currentMap === 'pond') actor.facing = 1;
         actor.moving = false;
         actor.walkElapsed = 0; actor.stuckTimer = 0;
         snapRuiBesideActor();
@@ -4902,7 +5709,7 @@
       order.forEach((cat, idx) => {
         cat.zone = (idx < 2 || Math.random() < 0.55) ? currentMap : otherMapForCat(currentMap);
         const wps = CAT_WAYPOINTS[cat.zone] || CAT_WAYPOINTS.interior;
-        const wp = wps[(idx * 2 + Math.floor(Math.random() * wps.length)) % wps.length];
+        const wp = wps[(idx * 2 + Math.floor(Math.random() * 2)) % wps.length];
         cat.tx = wp.x; cat.ty = wp.y;
         if (cat.zone !== currentMap) { cat.x = wp.x; cat.y = wp.y; }
       });
@@ -4916,7 +5723,7 @@
       const next = (w === 'rainy') ? 'rainy' : 'sunny';
       if (weather === next) return;
       weather = next;
-      // When rain starts while outdoors, nudge yard cats gently toward the dry porch eaves!
+      // When rain starts while outdoors, nudge yard/pond cats gently toward dry shelter!
       if (weather === 'rainy') {
         cats.forEach((c, idx) => {
           if (c.zone === 'farm') {
@@ -4924,13 +5731,16 @@
             c.tx = sh.x; c.ty = sh.y; c.pause = 8 + idx * 2;
           } else if (c.zone === 'balcony') {
             c.tx = 258 + idx * 22; c.ty = 496; c.pause = 8;
+          } else if (c.zone === 'pond') {
+            const sh = POND_RAIN_SHELTER_SPOTS[idx % POND_RAIN_SHELTER_SPOTS.length];
+            c.tx = sh.x; c.ty = sh.y; c.pause = 8 + idx * 2;
           }
         });
       }
     }
 
     function getCatRoutine(c) {
-      if (weather === 'rainy' && (c.zone === 'farm' || c.zone === 'balcony')) return 'rain_shelter';
+      if (weather === 'rainy' && (c.zone === 'farm' || c.zone === 'balcony' || c.zone === 'pond')) return 'rain_shelter';
       if (dayTime === 'morning') return 'morning_stretch';
       if (dayTime === 'day') return weather === 'rainy' ? 'night_cozy' : 'sunny_roll';
       if (dayTime === 'sunset') return 'evening_play';
@@ -5004,6 +5814,15 @@
         if (cx > 494 && cx < 618 && cy > 392 && cy < 462) {
           if (Math.abs(cx - 494) < Math.abs(cy - 462)) cx = 488;
           else cy = cy < 426 ? 386 : 468;
+        }
+        return { x: cx, y: cy };
+      }
+      if (currentMap === 'pond') {
+        // Walkable L-shape: mossy left bank (x=118..208, y=372..516) + wooden pier (x=190..322, y=394..444)
+        let cx = Math.max(118, Math.min(322, x));
+        let cy = Math.max(372, Math.min(516, y));
+        if (cx > 206) {
+          cy = Math.max(396, Math.min(442, cy));
         }
         return { x: cx, y: cy };
       }
@@ -5221,6 +6040,11 @@
           const c = rectCenter(HOTSPOTS.kitchenDoor);
           return { kind: 'door', target: 'interior', rx: c.x, ry: c.y };
         }
+      } else if (currentMap === 'pond') {
+        if (hitRect(pt, HOTSPOTS.pondExit)) {
+          const c = rectCenter(HOTSPOTS.pondExit);
+          return { kind: 'door', target: 'farm', rx: c.x, ry: c.y };
+        }
       }
 
       // Stage 2: Magnetic near-hit (generous mobile touch padding; pick strictly nearest target!)
@@ -5325,6 +6149,12 @@
           const kdc = rectCenter(HOTSPOTS.kitchenDoor);
           addCand(distToRect(pt, HOTSPOTS.kitchenDoor), 16, 3, { kind: 'door', target: 'interior', rx: kdc.x, ry: kdc.y });
         }
+      } else if (currentMap === 'pond') {
+        // Strict signpost-only snap so walking on pier/bank NEVER accidentally leaves pond!
+        if (pt.mapX <= 206 && pt.mapY >= 446) {
+          const pdc = rectCenter(HOTSPOTS.pondExit);
+          addCand(distToRect(pt, HOTSPOTS.pondExit), 14, 3, { kind: 'door', target: 'farm', rx: pdc.x, ry: pdc.y });
+        }
       }
 
       if (candidates.length > 0) {
@@ -5358,7 +6188,7 @@
           return;
         }
         if (hit.kind === 'rui') {
-          triggerRuiReaction('love', weather === 'rainy' && (currentMap === 'farm' || currentMap === 'balcony') ? '☂️ 贴贴~' : '💗 贴贴~', '#d95b86');
+          triggerRuiReaction('love', weather === 'rainy' && (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond') ? '☂️ 贴贴~' : '💗 贴贴~', '#d95b86');
           callbacks.onTapRui({ map: currentMap, activity: st.activity, fishing: fishing.active, cooking: kitchenState.phase, weather, dayTime });
           return;
         }
@@ -5415,12 +6245,12 @@
           exitBedIfSleeping(isSleepingState, true);
           exitSwing(true);
           pendingFarm = null;
-          callbacks.onTapWell();
+          startDoorFade(() => callbacks.onTapWell());
           return;
         }
       }
 
-      // Tap-to-walk on floor / yard / balcony / kitchen: cleanly leave bed, swing, balcony seat, or dining table; NEVER teleports!
+      // Tap-to-walk on floor / yard / balcony / kitchen / pond pier: cleanly leave seats; NEVER teleports!
       if (fishing.active && (fishing.phase === 'caught' || fishing.phase === 'escaped')) {
         cancelFishing();
       }
@@ -5449,12 +6279,18 @@
 
     function handlePointerDown(ev) {
       if (ev.isPrimary === false) return;
-      if (fishing.active && (fishing.phase === 'timing' || fishing.phase === 'waiting' || fishing.phase === 'bite')) {
+      if (fishing.active && (fishing.phase === 'charging' || fishing.phase === 'timing' || fishing.phase === 'waiting' || fishing.phase === 'bite' || fishing.phase === 'reeling')) {
         ev.preventDefault();
         setFishingHold(true);
         return;
       }
       const pt = mapPointFromEvent(ev);
+      // Direct one-hand hold-to-cast right on the pond water!
+      if (currentMap === 'pond' && !fishing.active && hitRect(pt, HOTSPOTS.pondWater)) {
+        ev.preventDefault();
+        beginCastCharge();
+        return;
+      }
       if (isPortraitView()) {
         const b = getActiveBounds();
         const visW = canvas.width / zoom;
@@ -5483,7 +6319,7 @@
     }
 
     function handlePointerUp(ev) {
-      if (fishing.holding) setFishingHold(false);
+      if (fishing.holding || (fishing.active && fishing.phase === 'charging')) setFishingHold(false);
       if (dragState && (dragState.id == null || !ev || ev.pointerId === dragState.id)) {
         const d = dragState;
         dragState = null;
@@ -5492,18 +6328,23 @@
     }
 
     function handlePointerCancel() {
-      if (fishing.holding) setFishingHold(false);
+      if (fishing.holding || (fishing.active && fishing.phase === 'charging')) setFishingHold(false);
       dragState = null;
     }
 
     function handleKeyDown(ev) {
-      if (ev.code === 'Space' && fishing.active && (fishing.phase === 'timing' || fishing.phase === 'waiting' || fishing.phase === 'bite')) {
-        ev.preventDefault();
-        setFishingHold(true);
+      if (ev.code === 'Space') {
+        if (fishing.active && (fishing.phase === 'charging' || fishing.phase === 'timing' || fishing.phase === 'waiting' || fishing.phase === 'bite' || fishing.phase === 'reeling')) {
+          ev.preventDefault();
+          if (!ev.repeat) setFishingHold(true);
+        } else if (currentMap === 'pond' && !fishing.active && !ev.repeat) {
+          ev.preventDefault();
+          beginCastCharge();
+        }
       }
     }
     function handleKeyUp(ev) {
-      if (ev.code === 'Space' && fishing.holding) setFishingHold(false);
+      if (ev.code === 'Space' && (fishing.holding || (fishing.active && fishing.phase === 'charging'))) setFishingHold(false);
     }
 
     canvas.addEventListener('pointerdown', handlePointerDown);
@@ -5640,11 +6481,15 @@
           }
 
           if (c.pause <= 0) {
-            // In rain outdoors, keep cats cozily tucked under porch eaves / balcony overhang!
+            // In rain outdoors, keep cats cozily tucked under porch eaves / willow canopy / balcony overhang!
             if (routine === 'rain_shelter') {
               if (currentMap === 'farm') {
                 const sh = FARM_RAIN_SHELTER_SPOTS[idx % FARM_RAIN_SHELTER_SPOTS.length];
                 c.tx = sh.x + (Math.random() - 0.5) * 10;
+                c.ty = sh.y + (Math.random() - 0.5) * 6;
+              } else if (currentMap === 'pond') {
+                const sh = POND_RAIN_SHELTER_SPOTS[idx % POND_RAIN_SHELTER_SPOTS.length];
+                c.tx = sh.x + (Math.random() - 0.5) * 8;
                 c.ty = sh.y + (Math.random() - 0.5) * 6;
               } else {
                 c.tx = 248 + idx * 24;
@@ -5655,29 +6500,34 @@
               const wps = CAT_WAYPOINTS[currentMap] || CAT_WAYPOINTS.interior;
               const restPool = currentMap === 'interior'
                 ? CAT_REST_SPOTS
-                : (currentMap === 'farm' ? FARM_CAT_REST_SPOTS : (currentMap === 'kitchen' ? KITCHEN_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS));
+                : (currentMap === 'farm'
+                  ? FARM_CAT_REST_SPOTS
+                  : (currentMap === 'kitchen'
+                    ? KITCHEN_CAT_REST_SPOTS
+                    : (currentMap === 'pond' ? POND_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS)));
               const free = restPool.filter(r => !cats.some(o => o !== c && o.zone === currentMap && Math.hypot(o.tx - r.x, o.ty - r.y) < 30));
               const ruiStanding = !rui.moving && !(currentMap === 'interior' && stForRui.activity === 'sleeping') && !(currentMap === 'farm' && swingState.sitting);
               const roll = Math.random();
 
               // Night: prefer cat tree nest, under fairy lights, or glowing mushroom lamps
               if (routine === 'night_cozy' && free.length && roll < 0.72) {
-                const preferred = free.filter(r => r.id === 'cat_tree' || r.id === 'bed_lights' || r.id === 'balcony_chair' || r.id === 'flowerbed');
+                const preferred = free.filter(r => r.id === 'cat_tree' || r.id === 'bed_lights' || r.id === 'balcony_chair' || r.id === 'flowerbed' || r.id === 'pond_pier_stool');
                 const pickFrom = preferred.length ? preferred : free;
                 const r = pickFrom[Math.floor(Math.random() * pickFrom.length)];
                 c.tx = r.x; c.ty = r.y;
                 c.pause = 10 + Math.random() * 7;
               } else if (routine === 'sunny_roll' && free.length && roll < 0.62) {
-                // Afternoon sunbath: prefer sunny sill / flowerbed / kitchen window
-                const preferred = free.filter(r => r.id === 'sill' || r.id === 'flowerbed' || r.id === 'kitchen_window' || r.id === 'balcony_planter');
+                // Afternoon sunbath: prefer sunny sill / flowerbed / kitchen window / pond pier edge
+                const preferred = free.filter(r => r.id === 'sill' || r.id === 'flowerbed' || r.id === 'kitchen_window' || r.id === 'balcony_planter' || r.id === 'pond_pier_edge');
                 const pickFrom = preferred.length ? preferred : free;
                 const r = pickFrom[Math.floor(Math.random() * pickFrom.length)];
                 c.tx = r.x; c.ty = r.y;
                 c.pause = 8 + Math.random() * 6;
               } else if (ruiStanding && roll < (routine === 'evening_play' ? 0.34 : 0.22)) {
                 const side = (c.x < rui.x) ? -22 : 22;
-                c.tx = rui.x + side;
-                c.ty = rui.y + 4;
+                const clR = clampWalkPoint(rui.x + side, rui.y + 4);
+                c.tx = clR.x;
+                c.ty = clR.y;
                 c.rubbingRui = true;
                 c.pause = 3.8 + Math.random() * 2.5;
               } else if (free.length && roll < 0.56) {
@@ -5686,8 +6536,9 @@
                 c.pause = 9 + Math.random() * 7;
               } else {
                 const wp = wps[Math.floor(Math.random() * wps.length)];
-                c.tx = wp.x + (Math.random() - 0.5) * 26;
-                c.ty = wp.y + (Math.random() - 0.5) * 16;
+                const clW = clampWalkPoint(wp.x + (Math.random() - 0.5) * 20, wp.y + (Math.random() - 0.5) * 14);
+                c.tx = clW.x;
+                c.ty = clW.y;
                 c.pause = 4.2 + Math.random() * 5.2;
               }
             }
@@ -5695,8 +6546,8 @@
         }
       });
 
-      // 4. Clouds, smoke, steam, butterflies, fireflies, rain (strictly active-map only!)
-      if (currentMap === 'farm' || currentMap === 'balcony') {
+      // 4. Clouds, smoke, steam, butterflies, fireflies, pond shadows, rain (strictly active-map only!)
+      if (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond') {
         clouds.forEach(cl => {
           cl.x += cl.speed * dt;
           if (cl.x > MAP_W + 180) cl.x = -180;
@@ -5739,7 +6590,7 @@
             }
           });
         }
-      } else if (currentMap === 'balcony') {
+      } else if (currentMap === 'balcony' || currentMap === 'pond') {
         if (dayTime !== 'night' && weather !== 'rainy') {
           butterflies.forEach((b, bi) => {
             b.phase += dt * 9.5;
@@ -5747,6 +6598,32 @@
             b.y = 148 + bi * 32 + Math.sin(b.phase * 0.35 + bi) * 20;
             if (b.x < 96) b.x = MAP_W - 96;
             if (b.x > MAP_W - 96) b.x = 96;
+          });
+        }
+        if (currentMap === 'pond') {
+          // Graceful underwater fish shadow swimming; nearest shadow drifts toward the bobber when waiting/biting!
+          const lureActive = fishing.active && (fishing.phase === 'waiting' || fishing.phase === 'bite');
+          pondShadows.forEach((sh, si) => {
+            if (lureActive && si === 2) {
+              const ldx = fishing.bobberX - sh.x;
+              const ldy = fishing.bobberY - sh.y;
+              const ld = Math.hypot(ldx, ldy);
+              if (ld > 10) {
+                sh.vx = (ldx / ld) * 38;
+                sh.vy = (ldy / ld) * 26;
+              } else {
+                sh.vx *= 0.9; sh.vy *= 0.9;
+              }
+            }
+            sh.x += sh.vx * dt;
+            sh.y += (sh.vy + Math.sin(time * 1.4 + sh.phase) * 3.5) * dt;
+            const z = CAST_ZONES[sh.zone] || CAST_ZONES.mid;
+            const minX = Math.max(352, z.xMin - 24);
+            const maxX = Math.min(684, z.xMax + 24);
+            if (sh.x < minX) { sh.x = minX; sh.vx = Math.abs(sh.vx) || 14; }
+            if (sh.x > maxX) { sh.x = maxX; sh.vx = -(Math.abs(sh.vx) || 14); }
+            if (sh.y < 248) { sh.y = 248; sh.vy = Math.abs(sh.vy) || 3; }
+            if (sh.y > 532) { sh.y = 532; sh.vy = -(Math.abs(sh.vy) || 3); }
           });
         }
       } else if (currentMap === 'interior') {
@@ -5761,9 +6638,9 @@
         }
       }
 
-      // v28 Lightweight Rain Streak & Puddle Ripple update (only when raining!)
+      // v28/v29 Lightweight Rain Streak & Pond/Puddle Ripple update (only when raining!)
       if (weather === 'rainy') {
-        if (currentMap === 'farm' || currentMap === 'balcony') {
+        if (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond') {
           for (let i = 0; i < rainDrops.length; i++) {
             const rd = rainDrops[i];
             rd.x -= rd.speed * 0.22 * dt;
@@ -5773,7 +6650,7 @@
               rd.x = ((i * 57 + time * 90) % (MAP_W + 140)) - 40;
             }
           }
-          if (currentMap === 'farm') {
+          if (currentMap === 'farm' || currentMap === 'pond') {
             for (let i = 0; i < rainRipples.length; i++) {
               const rp = rainRipples[i];
               rp.t += dt;
@@ -5811,13 +6688,12 @@
       }
 
       // Pond & yard fireflies (sunset & night when not raining)
-      if ((currentMap === 'farm' || currentMap === 'balcony') && (dayTime === 'night' || dayTime === 'sunset') && weather !== 'rainy') {
+      if ((currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond') && (dayTime === 'night' || dayTime === 'sunset') && weather !== 'rainy') {
         fireflies.forEach(f => {
           f.phase += dt * 2.7;
           f.x += (f.vx + Math.sin(f.phase * 0.7) * 10) * dt;
           f.y += (f.vy + Math.cos(f.phase * 0.6) * 8) * dt;
-          if (f.nearPond) {
-            // Softly tether pond fireflies around the lotus pond & wishing well!
+          if (f.nearPond && currentMap === 'farm') {
             if (Math.hypot(f.x - 664, f.y - 296) > 115) {
               f.vx = (664 - f.x) * 0.14;
               f.vy = (296 - f.y) * 0.14;
@@ -5850,28 +6726,48 @@
 
     function updateFishing(dt) {
       fishing.timer += dt;
-      if (fishing.phase === 'casting') {
-        if (fishing.timer >= 0.38) {
+      if (fishing.phase === 'charging') {
+        // Smooth oscillating cast power bar (0.06..1.00) cycling across Shallow -> Mid -> Deep zones!
+        fishing.castPower += fishing.castDir * 0.88 * dt;
+        if (fishing.castPower >= 1.0) {
+          fishing.castPower = 1.0;
+          fishing.castDir = -1;
+        } else if (fishing.castPower <= 0.06) {
+          fishing.castPower = 0.06;
+          fishing.castDir = 1;
+        }
+        fishing.castZone = zoneFromPower(fishing.castPower);
+      } else if (fishing.phase === 'casting') {
+        const dur = 0.46;
+        const t = Math.min(1, fishing.timer / dur);
+        fishing.castProgress = t;
+        const arcH = Math.sin(t * Math.PI) * (54 + fishing.castPower * 36);
+        fishing.bobberX = fishing.castFromX + (fishing.castToX - fishing.castFromX) * t;
+        fishing.bobberY = fishing.castFromY + (fishing.castToY - fishing.castFromY) * t - arcH;
+        if (t >= 1) {
+          fishing.bobberX = fishing.castToX;
+          fishing.bobberY = fishing.castToY;
           fishing.phase = 'waiting';
           fishing.timer = 0;
-          callbacks.onFishingStateChange({ phase: 'waiting', active: true, weather, dayTime });
+          spawnSplash(fishing.bobberX, fishing.bobberY, '#9ee0ff', 11);
+          callbacks.playSfx('water_drop');
+          callbacks.onFishingStateChange({ phase: 'waiting', active: true, zone: fishing.castZone, weather, dayTime });
         }
       } else if (fishing.phase === 'waiting') {
         if (fishing.timer >= fishing.waitDur) {
           fishing.phase = 'bite';
           fishing.timer = 0;
-          spawnSplash(fishing.bobberX, fishing.bobberY, '#9ee0ff', 12);
+          spawnSplash(fishing.bobberX, fishing.bobberY, '#9ee0ff', 14);
           callbacks.playSfx('bite');
-          callbacks.onFishingStateChange({ phase: 'bite', active: true, fish: fishing.targetFish });
+          callbacks.onFishingStateChange({ phase: 'bite', active: true, fish: fishing.targetFish, zone: fishing.castZone });
         }
       } else if (fishing.phase === 'bite') {
-        if (fishing.timer >= 0.55) {
+        if (fishing.timer >= 0.58) {
           fishing.phase = 'timing';
           fishing.timer = 0;
-          callbacks.onFishingStateChange({ phase: 'timing', active: true, fish: fishing.targetFish });
+          callbacks.onFishingStateChange({ phase: 'timing', active: true, fish: fishing.targetFish, zone: fishing.castZone });
         }
       } else if (fishing.phase === 'timing') {
-        // Smooth ping-pong timing cursor sweep across horizontal strike gauge!
         fishing.timingPos += fishing.timingDir * fishing.timingSpeed * dt;
         if (fishing.timingPos >= 1) {
           fishing.timingPos = 1;
@@ -5880,13 +6776,57 @@
           fishing.timingPos = 0;
           fishing.timingDir = 1;
         }
-        // Gentle timeout after 5.8s without tapping -> fish swims away
-        if (fishing.timer >= 5.8) {
-          finishFishingEscape(fishing.targetFish || FISH_POOL[0]);
+        if (fishing.timer >= 6.0) {
+          finishFishingEscape(fishing.targetFish || FISH_POOL[0], 'timing');
+        }
+      } else if (fishing.phase === 'reeling') {
+        const f = fishing.targetFish || FISH_POOL[0];
+        const stars = f.stars || 1;
+        // Occasional fish struggle bursts (stronger on rare/legendary fish, clearly telegraphed!)
+        fishing.surgeTimer -= dt;
+        if (fishing.surgeTimer <= 0) {
+          fishing.surging = !fishing.surging;
+          fishing.surgeTimer = fishing.surging
+            ? (0.45 + stars * 0.14)
+            : (0.95 + Math.random() * 0.75);
+          if (fishing.surging) {
+            spawnSplash(fishing.bobberX, fishing.bobberY, '#b5ebff', 7);
+          }
+        }
+        const wavePull = Math.sin(time * (2.6 + stars * 0.65)) * (0.14 + stars * 0.04);
+        const surgeForce = fishing.surging ? (0.28 + stars * 0.09) : 0;
+        const playerForce = fishing.holding ? 0.86 : -0.74;
+        fishing.tension = Math.max(0, Math.min(1, fishing.tension + (playerForce + wavePull + surgeForce) * dt));
+
+        // Keep tension in green zone -> fish stamina drains swiftly and bobber pulls toward pier!
+        const inSafe = (fishing.tension >= fishing.tensionSafeMin && fishing.tension <= fishing.tensionSafeMax);
+        const drainRate = inSafe
+          ? (0.37 - (stars - 1) * 0.045)
+          : (fishing.tension > 0.10 && fishing.tension < 0.90 ? 0.08 : 0);
+        fishing.stamina = Math.max(0, fishing.stamina - drainRate * dt);
+
+        // Gently pull bobber closer to pier as fish tires out, with lively splashes when surging
+        const pullT = 1 - fishing.stamina;
+        const targetBx = fishing.castToX + (366 - fishing.castToX) * pullT * 0.62;
+        const jitterX = (fishing.surging ? Math.sin(time * 28) * 7 : Math.sin(time * 10) * 2.5);
+        fishing.bobberX = targetBx + jitterX;
+
+        if (fishing.tension >= 0.97 || fishing.tension <= 0.03) {
+          fishing.dangerTimer += dt;
+          if (fishing.dangerTimer >= 1.35) {
+            finishFishingEscape(f, fishing.tension >= 0.97 ? 'snap' : 'slack');
+            return;
+          }
+        } else {
+          fishing.dangerTimer = Math.max(0, fishing.dangerTimer - dt * 1.8);
+        }
+
+        if (fishing.stamina <= 0) {
+          finishFishingCatch(f, fishing.grade || 'good');
         }
       } else if (fishing.phase === 'caught' || fishing.phase === 'escaped') {
         fishing.resultTimer -= dt;
-        if (fishing.phase === 'caught') fishing.catchY -= dt * 46;
+        if (fishing.phase === 'caught') fishing.catchY -= dt * 48;
         if (fishing.resultTimer <= 0) cancelFishing();
       }
     }
@@ -6414,6 +7354,14 @@
         drawPixelRect(cx - 8, cy - 19, 16, 10, '#8fe36f');
         drawPixelRect(cx - 6, cy - 17, 5, 4, '#d9ff9e');
         drawPixelRect(cx + 3, cy - 13, 5, 4, '#d9ff9e');
+      } else if (cropId === 'corn') {
+        drawPixelRect(cx - 12, cy - 8, 24, 18, '#2d7a36');
+        drawPixelRect(cx - 8, cy - 16, 16, 22, '#53b84f');
+        drawPixelRect(cx - 5, cy - 19, 10, 18, '#f5c22c');
+        drawPixelRect(cx - 3, cy - 17, 6, 14, '#ffe56b');
+        drawPixelRect(cx - 2, cy - 15, 2, 2, '#d69816');
+        drawPixelRect(cx + 1, cy - 11, 2, 2, '#d69816');
+        drawPixelRect(cx - 2, cy - 7, 2, 2, '#d69816');
       } else {
         drawPixelRect(cx - 2, cy + 2, 4, 12, '#3a8c3c');
         drawPixelRect(cx - 9, cy + 4, 7, 4, '#5dc454');
@@ -6476,7 +7424,7 @@
       if (!sprite || !sprite.complete || !sprite.naturalWidth) return;
 
       const isFarmLedge = (currentMap === 'farm' && actor.y < 290);
-      const targetH = isSleepingInBed ? 104 : (currentMap === 'interior' ? 118 : (currentMap === 'kitchen' ? 114 : (currentMap === 'balcony' ? 112 : (isFarmLedge ? 74 : 98))));
+      const targetH = isSleepingInBed ? 104 : (currentMap === 'interior' ? 118 : (currentMap === 'kitchen' ? 114 : (currentMap === 'balcony' ? 112 : (currentMap === 'pond' ? 108 : (isFarmLedge ? 74 : 98)))));
       const scale = targetH / sprite.naturalHeight;
       const drawW = Math.round(sprite.naturalWidth * scale);
       const drawH = Math.round(targetH);
@@ -6487,6 +7435,10 @@
       else if (actor.reactType === 'angry') ox = Math.sin(time * 42) * 4;
       else if (actor.reactType === 'shy') rot = Math.sin(time * 16) * 0.08;
       else if (actor.reactType === 'pout') oy = Math.abs(Math.sin(time * 8)) * 4;
+      else if (currentMap === 'pond' && fishing.active && fishing.phase === 'reeling') {
+        rot = -0.05 - fishing.tension * 0.07;
+        ox = -Math.round(fishing.tension * 4);
+      }
       else if (!isSleepingInBed) oy = Math.sin(time * 3.1) * 2;
 
       if (!isSleepingInBed) {
@@ -6583,37 +7535,54 @@
         drawRuiTag(actor.x + 28, qy + 10);
       }
 
-      if (fishing.active && currentMap === 'farm') {
-        const handX = Math.round(actor.x + 18), handY = Math.round(actor.y - 48);
-        const tipX = Math.round(actor.x + 56);
-        const tipY = Math.round(actor.y - 84 + Math.sin(time * (fishing.phase === 'reeling' ? 18 : 3)) * (fishing.phase === 'reeling' ? 4 : 1.5));
+      // v29 Dedicated Pond Pier Fishing Rod, Dynamic Tension Bend, Parabolic Line & Bobber!
+      if (currentMap === 'pond' && (fishing.active || (!actor.moving && actor.x >= 260))) {
+        const handX = Math.round(actor.x + 16), handY = Math.round(actor.y - 48);
+        const chargingBack = (fishing.active && fishing.phase === 'charging') ? (fishing.castPower * 34) : 0;
+        const reelBend = (fishing.active && fishing.phase === 'reeling') ? (12 + fishing.tension * 22 + (fishing.surging ? Math.sin(time * 28) * 5 : 0)) : 0;
+        const tipX = Math.round(actor.x + 62 - chargingBack);
+        const tipY = Math.round(actor.y - 90 - chargingBack * 0.35 + reelBend + Math.sin(time * 3.0) * 1.5);
+        const midX = Math.round((handX + tipX) * 0.5 + (reelBend > 0 ? 10 : 0));
+        const midY = Math.round((handY + tipY) * 0.5 - (reelBend > 0 ? 12 : 4));
 
-        ctx.strokeStyle = '#6e4219'; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(handX, handY); ctx.lineTo(tipX, tipY); ctx.stroke();
-        ctx.strokeStyle = '#c48d46'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(handX, handY); ctx.lineTo(tipX, tipY); ctx.stroke();
+        // Curved bamboo fishing pole (bends naturally under fish tension!)
+        ctx.strokeStyle = '#5c3314'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(handX, handY); ctx.quadraticCurveTo(midX, midY, tipX, tipY); ctx.stroke();
+        ctx.strokeStyle = '#c99048'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(handX, handY); ctx.quadraticCurveTo(midX, midY, tipX, tipY); ctx.stroke();
 
-        const bobY = fishing.bobberY + (fishing.phase === 'bite' ? 6 : Math.sin(time * 4.5) * 2.5);
-        ctx.strokeStyle = 'rgba(240, 250, 255, 0.85)'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(tipX, tipY);
-        ctx.quadraticCurveTo((tipX + fishing.bobberX) * 0.5, tipY + 12, fishing.bobberX, bobY); ctx.stroke();
+        if (fishing.active && fishing.phase !== 'charging' && fishing.phase !== 'idle') {
+          const isInWater = (fishing.phase === 'waiting' || fishing.phase === 'bite' || fishing.phase === 'timing' || fishing.phase === 'reeling');
+          const bobY = fishing.bobberY + (fishing.phase === 'bite' ? 6 : (isInWater ? Math.sin(time * (fishing.phase === 'reeling' ? 14 : 4.2)) * 2.5 : 0));
+          ctx.strokeStyle = (fishing.phase === 'reeling' && fishing.tension > 0.78) ? 'rgba(255, 198, 140, 0.92)' : 'rgba(240, 252, 255, 0.88)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(tipX, tipY);
+          const sagY = fishing.phase === 'reeling' ? (tipY + bobY) * 0.5 : (tipY + 14);
+          ctx.quadraticCurveTo((tipX + fishing.bobberX) * 0.5, sagY, fishing.bobberX, bobY);
+          ctx.stroke();
 
-        const ripR = 6 + ((time * 18) % 14);
-        ctx.strokeStyle = `rgba(170, 232, 255, ${Math.max(0, 1 - ripR / 22)})`; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.ellipse(fishing.bobberX, fishing.bobberY + 2, ripR, ripR * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+          if (isInWater) {
+            const ripSpeed = fishing.phase === 'reeling' ? 28 : 16;
+            const ripR = 6 + ((time * ripSpeed) % 16);
+            ctx.strokeStyle = `rgba(182, 238, 255, ${Math.max(0, 1 - ripR / 24)})`; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.ellipse(fishing.bobberX, fishing.bobberY + 2, ripR, ripR * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+          }
 
-        drawPixelRect(fishing.bobberX - 4, bobY - 4, 8, 5, '#e84338');
-        drawPixelRect(fishing.bobberX - 4, bobY + 1, 8, 4, '#ffffff');
+          drawPixelRect(fishing.bobberX - 4, bobY - 4, 8, 5, '#e84338');
+          drawPixelRect(fishing.bobberX - 4, bobY + 1, 8, 4, '#ffffff');
+          drawPixelRect(fishing.bobberX - 1, bobY - 7, 2, 3, '#ffe45e');
 
-        if (fishing.phase === 'bite') {
-          drawPixelRect(actor.x - 12, actor.y - drawH - 46, 24, 34, '#4a2a14');
-          drawPixelRect(actor.x - 10, actor.y - drawH - 44, 20, 30, '#ffe45e');
-          drawPixelRect(actor.x - 3, actor.y - drawH - 39, 6, 14, '#7a2e0d');
-          drawPixelRect(actor.x - 3, actor.y - drawH - 22, 6, 5, '#7a2e0d');
+          if (fishing.phase === 'bite') {
+            drawPixelRect(actor.x - 12, actor.y - drawH - 46, 24, 34, '#4a2a14');
+            drawPixelRect(actor.x - 10, actor.y - drawH - 44, 20, 30, '#ffe45e');
+            drawPixelRect(actor.x - 3, actor.y - drawH - 39, 6, 14, '#7a2e0d');
+            drawPixelRect(actor.x - 3, actor.y - drawH - 22, 6, 5, '#7a2e0d');
+          }
         }
       }
 
-      if (!(fishing.active && fishing.phase === 'bite')) {
+      if (currentMap !== 'pond' && !(fishing.active && (fishing.phase === 'bite' || fishing.phase === 'charging' || fishing.phase === 'reeling'))) {
         drawEmoteBubble(isSleepingInBed ? (actor.x - 6) : actor.x, actor.y - drawH + (isSleepingInBed ? 8 : -4), mood, activity);
       }
     }
@@ -6644,7 +7613,7 @@
       if (!sprite || !sprite.complete || !sprite.naturalWidth) return;
 
       const isFarmLedge = (currentMap === 'farm' && rui.y < 290);
-      const baseH = currentMap === 'interior' ? 113 : (currentMap === 'kitchen' ? 109 : (currentMap === 'balcony' ? 107 : (isFarmLedge ? 71 : 94)));
+      const baseH = currentMap === 'interior' ? 113 : (currentMap === 'kitchen' ? 109 : (currentMap === 'balcony' ? 107 : (currentMap === 'pond' ? 102 : (isFarmLedge ? 71 : 94))));
       const scale = baseH / sprite.naturalHeight;
       const drawW = Math.round(sprite.naturalWidth * scale);
       const drawH = Math.round(baseH);
@@ -6659,9 +7628,9 @@
       } else if (rui.reactType === 'love') {
         oy = -Math.abs(Math.sin(time * 11)) * 6;
         rot = Math.sin(time * 10) * 0.06;
-      } else if (currentMap === 'farm' && fishing.active) {
-        oy = -Math.abs(Math.sin(time * 6.5)) * 3.5;
-        rot = Math.sin(time * 6.5) * 0.04;
+      } else if (currentMap === 'pond' && fishing.active) {
+        oy = -Math.abs(Math.sin(time * (fishing.phase === 'reeling' ? 9.5 : 5.2))) * (fishing.phase === 'reeling' ? 4.5 : 2.5);
+        rot = Math.sin(time * 6.0) * 0.04;
       } else {
         oy = Math.sin(time * 2.9 + 1.2) * 1.8;
       }
@@ -6758,10 +7727,10 @@
       ctx.fillText(c.label, c.x, ty + 7.5);
     }
 
-    // v28 Shared Couple Pixel Umbrella when raining outdoors on farm or balcony!
+    // v28/v29 Shared Couple Pixel Umbrella when raining outdoors on farm, balcony, or pond pier!
     function drawSharedUmbrella() {
       if (weather !== 'rainy') return;
-      if (currentMap !== 'farm' && currentMap !== 'balcony') return;
+      if (currentMap !== 'farm' && currentMap !== 'balcony' && currentMap !== 'pond') return;
       if (currentMap === 'farm' && swingState.sitting) return;
       if (currentMap === 'balcony' && balconySeat.kind === 'chair') return;
 
@@ -6769,7 +7738,7 @@
       const ux = dist < 110 ? Math.round((actor.x + rui.x) * 0.5) : Math.round(actor.x);
       const baseRefY = dist < 110 ? Math.min(actor.y, rui.y) : actor.y;
       const bob = Math.sin(time * (actor.moving ? 10 : 3.2)) * 2;
-      const canopyY = Math.round(baseRefY - (currentMap === 'balcony' ? 116 : 104) + bob);
+      const canopyY = Math.round(baseRefY - (currentMap === 'balcony' ? 116 : (currentMap === 'pond' ? 110 : 104)) + bob);
       const handleBotY = Math.round(baseRefY - 46 + bob);
 
       // Wooden umbrella shaft & curved J-handle
@@ -6815,7 +7784,7 @@
       ctx.restore();
     }
 
-    // v28 Lightweight Rain Streaks & Puddle Ripples Overlay (outdoors + windowpane indoors!)
+    // v28/v29 Lightweight Rain Streaks & Puddle/Pond Ripples Overlay (outdoors + windowpane indoors!)
     function drawWeatherOverlay(visL, visT, visR, visB) {
       if (weather !== 'rainy') return;
 
@@ -6865,21 +7834,23 @@
         return;
       }
 
-      // Outdoor rain atmosphere (farm & balcony): cool gentle misty tint + diagonal streaks + puddle ripples!
+      // Outdoor rain atmosphere (farm, balcony, & pond): cool gentle misty tint + diagonal streaks + ripples!
       ctx.save();
       ctx.fillStyle = dayTime === 'night' ? 'rgba(22, 42, 74, 0.18)' : 'rgba(92, 136, 174, 0.14)';
       ctx.fillRect(visL, visT, visR - visL, visB - visT);
 
-      if (currentMap === 'farm') {
-        // Ground & pond puddle ripples
+      if (currentMap === 'farm' || currentMap === 'pond') {
+        // Ground puddle & wide pond water ripples
         for (let i = 0; i < rainRipples.length; i++) {
           const rp = rainRipples[i];
           const p = rp.t / rp.dur;
-          const a = Math.max(0, (1 - p) * 0.55);
+          const a = Math.max(0, (1 - p) * 0.58);
+          const rx = currentMap === 'pond' ? (350 + ((rp.x * 1.1 + i * 47) % 330)) : rp.x;
+          const ry = currentMap === 'pond' ? (235 + ((rp.y * 0.8 + i * 37) % 300)) : rp.y;
           ctx.strokeStyle = `rgba(198, 238, 255, ${a.toFixed(2)})`;
           ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.ellipse(rp.x, rp.y, 4 + p * 14, 2 + p * 6, 0, 0, Math.PI * 2);
+          ctx.ellipse(rx, ry, 4 + p * 15, 2 + p * 6.5, 0, 0, Math.PI * 2);
           ctx.stroke();
         }
       }
@@ -7002,69 +7973,150 @@
       }
     }
 
-    // v28 Fishing 2.0: Crisp Horizontal Timing Strike Bar (GOOD green + PERFECT gold sweet-spot!) + Pixel Fish Catch Badge
+    // v29 Full 5-Stage Fishing Map Overlay: Cast Power Bar -> Timing Strike Bar -> Tension+Stamina Reel Gauge -> Catch Badge
     function drawFishingMapOverlay() {
       if (!fishing.active) return;
 
       if (fishing.phase === 'caught' && fishing.targetFish) {
-        const cx = Math.min(680, actor.x + 28), cy = Math.max(120, fishing.catchY - 42);
+        const cx = Math.min(650, Math.max(200, fishing.bobberX)), cy = Math.max(120, fishing.catchY - 42);
         const f = fishing.targetFish;
         const isGold = fishing.grade === 'perfect' || f.stars >= 3;
-        drawPixelRect(cx - 40, cy - 34, 80, 66, '#4f2b11');
-        drawPixelRect(cx - 37, cy - 31, 74, 60, isGold ? '#fff6d6' : '#f4fbec');
+        drawPixelRect(cx - 42, cy - 34, 84, 68, '#4f2b11');
+        drawPixelRect(cx - 39, cy - 31, 78, 62, isGold ? '#fff6d6' : '#f4fbec');
         drawPixelFish(ctx, f, cx, cy - 6, 2.2, 1, time * 8);
         ctx.fillStyle = '#4a2810';
         ctx.font = 'bold 11px sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(`${fishing.caughtCm || f.minCm}cm`, cx, cy + 20);
+        ctx.fillText(`${fishing.caughtCm || f.minCm}cm`, cx, cy + 21);
         return;
       }
 
-      if (fishing.phase !== 'timing') return;
+      // Centered cleanly above the shimmering pond water in BOTH portrait & landscape!
+      const gw = 256;
+      const gx = Math.round(isPortraitView() ? 392 : 430);
+      const gy = 152;
 
-      // Crisp Stardew wooden-framed horizontal Timing Strike Bar centered cleanly above the pond!
-      const gw = 236, gh = 58;
-      const gx = Math.round(isPortraitView() ? 450 : 492);
-      const gy = 166;
-      drawPixelRect(gx - 5, gy - 5, gw + 10, gh + 10, '#3b200d');
-      drawPixelRect(gx - 2, gy - 2, gw + 4, gh + 4, '#c78942');
-      drawPixelRect(gx, gy, gw, gh, '#7a471e');
+      if (fishing.phase === 'charging') {
+        const gh = 60;
+        drawPixelRect(gx - 5, gy - 5, gw + 10, gh + 10, '#3b200d');
+        drawPixelRect(gx - 2, gy - 2, gw + 4, gh + 4, '#c78942');
+        drawPixelRect(gx, gy, gw, gh, '#7a471e');
 
-      // Title strip showing fish rarity sparkle & action prompt
-      const f = fishing.targetFish || FISH_POOL[0];
-      const starsStr = '★'.repeat(f.stars || 1);
-      ctx.fillStyle = f.stars >= 4 ? '#ffe45e' : '#fff5d6';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(`🎯 点击判定！${starsStr}${weather === 'rainy' ? ' 🌧️加成' : ''}`, gx + gw * 0.5, gy + 13);
+        const zDef = CAST_ZONES[fishing.castZone] || CAST_ZONES.mid;
+        ctx.fillStyle = fishing.castZone === 'deep' ? '#ffe45e' : '#fff5d6';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`🎣 松开甩杆 · 目标：${zDef.label}`, gx + gw * 0.5, gy + 13);
 
-      // Water track bar
-      const tx = gx + 12, ty = gy + 26, tw = gw - 24, th = 22;
-      const grad = ctx.createLinearGradient(tx, 0, tx + tw, 0);
-      grad.addColorStop(0, '#1e4d7a'); grad.addColorStop(0.5, '#2b6ea3'); grad.addColorStop(1, '#1e4d7a');
-      ctx.fillStyle = grad;
-      ctx.fillRect(tx, ty, tw, th);
-      ctx.strokeStyle = '#2b1609'; ctx.lineWidth = 2.5;
-      ctx.strokeRect(tx, ty, tw, th);
+        const tx = gx + 12, ty = gy + 26, tw = gw - 24, th = 22;
+        // 3 color-coded water depth zone bands: Shallow | Mid | Deep
+        drawPixelRect(tx, ty, tw * 0.36, th, '#4eb8a6');
+        drawPixelRect(tx + tw * 0.36, ty, tw * 0.36, th, '#368ab5');
+        drawPixelRect(tx + tw * 0.72, ty, tw * 0.28, th, '#25568f');
+        ctx.strokeStyle = '#2b1609'; ctx.lineWidth = 2.5;
+        ctx.strokeRect(tx, ty, tw, th);
 
-      // Green GOOD zone
-      const goodL = Math.max(0, fishing.goodCenter - fishing.goodWidth * 0.5);
-      const goodW = Math.min(1 - goodL, fishing.goodWidth);
-      drawPixelRect(tx + goodL * tw, ty + 2, goodW * tw, th - 4, '#45c458');
-      drawPixelRect(tx + goodL * tw + 2, ty + 4, Math.max(2, goodW * tw - 4), th - 8, '#7ae874');
+        // Live power fill glow
+        drawPixelRect(tx + 2, ty + 2, Math.max(4, (tw - 4) * fishing.castPower), th - 4, 'rgba(255, 244, 150, 0.55)');
+        // Zone labels inside track
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillStyle = '#fffdf2';
+        ctx.fillText('浅水', tx + tw * 0.18, ty + th * 0.52);
+        ctx.fillText('中水', tx + tw * 0.54, ty + th * 0.52);
+        ctx.fillText('深水✨', tx + tw * 0.86, ty + th * 0.52);
 
-      // Glowing Gold PERFECT sweet-spot in the middle
-      const perfL = Math.max(0, fishing.goodCenter - fishing.perfectWidth * 0.5);
-      const perfW = Math.min(1 - perfL, fishing.perfectWidth);
-      drawPixelRect(tx + perfL * tw, ty + 2, perfW * tw, th - 4, '#f5b822');
-      drawPixelRect(tx + perfL * tw + 2, ty + 4, Math.max(2, perfW * tw - 4), th - 8, '#fff07a');
+        // Crisp power cursor needle
+        const nx = Math.round(tx + fishing.castPower * tw);
+        drawPixelRect(nx - 3, ty - 4, 6, th + 8, '#3b200d');
+        drawPixelRect(nx - 1.5, ty - 2, 3, th + 4, '#ffe45e');
+        return;
+      }
 
-      // Sweeping bobber needle indicator
-      const nx = Math.round(tx + fishing.timingPos * tw);
-      drawPixelRect(nx - 4, ty - 4, 8, th + 8, '#3b200d');
-      drawPixelRect(nx - 2, ty - 2, 4, th + 4, '#ffffff');
-      drawPixelRect(nx - 3, ty - 6, 6, 6, '#e84338');
-      drawPixelRect(nx - 1, ty - 5, 2, 2, '#fff5d6');
+      if (fishing.phase === 'timing') {
+        const gh = 58;
+        drawPixelRect(gx - 5, gy - 5, gw + 10, gh + 10, '#3b200d');
+        drawPixelRect(gx - 2, gy - 2, gw + 4, gh + 4, '#c78942');
+        drawPixelRect(gx, gy, gw, gh, '#7a471e');
+
+        const f = fishing.targetFish || FISH_POOL[0];
+        const starsStr = '★'.repeat(f.stars || 1);
+        ctx.fillStyle = f.stars >= 4 ? '#ffe45e' : '#fff5d6';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`🎯 咬钩时机判定！${starsStr}${weather === 'rainy' ? ' 🌧️加成' : ''}`, gx + gw * 0.5, gy + 13);
+
+        const tx = gx + 12, ty = gy + 26, tw = gw - 24, th = 22;
+        const grad = ctx.createLinearGradient(tx, 0, tx + tw, 0);
+        grad.addColorStop(0, '#1e4d7a'); grad.addColorStop(0.5, '#2b6ea3'); grad.addColorStop(1, '#1e4d7a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(tx, ty, tw, th);
+        ctx.strokeStyle = '#2b1609'; ctx.lineWidth = 2.5;
+        ctx.strokeRect(tx, ty, tw, th);
+
+        const goodL = Math.max(0, fishing.goodCenter - fishing.goodWidth * 0.5);
+        const goodW = Math.min(1 - goodL, fishing.goodWidth);
+        drawPixelRect(tx + goodL * tw, ty + 2, goodW * tw, th - 4, '#45c458');
+        drawPixelRect(tx + goodL * tw + 2, ty + 4, Math.max(2, goodW * tw - 4), th - 8, '#7ae874');
+
+        const perfL = Math.max(0, fishing.goodCenter - fishing.perfectWidth * 0.5);
+        const perfW = Math.min(1 - perfL, fishing.perfectWidth);
+        drawPixelRect(tx + perfL * tw, ty + 2, perfW * tw, th - 4, '#f5b822');
+        drawPixelRect(tx + perfL * tw + 2, ty + 4, Math.max(2, perfW * tw - 4), th - 8, '#fff07a');
+
+        const nx = Math.round(tx + fishing.timingPos * tw);
+        drawPixelRect(nx - 4, ty - 4, 8, th + 8, '#3b200d');
+        drawPixelRect(nx - 2, ty - 2, 4, th + 4, '#ffffff');
+        drawPixelRect(nx - 3, ty - 6, 6, 6, '#e84338');
+        drawPixelRect(nx - 1, ty - 5, 2, 2, '#fff5d6');
+        return;
+      }
+
+      if (fishing.phase === 'reeling') {
+        const gh = 84;
+        const isDanger = fishing.tension <= 0.08 || fishing.tension >= 0.92;
+        const inSafe = (fishing.tension >= fishing.tensionSafeMin && fishing.tension <= fishing.tensionSafeMax);
+        drawPixelRect(gx - 5, gy - 5, gw + 10, gh + 10, isDanger ? '#9e261b' : '#3b200d');
+        drawPixelRect(gx - 2, gy - 2, gw + 4, gh + 4, isDanger ? '#ff8e53' : '#c78942');
+        drawPixelRect(gx, gy, gw, gh, '#7a471e');
+
+        const f = fishing.targetFish || FISH_POOL[0];
+        ctx.fillStyle = fishing.surging ? '#ffe45e' : (inSafe ? '#c2ffae' : '#fff5d6');
+        ctx.font = 'bold 11.5px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const headerTxt = fishing.surging
+          ? `⚡ 鱼儿猛力挣扎中！${'★'.repeat(f.stars || 1)}`
+          : (inSafe ? '💚 保持在绿区！鱼儿快累啦' : '⬆️ 按住收线 · 松开泄力');
+        ctx.fillText(headerTxt, gx + gw * 0.5, gy + 13);
+
+        // Top Bar: Line Tension Track (Green Safe Sweet-Zone in Middle!)
+        const tx = gx + 12, ty = gy + 24, tw = gw - 24, th = 22;
+        drawPixelRect(tx, ty, tw, th, '#e07b39');
+        const safeL = fishing.tensionSafeMin;
+        const safeW = fishing.tensionSafeMax - fishing.tensionSafeMin;
+        drawPixelRect(tx + safeL * tw, ty + 1, safeW * tw, th - 2, '#3eb852');
+        drawPixelRect(tx + safeL * tw + 2, ty + 3, Math.max(2, safeW * tw - 4), th - 6, '#70e072');
+        ctx.strokeStyle = '#2b1609'; ctx.lineWidth = 2.5;
+        ctx.strokeRect(tx, ty, tw, th);
+
+        // Tension indicator marker (tiny fish icon + crisp white needle)
+        const nx = Math.round(tx + fishing.tension * tw);
+        drawPixelRect(nx - 5, ty - 3, 10, th + 6, '#3b200d');
+        drawPixelRect(nx - 3, ty - 1, 6, th + 2, inSafe ? '#fffdf0' : '#ffcf5c');
+
+        // Bottom Bar: Fish Stamina (drains from 100% -> 0% to pull fish onto pier!)
+        const sy = gy + 56, sh = 14;
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillStyle = '#ffe9bd';
+        ctx.textAlign = 'left';
+        ctx.fillText('🐟 鱼体力', tx, sy - 4);
+        ctx.textAlign = 'right';
+        ctx.fillText(`${Math.round((1 - fishing.stamina) * 100)}% 上岸`, tx + tw, sy - 4);
+
+        drawPixelRect(tx, sy + 2, tw, sh, '#2e1d10');
+        const remW = Math.max(0, Math.round((tw - 4) * fishing.stamina));
+        drawPixelRect(tx + 2, sy + 4, remW, sh - 4, fishing.stamina < 0.35 ? '#66db72' : '#4fbbe8');
+        drawPixelRect(tx + 2, sy + 4, remW, 4, 'rgba(255,255,255,0.35)');
+      }
     }
 
     function drawParticles() {
@@ -7122,6 +8174,11 @@
           });
         }
         drawBalconyRailingDecor();
+      } else if (currentMap === 'pond') {
+        if (!isPortraitView()) drawPondSurroundings(visL, visT, visR, visB);
+        else if (visT < -1 || visB > MAP_H + 1) drawWarmTimberVineBorder(visL, visT, visR, visB, { x: 0, y: 0, w: MAP_W, h: MAP_H });
+        ctx.drawImage(ensurePondStaticCanvas(), 0, 0, MAP_W, MAP_H);
+        drawPondDynamic();
       } else if (currentMap === 'kitchen') {
         const kRect = { x: 46, y: 34, w: 708, h: 530 };
         ctx.drawImage(ensureKitchenStaticCanvas(), 0, 0, MAP_W, MAP_H);
@@ -7213,6 +8270,8 @@
       drawables.sort((a, b) => a.y - b.y);
       drawables.forEach(d => d.draw());
 
+      if (currentMap === 'pond') drawPondForegroundReeds();
+
       // Shared couple umbrella rendered cleanly above Chongbao & Rui in outdoor rain!
       drawSharedUmbrella();
 
@@ -7233,7 +8292,7 @@
         });
       }
 
-      // Clear door/stairs navigation signs
+      // Clear door/stairs/pond navigation signs
       if (currentMap === 'interior') {
         const signY = isPortraitView() ? 666 : 554;
         drawDoorSign(239, signY, '🪜 上阳台');
@@ -7241,10 +8300,13 @@
         drawDoorSign(561, signY, '🏡 去院子');
       } else if (currentMap === 'farm') {
         drawDoorSign(294, 298, '🪵 回屋里');
+        drawDoorSign(712, 248, '🎣 去钓鱼');
       } else if (currentMap === 'balcony') {
         drawDoorSign(272, 558, '🪵 回屋里');
       } else if (currentMap === 'kitchen') {
         drawDoorSign(272, 554, '🪵 回屋里');
+      } else if (currentMap === 'pond') {
+        drawDoorSign(134, 480, '🏡 回院子');
       }
 
       drawDayNightLighting(visL, visT, visR, visB);
@@ -7253,6 +8315,7 @@
       drawFarmDecorGlow();
       drawBalconyGlow();
       drawKitchenGlow();
+      drawPondGlow();
       drawParticles();
       if (tapRipples.length) {
         tapRipples.forEach(rp => {
@@ -7329,6 +8392,8 @@
       balconyStaticCanvas = null;
       balconyStaticKey = '';
       kitchenStaticCanvas = null;
+      pondStaticCanvas = null;
+      pondStaticMode = '';
       tapRipples.length = 0;
       cancelFishing();
     }
@@ -7339,7 +8404,8 @@
       walkToActivity, focusCameraOn: function () {},
       triggerReaction, triggerRuiReaction, triggerBlanketLift, triggerFrameGlow, setFrameRitualReady, spawnPlotFx, spawnBurst,
       setDecorState, getDecorState, fadeTransition: startDoorFade,
-      roamCatsShuffle, startFishing, cancelFishing, setFishingHold, triggerFishingStrike, debugForceCatch, getAvailableFishPool,
+      roamCatsShuffle, startFishing, beginCastCharge, releaseCastCharge, setBait,
+      cancelFishing, setFishingHold, triggerFishingStrike, debugForceCatch, debugSetFishingState, getFishingState, getAvailableFishPool,
       isFishing: () => fishing.active,
       getFishingPhase: () => fishing.phase,
       isSwinging: () => swingState.sitting,
@@ -7349,9 +8415,9 @@
       isBusy: () => !!(pendingWater || pendingFarm || pendingBalcony || kitchenState.phase === 'cooking' || kitchenState.phase === 'serving' || actor.moving),
       getRuiPos: () => ({ x: rui.x, y: rui.y, facing: rui.facing, moving: rui.moving }),
       getCatsInfo: () => cats.map(c => ({ id: c.id, zone: c.zone, x: Math.round(c.x), y: Math.round(c.y), routine: getCatRoutine(c) })),
-      getMap: () => currentMap, FISH_POOL, TREASURE_LOOT
+      getMap: () => currentMap, FISH_POOL, TREASURE_LOOT, BAIT_DEFS, CAST_ZONES
     };
   }
 
-  global.StardewCottageEngine = { create: createEngine, FISH_POOL, BOTTLE_NOTES, TREASURE_LOOT, drawPixelFish, getFishSpriteDataURL };
+  global.StardewCottageEngine = { create: createEngine, FISH_POOL, BOTTLE_NOTES, TREASURE_LOOT, BAIT_DEFS, CAST_ZONES, drawPixelFish, getFishSpriteDataURL };
 })(window);

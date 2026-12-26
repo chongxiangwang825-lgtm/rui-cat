@@ -1299,6 +1299,67 @@
     #cottage-modal.sdv-is-landscape #cottage-fishdex-grid {
       grid-template-columns: repeat(6, minmax(0, 1fr));
     }
+    /* v29 Dedicated Pond Bait Strip & 7-Crop Seed Strip */
+    #cottage-seed-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+    }
+    #cottage-bait-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .sdv-bait-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 3px;
+      border-radius: 10px;
+      border: 1.5px solid #c99652;
+      background: #fff9ec;
+      color: #5a3011;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.1;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .sdv-bait-pill:active {
+      transform: scale(0.95);
+    }
+    .sdv-bait-pill.sdv-bait-active {
+      background: linear-gradient(180deg, #e7f8e4 0%, #c8ecc5 100%);
+      border-color: #3f8a4b;
+      color: #1f542a;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 1px 3px rgba(48, 108, 56, 0.2);
+    }
+    .sdv-bait-pill.sdv-bait-empty {
+      opacity: 0.56;
+      background: #efe5cf;
+      border-color: #bca074;
+    }
+    .sdv-bait-pill .sdv-bait-cnt {
+      font-size: 9.5px;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.88;
+    }
+    #cottage-fish-cast-btn,
+    #cottage-fish-reel-btn {
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    #cottage-modal.sdv-is-landscape #cottage-fish-idle-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #cottage-modal.sdv-is-landscape .sdv-bait-pill {
+      font-size: 9.5px;
+      padding: 3px 2px;
+    }
     @keyframes sdvCelebratePop {
       0% { transform: scale(0.76); opacity: 0; }
       70% { transform: scale(1.04); opacity: 1; }
@@ -2700,9 +2761,9 @@
               </div>
             </div>
 
-            <!-- DECK 2: STARDEW MINI FARM (Ultra-compact 1-row seeds + 1-row actions!) -->
+            <!-- DECK 2: STARDEW MINI FARM (Ultra-compact 1-row 7-crop seeds + 1-row actions!) -->
             <div id="cottage-deck-farm" class="hidden flex flex-col gap-1.5">
-              <div id="cottage-seed-strip" class="grid grid-cols-6 gap-1"></div>
+              <div id="cottage-seed-strip"></div>
               <div class="grid grid-cols-3 gap-1">
                 <button id="cottage-farm-water-all" type="button" class="sdv-btn-wood py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">💧一键浇水</button>
                 <button id="cottage-farm-harvest-all" type="button" class="sdv-btn-emerald py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">🧺一键丰收</button>
@@ -2710,20 +2771,21 @@
               </div>
             </div>
 
-            <!-- DECK 3: STARDEW FISHING 2.0 -->
+            <!-- DECK 3: STARDEW FISHING POND 2.9 (Baits + Hold-to-Charge 3-Zone Cast + Timing Strike + Tension Reel) -->
             <div id="cottage-deck-fish" class="hidden flex flex-col gap-1.5">
               <div id="cottage-fish-idle-row" class="grid grid-cols-4 gap-1">
-                <button id="cottage-fish-cast-btn" type="button" class="sdv-btn-emerald py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">🎣甩杆</button>
+                <button id="cottage-fish-cast-btn" type="button" class="sdv-btn-emerald py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">🎣按住甩杆</button>
                 <button id="cottage-fish-dex-open-btn" type="button" class="sdv-btn-wood py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">📖图鉴<span id="cottage-fish-dex-mini">0/24</span></button>
                 <button id="cottage-fish-aquarium-btn" type="button" class="sdv-btn-wood py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">🐠鱼缸(<span id="cottage-aquarium-count">0</span>)</button>
                 <button id="cottage-fish-feed-cats-btn" type="button" class="sdv-btn-wood py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">🐱喂猫(<span id="cottage-fish-count">0</span>)</button>
               </div>
               <div id="cottage-fish-active-row" class="hidden flex items-center gap-1.5">
-                <button id="cottage-fish-reel-btn" type="button" class="sdv-reel-btn flex-1 py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer text-center">🎯 时机条点击收杆！</button>
+                <button id="cottage-fish-reel-btn" type="button" class="sdv-reel-btn flex-1 py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer text-center">🎯 按住收线 / 点击判定！</button>
                 <button id="cottage-fish-cancel-btn" type="button" class="sdv-btn-wood py-2 px-2.5 rounded-xl text-xs font-extrabold cursor-pointer shrink-0">收杆</button>
               </div>
+              <div id="cottage-bait-strip" aria-label="选择鱼饵"></div>
               <div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-xl bg-[#fff8e6] border border-[#c99652] text-[10px] font-bold text-[#5a3011]">
-                <span id="cottage-fish-env-hint" class="truncate">☀️ 白天晴天 · 水面微波粼粼</span>
+                <span id="cottage-fish-env-hint" class="truncate">☀️ 白天晴天 · 选饵后按住甩杆抛向三区域</span>
                 <button id="cottage-weather-toggle-btn" type="button" class="shrink-0 px-2 py-0.5 rounded-lg bg-[#e8f5e9] border border-[#72ab78] text-[#265c33] text-[10px] font-extrabold cursor-pointer active:scale-95 transition">🌦️ 晴天</button>
               </div>
             </div>
@@ -10076,6 +10138,11 @@
           rain: [
             '一把伞刚好够我们俩靠在一起，听着小雨声好浪漫呀 ☂️💗',
             '下雨天池塘鱼儿更爱咬钩呢，快去试试雨天限定小鱼吧 🌧️🎣'
+          ],
+          pond: [
+            '坐在小木码头陪崇宝钓鱼好惬意呀～选好饵料按住蓄力，把鱼漂抛去深水荷叶外试试！🎣💗',
+            '我把小饵料桶放在脚边啦，想换蚯蚓、玉米粒还是闪光特制饵随时告诉我哦 🪱✨',
+            '看水面下面好多小鱼影游来游去，那条闪着微光的一定是稀有大鱼！🐟🌟'
           ]
         };
         const RUI_FISH_LINES = {
@@ -10209,6 +10276,7 @@
           { id: 'clover',     name: '四叶草', icon: '🍀', seedCost: 0,  growSec: 14, reward: 12, feedLine: '哇！幸运四叶草夹进本子里，祝蕊宝永远六六大顺 🍀💚' },
           { id: 'catnip',     name: '猫薄荷', icon: '🌿', seedCost: 5,  growSec: 18, reward: 18, feedLine: '鲜嫩猫薄荷！六六和八宝闻到味道直打转 🌿🐱' },
           { id: 'carrot',     name: '胡萝卜', icon: '🥕', seedCost: 6,  growSec: 20, reward: 22, feedLine: '咔嚓咔嚓～宝宝种的小胡萝卜又脆又甜！🥕✨' },
+          { id: 'corn',       name: '甜玉米', icon: '🌽', seedCost: 7,  growSec: 22, reward: 26, feedLine: '金灿灿的甜玉米！还能剥玉米粒当鱼饵去池塘钓锦鲤 🌽🎣' },
           { id: 'strawberry', name: '草莓',   icon: '🍓', seedCost: 8,  growSec: 24, reward: 28, feedLine: '超大颗奶油草莓！第一口先喂给我的蕊宝 🍓💚' },
           { id: 'matcha',     name: '抹茶',   icon: '🍵', seedCost: 12, growSec: 28, reward: 40, feedLine: '现采宇治抹茶嫩芽！穿着男仆装为你点茶 🍵✨' },
           { id: 'sunflower',  name: '向日葵', icon: '🌻', seedCost: 15, growSec: 32, reward: 50, feedLine: '金灿灿向日葵插在窗台，像蕊蕊一样闪耀 🌻💛' }
@@ -10224,7 +10292,7 @@
         const FORTUNES = [
           '【上上签】666% 的好事正奔向蕊蕊！崇宝随时待命哄你开心 🍀✨',
           '【抹茶甜心签】今日宜喝奶茶、摸小猫、掀崇宝被子撒娇 🍵💚',
-          '【锦鲤签】去许愿井甩一杆，说不定能钓到宝箱或藏情书的漂流瓶 🎣💌',
+          '【锦鲤签】去钓鱼小池塘挂上玉米粒或特制饵甩向深水，说不定能钓到传说大鱼或宝箱 🎣💌',
           '【喵星祝福签】小满在云端眨眨眼：祝蕊蕊姐姐永远被温柔托住 ✨🐾',
           '【男仆特权签】今天可以免费指挥崇宝换任意穿搭、无限捏肩 🎩💕',
           '【雨天锦鲤签】雨天钓鱼不仅有概率加成，还能钓到霓虹雨霁龙鲤哦 🌧️🌈'
@@ -10235,19 +10303,22 @@
             interior: '喵呜～六六巡视木屋，顺便蹭蹭蕊蕊姐姐 🧡',
             farm: '喵！六六在草地抓蝴蝶，保佑今天六六大顺 🍀',
             balcony: '喵呜～六六趴在二楼阳台鱼缸和栏杆边吹风看小鱼 🧡🐠',
-            kitchen: '喵呜～六六蹲在餐桌旁眼巴巴等着分小鱼干和煎蛋 🧡🍳'
+            kitchen: '喵呜～六六蹲在餐桌旁眼巴巴等着分小鱼干和煎蛋 🧡🍳',
+            pond: '喵呜～六六蹲在木码头边盯着水下大鱼影，尾巴一甩一甩的 🧡🎣'
           },
           babao: {
             interior: '喵～晒太阳暖烘烘，八宝在地毯上打滚等你摸 🐾',
             farm: '喵呜～八宝闻到草莓和鱼儿的香味啦 🍓🐟',
             balcony: '喵～八宝蜷在阳台吊椅旁晒太阳打盹，呼噜呼噜 🐾☀️',
-            kitchen: '喵～八宝窝在厨房窗台边闻菜香，小鼻子一抽一抽的 🐾🌿'
+            kitchen: '喵～八宝窝在厨房窗台边闻菜香，小鼻子一抽一抽的 🐾🌿',
+            pond: '喵呜～八宝趴在池塘边守着鱼桶，钓上来第一条分我闻闻嘛 🐾🐟'
           },
           xiaoman: {
             interior: '喵～小满拍着小白翅膀来看你们啦！崇宝陪着你真好 ✨',
             farm: '✨ 喵星阳光祝福！菜地生长中的作物统统加速啦 ✨🌱',
             balcony: '喵～小满飞到二楼阳台陪你们看远山、小鱼和星星啦 ✨🌙',
-            kitchen: '喵～小满在小厨房里转圈圈撒好运星光，今天做的菜一定超香 ✨🍽️'
+            kitchen: '喵～小满在小厨房里转圈圈撒好运星光，今天做的菜一定超香 ✨🍽️',
+            pond: '✨ 小满在水面荷叶上方轻轻拍翅膀，帮你把稀有大鱼影吸引过来啦 ✨🐟'
           }
         };
 
@@ -10300,6 +10371,13 @@
           chubby_puffer: 22.5, pearl_clam: 15.8, lucky_koi: 41.2, star_glassfish: 34.6
         };
 
+        const BAIT_UI_LIST = [
+          { id: 'worm',    icon: '🪱', short: '蚯蚓', name: '小蚯蚓',     defQty: 12, hint: '百搭快咬钩 · 菜园浇水/收获随机获得' },
+          { id: 'corn',    icon: '🌽', short: '玉米', name: '甜玉米粒',   defQty: 8,  hint: '锦鲤/中大型鱼最爱 · 种甜玉米收获+3' },
+          { id: 'bread',   icon: '🍞', short: '面包', name: '香烤面包屑', defQty: 8,  hint: '轻盈漂浮吸引稀奇鱼 · 厨房做菜+2' },
+          { id: 'sparkle', icon: '✨', short: '特制', name: '闪光特制饵', defQty: 3,  hint: '大幅提升稀有/传说鱼概率 · 宝箱/成就奖励' }
+        ];
+
         let isOpen = false;
         let mode = 'room';
         let currentMap = 'interior';
@@ -10317,6 +10395,7 @@
         let autoTimer = null;
         let catRoamTimer = null;
         let farmTickTimer = null;
+        let pondAmbientTimer = null;
         let fishDexFilter = 'all';
         let fishDexSelectedId = null;
         let celebrateFishId = null;
@@ -10331,7 +10410,7 @@
           return [
             { cropId: 'clover', plantedAt: now - 16000, watered: true },
             { cropId: 'strawberry', plantedAt: now - 13000, watered: false },
-            null, null, null, null
+            null, null, null, null,
           ];
         }
 
@@ -10340,6 +10419,8 @@
             state.cottage = {
               outfit: 'butler', leaves: 66, bond: 100, plots: defaultPlots(),
               basket: [], fish: [], fishDex: [], fishRecords: {}, aquariumFish: [],
+              baits: { worm: 12, corn: 8, bread: 8, sparkle: 3 },
+              selectedBait: 'worm',
               chestsFound: 0, bottlesFound: 0,
               dayTime: 'day', weather: 'sunny', weatherDay: todayDayKey(), fortuneCount: 0,
               lastMap: 'interior',
@@ -10363,6 +10444,16 @@
           if (!Array.isArray(c.fishDex)) c.fishDex = [];
           if (!c.fishRecords || typeof c.fishRecords !== 'object') c.fishRecords = {};
           if (!Array.isArray(c.aquariumFish)) c.aquariumFish = [];
+          if (!c.baits || typeof c.baits !== 'object') {
+            c.baits = { worm: 12, corn: 8, bread: 8, sparkle: 3 };
+          } else {
+            BAIT_UI_LIST.forEach(b => {
+              const n = Number(c.baits[b.id]);
+              if (c.baits[b.id] === undefined || !isFinite(n) || n < 0) c.baits[b.id] = b.defQty;
+              else c.baits[b.id] = Math.min(99, Math.floor(n));
+            });
+          }
+          if (!BAIT_UI_LIST.some(b => b.id === c.selectedBait)) c.selectedBait = 'worm';
           if (typeof c.chestsFound !== 'number' || !isFinite(c.chestsFound)) c.chestsFound = 0;
           if (typeof c.bottlesFound !== 'number' || !isFinite(c.bottlesFound)) c.bottlesFound = 0;
           if (!DAYTIME_META[c.dayTime]) c.dayTime = 'day';
@@ -10374,7 +10465,7 @@
             c.weather = Math.random() < 0.22 ? 'rainy' : 'sunny';
           }
           if (typeof c.fortuneCount !== 'number') c.fortuneCount = 0;
-          if (c.lastMap !== 'interior' && c.lastMap !== 'farm' && c.lastMap !== 'balcony' && c.lastMap !== 'kitchen') c.lastMap = 'interior';
+          if (c.lastMap !== 'interior' && c.lastMap !== 'farm' && c.lastMap !== 'balcony' && c.lastMap !== 'kitchen' && c.lastMap !== 'pond') c.lastMap = 'interior';
           if (typeof c.panelCollapsed !== 'boolean') c.panelCollapsed = false;
           if (!c.decor || typeof c.decor !== 'object') c.decor = {};
           if (!c.decor.water || typeof c.decor.water !== 'object') c.decor.water = {};
@@ -10474,7 +10565,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=28';
+            s.src = './stardew_cottage.js?v=29';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -10623,8 +10714,8 @@
             requestAnimationFrame(() => {
               if (!engine) return;
               engine.resize();
-              if (mode === 'farm') engine.focusCameraOn(560, 455, true);
-              else if (mode === 'fish') engine.focusCameraOn(650, 320, true);
+              if (mode === 'farm' && currentMap === 'farm') engine.focusCameraOn(560, 455, true);
+              else if (currentMap === 'pond') engine.focusCameraOn(410, 320, true);
               else if (activity === 'sleeping' && currentMap === 'interior') engine.focusCameraOn(646, 330, true);
             });
           }
@@ -10639,6 +10730,38 @@
           }
           orientPref = (orientPref === 'landscape') ? 'auto' : 'landscape';
           syncOrientationLayout();
+        }
+
+        function playPondAmbientTick() {
+          if (!isOpen || currentMap !== 'pond' || document.hidden || state.bgmMuted || cottageBgmPausedByRunner) return;
+          if (typeof getEffectiveBgmVolume === 'function' && getEffectiveBgmVolume() <= 0.002) return;
+          if (typeof getEffectiveSfxVolume === 'function' && getEffectiveSfxVolume() <= 0.002) return;
+          const c = ensureCottageState();
+          // Gentle synthesized water lap ripple (subtle, never overpowers Spring BGM)
+          const r = Math.random();
+          if (r < 0.55) {
+            playTone(320 + Math.random() * 70, 0, 0.14, 'sine', 0.022);
+            playTone(430 + Math.random() * 80, 0.11, 0.13, 'sine', 0.018);
+          } else if (c.dayTime === 'night') {
+            // Soft summer night cricket shimmer
+            playTone(2320, 0, 0.045, 'sine', 0.014);
+            playTone(2480, 0.06, 0.045, 'sine', 0.012);
+          } else {
+            // Soft lakeside songbird two-note chirp
+            playTone(1318, 0, 0.065, 'sine', 0.018);
+            playTone(1661, 0.075, 0.085, 'sine', 0.016);
+          }
+        }
+
+        function syncPondAmbientAudio() {
+          if (isOpen && currentMap === 'pond') {
+            if (!pondAmbientTimer) {
+              pondAmbientTimer = setInterval(playPondAmbientTick, 4600);
+            }
+          } else if (pondAmbientTimer) {
+            clearInterval(pondAmbientTimer);
+            pondAmbientTimer = null;
+          }
         }
 
         function renderHud() {
@@ -10661,20 +10784,24 @@
             ? pool.filter(f => c.fishRecords && c.fishRecords[f.id] && c.fishRecords[f.id].count > 0).length
             : Object.keys(c.fishRecords || {}).filter(k => c.fishRecords[k] && c.fishRecords[k].count > 0).length;
           setTxt('cottage-fish-dex-mini', `${caughtSpecies}/${totalSpecies}`);
-          setTxt('cottage-map-toggle-btn', currentMap === 'interior' ? '🏡院子' : ((currentMap === 'balcony' || currentMap === 'kitchen') ? '🪵回屋里' : '🪵木屋'));
+          setTxt('cottage-map-toggle-btn',
+            currentMap === 'interior' ? '🏡院子'
+              : (currentMap === 'pond' ? '🏡回院子'
+                : ((currentMap === 'balcony' || currentMap === 'kitchen') ? '🪵回屋里' : '🪵木屋')));
 
           const envHintEl = document.getElementById('cottage-fish-env-hint');
           if (envHintEl) {
+            const baitObj = BAIT_UI_LIST.find(b => b.id === c.selectedBait) || BAIT_UI_LIST[0];
             if (isRainy) {
-              envHintEl.textContent = `🌧️ ${dtMeta.label}小雨 · 鱼群活跃+雨天限定鱼出没！`;
+              envHintEl.textContent = `🌧️ ${dtMeta.label}小雨 · ${baitObj.icon}${baitObj.short} · 雨天限定鱼活跃！`;
             } else if (c.dayTime === 'morning') {
-              envHintEl.textContent = '🌄 清晨晴天 · 朝露鱼与翡翠锦皇出没中';
+              envHintEl.textContent = `🌄 清晨 · ${baitObj.icon}${baitObj.short} · 深水区易出朝露/翡翠锦皇`;
             } else if (c.dayTime === 'sunset') {
-              envHintEl.textContent = '🌅 黄昏晴天 · 晚霞琉金鱼与锦皇活跃中';
+              envHintEl.textContent = `🌅 黄昏 · ${baitObj.icon}${baitObj.short} · 荷叶深水琉金鱼活跃`;
             } else if (c.dayTime === 'night') {
-              envHintEl.textContent = '🌙 夜晚晴天 · 萤火虫闪烁，夜行/传说鱼出没';
+              envHintEl.textContent = `🌙 夜晚 · ${baitObj.icon}${baitObj.short} · 萤火虫闪烁，传说夜鱼出没`;
             } else {
-              envHintEl.textContent = '☀️ 白天晴天 · 蝴蝶飞舞，荷露与黄金鲈活跃';
+              envHintEl.textContent = `☀️ 白天 · ${baitObj.icon}${baitObj.short} · 按住蓄力甩向近/中/深水`;
             }
           }
           const wBtn = document.getElementById('cottage-weather-toggle-btn');
@@ -10698,13 +10825,17 @@
             } else if (currentMap === 'balcony') {
               pStatus.textContent = '🌅 二楼阳台 · 喝茶、晃吊椅、点鱼缸赏鱼、看星星，点门回屋里';
             } else if (currentMap === 'kitchen') {
-              pStatus.textContent = '🍳 温馨小厨房 · 点灶台用新钓的鱼做特色菜，三只猫围桌干饭';
+              pStatus.textContent = '🍳 温馨小厨房 · 点灶台做菜还能攒面包屑鱼饵，三只猫围桌干饭';
+            } else if (currentMap === 'pond') {
+              pStatus.textContent = isRainy
+                ? '🌧️ 雨中小池塘 · 共撑一把伞甩杆，雨天限定大鱼正在水下游动！'
+                : '🎣 秘密钓鱼小池塘 · 选饵后按住甩杆（或按水面蓄力），点牌子回院子';
             } else {
               pStatus.textContent = isRainy
-                ? '🌧️ 雨中院子 · 崇宝和蕊共撑一把伞，雨天钓鱼有专属大鱼哦！'
+                ? '🌧️ 雨中院子 · 崇宝和蕊共撑一把伞，点池塘牌子去钓鱼吧！'
                 : (ripeCount > 0
-                  ? `🌾 田园院子 · 有 ${ripeCount} 块作物熟透啦！点土块收获`
-                  : '🏡 田园院子 · 点土块种菜、点许愿井钓鱼、点门进屋');
+                  ? `🌾 田园院子 · 有 ${ripeCount} 块作物熟透啦！点土块收获（玉米可当鱼饵）`
+                  : '🏡 田园院子 · 点土块种菜、点「去钓鱼」进池塘、点门进屋');
             }
           }
 
@@ -10726,12 +10857,15 @@
           });
 
           if (mode === 'play') renderKitchenGrid();
-          if (mode === 'fish') renderFishDex();
+          if (mode === 'fish') {
+            renderBaitStrip();
+            renderFishDex();
+          }
           updatePromoCardStatus();
         }
 
         function setMap(newMap, instantSnap = false, focusTarget = null) {
-          const validMap = (newMap === 'farm' || newMap === 'balcony' || newMap === 'kitchen') ? newMap : 'interior';
+          const validMap = (newMap === 'farm' || newMap === 'balcony' || newMap === 'kitchen' || newMap === 'pond') ? newMap : 'interior';
           currentMap = validMap;
           const c = ensureCottageState();
           c.lastMap = currentMap;
@@ -10756,7 +10890,11 @@
             mood = 'happy';
             pokeCount = 0;
           }
-          if (engine) engine.setMap(currentMap, instantSnap, focusTarget);
+          if (engine) {
+            if (currentMap === 'pond' && engine.setBait) engine.setBait(c.selectedBait);
+            engine.setMap(currentMap, instantSnap, focusTarget);
+          }
+          syncPondAmbientAudio();
           saveState();
           renderHud();
         }
@@ -10775,11 +10913,18 @@
           });
 
           if (mode === 'farm') {
+            if (engine && engine.isFishing()) engine.cancelFishing();
             if (currentMap !== 'farm') setMap('farm', true, 'farmPlots');
             else if (engine) engine.focusCameraOn(560, 455, false);
           } else if (mode === 'fish') {
-            if (currentMap !== 'farm') setMap('farm', true, 'well');
-            else if (engine) engine.focusCameraOn(650, 320, false);
+            const enteringPond = (currentMap !== 'pond');
+            if (enteringPond) setMap('pond', true);
+            else if (engine) engine.focusCameraOn(410, 320, false);
+            if (enteringPond && !silent) {
+              const c = ensureCottageState();
+              const outfit = getOutfitObj(c.outfit);
+              setDialogue('秘密钓鱼小池塘 🎣', '走上木码头啦！选好鱼饵，按住「按住甩杆」或直接按住水面蓄力抛竿，蕊坐小板凳陪你钓大鱼 💗', outfit.ruiImg, '来钓鱼啦', '#2b7bb9');
+            }
           } else if (mode === 'room') {
             if (engine && engine.isFishing()) engine.cancelFishing();
             if (!preserveMap && currentMap !== 'interior') setMap('interior', true);
@@ -10788,7 +10933,10 @@
           }
 
           if (mode === 'farm') renderSeedStrip();
-          if (mode === 'fish') renderFishDex();
+          if (mode === 'fish') {
+            renderBaitStrip();
+            renderFishDex();
+          }
           if (mode === 'play') renderKitchenGrid();
           renderHud();
           if (!silent) playTone(620, 0, 0.055, 'sine', 0.08);
@@ -11222,9 +11370,14 @@
           } else if (prog.state === 'growing') {
             if (!plot.watered) {
               plot.watered = true;
-              if (engine) engine.spawnPlotFx(idx, 'water', '💧加速!');
+              let wormNote = '';
+              if (Math.random() < 0.35) {
+                c.baits.worm = Math.min(99, (c.baits.worm || 0) + 1);
+                wormNote = ' 还从湿润泥土里挖到 1 条小蚯蚓 🪱！';
+              }
+              if (engine) engine.spawnPlotFx(idx, 'water', wormNote ? '💧+1🪱' : '💧加速!');
               playTone(587.33, 0, 0.06, 'sine', 0.10); playTone(783.99, 0.05, 0.09, 'sine', 0.10);
-              setDialogue('小菜地', `浇水成功！${prog.crop.name}长得飞快 💧🌱`, getOutfitObj(c.outfit).img, '浇水', '#3e88c2');
+              setDialogue('小菜地', `浇水成功！${prog.crop.name}长得飞快 💧🌱${wormNote}`, getOutfitObj(c.outfit).img, '浇水', '#3e88c2');
             } else {
               plot.plantedAt -= 3500;
               if (engine) engine.spawnPlotFx(idx, 'water', '☀️-3.5s');
@@ -11236,34 +11389,49 @@
             state.purr = (state.purr || 66) + 2;
             document.getElementById('purr-count').textContent = state.purr;
             c.plots[idx] = null;
+            let baitNote = '';
+            if (prog.crop.id === 'corn') {
+              c.baits.corn = Math.min(99, (c.baits.corn || 0) + 3);
+              baitNote = '，顺便剥下 🌽玉米粒鱼饵 +3！';
+            } else if (Math.random() < 0.40) {
+              c.baits.worm = Math.min(99, (c.baits.worm || 0) + 1);
+              baitNote = '，翻土找到 🪱小蚯蚓 +1！';
+            }
             if (engine) engine.spawnPlotFx(idx, 'harvest', `${prog.crop.icon}+${prog.crop.reward}🍃`);
             playGiftPopSound();
-            setDialogue('丰收啦！', `收获${prog.crop.icon}${prog.crop.name} (+${prog.crop.reward}🍃)，可投喂或去厨房做料理 ✨`, getOutfitObj(c.outfit).img, '丰收', '#4a8b5f');
+            setDialogue('丰收啦！', `收获${prog.crop.icon}${prog.crop.name} (+${prog.crop.reward}🍃)${baitNote || '，可投喂或去厨房做料理 ✨'}`, getOutfitObj(c.outfit).img, '丰收', '#4a8b5f');
           }
           saveState(); renderHud();
         }
 
         function waterAllPlots() {
           unlockAllIosAudio(true);
-          const c = ensureCottageState(); const now = Date.now(); let count = 0;
+          const c = ensureCottageState(); const now = Date.now(); let count = 0, wormsFound = 0;
           c.plots.forEach((p, idx) => {
             if (p && p.cropId && getPlotProgress(p, now).state === 'growing') {
-              if (!p.watered) { p.watered = true; count++; } else { p.plantedAt -= 3500; count++; }
+              const firstWater = !p.watered;
+              if (firstWater) {
+                p.watered = true; count++;
+                if (Math.random() < 0.35) { c.baits.worm = Math.min(99, (c.baits.worm || 0) + 1); wormsFound++; }
+              } else { p.plantedAt -= 3500; count++; }
               if (engine) engine.spawnPlotFx(idx, 'water', '💧加速!');
             }
           });
           if (!count) { showToast('先点土地播下种子吧 🌱'); return; }
+          if (wormsFound > 0) showToast(`💧 浇水顺手挖到 🪱小蚯蚓 +${wormsFound}！`);
           playTone(587.33, 0, 0.07, 'sine', 0.11); playTone(880.0, 0.06, 0.11, 'sine', 0.11);
           saveState(); renderHud();
         }
 
         function harvestAllPlots() {
           unlockAllIosAudio(true);
-          const c = ensureCottageState(); const now = Date.now(); let count = 0, totalLeaves = 0;
+          const c = ensureCottageState(); const now = Date.now(); let count = 0, totalLeaves = 0, cornBaits = 0, wormBaits = 0;
           c.plots.forEach((p, idx) => {
             const prog = getPlotProgress(p, now);
             if (prog.state === 'ripe') {
               count++; totalLeaves += prog.crop.reward; c.basket.push(prog.crop.id); c.plots[idx] = null;
+              if (prog.crop.id === 'corn') { c.baits.corn = Math.min(99, (c.baits.corn || 0) + 3); cornBaits += 3; }
+              else if (Math.random() < 0.40) { c.baits.worm = Math.min(99, (c.baits.worm || 0) + 1); wormBaits++; }
               if (engine) engine.spawnPlotFx(idx, 'harvest', `${prog.crop.icon}+${prog.crop.reward}🍃`);
             }
           });
@@ -11273,11 +11441,12 @@
           state.purr = (state.purr || 66) + count * 2;
           document.getElementById('purr-count').textContent = state.purr;
           playGiftPopSound();
-          setDialogue('大丰收！', `一口气收获 ${count} 份作物（+${totalLeaves}🍃）🍓✨`, getOutfitObj(c.outfit).img, '丰收', '#4a8b5f');
+          const baitExtra = [cornBaits ? `🌽玉米粒+${cornBaits}` : '', wormBaits ? `🪱蚯蚓+${wormBaits}` : ''].filter(Boolean).join(' ');
+          setDialogue('大丰收！', `一口气收获 ${count} 份作物（+${totalLeaves}🍃）${baitExtra ? '，还攒到鱼饵 ' + baitExtra : ''} 🍓✨`, getOutfitObj(c.outfit).img, '丰收', '#4a8b5f');
           saveState(); renderHud();
         }
 
-        // ==================== FISHING 2.0 (TIMING BAR, ENCYCLOPEDIA, AQUARIUM, CELEBRATION) ====================
+        // ==================== FISHING POND 2.9 (BAITS, 3-ZONE POWER CAST, TIMING STRIKE, TENSION REEL, ENCYCLOPEDIA) ====================
         function pickLine(arr) {
           if (!Array.isArray(arr) || !arr.length) return '';
           return arr[Math.floor(Math.random() * arr.length)];
@@ -11288,6 +11457,71 @@
           return '★'.repeat(n);
         }
 
+        function renderBaitStrip() {
+          const strip = document.getElementById('cottage-bait-strip');
+          if (!strip) return;
+          const c = ensureCottageState();
+          strip.innerHTML = '';
+          BAIT_UI_LIST.forEach(b => {
+            const qty = Math.max(0, Number(c.baits && c.baits[b.id]) || 0);
+            const active = c.selectedBait === b.id;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.baitId = b.id;
+            btn.className = `sdv-bait-pill ${active ? 'sdv-bait-active' : ''} ${qty <= 0 ? 'sdv-bait-empty' : ''}`;
+            btn.title = `${b.name}（剩余 ${qty}）· ${b.hint}`;
+            btn.innerHTML = `<span>${b.icon}${b.short}</span><span class="sdv-bait-cnt">×${qty}</span>`;
+            btn.addEventListener('click', () => selectBait(b.id));
+            strip.appendChild(btn);
+          });
+        }
+
+        function selectBait(baitId, silent = false) {
+          const b = BAIT_UI_LIST.find(x => x.id === baitId);
+          if (!b) return;
+          unlockAllIosAudio(true);
+          const c = ensureCottageState();
+          c.selectedBait = b.id;
+          if (engine && engine.setBait) engine.setBait(b.id);
+          saveState();
+          renderBaitStrip();
+          renderHud();
+          if (!silent) {
+            playTone(660, 0, 0.05, 'sine', 0.07);
+            const qty = Math.max(0, Number(c.baits[b.id]) || 0);
+            const outfit = getOutfitObj(c.outfit);
+            if (qty > 0) {
+              setDialogue(`挂上鱼饵 · ${b.icon}${b.name}`, `${b.hint}（剩余 ${qty} 份），按住「甩杆」或直接按住水面蓄力抛出吧！`, outfit.ruiImg, '递饵中', '#3b8252');
+            } else {
+              setDialogue(`鱼饵用完啦 · ${b.icon}${b.name}`, `${b.hint}！现在甩杆会自动改用有库存的鱼饵或岸边挖免费小蚯蚓，不会卡住哦 🪱`, outfit.ruiImg, '贴心提示', '#b8762c');
+            }
+          }
+        }
+
+        function consumeBaitForCast(requestedId) {
+          const c = ensureCottageState();
+          let useId = BAIT_UI_LIST.some(b => b.id === requestedId) ? requestedId : c.selectedBait;
+          if ((c.baits[useId] || 0) <= 0) {
+            const alt = BAIT_UI_LIST.find(b => (c.baits[b.id] || 0) > 0);
+            if (alt) {
+              useId = alt.id;
+              c.selectedBait = useId;
+              showToast(`自动切换鱼饵：${alt.icon}${alt.name}`);
+            } else {
+              // Never deadlock when out of baits: dig 3 free pondshore worms!
+              c.baits.worm = 3;
+              useId = 'worm';
+              c.selectedBait = 'worm';
+              showToast('🪱 岸边顺手挖到了 3 条免费小蚯蚓，继续开心钓！');
+            }
+          }
+          c.baits[useId] = Math.max(0, (c.baits[useId] || 1) - 1);
+          if (engine && engine.setBait) engine.setBait(useId);
+          saveState();
+          renderBaitStrip();
+          return useId;
+        }
+
         function syncFishingUI(ev) {
           const idleRow = document.getElementById('cottage-fish-idle-row');
           const activeRow = document.getElementById('cottage-fish-active-row');
@@ -11295,13 +11529,17 @@
           const active = !!(ev && ev.active);
           if (idleRow) idleRow.classList.toggle('hidden', active);
           if (activeRow) activeRow.classList.toggle('hidden', !active);
-          if (reelBtn) {
-            if (ev.phase === 'casting' || ev.phase === 'waiting') reelBtn.textContent = '🌊 浮漂晃动中，等鱼咬钩…';
-            else if (ev.phase === 'bite') reelBtn.textContent = '❗ 咬钩啦！点我进入时机条！';
-            else if (ev.phase === 'timing') reelBtn.textContent = '🎯 瞄准绿/金区，点击收杆！';
+          if (reelBtn && ev) {
+            if (ev.phase === 'charging') reelBtn.textContent = '🎣 蓄力中…松手把鱼漂甩出去！';
+            else if (ev.phase === 'casting') reelBtn.textContent = `🌊 鱼漂飞向${ev.zoneLabel || '池塘'}…`;
+            else if (ev.phase === 'waiting') reelBtn.textContent = `🌊 ${ev.zoneLabel ? ev.zoneLabel + ' ' : ''}鱼影靠近中，等咬钩…`;
+            else if (ev.phase === 'bite') reelBtn.textContent = '❗ 咬钩啦！快点我进入时机条！';
+            else if (ev.phase === 'timing') reelBtn.textContent = '🎯 瞄准绿/金区，点击刺鱼！';
+            else if (ev.phase === 'reeling') reelBtn.textContent = '⬆️ 按住收线 · 松开泄力（保持绿区）！';
             else if (ev.phase === 'caught') reelBtn.textContent = '🎉 钓上来啦！';
-            else if (ev.phase === 'escaped') reelBtn.textContent = '💦 脱钩溜走啦，再来！';
+            else if (ev.phase === 'escaped') reelBtn.textContent = '💦 脱钩溜走啦，再来一杆！';
           }
+          if (!active) renderBaitStrip();
         }
 
         function getFishStats() {
@@ -11332,6 +11570,8 @@
             const totalLeaves = (f.reward || 15) + perfectBonus + (bonus && bonus.kind === 'treasure' && bonus.loot ? (bonus.loot.leaves || 0) : 0);
             const totalBond = (f.stars >= 4 ? 10 : (f.stars >= 3 ? 6 : 4)) + (bonus && bonus.kind === 'treasure' && bonus.loot ? (bonus.loot.bond || 0) : (bonus && bonus.kind === 'bottle' ? 4 : 0));
 
+            const prevBadges = FISH_BADGES.filter(b => b.check(getFishStats())).map(b => b.id);
+
             c.leaves += totalLeaves;
             c.bond += totalBond;
             state.purr = (state.purr || 66) + (f.stars >= 4 ? 6 : 3);
@@ -11352,13 +11592,21 @@
             };
             if (!c.fishDex.includes(f.id)) c.fishDex.push(f.id);
 
+            const newlyEarnedBadges = FISH_BADGES.filter(b => !prevBadges.includes(b.id) && b.check(getFishStats()));
             let bonusText = '';
             if (bonus && bonus.kind === 'treasure' && bonus.loot) {
               c.chestsFound = (c.chestsFound || 0) + 1;
-              bonusText = `🎁 意外拉起「${bonus.loot.icon}${bonus.loot.name}」(+${bonus.loot.leaves}🍃, 好感+${bonus.loot.bond})！`;
+              c.baits.sparkle = Math.min(99, (c.baits.sparkle || 0) + 1);
+              bonusText = `🎁 意外拉起「${bonus.loot.icon}${bonus.loot.name}」(+${bonus.loot.leaves}🍃, 好感+${bonus.loot.bond}, ✨闪光特制饵+1)！`;
             } else if (bonus && bonus.kind === 'bottle' && bonus.note) {
               c.bottlesFound = (c.bottlesFound || 0) + 1;
               bonusText = `💌 捞到漂流瓶：「${bonus.note}」`;
+            }
+            if (newlyEarnedBadges.length > 0) {
+              const sparkleGain = newlyEarnedBadges.length * 2;
+              c.baits.sparkle = Math.min(99, (c.baits.sparkle || 0) + sparkleGain);
+              const bNames = newlyEarnedBadges.map(b => `${b.icon}${b.name}`).join('、');
+              bonusText += `${bonusText ? ' ' : ''}🏅 解锁成就「${bNames}」奖励 ✨闪光特制饵+${sparkleGain}！`;
             }
 
             saveState();
@@ -11377,13 +11625,14 @@
             const summary = `${f.icon}${f.name} [${fishStarsText(f.stars)} ${f.rarity} · ${gradeTag}] +${totalLeaves}🍃！${bonusText ? bonusText + ' ' : ''}${ruiLine ? '蕊：「' + ruiLine + '」' : f.desc}`;
             setDialogue(headline, summary, ruiLine ? outfit.ruiImg : outfit.img, recTag, f.stars >= 4 ? '#c97b14' : '#2b7bb9');
 
-            if (f.stars >= 3 || isRecord || bonus) {
+            if (f.stars >= 3 || isRecord || bonus || newlyEarnedBadges.length > 0) {
               showFishCelebrate({ fish: f, grade, cm, isNew, isRecord, bonus, bonusText, ruiLine });
             }
           } else {
-            const escLine = pickLine(RUI_FISH_LINES.escape) || '差一点点就拉上来啦～下一杆一定中！💗🎣';
+            const escLine = pickLine(RUI_FISH_LINES.escape) || '差一点点就拉上来啦～没关系崇宝，我在小板凳给你打气，下一杆一定中！💗🎣';
             setDialogue('蕊 · 贴贴打气', escLine, outfit.ruiImg, '再试一杆', '#d95b86');
           }
+          renderBaitStrip();
           renderHud();
         }
 
@@ -11773,13 +12022,14 @@
           const totalBond = r.bond + starExtra;
           const totalLeaves = (r.leafBonus || 0) + (usedFishObj && usedFishObj.stars >= 3 ? 6 : 0);
           if (totalLeaves) c.leaves += totalLeaves;
+          c.baits.bread = Math.min(99, (c.baits.bread || 0) + 2);
           c.bond += totalBond; state.purr = (state.purr || 66) + r.purr;
           document.getElementById('purr-count').textContent = state.purr;
           mood = 'happy'; pokeCount = 0; playGiftPopSound();
           const dishTitle = (usedFishObj && usedFishObj.dish) ? usedFishObj.dish : r.name;
           const line = usedFishObj
-            ? `用刚钓的 ${usedFishObj.icon}${usedFishObj.name} 做了「${dishTitle}」！鲜掉眉毛，蕊和三只猫全都吃得超开心（好感+${totalBond}${totalLeaves ? ' · +' + totalLeaves + '🍃' : ''}）🍽️💗`
-            : r.line;
+            ? `用刚钓的 ${usedFishObj.icon}${usedFishObj.name} 做了「${dishTitle}」！鲜掉眉毛，顺便攒下 🍞面包屑鱼饵+2（好感+${totalBond}${totalLeaves ? ' · +' + totalLeaves + '🍃' : ''}）🍽️💗`
+            : `${r.line}（顺便装好 🍞面包屑鱼饵 +2！）`;
           if (engine) {
             engine.triggerReaction('happy', `${r.icon}${dishTitle.slice(0, 5)} +${totalBond}💚`, '#d4860b');
             if (engine.triggerRuiReaction) engine.triggerRuiReaction('cheer', '😋 超香!', '#d95b86');
@@ -11833,7 +12083,7 @@
           stopTimers();
           autoTimer = setInterval(() => {
             if (!isOpen || document.hidden) return;
-            if (currentMap === 'balcony' || currentMap === 'kitchen') return;
+            if (currentMap === 'balcony' || currentMap === 'kitchen' || currentMap === 'pond') return;
             if (activity === 'sleeping' || activity === 'swinging' || activity === 'balcony_tea' || activity === 'balcony_chair' || activity === 'kitchen_eating' || mood === 'angry' || mood === 'pout') return;
             if (engine && (engine.isFishing() || (engine.isSwinging && engine.isSwinging()) || (engine.isBalconySeated && engine.isBalconySeated()) || (engine.isKitchenBusy && engine.isKitchenBusy()) || (engine.isBusy && engine.isBusy()))) return;
             if (Date.now() - lastPokeTs < 14000) return;
@@ -11853,12 +12103,14 @@
             if (ripeDot) ripeDot.classList.toggle('hidden', countRipePlots() === 0);
             updatePromoCardStatus();
           }, 1200);
+          syncPondAmbientAudio();
         }
 
         function stopTimers() {
           clearInterval(autoTimer); autoTimer = null;
           clearInterval(catRoamTimer); catRoamTimer = null;
           clearInterval(farmTickTimer); farmTickTimer = null;
+          clearInterval(pondAmbientTimer); pondAmbientTimer = null;
         }
 
         function ensureEngineInitialized() {
@@ -11881,10 +12133,15 @@
                 unlockAllIosAudio(true); playTone(540, 0, 0.06, 'sine', 0.09);
                 setMap(targetMap, true, targetMap === 'farm' ? 'farmPlots' : null);
                 if (targetMap === 'farm') {
-                  if (mode === 'room') setMode('farm', true);
+                  if (mode === 'room' || mode === 'fish') setMode('farm', true);
                   if (prevMap === 'interior') {
                     setDialogue('崇宝 · 走进院子', '推开木门走进阳光院子啦～花香和小微风迎面扑来 🏡🌿', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                  } else if (prevMap === 'pond') {
+                    setDialogue('崇宝 · 回到院子', '拎着满满一桶收获走回阳光院子啦～去给小猫分鱼或者去小厨房做鲜鱼大餐吧 🏡🎣', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
                   }
+                } else if (targetMap === 'pond') {
+                  if (mode !== 'fish') setMode('fish', true);
+                  setDialogue('崇宝 · 秘密钓鱼池塘', '来到钓鱼小池塘啦！先选喜欢的鱼饵，按住「甩杆」或直接按住水面蓄力把鱼漂抛出去吧 🎣💚', getCurrentAvatarForMood(), '钓鱼中', '#2b7bb9');
                 } else if (targetMap === 'balcony') {
                   if (mode !== 'room') setMode('room', true, true);
                   setDialogue('崇宝 · 上二楼阳台', '推开木门走上二楼小阳台啦～微风轻轻吹，还能俯瞰下面的院子呢 🌿✨', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
@@ -11923,9 +12180,13 @@
               },
               onTapWell: () => {
                 unlockAllIosAudio(true);
+                playTone(540, 0, 0.06, 'sine', 0.09);
                 setMode('fish', true);
-                if (engine && !engine.isFishing()) engine.startFishing();
+                const c = ensureCottageState();
+                const outfit = getOutfitObj(c.outfit);
+                setDialogue('秘密钓鱼小池塘 🎣', '走上木码头啦！蕊坐小板凳在旁边帮你拎着鱼饵桶呢～选好鱼饵，按住「甩杆」或直接按住水面蓄力抛竿吧！💗', outfit.ruiImg, '来钓鱼啦', '#2b7bb9');
               },
+              onConsumeBait: consumeBaitForCast,
               onFishingStateChange: syncFishingUI,
               onFishingComplete: handleFishingComplete,
               onWaterPlant: (info) => {
@@ -12004,7 +12265,8 @@
                 let pool = RUI_TAP_LINES.general;
                 if (ctxInfo && ctxInfo.fishing) pool = RUI_TAP_LINES.fishing;
                 else if (ctxInfo && (ctxInfo.cooking === 'cooking' || ctxInfo.cooking === 'serving')) pool = RUI_TAP_LINES.cooking;
-                else if (c.weather === 'rainy' && ctxInfo && (ctxInfo.map === 'farm' || ctxInfo.map === 'balcony')) pool = RUI_TAP_LINES.rain;
+                else if (c.weather === 'rainy' && ctxInfo && (ctxInfo.map === 'farm' || ctxInfo.map === 'balcony' || ctxInfo.map === 'pond')) pool = RUI_TAP_LINES.rain;
+                else if (ctxInfo && ctxInfo.map === 'pond') pool = RUI_TAP_LINES.pond;
                 else if (ctxInfo && ctxInfo.map === 'balcony') pool = RUI_TAP_LINES.balcony;
                 const line = pool[ruiTapIdx % pool.length];
                 ruiTapIdx++;
@@ -12048,6 +12310,7 @@
                     strawberry: { name: '奶油草莓松饼', icon: '🍓', color: '#f5c776', accent: '#e84c65', bond: 6, leaves: 8 },
                     matcha:     { name: '宇治抹茶舒芙蕾', icon: '🍵', color: '#82c270', accent: '#fff4d2', bond: 7, leaves: 10 },
                     carrot:     { name: '暖胃胡萝卜浓汤', icon: '🥕', color: '#f0923e', accent: '#68b858', bond: 6, leaves: 8 },
+                    corn:       { name: '焦糖奶油甜玉米', icon: '🌽', color: '#f7d154', accent: '#75b858', bond: 6, leaves: 8 },
                     sunflower:  { name: '蜂蜜葵花籽吐司', icon: '🌻', color: '#f5c64c', accent: '#d9862a', bond: 7, leaves: 10 },
                     catnip:     { name: '香草奶油意面', icon: '🌿', color: '#86c47e', accent: '#ffe694', bond: 6, leaves: 8 },
                     clover:     { name: '四叶草田园沙拉', icon: '🍀', color: '#73bf63', accent: '#ffe066', bond: 5, leaves: 6 }
@@ -12081,6 +12344,7 @@
                 pokeCount = 0;
                 c.bond += (d.bond || 3);
                 c.leaves += (d.leaves || 3);
+                c.baits.bread = Math.min(99, (c.baits.bread || 0) + 2);
                 c.decor.kitchenCooked = (c.decor.kitchenCooked || 0) + 1;
                 state.purr = (state.purr || 66) + 3;
                 const purrEl = document.getElementById('purr-count');
@@ -12088,7 +12352,7 @@
                 playGiftPopSound();
                 setDialogue(
                   '崇宝 · 开饭啦',
-                  `「${d.icon} ${d.name}」热腾腾端上餐桌啦！六六、八宝和小满全都闻香围过来啦（好感 +${d.bond || 3}，🍃+${d.leaves || 3}）🍽️💚`,
+                  `「${d.icon} ${d.name}」热腾腾端上餐桌啦！三只小猫围过来了，还顺手装好 🍞面包屑鱼饵+2（好感 +${d.bond || 3}，🍃+${d.leaves || 3}）🍽️💚`,
                   getCurrentAvatarForMood(), '超满足', '#4a8b5f'
                 );
                 saveState();
@@ -12578,8 +12842,8 @@
           syncOrientationLayout();
           setPanelCollapsed(!!c.panelCollapsed, false);
 
-          // Safely restore lastMap (interior / farm / balcony / kitchen); fallback to interior on legacy/invalid saves
-          const savedMap = (c.lastMap === 'balcony' || c.lastMap === 'farm' || c.lastMap === 'kitchen') ? c.lastMap : 'interior';
+          // Safely restore lastMap (interior / farm / balcony / kitchen / pond); fallback to interior on legacy/invalid saves
+          const savedMap = (c.lastMap === 'balcony' || c.lastMap === 'farm' || c.lastMap === 'kitchen' || c.lastMap === 'pond') ? c.lastMap : 'interior';
           currentMap = savedMap;
           if (savedMap !== 'interior' && activity === 'sleeping') activity = 'daydream';
           if (savedMap !== 'farm' && activity === 'swinging') activity = 'daydream';
@@ -12593,8 +12857,11 @@
           } else if (savedMap === 'kitchen') {
             setDialogue('崇宝 · 温馨小厨房', '欢迎回到小厨房～点灶台就能开火做菜，和三只小猫一起围桌吃热饭，点门回屋里 🍳🌿', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color, { silentPreview: true });
             setMode('room', true, true);
+          } else if (savedMap === 'pond') {
+            setDialogue('秘密钓鱼小池塘 🎣', '欢迎回到钓鱼小池塘～选好鱼饵按住「甩杆」或直接按住水面蓄力抛竿，点「回院子」牌子返回 🎣💚', getCurrentAvatarForMood(), '钓鱼中', '#2b7bb9', { silentPreview: true });
+            setMode('fish', true);
           } else if (savedMap === 'farm') {
-            setDialogue(`崇宝 · ${act.label}中`, '欢迎回到田园院子～种菜、钓鱼、荡秋千或给花坛浇浇水吧 🏡💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color, { silentPreview: true });
+            setDialogue(`崇宝 · ${act.label}中`, '欢迎回到田园院子～种菜、去钓鱼池塘、荡秋千或给花坛浇浇水吧 🏡💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color, { silentPreview: true });
             setMode('farm', true);
           } else {
             setDialogue(`崇宝 · ${act.label}中`, '欢迎蕊蕊回家～上阳台、去厨房、去院子，点窗帘能开合，点床睡觉还能掀被子哦 💚', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color, { silentPreview: true });
@@ -12609,11 +12876,13 @@
             eng.setDayTime(c.dayTime);
             if (eng.setWeather) eng.setWeather(c.weather);
             if (eng.setAquariumFish) eng.setAquariumFish(c.aquariumFish);
+            if (eng.setBait) eng.setBait(c.selectedBait);
             syncRitualGlow();
             eng.setMap(currentMap, true);
             eng.start();
             syncOrientationLayout();
             setPanelCollapsed(!!c.panelCollapsed, false);
+            renderBaitStrip();
             renderFishDex();
             renderHud();
           }).catch(() => showToast('像素木屋加载有点慢，请再试一次哦 🌿'));
@@ -12768,6 +13037,12 @@
 
           document.getElementById('cottage-map-toggle-btn').addEventListener('click', () => {
             unlockAllIosAudio(true); playTone(580, 0, 0.06, 'sine', 0.08);
+            if (currentMap === 'pond') {
+              const goFarm = () => { setMode('farm', true); };
+              if (engine && engine.fadeTransition) engine.fadeTransition(goFarm);
+              else goFarm();
+              return;
+            }
             const nextMap = currentMap === 'interior' ? 'farm' : 'interior';
             if ((currentMap === 'balcony' || currentMap === 'kitchen') && engine && engine.fadeTransition) {
               engine.fadeTransition(() => setMap('interior', true));
@@ -12837,10 +13112,30 @@
             comfortOrFeedChongbao();
           });
 
-          // Fishing 2.0 buttons, Encyclopedia, Aquarium, Weather, & Celebration
-          document.getElementById('cottage-fish-cast-btn').addEventListener('click', () => {
+          // Fishing Pond 2.9: Hold-to-charge Cast + 1-Hand Timing Strike & Tension Reel
+          const castBtn = document.getElementById('cottage-fish-cast-btn');
+          let castBtnHolding = false;
+          const finishCastBtnHold = () => {
+            if (!castBtnHolding) return;
+            castBtnHolding = false;
+            window.removeEventListener('pointerup', finishCastBtnHold);
+            window.removeEventListener('pointercancel', finishCastBtnHold);
+            if (engine && engine.releaseCastCharge) engine.releaseCastCharge();
+          };
+          castBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
             unlockAllIosAudio(true);
-            ensureEngineInitialized().then(eng => eng.startFishing());
+            castBtnHolding = true;
+            window.addEventListener('pointerup', finishCastBtnHold);
+            window.addEventListener('pointercancel', finishCastBtnHold);
+            ensureEngineInitialized().then(eng => {
+              const c = ensureCottageState();
+              if (eng.setBait) eng.setBait(c.selectedBait);
+              if (currentMap !== 'pond') setMap('pond', true);
+              if (eng.beginCastCharge) eng.beginCastCharge();
+              else eng.startFishing();
+              if (!castBtnHolding && eng.releaseCastCharge) eng.releaseCastCharge();
+            });
           });
           document.getElementById('cottage-fish-feed-cats-btn').addEventListener('click', feedFishToCats);
           document.getElementById('cottage-fish-cancel-btn').addEventListener('click', () => { if (engine) engine.cancelFishing(); });
@@ -12898,22 +13193,20 @@
           }
 
           const reelBtn = document.getElementById('cottage-fish-reel-btn');
-          const startStrike = (e) => {
+          const startReelHold = (e) => {
             e.preventDefault();
+            unlockAllIosAudio(true);
             reelBtn.classList.add('holding');
-            if (engine) {
-              if (engine.triggerFishingStrike) engine.triggerFishingStrike();
-              else engine.setFishingHold(true);
-            }
+            if (engine) engine.setFishingHold(true);
           };
-          const endStrike = () => {
+          const endReelHold = () => {
             reelBtn.classList.remove('holding');
             if (engine) engine.setFishingHold(false);
           };
-          reelBtn.addEventListener('pointerdown', startStrike);
-          reelBtn.addEventListener('pointerup', endStrike);
-          reelBtn.addEventListener('pointerleave', endStrike);
-          reelBtn.addEventListener('pointercancel', endStrike);
+          reelBtn.addEventListener('pointerdown', startReelHold);
+          reelBtn.addEventListener('pointerup', endReelHold);
+          reelBtn.addEventListener('pointerleave', endReelHold);
+          reelBtn.addEventListener('pointercancel', endReelHold);
 
           // Entertainment
           document.getElementById('cottage-fortune-btn').addEventListener('click', drawLuckySixFortune);
@@ -12926,16 +13219,20 @@
 
         return {
           init: bind, open, close, handleEscape, updatePromoCardStatus,
-          setWeather, setDayTime, setMap, setMode,
+          setWeather, setDayTime, setMap, setMode, selectBait,
           openFishDex, closeFishDex,
           openAquarium: openAquariumModal, closeAquarium: closeAquariumModal,
           toggleAquariumFish, closeFishCelebrate,
           debugTriggerCatch: (opts) => (engine && engine.debugForceCatch) ? engine.debugForceCatch(opts) : null,
+          debugSetFishingState: (opts) => (engine && engine.debugSetFishingState) ? engine.debugSetFishingState(opts) : null,
+          getFishingState: () => (engine && engine.getFishingState) ? engine.getFishingState() : null,
           getEngine: () => engine,
           getStateSnapshot: () => {
             const c = ensureCottageState();
             return {
               map: currentMap, mode, dayTime: c.dayTime, weather: c.weather,
+              baits: Object.assign({}, c.baits),
+              selectedBait: c.selectedBait,
               fishStats: getFishStats(),
               fishInventory: c.fish.slice(),
               aquariumFish: c.aquariumFish.slice(),
