@@ -97,6 +97,7 @@
     balconyBoxRight:     { x: 444, y: 266, w: 98,  h: 48 },
     balconyTelescope:    { x: 556, y: 318, w: 74,  h: 86 },
     balconyLights:       { x: 118, y: 254, w: 564, h: 42 },
+    balconyAquarium:     { x: 534, y: 444, w: 110, h: 72 }, // v28 sunlit balcony pixel fish tank
     // v23 独立小厨房 hotspots (door strictly at bottom y>=526; stove & dining table well-separated)
     kitchenDoor:         { x: 212, y: 526, w: 120, h: 72 },
     kitchenStove:        { x: 398, y: 214, w: 148, h: 118 },
@@ -145,7 +146,8 @@
       balcony_tea:      { x: 354, y: 444 },
       water_box_left:   { x: 216, y: 364 },
       water_box_right:  { x: 542, y: 364 },
-      telescope:        { x: 564, y: 396 }
+      telescope:        { x: 564, y: 396 },
+      aquarium:         { x: 506, y: 486 }
     },
     kitchen: {
       writing:          { x: 334, y: 430 },
@@ -170,8 +172,8 @@
       { x: 626, y: 374 }, { x: 252, y: 264 }, { x: 344, y: 524 }
     ],
     balcony: [
-      { x: 282, y: 488 }, { x: 418, y: 500 }, { x: 528, y: 474 },
-      { x: 320, y: 368 }, { x: 462, y: 360 }, { x: 542, y: 432 }
+      { x: 282, y: 488 }, { x: 418, y: 500 }, { x: 502, y: 474 },
+      { x: 320, y: 368 }, { x: 462, y: 360 }, { x: 522, y: 432 }
     ],
     kitchen: [
       { x: 352, y: 476 }, { x: 446, y: 468 }, { x: 642, y: 372 },
@@ -211,7 +213,13 @@
   const CAT_REST_SPOTS = [
     { x: 362, y: 388, id: 'monstera' },   // 龟背竹脚边
     { x: 256, y: 416, id: 'sill' },       // 窗边阳光地板
-    { x: 138, y: 416, id: 'cat_tree' }    // v22 左侧立体猫爬架顶层软窝
+    { x: 138, y: 416, id: 'cat_tree' },   // v22 左侧立体猫爬架顶层软窝
+    { x: 548, y: 418, id: 'bed_lights' }  // v28 床头暖串灯下地毯边
+  ];
+  const FARM_RAIN_SHELTER_SPOTS = [
+    { x: 306, y: 368, id: 'eaves_left' },
+    { x: 344, y: 372, id: 'eaves_right' },
+    { x: 274, y: 366, id: 'eaves_porch' }
   ];
 
   // ---- v19 院子花园包 (overlay-only; canonical 800x600 original-map coords) ----
@@ -251,9 +259,10 @@
     box_right: { x: 493, y: 288 }
   };
   const BALCONY_CAT_REST_SPOTS = [
-    { x: 256, y: 458, id: 'balcony_chair' },   // 吊椅旁
-    { x: 492, y: 348, id: 'balcony_planter' }, // 栏杆花箱下
-    { x: 470, y: 432, id: 'balcony_tea' }      // 茶桌边
+    { x: 256, y: 458, id: 'balcony_chair' },     // 吊椅旁
+    { x: 492, y: 348, id: 'balcony_planter' },   // 栏杆花箱下
+    { x: 470, y: 432, id: 'balcony_tea' },       // 茶桌边
+    { x: 514, y: 494, id: 'balcony_aquarium' }   // v28 阳台鱼缸旁看鱼发呆
   ];
 
   // ---- v23 独立小厨房 (overlay-only; canonical 800x600 world coords) ----
@@ -263,15 +272,44 @@
     { x: 640, y: 468, id: 'kitchen_chair' }    // 餐桌另一侧
   ];
 
+  // ---- v28 FISHING 2.0: 24 SPECIES (7 legacy preserved + 17 brand-new across Morning/Day/Sunset/Night & Rain, incl. 3 Legendaries!) ----
   const FISH_POOL = [
-    { id: 'gold_crucian',   name: '小金鲫鱼',   icon: '🐟', rarity: '常见', color: '#f4a836', fin: '#d6781c', reward: 14, speed: 0.9,  weight: 28, desc: '游得慢悠悠的金橘色小鱼，六六最爱盯着看！' },
-    { id: 'mint_minnow',    name: '薄荷青鳉鱼', icon: '🐠', rarity: '常见', color: '#58c994', fin: '#2f966a', reward: 16, speed: 1.0,  weight: 24, desc: '绿莹莹像抹茶糖果一样的小鱼 🌿' },
-    { id: 'clover_shrimp',  name: '四叶幸运虾', icon: '🦐', rarity: '精良', color: '#f07b6c', fin: '#ffd166', reward: 22, speed: 1.15, weight: 16, desc: '尾扇像四叶草的小河虾，祝今天六六大顺！' },
-    { id: 'chubby_puffer',  name: '鼓鼓河豚鱼', icon: '🐡', rarity: '精良', color: '#f2c96b', fin: '#c49033', reward: 26, speed: 1.25, weight: 14, desc: '圆滚滚像崇宝气鼓鼓的脸颊！' },
-    { id: 'lucky_koi',      name: '锦鲤好运鱼', icon: '🎏', rarity: '稀有', color: '#ff6b57', fin: '#fff5e6', reward: 36, speed: 1.4,  weight: 9,  desc: '红白超级锦鲤！祝蕊蕊每天好运常在 ✨' },
-    { id: 'star_glassfish', name: '喵星玻璃鱼', icon: '🌟', rarity: '传说', color: '#8fd8ff', fin: '#fff199', reward: 48, speed: 1.5,  weight: 5,  desc: '好像是小满从喵星银河偷偷放进井里的 💫' },
-    { id: 'drift_bottle',   name: '漂流瓶情书', icon: '💌', rarity: '惊喜', color: '#a8e6cf', fin: '#ff9eb5', reward: 32, speed: 0.85, weight: 12, isBottle: true, desc: '里面塞着一张崇宝偷偷写的防水小纸条！' },
-    { id: 'pearl_clam',     name: '抹茶珍珠贝', icon: '🦪', rarity: '稀有', color: '#b7e4c7', fin: '#fffdf2', reward: 40, speed: 1.1,  weight: 8,  desc: '贝壳里藏着一颗亮晶晶的小珍珠 💚' }
+    // === 7 Legacy Species (IDs 100% preserved for seamless old-save migration!) ===
+    { id: 'gold_crucian',   name: '小金鲫鱼',   icon: '🐟', rarity: '常见', stars: 1, times: ['morning','day','sunset','night'], weather: 'any',   timeHint: '全天 · 晴雨皆可', minCm: 12, maxCm: 28, color: '#f4a836', fin: '#d6781c', accent: '#ffe794', pattern: 'plain',   reward: 14, speed: 0.90, weight: 24, dish: '金酥香煎鲫鱼',       desc: '游得慢悠悠的金橘色小鱼，六六最爱盯着看！' },
+    { id: 'mint_minnow',    name: '薄荷青鳉鱼', icon: '🐠', rarity: '常见', stars: 1, times: ['morning','day','sunset','night'], weather: 'any',   timeHint: '全天 · 晴雨皆可', minCm: 6,  maxCm: 15, color: '#58c994', fin: '#2f966a', accent: '#c9ffe4', pattern: 'stripe',  reward: 16, speed: 0.96, weight: 22, dish: '清新薄荷鲜鱼汤',     desc: '绿莹莹像抹茶糖果一样的小鱼 🌿' },
+    { id: 'clover_shrimp',  name: '四叶幸运虾', icon: '🦐', rarity: '精良', stars: 2, times: ['morning','day','sunset','night'], weather: 'any',   timeHint: '全天 · 晴雨皆可', minCm: 8,  maxCm: 18, color: '#f07b6c', fin: '#ffd166', accent: '#ffe8d6', pattern: 'shrimp',  reward: 22, speed: 1.08, weight: 16, dish: '四叶草奶油虾意面',   desc: '尾扇像四叶草的小河虾，祝今天六六大顺！' },
+    { id: 'chubby_puffer',  name: '鼓鼓河豚鱼', icon: '🐡', rarity: '精良', stars: 2, times: ['morning','day','sunset'],         weather: 'any',   timeHint: '清晨 / 白天 / 黄昏', minCm: 14, maxCm: 32, color: '#f2c96b', fin: '#c49033', accent: '#fff4cc', pattern: 'round',   reward: 26, speed: 1.15, weight: 14, dish: '暖呼呼河豚小火锅',   desc: '圆滚滚像崇宝气鼓鼓的脸颊！' },
+    { id: 'pearl_clam',     name: '抹茶珍珠贝', icon: '🦪', rarity: '稀有', stars: 3, times: ['morning','night'],                weather: 'any',   timeHint: '清晨 / 夜晚',     minCm: 10, maxCm: 22, color: '#9cd9b3', fin: '#5b9e76', accent: '#fffdf2', pattern: 'clam',    reward: 40, speed: 1.18, weight: 10, dish: '抹茶珍珠海鲜炖饭',   desc: '贝壳里藏着一颗亮晶晶的小珍珠 💚' },
+    { id: 'lucky_koi',      name: '锦鲤好运鱼', icon: '🎏', rarity: '稀有', stars: 3, times: ['morning','day','sunset'],         weather: 'any',   timeHint: '清晨 / 白天 / 黄昏', minCm: 28, maxCm: 56, color: '#ff6b57', fin: '#fff5e6', accent: '#fffaf0', pattern: 'koi',     reward: 38, speed: 1.28, weight: 10, dish: '鸿运锦鲤茶泡饭',     desc: '红白超级锦鲤！祝蕊蕊每天好运常在 ✨' },
+    { id: 'star_glassfish', name: '喵星玻璃鱼', icon: '🌟', rarity: '传说', stars: 4, times: ['night'],                          weather: 'any',   timeHint: '🌙 夜晚限定 · 传说', minCm: 24, maxCm: 48, color: '#8fd8ff', fin: '#fff199', accent: '#ffffff', pattern: 'crystal', reward: 66, speed: 1.44, weight: 5,  dish: '星光银河鱼冻茶点',   desc: '好像是小满从喵星银河偷偷放进池塘的透明星光鱼 💫' },
+
+    // === 17 Brand-New Species ===
+    // Morning & Daytime Meadow Fish (5)
+    { id: 'dew_loach',      name: '朝露小泥鳅', icon: '🐟', rarity: '常见', stars: 1, times: ['morning','day'],                  weather: 'any',   timeHint: '清晨 / 白天',     minCm: 10, maxCm: 24, color: '#8da66f', fin: '#5c7545', accent: '#dce8b5', pattern: 'long',    reward: 15, speed: 0.92, weight: 20, dish: '朝露葱香滑鱼煲',     desc: '清晨荷叶露珠滑进水面时最爱探头吐泡泡的小泥鳅 🌱' },
+    { id: 'sakura_dace',    name: '樱瓣溪哥鱼', icon: '🌸', rarity: '常见', stars: 1, times: ['morning','day'],                  weather: 'any',   timeHint: '清晨 / 白天',     minCm: 11, maxCm: 26, color: '#f7a8be', fin: '#e87696', accent: '#fff0f5', pattern: 'stripe',  reward: 18, speed: 0.98, weight: 18, dish: '樱花盐烤春溪鱼',     desc: '鳞片泛着浅粉春光的溪流小鱼，游过像飘落的花瓣 🌸' },
+    { id: 'sunbeam_perch',  name: '暖阳黄金鲈', icon: '🐠', rarity: '精良', stars: 2, times: ['day'],                            weather: 'sunny', timeHint: '☀️ 白天晴天',     minCm: 18, maxCm: 38, color: '#f2b84b', fin: '#c97e1c', accent: '#fff2b2', pattern: 'stripe',  reward: 24, speed: 1.12, weight: 15, dish: '香草黄油煎金鲈排',   desc: '喜欢在午后阳光照进水面时晒背的金纹小鲈鱼 ☀️' },
+    { id: 'matcha_catfish', name: '抹茶胡须鲶', icon: '🐱', rarity: '精良', stars: 2, times: ['morning','day'],                  weather: 'any',   timeHint: '清晨 / 白天',     minCm: 24, maxCm: 48, color: '#6ea86a', fin: '#427042', accent: '#cde8b5', pattern: 'spot',    reward: 28, speed: 1.16, weight: 14, dish: '抹茶味噌鲜鱼砂锅',   desc: '长着两根翘胡须的憨憨绿鲶鱼，呆萌得有点像八宝！' },
+    { id: 'lotus_betta',    name: '荷露斗鱼仙', icon: '🪷', rarity: '稀有', stars: 3, times: ['morning','day'],                  weather: 'any',   timeHint: '清晨 / 白天',     minCm: 10, maxCm: 20, color: '#f26d9b', fin: '#91e0b8', accent: '#ffe0ec', pattern: 'wing',    reward: 42, speed: 1.26, weight: 9,  dish: '荷香花瓣清蒸鱼',     desc: '尾鳍像池塘粉荷花一样飘逸的小仙女鱼，蕊蕊一定喜欢 🪷' },
+
+    // Sunset Warm-Glow Fish (4)
+    { id: 'sunset_guppy',   name: '晚霞孔雀鱼', icon: '🐠', rarity: '常见', stars: 1, times: ['sunset'],                         weather: 'any',   timeHint: '🌅 黄昏限定',     minCm: 7,  maxCm: 16, color: '#ff965a', fin: '#ff5e84', accent: '#ffe69e', pattern: 'wing',    reward: 19, speed: 0.98, weight: 20, dish: '橘子汽水柠香鱼片',   desc: '尾巴晕染着橘子汽水晚霞渐变的小孔雀鱼 🌅' },
+    { id: 'amber_trout',    name: '琥珀枫叶鳟', icon: '🐟', rarity: '精良', stars: 2, times: ['morning','sunset'],               weather: 'any',   timeHint: '清晨 / 黄昏',     minCm: 22, maxCm: 44, color: '#d97836', fin: '#9e471b', accent: '#ffd394', pattern: 'spot',    reward: 27, speed: 1.15, weight: 15, dish: '枫糖香烤琥珀鳟',     desc: '落日余晖下像一块透亮暖琥珀的优雅小鳟鱼 🍁' },
+    { id: 'honey_eel',      name: '蜂蜜丝带鳗', icon: '🐍', rarity: '精良', stars: 2, times: ['sunset','night'],                 weather: 'any',   timeHint: '黄昏 / 夜晚',     minCm: 32, maxCm: 65, color: '#eab044', fin: '#b57219', accent: '#fff4c2', pattern: 'long',    reward: 30, speed: 1.22, weight: 13, dish: '蜂蜜蒲烧鳗鱼饭',     desc: '细长柔软像金色丝带，总在黄昏水面跳波浪舞 🍯' },
+    { id: 'rosy_goldfish',  name: '云霞琉金鱼', icon: '🐡', rarity: '稀有', stars: 3, times: ['sunset'],                         weather: 'any',   timeHint: '🌅 黄昏限定',     minCm: 16, maxCm: 34, color: '#ff7a6b', fin: '#ffd085', accent: '#fff0e6', pattern: 'round',   reward: 44, speed: 1.28, weight: 9,  dish: '云霞甜椒焖鲜鱼',     desc: '拖着云朵般蓬松双尾的橘粉琉金，只在晚霞漫天时现身 ☁️' },
+
+    // Night Starlight Fish (3)
+    { id: 'moon_lanternfish', name: '月光灯笼鱼', icon: '🏮', rarity: '精良', stars: 2, times: ['night'],                        weather: 'any',   timeHint: '🌙 夜晚限定',     minCm: 14, maxCm: 30, color: '#4c75b8', fin: '#ffe875', accent: '#fff8c4', pattern: 'crystal', reward: 29, speed: 1.16, weight: 16, dish: '月光芝士焗鱼卷',     desc: '头顶挂着一盏小暖灯，像和院子蘑菇灯互相打招呼 🏮' },
+    { id: 'firefly_tetra',    name: '萤火霓虹鱼', icon: '✨', rarity: '精良', stars: 2, times: ['sunset','night'],               weather: 'any',   timeHint: '黄昏 / 夜晚',     minCm: 6,  maxCm: 14, color: '#58b8c9', fin: '#c4ff6b', accent: '#f6ffb8', pattern: 'stripe',  reward: 25, speed: 1.12, weight: 16, dish: '萤火青柠鱼露凉面',   desc: '身体自带微弱萤火光带，夜晚在池塘里像游动的小星星 ✨' },
+    { id: 'velvet_stingray',  name: '夜绒团子鳐', icon: '🛸', rarity: '稀有', stars: 3, times: ['night'],                        weather: 'any',   timeHint: '🌙 夜晚限定',     minCm: 34, maxCm: 68, color: '#617a9c', fin: '#9ad6c0', accent: '#e8f5ff', pattern: 'wing',    reward: 46, speed: 1.30, weight: 9,  dish: '夜色奶油煎嫩鱼',     desc: '扁扁软软像一片会飞的抹茶夜空小团子，笑起来超治愈！' },
+
+    // Rain-Exclusive Species (4, including Legendary #2!)
+    { id: 'raindrop_frogfish',   name: '雨滴泡泡鱼', icon: '💧', rarity: '常见', stars: 1, times: ['morning','day','sunset','night'], weather: 'rainy', timeHint: '🌧️ 雨天限定',        minCm: 9,  maxCm: 20, color: '#64c2f0', fin: '#3a8ec4', accent: '#e0f7ff', pattern: 'round',   reward: 22, speed: 0.96, weight: 24, dish: '雨露清甜鱼丸汤',     desc: '下雨时爱追着水洼涟漪吐泡泡的圆嘟嘟小雨鱼 💧' },
+    { id: 'mist_silver_carp',    name: '烟雨银丝鲤', icon: '🌧️', rarity: '精良', stars: 2, times: ['morning','day','sunset','night'], weather: 'rainy', timeHint: '🌧️ 雨天限定',        minCm: 26, maxCm: 52, color: '#b8d8e8', fin: '#78a8c7', accent: '#ffffff', pattern: 'koi',     reward: 34, speed: 1.18, weight: 18, dish: '细雨清蒸银丝鲤',     desc: '细雨蒙蒙时才肯浮出水面的银白雅致鲤鱼 🌧️' },
+    { id: 'umbrella_jelly',      name: '小伞水晶母', icon: '☂️', rarity: '稀有', stars: 3, times: ['morning','day','sunset','night'], weather: 'rainy', timeHint: '🌧️ 雨天限定',        minCm: 12, maxCm: 28, color: '#8ee6cf', fin: '#d6a8ff', accent: '#ffffff', pattern: 'jelly',   reward: 48, speed: 1.26, weight: 12, dish: '水晶鲜鱼凉冻羹',     desc: '撑着半透明薄荷色小伞在水里一开一合，陪崇宝和蕊一起打伞 ☂️' },
+    { id: 'rainbow_rain_dragon', name: '霓虹雨霁龙鲤', icon: '🌈', rarity: '传说', stars: 4, times: ['morning','day','sunset','night'], weather: 'rainy', timeHint: '🌧️ 雨天限定 · 传说', minCm: 58, maxCm: 118, color: '#6ec6ff', fin: '#ff9ec4', accent: '#fff48f', pattern: 'crown',  reward: 78, speed: 1.48, weight: 6,  dish: '彩虹龙鲤御膳锅',     desc: '雨幕中划出七彩水光的传说龙鲤，据说能带来一整年的晴朗好运 🌈' },
+
+    // Dawn / Dusk Legendary #3
+    { id: 'emerald_celestial_koi', name: '翡翠星穹锦皇', icon: '👑', rarity: '传说', stars: 4, times: ['morning','sunset'],              weather: 'any',   timeHint: '🌄 清晨 / 🌅 黄昏 · 传说', minCm: 52, maxCm: 108, color: '#39b87a', fin: '#ffd859', accent: '#d8ffea', pattern: 'crown',  reward: 82, speed: 1.50, weight: 5,  dish: '翡翠星穹锦皇刺身',   desc: '披着翠绿金纹礼服的池塘守护鱼皇，只在晨曦与晚霞交界时悄然现身 👑✨' }
   ];
 
   const BOTTLE_NOTES = [
@@ -280,8 +318,155 @@
     '「纸条 #3」：六六打呼噜，八宝伸懒腰，小满在云端眨眼，我在喜欢你 🐾',
     '「纸条 #4」：许愿井里装的不是水，是每天想给你的小惊喜 🍀',
     '「纸条 #5」：累了就来像素木屋种菜钓鱼发呆，崇宝永远等你 🌙',
-    '「纸条 #6」：阳历阴历生日都带「6」的女孩，理应永远六六大顺！💫'
+    '「纸条 #6」：阳历阴历生日都带「6」的女孩，理应永远六六大顺！💫',
+    '「纸条 #7」：雨天打一把伞、晴天一起钓鱼，最喜欢你在我身边的样子 ☂️💗',
+    '「纸条 #8」：二楼阳台的鱼缸专门留给蕊蕊，想把全池塘的漂亮小鱼都装进去 🐠✨',
+    '「纸条 #9」：你亲手画的小木屋，住进了我们俩、三只小猫和满满绿意 🏡🌿',
+    '「纸条 #10」：不管钓到常见小鱼还是传说大鱼，能陪蕊蕊甩杆就是最大幸运 🎣💚'
   ];
+
+  const TREASURE_LOOT = [
+    { id: 'leaf_pouch',   icon: '🍃', name: '翠叶零钱包',   leaves: 36, bond: 4,  desc: '鼓鼓囊囊的绿叶小钱袋，收获 +36🍃！' },
+    { id: 'heart_locket', icon: '💖', name: '四叶爱心挂坠', leaves: 18, bond: 12, desc: '刻着「66」的翠绿小挂坠，好感 +12💚！' },
+    { id: 'cat_bell',     icon: '🔔', name: '猫咪金铃铛',   leaves: 24, bond: 8,  desc: '叮铃铃～三只小猫眼睛都亮起来啦（+24🍃 +8💚）！' },
+    { id: 'star_shell',   icon: '🐚', name: '星光许愿贝壳', leaves: 45, bond: 6,  desc: '贴近耳朵能听见温柔海风与情话（+45🍃 +6💚）！' }
+  ];
+
+  // Crisp procedural 16-bit pixel-art fish renderer (used in canvas aquarium, timing bar, and cached dataURLs for UI!)
+  const fishSpriteCache = {};
+  function drawPixelFish(g, fish, cx, cy, scale, facing, phase) {
+    const f = fish || FISH_POOL[0];
+    const s = scale || 2;
+    const dir = (facing == null || facing >= 0) ? 1 : -1;
+    const wag = Math.round(Math.sin(phase || 0) * 1.2);
+    const pat = f.pattern || 'plain';
+    const ink = '#2b1b10';
+    const px = (x, y, w, h, col) => {
+      g.fillStyle = col;
+      g.fillRect(Math.round(x * s), Math.round(y * s), Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)));
+    };
+    g.save();
+    g.translate(Math.round(cx), Math.round(cy));
+    g.scale(dir, 1);
+
+    if (pat === 'clam') {
+      // Rounded scalloped pixel clam with gleaming pearl
+      px(-4, -5, 8, 1, ink); px(-5, -4, 10, 1, ink); px(-6, -3, 12, 6, ink); px(-5, 3, 10, 1, ink); px(-3, 4, 6, 1, ink);
+      px(-4, -4, 8, 1, f.color); px(-5, -3, 10, 6, f.color); px(-3, 3, 6, 1, f.fin);
+      px(-3, -3, 1, 4, f.fin); px(0, -4, 1, 5, f.fin); px(3, -3, 1, 4, f.fin);
+      px(-2, 0, 4, 3, f.accent); px(-1, 0, 2, 1, '#ffffff');
+    } else if (pat === 'jelly') {
+      // Rounded translucent umbrella jellyfish with swaying ribbons
+      px(-4, -7, 8, 1, ink); px(-6, -6, 12, 2, ink); px(-7, -4, 14, 4, ink); px(-6, 0, 12, 1, ink);
+      px(-4, -6, 8, 1, f.color); px(-5, -5, 10, 2, f.color); px(-6, -3, 12, 3, f.color);
+      px(-3, -5, 6, 2, f.accent); px(-2, -5, 3, 1, '#ffffff');
+      px(-5, 1, 2, 4 + wag, f.fin);
+      px(-1, 1, 2, 6 - wag, f.accent);
+      px(3, 1, 2, 4 + wag, f.fin);
+      px(-3, -2, 1.5, 1.5, ink); px(1.5, -2, 1.5, 1.5, ink);
+      px(-4, -1, 1, 1, '#ffa8c4'); px(3, -1, 1, 1, '#ffa8c4');
+    } else if (pat === 'shrimp') {
+      // Curved pixel river shrimp with clover tail fan & antennae
+      px(-9, -3 + wag, 3, 2, f.fin); px(-9, 1 + wag, 3, 2, f.fin); px(-8, -1 + wag, 2, 2, f.accent);
+      px(-5, -4, 9, 1, ink); px(-6, -3, 12, 5, ink); px(-4, 2, 9, 1, ink);
+      px(-5, -3, 10, 4, f.color); px(-3, 1, 7, 1, f.accent);
+      px(-2, -3, 1.5, 4, f.accent); px(1, -3, 1.5, 4, f.accent);
+      px(5, -4, 4, 1, f.fin); px(6, -1, 3, 1, f.fin);
+      px(-3, 2, 1, 2, f.fin); px(0, 2, 1, 2, f.fin); px(3, 2, 1, 2, f.fin);
+      px(3, -2, 1.5, 1.5, ink);
+    } else if (pat === 'round') {
+      // Cute chubby rounded puffer / goldfish with small forked tail & spines
+      px(-9, -3 + wag, 3, 2, ink); px(-9, 1 + wag, 3, 2, ink); px(-8, -2 + wag, 3, 4, f.fin);
+      px(-3, -6, 6, 1, ink); px(-5, -5, 10, 1, ink); px(-6, -4, 12, 8, ink); px(-5, 4, 10, 1, ink); px(-3, 5, 6, 1, ink);
+      px(-3, -5, 6, 1, f.color); px(-5, -4, 10, 8, f.color); px(-3, 4, 6, 1, f.accent);
+      px(-4, 1, 8, 3, f.accent);
+      px(-1, -7, 3, 2, f.fin);
+      px(2, -2, 2, 2, '#ffffff'); px(3, -1.5, 1, 1, ink);
+      px(1, 0.5, 1.5, 1, '#f28b9c');
+    } else if (pat === 'long') {
+      // Sleek undulating loach / ribbon eel
+      px(-10, -2 + wag, 3, 4, f.fin);
+      px(-7, -3, 14, 1, ink); px(-8, -2, 16, 4, ink); px(-7, 2, 14, 1, ink);
+      px(-7, -2, 14, 4, f.color); px(-5, 0, 10, 2, f.accent);
+      px(-4, -4, 8, 1.5, f.fin);
+      px(4, -1.5, 2, 2, '#ffffff'); px(5, -1, 1, 1, ink);
+    } else {
+      // Contoured Stardew-style tapered fish (standard / stripe / spot / koi / wing / crystal / crown)
+      const tall = (pat === 'wing' || pat === 'crown' || pat === 'koi');
+      // Forked / flowing V-tail fin
+      px(-10, (tall ? -5 : -4) + wag, 3, 3, ink);
+      px(-10, (tall ? 2 : 1) + wag, 3, 3, ink);
+      px(-8, -2 + wag, 3, 4, ink);
+      px(-9, (tall ? -4 : -3) + wag, 2.5, 2.5, f.fin);
+      px(-9, (tall ? 1.5 : 0.5) + wag, 2.5, 2.5, f.fin);
+      px(-7, -1.5 + wag, 2.5, 3, f.fin);
+
+      // Arched dorsal fin
+      px(-3, tall ? -7 : -6, 5, 2, ink);
+      px(-2, tall ? -6 : -5, 4, 2, f.fin);
+
+      // Tapered rounded fish body outline
+      px(-3, -5, 7, 1, ink);
+      px(-5, -4, 11, 1, ink);
+      px(-6, -3, 13, 6, ink);
+      px(7, -2, 1.5, 4, ink);
+      px(-5, 3, 11, 1, ink);
+      px(-3, 4, 7, 1, ink);
+
+      // Tapered body fill
+      px(-3, -4, 7, 1, f.color);
+      px(-5, -3, 11, 6, f.color);
+      px(6, -2, 1.5, 4, f.color);
+      px(-3, 3, 7, 1, f.accent);
+      // Soft belly highlight
+      px(-4, 1, 9, 2, f.accent);
+      // Pectoral side fin
+      px(-1, 0.5, 3, 2, f.fin);
+
+      // Pattern accents
+      if (pat === 'stripe') {
+        px(-3, -3, 2, 5, f.fin);
+        px(1, -3, 2, 5, f.accent);
+      } else if (pat === 'spot' || pat === 'koi') {
+        px(-3, -3, 3, 3, f.accent);
+        px(0.5, -2.5, 2.5, 2.5, f.fin);
+      } else if (pat === 'wing') {
+        px(-4, -7, 6, 3, f.accent);
+        px(-3, 4, 5, 2, f.fin);
+      } else if (pat === 'crystal') {
+        px(-4, -2, 9, 4, 'rgba(255,255,255,0.40)');
+        px(-2, -1, 3, 2, f.fin);
+        px(1, -6, 2, 2, '#fff7a8');
+      } else if (pat === 'crown') {
+        // Golden royal crest for Legendary dragon/koi!
+        px(-2, -8, 6, 3, '#ffe055');
+        px(-2, -9.5, 1.5, 2, '#fff8c4');
+        px(0.5, -9.5, 1.5, 2, '#fff8c4');
+        px(3, -9.5, 1.5, 2, '#fff8c4');
+        px(-3, -2, 3, 2, f.accent);
+        px(0.5, -1, 2.5, 2, f.fin);
+      }
+
+      // Expressive pixel eye + cute blush
+      px(3, -2, 2, 2, '#ffffff');
+      px(4, -1.5, 1, 1, ink);
+      px(2.5, 0.5, 1.5, 1, 'rgba(255, 145, 175, 0.72)');
+    }
+    g.restore();
+  }
+
+  function getFishSpriteDataURL(fish) {
+    const f = typeof fish === 'string' ? (FISH_POOL.find(x => x.id === fish) || FISH_POOL[0]) : (fish || FISH_POOL[0]);
+    if (fishSpriteCache[f.id]) return fishSpriteCache[f.id];
+    const c = document.createElement('canvas');
+    c.width = 52; c.height = 38;
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    drawPixelFish(g, f, 27, 20, 2.15, 1, 0.35);
+    const url = c.toDataURL('image/png');
+    fishSpriteCache[f.id] = url;
+    return url;
+  }
 
   // Deterministic pseudo-random helper for seamless pixel stars & wildflowers
   function hash2(n) {
@@ -326,6 +511,7 @@
       onBalconyTeaSip: opts.onBalconyTeaSip || function () {},
       onLeaveBalconySeat: opts.onLeaveBalconySeat || function () {},
       onTapTelescope: opts.onTapTelescope || function () {},
+      onTapAquarium: opts.onTapAquarium || function () {},
       onToggleCurtains: opts.onToggleCurtains || function () {},
       onKitchenCookRequest: opts.onKitchenCookRequest || function () { return null; },
       onKitchenMealServed: opts.onKitchenMealServed || function () {},
@@ -510,7 +696,8 @@
     let lastTs = 0;
     let time = 0;
     let currentMap = 'interior';
-    let dayTime = 'day';
+    let dayTime = 'day'; // 'morning' | 'day' | 'sunset' | 'night'
+    let weather = 'sunny'; // 'sunny' | 'rainy'
 
     const actor = {
       x: ACT_SPOTS.interior.writing.x,
@@ -575,50 +762,91 @@
     }
 
     const cats = [
-      { id: 'liuliu',  label: '六六',   zone: 'interior', x: 340, y: 452, tx: 340, ty: 452, pause: 3.2, hop: 0, facing: 1 },
-      { id: 'babao',   label: '八宝',   zone: 'farm',     x: 356, y: 442, tx: 356, ty: 442, pause: 4.5, hop: 0, facing: -1 },
-      { id: 'xiaoman', label: '✨小满', zone: 'interior', x: 520, y: 472, tx: 520, ty: 472, pause: 2.8, hop: 0, facing: -1 }
+      { id: 'liuliu',  label: '六六',   zone: 'interior', x: 340, y: 452, tx: 340, ty: 452, pause: 3.2, hop: 0, facing: 1, stretchTimer: 0, rollPhase: 0 },
+      { id: 'babao',   label: '八宝',   zone: 'farm',     x: 356, y: 442, tx: 356, ty: 442, pause: 4.5, hop: 0, facing: -1, stretchTimer: 0, rollPhase: 2.1 },
+      { id: 'xiaoman', label: '✨小满', zone: 'interior', x: 520, y: 472, tx: 520, ty: 472, pause: 2.8, hop: 0, facing: -1, stretchTimer: 0, rollPhase: 4.2 }
     ];
 
     const particles = [];
+    // v28 Natural flower-hopping butterflies (3 vivid pixel butterflies around flowerbeds & garden)
+    const BUTTERFLY_TARGETS = [
+      { x: 377, y: 364 }, { x: 334, y: 458 }, { x: 545, y: 558 },
+      { x: 480, y: 442 }, { x: 560, y: 448 }, { x: 636, y: 508 },
+      { x: 638, y: 292 }
+    ];
     const butterflies = [
-      { x: 180, y: 310, vx: 18, phase: 0, color: '#fff38a', wing: '#ffd659' },
-      { x: 520, y: 260, vx: -15, phase: 2.1, color: '#a8f0c6', wing: '#6dd49e' },
-      { x: 640, y: 410, vx: -12, phase: 4.2, color: '#ffd1e3', wing: '#f79fbe' }
+      { x: 372, y: 360, tx: 545, ty: 552, perch: 0, phase: 0,   color: '#fff38a', wing: '#f5b836', dot: '#fffbe0' },
+      { x: 540, y: 450, tx: 334, ty: 456, perch: 0, phase: 2.1, color: '#a8f0c6', wing: '#58c98a', dot: '#e8fff2' },
+      { x: 620, y: 310, tx: 480, ty: 438, perch: 0, phase: 4.2, color: '#ffd1e3', wing: '#f084ad', dot: '#fff4f8' }
     ];
     const clouds = [
       { x: 120, y: -145, w: 96, speed: 9 },
       { x: 430, y: -185, w: 124, speed: 6.5 },
       { x: 690, y: -125, w: 84, speed: 11 }
     ];
+    // v28 Pond & garden fireflies (concentrated near lotus pond/well + soft yard drifters, zero alloc per frame)
     const fireflies = [];
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 20; i++) {
+      const nearPond = i < 11;
+      const bx = nearPond ? (560 + Math.random() * 195) : (120 + Math.random() * 560);
+      const by = nearPond ? (230 + Math.random() * 150) : (180 + Math.random() * 340);
       fireflies.push({
-        x: 40 + Math.random() * (MAP_W - 80),
-        y: 40 + Math.random() * (MAP_H - 80),
-        vx: (Math.random() - 0.5) * 18,
-        vy: (Math.random() - 0.5) * 14,
+        x: bx, y: by,
+        homeX: bx, homeY: by,
+        vx: (Math.random() - 0.5) * 14,
+        vy: (Math.random() - 0.5) * 11,
         phase: Math.random() * Math.PI * 2,
-        r: 2 + Math.random() * 1.5
+        r: 2 + Math.random() * 1.6,
+        nearPond
       });
+    }
+    // v28 Pre-allocated lightweight raindrop & puddle ripple pools (zero GC pressure!)
+    const rainDrops = [];
+    for (let i = 0; i < 36; i++) {
+      rainDrops.push({
+        x: Math.random() * (MAP_W + 120) - 60,
+        y: Math.random() * (MAP_H + 140) - 80,
+        len: 10 + (i % 4) * 3,
+        speed: 310 + (i % 5) * 35
+      });
+    }
+    const PUDDLE_SPOTS = [
+      { x: 356, y: 432 }, { x: 422, y: 396 }, { x: 638, y: 300 },
+      { x: 726, y: 292 }, { x: 278, y: 492 }, { x: 520, y: 392 }
+    ];
+    const rainRipples = PUDDLE_SPOTS.map((p, i) => ({
+      x: p.x, y: p.y, t: (i * 0.27) % 1.1, dur: 0.95 + (i % 3) * 0.2
+    }));
+
+    // v28 Growth transition pop timers (interior plants, farm beds, balcony boxes, & 6 crop plots)
+    const growthPops = {};
+    const plotPrevStage = [-1, -1, -1, -1, -1, -1];
+    function triggerGrowthPop(key, cx, cy, palette) {
+      growthPops[key] = 1.0;
+      const cols = palette || ['#a8f078', '#ffe47a', '#ff9ec4', '#fff8d6'];
+      spawnPetals(cx, cy - 6, 12, cols);
+      spawnParticles(cx, cy - 4, 10, '#ffe878', 110, -110, -30, 4, 0.85);
     }
 
     let smokeTimer = 0;
     let steamTimer = 0;
 
+    // ==================== v28 FISHING 2.0 (TIMING STRIKE BAR + WEATHER/TIME SPECIES + SIZE + BONUS) ====================
     const fishing = {
       active: false,
-      phase: 'idle',
+      phase: 'idle', // 'idle' | 'casting' | 'waiting' | 'bite' | 'timing' | 'caught' | 'escaped'
       timer: 0,
       waitDur: 1.45,
       holding: false,
-      barY: 0.56,
-      barH: 0.35,
-      barVy: 0,
-      fishY: 0.56,
-      fishTargetY: 0.4,
-      fishMoveTimer: 0.7,
-      progress: 0.36,
+      timingPos: 0.15,
+      timingDir: 1,
+      timingSpeed: 1.15,
+      goodCenter: 0.5,
+      goodWidth: 0.38,
+      perfectWidth: 0.13,
+      grade: null, // 'perfect' | 'good' | 'miss'
+      caughtCm: 0,
+      caughtBonus: null,
       targetFish: null,
       resultTimer: 0,
       bobberX: 726,
@@ -626,14 +854,67 @@
       catchY: 290
     };
 
-    function pickRandomFish() {
-      const totalW = FISH_POOL.reduce((s, f) => s + f.weight, 0);
+    function getAvailableFishPool() {
+      const isRain = (weather === 'rainy');
+      const eligible = FISH_POOL.filter(f => {
+        const timeOk = !f.times || f.times.indexOf(dayTime) >= 0;
+        const wOk = f.weather === 'any' || (f.weather === 'rainy' && isRain) || (f.weather === 'sunny' && !isRain);
+        return timeOk && wOk;
+      });
+      return eligible.length ? eligible : FISH_POOL.slice(0, 4);
+    }
+
+    function pickWeightedFish() {
+      const pool = getAvailableFishPool();
+      const isRain = (weather === 'rainy');
+      let totalW = 0;
+      const weights = pool.map(f => {
+        let w = f.weight || 10;
+        if (isRain) {
+          if (f.weather === 'rainy') w *= 1.45;
+          if (f.stars >= 3) w *= 1.35;
+        }
+        totalW += w;
+        return w;
+      });
       let r = Math.random() * totalW;
-      for (let i = 0; i < FISH_POOL.length; i++) {
-        r -= FISH_POOL[i].weight;
-        if (r <= 0) return FISH_POOL[i];
+      for (let i = 0; i < pool.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return pool[i];
       }
-      return FISH_POOL[0];
+      return pool[0];
+    }
+
+    function rollFishSize(fish, grade) {
+      const min = fish.minCm || 10;
+      const max = fish.maxCm || 30;
+      // Soft bell curve skewed upward on PERFECT strike!
+      let u = (Math.random() + Math.random()) * 0.5;
+      if (grade === 'perfect') u = Math.min(1.14, u * 0.72 + 0.42);
+      const val = min + (max - min) * u;
+      return Math.round(val * 10) / 10;
+    }
+
+    function rollFishingBonus(grade) {
+      const chance = grade === 'perfect' ? 0.28 : 0.17;
+      if (Math.random() > chance) return null;
+      if (Math.random() < 0.52) {
+        const loot = TREASURE_LOOT[Math.floor(Math.random() * TREASURE_LOOT.length)];
+        return { kind: 'treasure', loot };
+      }
+      const note = BOTTLE_NOTES[Math.floor(Math.random() * BOTTLE_NOTES.length)];
+      return { kind: 'bottle', note };
+    }
+
+    function configureTimingWindow(f) {
+      const stars = f.stars || 1;
+      const rainPad = weather === 'rainy' ? 0.05 : 0;
+      fishing.goodWidth = Math.max(0.24, (0.44 - (stars - 1) * 0.055) + rainPad);
+      fishing.perfectWidth = Math.max(0.09, (0.14 - (stars - 1) * 0.015) + rainPad * 0.35);
+      fishing.goodCenter = 0.40 + Math.random() * 0.20;
+      fishing.timingPos = Math.random() < 0.5 ? 0.06 : 0.94;
+      fishing.timingDir = fishing.timingPos < 0.5 ? 1 : -1;
+      fishing.timingSpeed = (0.95 + (f.speed || 1) * 0.42) * (stars >= 4 ? 1.08 : 1.0);
     }
 
     function startFishing() {
@@ -652,18 +933,125 @@
       snapRuiBesideActor();
       fishing.phase = 'casting';
       fishing.timer = 0;
-      fishing.waitDur = 1.1 + Math.random() * 0.9;
+      // Rain makes fish bite noticeably faster!
+      const rainMult = weather === 'rainy' ? 0.72 : 1.0;
+      fishing.waitDur = (0.95 + Math.random() * 0.95) * rainMult;
       fishing.holding = false;
-      fishing.barY = 0.56; fishing.barVy = 0;
-      fishing.fishY = 0.56; fishing.fishTargetY = 0.32 + Math.random() * 0.36;
-      fishing.fishMoveTimer = 0.6;
-      fishing.progress = 0.36;
-      fishing.targetFish = pickRandomFish();
+      fishing.grade = null;
+      fishing.caughtCm = 0;
+      fishing.caughtBonus = null;
+      fishing.targetFish = pickWeightedFish();
+      configureTimingWindow(fishing.targetFish);
       fishing.bobberX = 726; fishing.bobberY = 290;
 
       spawnSplash(726, 290, '#7ccdf5', 8);
       callbacks.playSfx('cast');
-      callbacks.onFishingStateChange({ phase: 'casting', active: true });
+      callbacks.onFishingStateChange({ phase: 'casting', active: true, weather, dayTime });
+    }
+
+    function finishFishingCatch(f, grade, forcedBonus) {
+      const cm = rollFishSize(f, grade);
+      const bonus = forcedBonus !== undefined ? forcedBonus : rollFishingBonus(grade);
+      fishing.targetFish = f;
+      fishing.grade = grade;
+      fishing.caughtCm = cm;
+      fishing.caughtBonus = bonus;
+      fishing.phase = 'caught';
+      fishing.resultTimer = f.stars >= 3 ? 2.1 : 1.55;
+      fishing.catchY = fishing.bobberY;
+
+      spawnSplash(fishing.bobberX, fishing.bobberY, '#9ee0ff', grade === 'perfect' ? 22 : 16);
+      spawnParticles(actor.x + 28, actor.y - 68, grade === 'perfect' ? 24 : 16, grade === 'perfect' ? '#ffe055' : '#94eb88', 155, -165, -55, 5, 0.95);
+      if (grade === 'perfect') {
+        spawnBurst(actor.x + 20, actor.y - 118, '✨ 完美判定!', '#d9860b');
+        callbacks.playSfx('perfect');
+      } else {
+        spawnBurst(actor.x + 20, actor.y - 112, '💚 不错哦!', '#2e7d47');
+        callbacks.playSfx('catch');
+      }
+      if (f.stars >= 4) {
+        triggerRuiReaction('cheer', '🌟 传说大鱼!!', '#d95b86');
+      } else if (bonus && bonus.kind === 'treasure') {
+        triggerRuiReaction('cheer', '🎁 挖到宝箱啦!', '#d9860b');
+      } else if (bonus && bonus.kind === 'bottle') {
+        triggerRuiReaction('love', '💌 漂流瓶情书!', '#d95b86');
+      } else {
+        triggerRuiReaction('cheer', grade === 'perfect' ? '✨ 太强啦!' : '🎉 好厉害!', '#d95b86');
+      }
+      callbacks.onFishingComplete({
+        success: true,
+        fish: f,
+        grade,
+        cm,
+        bonus,
+        weather,
+        dayTime
+      });
+      callbacks.onFishingStateChange({ phase: 'caught', active: true, fish: f, grade, cm, bonus });
+    }
+
+    function finishFishingEscape(f) {
+      fishing.phase = 'escaped';
+      fishing.grade = 'miss';
+      fishing.resultTimer = 1.15;
+      spawnSplash(fishing.bobberX, fishing.bobberY, '#b5dcfa', 10);
+      spawnBurst(actor.x + 18, actor.y - 108, '💦 脱钩溜走啦', '#4f7ea8');
+      triggerRuiReaction('love', '💗 没关系再试!', '#d95b86');
+      callbacks.playSfx('escape');
+      callbacks.onFishingComplete({ success: false, fish: f, grade: 'miss', weather, dayTime });
+      callbacks.onFishingStateChange({ phase: 'escaped', active: true });
+    }
+
+    function triggerFishingStrike() {
+      if (!fishing.active) return false;
+      if (fishing.phase === 'waiting') {
+        // Gentle early nudge speeds up bite slightly
+        fishing.timer += 0.3;
+        return false;
+      }
+      if (fishing.phase === 'bite') {
+        // Quick reflex during bite jumps straight into timing bar!
+        fishing.phase = 'timing';
+        fishing.timer = 0;
+        callbacks.onFishingStateChange({ phase: 'timing', active: true, fish: fishing.targetFish });
+        return true;
+      }
+      if (fishing.phase === 'timing') {
+        const dist = Math.abs(fishing.timingPos - fishing.goodCenter);
+        const f = fishing.targetFish || FISH_POOL[0];
+        if (dist <= fishing.perfectWidth * 0.5) {
+          finishFishingCatch(f, 'perfect');
+        } else if (dist <= fishing.goodWidth * 0.5) {
+          finishFishingCatch(f, 'good');
+        } else {
+          finishFishingEscape(f);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    // Deterministic verification helper for automated testing of rare fish, treasures, bottles, & escapes
+    function debugForceCatch(opts) {
+      const o = opts || {};
+      const f = (o.fishId && FISH_POOL.find(x => x.id === o.fishId)) || fishing.targetFish || FISH_POOL[0];
+      if (!fishing.active) {
+        setMap('farm', true);
+        actor.x = ACT_SPOTS.farm.fishing.x; actor.y = ACT_SPOTS.farm.fishing.y;
+        actor.tx = actor.x; actor.ty = actor.y; actor.facing = 1; actor.moving = false;
+        fishing.active = true;
+        snapRuiBesideActor();
+      }
+      if (o.escape) {
+        finishFishingEscape(f);
+        return { escaped: true, fish: f };
+      }
+      let bonus = null;
+      if (o.bonus === 'treasure') bonus = { kind: 'treasure', loot: TREASURE_LOOT[0] };
+      else if (o.bonus === 'bottle') bonus = { kind: 'bottle', note: BOTTLE_NOTES[0] };
+      else if (o.bonus === undefined) bonus = null;
+      finishFishingCatch(f, o.grade || 'perfect', bonus);
+      return { fish: f, grade: fishing.grade, cm: fishing.caughtCm, bonus: fishing.caughtBonus };
     }
 
     function cancelFishing() {
@@ -674,11 +1062,11 @@
 
     function setFishingHold(isDown) {
       if (!fishing.active) return;
-      if (fishing.phase === 'waiting' && isDown) fishing.timer += 0.25;
       fishing.holding = !!isDown;
+      if (isDown) triggerFishingStrike();
     }
 
-    // ==================== v14 INDOOR GREENERY PACK + v23 CURTAINS & KITCHEN STATE ====================
+    // ==================== v14 INDOOR GREENERY PACK + v23 CURTAINS/KITCHEN + v28 AQUARIUM STATE ====================
     const decor = {
       water: { sill: 0, terrarium: 0, pothos: 0, monstera: 0 },
       lampOn: true,
@@ -688,8 +1076,26 @@
       balconyWater: { box_left: 0, box_right: 0 },
       balconyLampOn: true,
       kitchenCooked: 0,
-      memUnlocked: false
+      memUnlocked: false,
+      aquariumFish: []
     };
+    const aquariumSwimmers = [];
+    function syncAquariumSwimmers() {
+      const ids = Array.isArray(decor.aquariumFish) ? decor.aquariumFish.slice(0, 6) : [];
+      aquariumSwimmers.length = 0;
+      ids.forEach((id, idx) => {
+        const fish = FISH_POOL.find(f => f.id === id);
+        if (!fish) return;
+        aquariumSwimmers.push({
+          fish,
+          x: 16 + (idx * 17) % 62,
+          y: 11 + (idx % 3) * 9,
+          vx: (idx % 2 === 0 ? 1 : -1) * (10 + (idx % 3) * 3.5),
+          phase: idx * 1.4,
+          bobAmp: 1.5 + (idx % 2) * 0.8
+        });
+      });
+    }
     let frameGlowTimer = 0;
     let frameRitualReady = false;
     function triggerFrameGlow(burst) {
@@ -749,6 +1155,14 @@
       const kc = Number(o.kitchenCooked);
       if (isFinite(kc) && kc >= 0) decor.kitchenCooked = Math.floor(kc);
       if (typeof o.memUnlocked === 'boolean') decor.memUnlocked = o.memUnlocked;
+      if (Array.isArray(o.aquariumFish)) {
+        decor.aquariumFish = o.aquariumFish.filter(id => FISH_POOL.some(f => f.id === id)).slice(0, 6);
+        syncAquariumSwimmers();
+      }
+    }
+    function setAquariumFish(list) {
+      decor.aquariumFish = Array.isArray(list) ? list.filter(id => FISH_POOL.some(f => f.id === id)).slice(0, 6) : [];
+      syncAquariumSwimmers();
     }
     function getDecorState() {
       return {
@@ -760,7 +1174,8 @@
         balconyWater: Object.assign({}, decor.balconyWater),
         balconyLampOn: decor.balconyLampOn,
         kitchenCooked: decor.kitchenCooked,
-        memUnlocked: decor.memUnlocked
+        memUnlocked: decor.memUnlocked,
+        aquariumFish: decor.aquariumFish.slice()
       };
     }
 
@@ -1931,9 +2346,12 @@
         spawnBurst(c.x + (Math.random() - 0.5) * 14, c.y - 18, after > before ? '🌸 开得更盛啦!' : '💗', '#d6577a');
       });
       if (after > before) {
+        triggerGrowthPop('farm_' + id, c.x, c.y, palette);
         decorSchedule(0.68, () => {
-          spawnPetals(c.x, c.y - 8, 12, palette);
+          spawnPetals(c.x, c.y - 8, 14, palette);
         });
+      } else {
+        growthPops['farm_' + id] = 0.55;
       }
       callbacks.onWaterFlowerbed({ id, count: decor.farmWater[id], stage: after, grew: after > before });
     }
@@ -2177,33 +2595,40 @@
       drawPixelRect(fx - 4, fy - 8, 8, 2, '#8c4c22');
     }
 
-    // --- 2. Flowerbeds (花坛 x3 along house wall / fence edges; 3 bloom stages) ---
+    // --- 2. Flowerbeds (花坛 x3 along house wall / fence edges; 3 vivid bloom stages + growth pop animation!) ---
     function drawSingleFlowerbed(id, rect, flowerColors) {
       const stg = farmBedStage(id);
       const sw = farmBedSway[id] > 0 ? Math.sin(time * 18) * farmBedSway[id] * 2.2 : Math.sin(time * 1.6 + rect.x * 0.05) * 0.5;
       const x = rect.x, y = rect.y, w = rect.w, h = rect.h;
+      const pop = growthPops['farm_' + id] || 0;
+      const popScale = pop > 0 ? (1 + Math.sin(pop * Math.PI) * 0.16) : 1;
+      ctx.save();
+      if (pop > 0) {
+        const cx = x + w * 0.5, cy = y + h * 0.7;
+        ctx.translate(cx, cy);
+        ctx.scale(popScale, popScale);
+        ctx.translate(-cx, -cy);
+      }
       // Timber/stone border & dark soil
       drawPixelRect(x - 2, y + 6, w + 4, h - 4, '#452814');
       drawPixelRect(x, y + 8, w, h - 8, '#87552d');
       drawPixelRect(x + 2, y + 10, w - 4, h - 12, '#54351c');
-      // Rich green foliage cushion (grows fuller with stage!)
-      const leafCount = stg === 3 ? Math.floor(w / 7) : (stg === 2 ? Math.floor(w / 9) : Math.floor(w / 11));
+      // Rich green foliage cushion (grows visibly fuller with stage!)
+      const leafCount = stg === 3 ? Math.floor(w / 6) : (stg === 2 ? Math.floor(w / 8) : Math.floor(w / 11));
       for (let i = 0; i < leafCount; i++) {
         const fx = x + 6 + (i / Math.max(1, leafCount - 1)) * (w - 12);
-        const fy = y + 12 + (i % 2) * 3;
-        leafBlob(fx + sw * 0.4, fy, stg === 3 ? 6.5 : 5.5, stg === 3 ? 4.5 : 3.8, i % 2 ? PAL_OLIVE : PAL_DEEP);
+        const fy = y + (stg === 3 ? 10 : 12) + (i % 2) * 3;
+        leafBlob(fx + sw * 0.4, fy, stg === 3 ? 7.2 : (stg === 2 ? 6.0 : 5.0), stg === 3 ? 5.0 : 3.9, i % 2 ? PAL_OLIVE : PAL_DEEP);
       }
-      // Blossoms — count & size scale cleanly across stages 1 -> 2 -> 3
-      const bloomCount = stg === 3 ? Math.max(8, Math.floor(w / 7)) : (stg === 2 ? Math.max(5, Math.floor(w / 10)) : 3);
+      // Blossoms — count, height & lushness scale dramatically across stages 1 -> 2 -> 3
+      const bloomCount = stg === 3 ? Math.max(10, Math.floor(w / 6)) : (stg === 2 ? Math.max(6, Math.floor(w / 9)) : 3);
       for (let i = 0; i < bloomCount; i++) {
         const frac = bloomCount === 1 ? 0.5 : i / (bloomCount - 1);
-        const bx = Math.round(x + 6 + frac * (w - 12) + sw);
+        const bx = Math.round(x + 5 + frac * (w - 10) + sw);
         const rowOff = (i % 3) * 3;
-        const by = Math.round(y + (stg === 3 ? 4 : (stg === 2 ? 6 : 8)) + rowOff);
+        const by = Math.round(y + (stg === 3 ? 1 : (stg === 2 ? 5 : 8)) + rowOff);
         const col = flowerColors[i % flowerColors.length];
-        // Stem
-        drawPixelRect(bx, by + 3, 2, 6, '#3c6e26');
-        // Petals
+        drawPixelRect(bx, by + 3, 2, stg === 3 ? 8 : 6, '#3c6e26');
         if (stg >= 2) {
           drawPixelRect(bx - 3, by - 2, 7, 7, '#3a2212');
           drawPixelRect(bx - 2, by - 1, 5, 5, col);
@@ -2216,6 +2641,21 @@
           drawPixelRect(bx, by + 1, 1, 1, '#fff5a8');
         }
       }
+      // Stage 3 gentle sunlit bloom sparkle + growth pop aura!
+      if (stg === 3 && Math.floor(time * 2.5 + rect.x) % 2 === 0) {
+        const sx = Math.round(x + 10 + ((Math.floor(time * 1.4) * 19) % Math.max(10, w - 20)));
+        const sy = Math.round(y + 1 + Math.sin(time * 4 + rect.x) * 2);
+        drawPixelRect(sx - 2, sy, 5, 1, '#fff8b8');
+        drawPixelRect(sx, sy - 2, 1, 5, '#fff8b8');
+      }
+      if (pop > 0.1) {
+        ctx.strokeStyle = `rgba(255, 238, 138, ${(pop * 0.75).toFixed(2)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(x + w * 0.5, y + h * 0.5, (w * 0.55) * (1.2 - pop * 0.35), (h * 0.55) * (1.2 - pop * 0.35), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     function drawFarmFlowerbeds() {
@@ -2510,6 +2950,7 @@
       if (hitRect(pt, HOTSPOTS.balconyChair)) return { kind: 'balcony_chair', rx: 192, ry: 404 };
       if (hitRect(pt, HOTSPOTS.balconyTea)) return { kind: 'balcony_tea', rx: 394, ry: 424 };
       if (hitRect(pt, HOTSPOTS.balconyTelescope)) return { kind: 'balcony_telescope', rx: 592, ry: 362 };
+      if (hitRect(pt, HOTSPOTS.balconyAquarium)) return { kind: 'balcony_aquarium', rx: 589, ry: 478 };
       for (let i = 0; i < BALCONY_BOX_IDS.length; i++) {
         const id = BALCONY_BOX_IDS[i];
         if (hitRect(pt, HOTSPOTS[BALCONY_BOX_HOTSPOT_KEY[id]])) {
@@ -2564,6 +3005,7 @@
         spawnBurst(c.x + (Math.random() - 0.5) * 14, c.y - 16, after > before ? '🌸 花箱开盛啦!' : '💗', '#d6577a');
       });
       if (after > before) {
+        triggerGrowthPop('balcony_' + id, c.x, c.y, palette);
         decorSchedule(0.68, () => spawnPetals(c.x, c.y - 4, 12, palette));
       }
       callbacks.onWaterBalconyBox({ id, count: decor.balconyWater[id], stage: after, grew: after > before });
@@ -2628,6 +3070,16 @@
         actor.tapRing = { x: sp.x, y: sp.y, life: 0.55 };
         pendingBalcony = { kind: 'telescope', id: 'telescope', t: 0 };
         callbacks.playSfx('step');
+        return;
+      }
+      if (hit.kind === 'balcony_aquarium') {
+        exitBalconySeat(true);
+        const sp = ACT_SPOTS.balcony.aquarium;
+        startWalkTo(sp.x, sp.y);
+        actor.tapRing = { x: sp.x, y: sp.y, life: 0.55 };
+        spawnParticles(589, 466, 8, '#94e4ff', 68, -65, -20, 4, 0.7);
+        callbacks.playSfx('water_drop');
+        callbacks.onTapAquarium();
       }
     }
 
@@ -2645,6 +3097,14 @@
         balconySeat.amp = Math.max(0, balconySeat.amp - dt * 0.65);
       }
       if (currentMap === 'balcony') {
+        // Gently animate swimming pixel fish inside balcony aquarium (stopped automatically off-map!)
+        for (let i = 0; i < aquariumSwimmers.length; i++) {
+          const sw = aquariumSwimmers[i];
+          sw.phase += dt * 4.4;
+          sw.x += sw.vx * dt;
+          if (sw.x < 14) { sw.x = 14; sw.vx = Math.abs(sw.vx); }
+          else if (sw.x > 80) { sw.x = 80; sw.vx = -Math.abs(sw.vx); }
+        }
         balconySeat.steamTimer += dt;
         const interval = balconySeat.kind === 'tea' ? 0.55 : 1.15;
         if (balconySeat.steamTimer >= interval) {
@@ -3356,6 +3816,84 @@
       }
     }
 
+    // v28 Sunlit Balcony Pixel Glass Aquarium (生态鱼缸: x=538..640, baseY=510)
+    function drawBalconyAquarium() {
+      const tx = 538, ty = 446, tw = 102, th = 46;
+      const baseY = ty + th + 20;
+      // Ground shadow
+      ctx.fillStyle = 'rgba(38, 22, 10, 0.28)';
+      ctx.beginPath(); ctx.ellipse(tx + tw * 0.5, baseY + 1, tw * 0.54, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Sturdy oak stand cabinet
+      drawPixelRect(tx + 2, ty + th - 2, tw - 4, 22, '#3b200e');
+      drawPixelRect(tx + 4, ty + th, tw - 8, 18, '#9c6030');
+      drawPixelRect(tx + 4, ty + th, tw - 8, 3, '#c78c52');
+      drawPixelRect(tx + 10, ty + th + 5, 36, 10, '#7c4820');
+      drawPixelRect(tx + 56, ty + th + 5, 36, 10, '#7c4820');
+      drawPixelRect(tx + 26, ty + th + 8, 4, 4, '#f0ca78');
+      drawPixelRect(tx + 72, ty + th + 8, 4, 4, '#f0ca78');
+
+      // Glass tank outer wood frame
+      drawPixelRect(tx, ty, tw, th, '#3b200e');
+      drawPixelRect(tx + 2, ty + 2, tw - 4, th - 4, '#b87a42');
+
+      // Crystal turquoise water interior
+      const wx = tx + 5, wy = ty + 5, ww = tw - 10, wh = th - 10;
+      const wg = ctx.createLinearGradient(0, wy, 0, wy + wh);
+      wg.addColorStop(0, dayTime === 'night' ? '#2c7696' : '#6ed6eb');
+      wg.addColorStop(0.55, dayTime === 'night' ? '#1e5875' : '#3ca8c7');
+      wg.addColorStop(1, dayTime === 'night' ? '#163f57' : '#287a99');
+      ctx.fillStyle = wg;
+      ctx.fillRect(wx, wy, ww, wh);
+
+      // Sandy pebble floor & tiny mossy rocks
+      drawPixelRect(wx, wy + wh - 6, ww, 6, '#d9be86');
+      drawPixelRect(wx, wy + wh - 6, ww, 2, '#f0dbb0');
+      drawPixelRect(wx + 12, wy + wh - 8, 10, 4, '#6e8c78');
+      drawPixelRect(wx + 66, wy + wh - 8, 12, 5, '#86998a');
+
+      // Swaying pixel seagrass
+      [10, 26, 74, 84].forEach((ox, idx) => {
+        const sw = Math.round(Math.sin(time * 2.4 + idx * 1.3) * 1.5);
+        const h = idx % 2 === 0 ? 15 : 11;
+        for (let k = 0; k < h; k += 3) {
+          drawPixelRect(wx + ox + (k > 6 ? sw : 0), wy + wh - 7 - k, 3, 3, k % 6 === 0 ? '#54b862' : '#7ae07c');
+        }
+      });
+
+      // Live swimming pixel fish!
+      if (aquariumSwimmers.length > 0) {
+        for (let i = 0; i < aquariumSwimmers.length; i++) {
+          const sw = aquariumSwimmers[i];
+          const fx = wx + Math.max(10, Math.min(ww - 10, sw.x));
+          const fy = wy + Math.max(8, Math.min(wh - 10, sw.y + Math.sin(sw.phase * 0.7) * sw.bobAmp));
+          drawPixelFish(ctx, sw.fish, fx, fy, 1.05, sw.vx >= 0 ? 1 : -1, sw.phase);
+        }
+      } else {
+        // Cozy empty-tank hint shimmer + tiny starter ripple
+        ctx.fillStyle = 'rgba(255, 252, 232, 0.85)';
+        ctx.font = 'bold 9px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('点我放鱼 🐠', wx + ww * 0.5, wy + wh * 0.48);
+      }
+
+      // 3 rising pixel air bubbles
+      for (let b = 0; b < 3; b++) {
+        const bt = (time * 0.55 + b * 0.34) % 1;
+        const bx = wx + 18 + b * 28 + Math.sin(time * 3 + b) * 2;
+        const by = wy + wh - 8 - bt * (wh - 12);
+        drawPixelRect(bx, by, 2, 2, 'rgba(230, 252, 255, 0.82)');
+      }
+
+      // Crisp diagonal glass shine + tiny top badge
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.fillRect(wx + 4, wy + 2, 10, 2);
+      ctx.fillRect(wx + 2, wy + 5, 4, 8);
+      // Warm brass corner studs
+      drawPixelRect(tx + 2, ty + 2, 3, 3, '#f0ca78');
+      drawPixelRect(tx + tw - 5, ty + 2, 3, 3, '#f0ca78');
+    }
+
     function drawBalconyGlow() {
       if (currentMap !== 'balcony') return;
       const isDark = (dayTime === 'night' || dayTime === 'sunset');
@@ -3363,6 +3901,12 @@
       const k = dayTime === 'night' ? 1.0 : 0.52;
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
+      // 0. Soft turquoise aquarium nightlight glow!
+      const aq = ctx.createRadialGradient(589, 468, 8, 589, 468, 72);
+      aq.addColorStop(0, `rgba(110, 224, 245, ${(0.34 * k).toFixed(2)})`);
+      aq.addColorStop(1, 'rgba(80, 180, 220, 0)');
+      ctx.fillStyle = aq;
+      ctx.beginPath(); ctx.arc(589, 468, 72, 0, Math.PI * 2); ctx.fill();
       // 1. Railing string lights warm halos when switched ON
       if (decor.balconyLampOn) {
         const posts = [94, 206, 326, 434, 552, 696];
@@ -4365,7 +4909,32 @@
     }
 
     function setDayTime(dt) {
-      if (dt === 'day' || dt === 'sunset' || dt === 'night') dayTime = dt;
+      if (dt === 'morning' || dt === 'day' || dt === 'sunset' || dt === 'night') dayTime = dt;
+    }
+
+    function setWeather(w) {
+      const next = (w === 'rainy') ? 'rainy' : 'sunny';
+      if (weather === next) return;
+      weather = next;
+      // When rain starts while outdoors, nudge yard cats gently toward the dry porch eaves!
+      if (weather === 'rainy') {
+        cats.forEach((c, idx) => {
+          if (c.zone === 'farm') {
+            const sh = FARM_RAIN_SHELTER_SPOTS[idx % FARM_RAIN_SHELTER_SPOTS.length];
+            c.tx = sh.x; c.ty = sh.y; c.pause = 8 + idx * 2;
+          } else if (c.zone === 'balcony') {
+            c.tx = 258 + idx * 22; c.ty = 496; c.pause = 8;
+          }
+        });
+      }
+    }
+
+    function getCatRoutine(c) {
+      if (weather === 'rainy' && (c.zone === 'farm' || c.zone === 'balcony')) return 'rain_shelter';
+      if (dayTime === 'morning') return 'morning_stretch';
+      if (dayTime === 'day') return weather === 'rainy' ? 'night_cozy' : 'sunny_roll';
+      if (dayTime === 'sunset') return 'evening_play';
+      return 'night_cozy';
     }
 
     function walkToActivity(actKey, instant) {
@@ -4420,6 +4989,11 @@
         // Keep walk target gently outside the center tea table footprint
         if (cx > 362 && cx < 426 && cy > 394 && cy < 448) {
           cy = cy < 421 ? 390 : 454;
+        }
+        // Keep walk target clear of the sunlit balcony aquarium footprint (x=532..648, y=444..516)
+        if (cx > 526 && cx < 650 && cy > 442) {
+          if ((cx - 526) < (cy - 442)) cx = 516;
+          else cy = 438;
         }
         return { x: cx, y: cy };
       }
@@ -4728,6 +5302,7 @@
           addCand(distToRect(pt, HOTSPOTS.balconyTea), 14, 2, { kind: 'balcony_tea', rx: 394, ry: 424 });
         }
         addCand(distToRect(pt, HOTSPOTS.balconyTelescope), 18, 2, { kind: 'balcony_telescope', rx: 592, ry: 362 });
+        addCand(distToRect(pt, HOTSPOTS.balconyAquarium), 18, 2, { kind: 'balcony_aquarium', rx: 589, ry: 478 });
         BALCONY_BOX_IDS.forEach(id => {
           const r = HOTSPOTS[BALCONY_BOX_HOTSPOT_KEY[id]];
           const bc = BALCONY_BOX_CENTER[id];
@@ -4783,15 +5358,17 @@
           return;
         }
         if (hit.kind === 'rui') {
-          triggerRuiReaction('love', '💗 贴贴~', '#d95b86');
-          callbacks.onTapRui({ map: currentMap, activity: st.activity, fishing: fishing.active, cooking: kitchenState.phase });
+          triggerRuiReaction('love', weather === 'rainy' && (currentMap === 'farm' || currentMap === 'balcony') ? '☂️ 贴贴~' : '💗 贴贴~', '#d95b86');
+          callbacks.onTapRui({ map: currentMap, activity: st.activity, fishing: fishing.active, cooking: kitchenState.phase, weather, dayTime });
           return;
         }
         if (hit.kind === 'cat') {
           const c = hit.cat;
           c.hop = 1.0;
-          spawnBurst(c.x, c.y - 54, c.id === 'xiaoman' ? '✨ 喵～' : '💚 呼噜~', '#3c8052');
-          callbacks.onTapCat(c.id);
+          const routine = getCatRoutine(c);
+          const popTxt = routine === 'rain_shelter' ? '☂️ 躲雨中~' : (routine === 'morning_stretch' ? '🐾 伸懒腰~' : (routine === 'sunny_roll' ? '☀️ 晒暖暖~' : (c.id === 'xiaoman' ? '✨ 喵～' : '💚 呼噜~')));
+          spawnBurst(c.x, c.y - 54, popTxt, '#3c8052');
+          callbacks.onTapCat(c.id, { routine, map: currentMap, dayTime, weather });
           return;
         }
         if (hit.kind === 'decor') {
@@ -4803,7 +5380,7 @@
           onFarmDecorTap(hit);
           return;
         }
-        if (hit.kind === 'balcony_chair' || hit.kind === 'balcony_tea' || hit.kind === 'balcony_box' || hit.kind === 'balcony_lamp' || hit.kind === 'balcony_telescope') {
+        if (hit.kind === 'balcony_chair' || hit.kind === 'balcony_tea' || hit.kind === 'balcony_box' || hit.kind === 'balcony_lamp' || hit.kind === 'balcony_telescope' || hit.kind === 'balcony_aquarium') {
           onBalconyDecorTap(hit);
           return;
         }
@@ -4872,7 +5449,7 @@
 
     function handlePointerDown(ev) {
       if (ev.isPrimary === false) return;
-      if (fishing.active && (fishing.phase === 'reeling' || fishing.phase === 'waiting' || fishing.phase === 'bite')) {
+      if (fishing.active && (fishing.phase === 'timing' || fishing.phase === 'waiting' || fishing.phase === 'bite')) {
         ev.preventDefault();
         setFishingHold(true);
         return;
@@ -4920,7 +5497,7 @@
     }
 
     function handleKeyDown(ev) {
-      if (ev.code === 'Space' && fishing.active && (fishing.phase === 'reeling' || fishing.phase === 'waiting' || fishing.phase === 'bite')) {
+      if (ev.code === 'Space' && fishing.active && (fishing.phase === 'timing' || fishing.phase === 'waiting' || fishing.phase === 'bite')) {
         ev.preventDefault();
         setFishingHold(true);
       }
@@ -4941,6 +5518,14 @@
       time += dt;
       resizeCanvas();
       if (fadeState.phase !== 'idle') updateFade(dt);
+
+      // Decay growth pop animations smoothly
+      for (const k in growthPops) {
+        if (growthPops[k] > 0) {
+          growthPops[k] = Math.max(0, growthPops[k] - dt * 1.35);
+          if (growthPops[k] === 0) delete growthPops[k];
+        }
+      }
 
       // 1. Chongbao walk (with anti-stuck watchdog so he never twitches or locks up)
       const dx = actor.tx - actor.x;
@@ -5014,14 +5599,17 @@
       const stForRui = callbacks.getState() || {};
       updateRui(dt, stForRui);
 
-      // 3. Cats roaming (plus affectionate leg-rubbing with Rui!)
-      cats.forEach(c => {
+      // 3. Cats roaming + v28 Time-of-Day Daily Routines & Rain Sheltering!
+      cats.forEach((c, idx) => {
         if (c.hop > 0) c.hop = Math.max(0, c.hop - dt * 2.4);
         if (c.rubRuiTimer > 0) c.rubRuiTimer = Math.max(0, c.rubRuiTimer - dt);
+        if (c.stretchTimer > 0) c.stretchTimer = Math.max(0, c.stretchTimer - dt);
         if (c.zone !== currentMap) return;
+
+        const routine = getCatRoutine(c);
         const cdx = c.tx - c.x, cdy = c.ty - c.y, cd = Math.hypot(cdx, cdy);
         if (cd > 2.5) {
-          const sp = c.id === 'xiaoman' ? 58 : 48;
+          const sp = c.id === 'xiaoman' ? 58 : (routine === 'rain_shelter' ? 66 : 48);
           const s = Math.min(cd, sp * dt);
           c.x += (cdx / cd) * s; c.y += (cdy / cd) * s;
           if (Math.abs(cdx) > 1) c.facing = cdx > 0 ? 1 : -1;
@@ -5033,42 +5621,81 @@
             c.facing = (rui.x >= c.x) ? 1 : -1;
             spawnParticles(rui.x, rui.y - 30, 3, '#ff9ec4', 36, -42, -18, 4, 0.9);
             particles.push({ kind: 'text', x: c.x, y: c.y - 48, vx: 0, vy: -22, text: '💚 蹭蹭~', color: '#468a56', life: 1.3, maxLife: 1.3 });
-          } else if (catRestIndex(c) >= 0) {
+          } else if (routine === 'morning_stretch' && c.stretchTimer <= 0 && Math.random() < dt * 0.22) {
+            c.stretchTimer = 2.1;
+            particles.push({ kind: 'text', x: c.x, y: c.y - 50, vx: 0, vy: -14, text: '🐾', color: '#8a6236', life: 1.2, maxLife: 1.2 });
+          } else if (routine === 'sunny_roll') {
+            c.rollPhase = (c.rollPhase || 0) + dt * 2.8;
             c.zzz = (c.zzz || 0) - dt;
             if (c.zzz <= 0) {
-              c.zzz = 1.8;
+              c.zzz = 3.2;
+              particles.push({ kind: 'text', x: c.x + 14, y: c.y - 48, vx: 4, vy: -14, text: '☀️', color: '#d99a1e', life: 1.4, maxLife: 1.4 });
+            }
+          } else if (catRestIndex(c) >= 0 || routine === 'night_cozy') {
+            c.zzz = (c.zzz || 0) - dt;
+            if (c.zzz <= 0) {
+              c.zzz = 2.0;
               particles.push({ kind: 'text', x: c.x + 16, y: c.y - 52, vx: 6, vy: -16, text: c.id === 'xiaoman' ? '✨' : 'z', color: '#6a8fb8', life: 1.6, maxLife: 1.6 });
             }
           }
+
           if (c.pause <= 0) {
-            const wps = CAT_WAYPOINTS[currentMap] || CAT_WAYPOINTS.interior;
-            const restPool = currentMap === 'interior'
-              ? CAT_REST_SPOTS
-              : (currentMap === 'farm' ? FARM_CAT_REST_SPOTS : (currentMap === 'kitchen' ? KITCHEN_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS));
-            const free = restPool.filter(r => !cats.some(o => o !== c && o.zone === currentMap && Math.hypot(o.tx - r.x, o.ty - r.y) < 30));
-            const ruiStanding = !rui.moving && !(currentMap === 'interior' && stForRui.activity === 'sleeping') && !(currentMap === 'farm' && swingState.sitting);
-            const roll = Math.random();
-            if (ruiStanding && roll < 0.22) {
-              const side = (c.x < rui.x) ? -22 : 22;
-              c.tx = rui.x + side;
-              c.ty = rui.y + 4;
-              c.rubbingRui = true;
-              c.pause = 3.8 + Math.random() * 2.5;
-            } else if (free.length && roll < 0.54) {
-              const r = free[Math.floor(Math.random() * free.length)];
-              c.tx = r.x; c.ty = r.y;
-              c.pause = 9 + Math.random() * 7;
+            // In rain outdoors, keep cats cozily tucked under porch eaves / balcony overhang!
+            if (routine === 'rain_shelter') {
+              if (currentMap === 'farm') {
+                const sh = FARM_RAIN_SHELTER_SPOTS[idx % FARM_RAIN_SHELTER_SPOTS.length];
+                c.tx = sh.x + (Math.random() - 0.5) * 10;
+                c.ty = sh.y + (Math.random() - 0.5) * 6;
+              } else {
+                c.tx = 248 + idx * 24;
+                c.ty = 496;
+              }
+              c.pause = 7 + Math.random() * 5;
             } else {
-              const wp = wps[Math.floor(Math.random() * wps.length)];
-              c.tx = wp.x + (Math.random() - 0.5) * 26;
-              c.ty = wp.y + (Math.random() - 0.5) * 16;
-              c.pause = 4.2 + Math.random() * 5.2;
+              const wps = CAT_WAYPOINTS[currentMap] || CAT_WAYPOINTS.interior;
+              const restPool = currentMap === 'interior'
+                ? CAT_REST_SPOTS
+                : (currentMap === 'farm' ? FARM_CAT_REST_SPOTS : (currentMap === 'kitchen' ? KITCHEN_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS));
+              const free = restPool.filter(r => !cats.some(o => o !== c && o.zone === currentMap && Math.hypot(o.tx - r.x, o.ty - r.y) < 30));
+              const ruiStanding = !rui.moving && !(currentMap === 'interior' && stForRui.activity === 'sleeping') && !(currentMap === 'farm' && swingState.sitting);
+              const roll = Math.random();
+
+              // Night: prefer cat tree nest, under fairy lights, or glowing mushroom lamps
+              if (routine === 'night_cozy' && free.length && roll < 0.72) {
+                const preferred = free.filter(r => r.id === 'cat_tree' || r.id === 'bed_lights' || r.id === 'balcony_chair' || r.id === 'flowerbed');
+                const pickFrom = preferred.length ? preferred : free;
+                const r = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+                c.tx = r.x; c.ty = r.y;
+                c.pause = 10 + Math.random() * 7;
+              } else if (routine === 'sunny_roll' && free.length && roll < 0.62) {
+                // Afternoon sunbath: prefer sunny sill / flowerbed / kitchen window
+                const preferred = free.filter(r => r.id === 'sill' || r.id === 'flowerbed' || r.id === 'kitchen_window' || r.id === 'balcony_planter');
+                const pickFrom = preferred.length ? preferred : free;
+                const r = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+                c.tx = r.x; c.ty = r.y;
+                c.pause = 8 + Math.random() * 6;
+              } else if (ruiStanding && roll < (routine === 'evening_play' ? 0.34 : 0.22)) {
+                const side = (c.x < rui.x) ? -22 : 22;
+                c.tx = rui.x + side;
+                c.ty = rui.y + 4;
+                c.rubbingRui = true;
+                c.pause = 3.8 + Math.random() * 2.5;
+              } else if (free.length && roll < 0.56) {
+                const r = free[Math.floor(Math.random() * free.length)];
+                c.tx = r.x; c.ty = r.y;
+                c.pause = 9 + Math.random() * 7;
+              } else {
+                const wp = wps[Math.floor(Math.random() * wps.length)];
+                c.tx = wp.x + (Math.random() - 0.5) * 26;
+                c.ty = wp.y + (Math.random() - 0.5) * 16;
+                c.pause = 4.2 + Math.random() * 5.2;
+              }
             }
           }
         }
       });
 
-      // 4. Clouds, smoke, steam, butterflies, fireflies (only update active map animations!)
+      // 4. Clouds, smoke, steam, butterflies, fireflies, rain (strictly active-map only!)
       if (currentMap === 'farm' || currentMap === 'balcony') {
         clouds.forEach(cl => {
           cl.x += cl.speed * dt;
@@ -5086,25 +5713,40 @@
             size: 8 + Math.random() * 5, life: 2.6, maxLife: 2.6
           });
         }
-        butterflies.forEach(b => {
-          b.phase += dt * 7;
-          b.x += b.vx * dt;
-          b.y += Math.sin(b.phase * 0.45) * 22 * dt;
-          if (b.x < 30) { b.x = 30; b.vx = Math.abs(b.vx); }
-          if (b.x > MAP_W - 30) { b.x = MAP_W - 30; b.vx = -Math.abs(b.vx); }
-          if (b.y < 140) b.y = 140;
-          if (b.y > 460) b.y = 460;
-        });
+        // Daytime sunny butterflies fluttering gracefully from flowerbed to garden plots!
+        if (dayTime !== 'night' && weather !== 'rainy') {
+          butterflies.forEach((b, bi) => {
+            b.phase += dt * (b.perch > 0 ? 4.2 : 12.5);
+            if (b.perch > 0) {
+              b.perch -= dt;
+              b.y += Math.sin(b.phase * 0.5) * 4 * dt;
+              return;
+            }
+            const bdx = b.tx - b.x;
+            const bdy = b.ty - b.y;
+            const bd = Math.hypot(bdx, bdy);
+            if (bd < 14) {
+              b.perch = 1.1 + Math.random() * 1.4;
+              const nextT = BUTTERFLY_TARGETS[(bi * 2 + Math.floor(Math.random() * BUTTERFLY_TARGETS.length)) % BUTTERFLY_TARGETS.length];
+              b.tx = nextT.x + (Math.random() - 0.5) * 34;
+              b.ty = nextT.y + (Math.random() - 0.5) * 24;
+            } else {
+              const spd = 34 + (bi % 2) * 8;
+              const swayX = -bdy / bd * Math.sin(b.phase * 0.25) * 14;
+              const swayY = bdx / bd * Math.sin(b.phase * 0.25) * 14;
+              b.x += ((bdx / bd) * spd + swayX) * dt;
+              b.y += ((bdy / bd) * spd + swayY) * dt;
+            }
+          });
+        }
       } else if (currentMap === 'balcony') {
-        if (dayTime !== 'night') {
-          butterflies.forEach(b => {
-            b.phase += dt * 6.5;
-            b.x += b.vx * 0.85 * dt;
-            b.y += Math.sin(b.phase * 0.45) * 16 * dt;
-            if (b.x < 96) { b.x = 96; b.vx = Math.abs(b.vx); }
-            if (b.x > MAP_W - 96) { b.x = MAP_W - 96; b.vx = -Math.abs(b.vx); }
-            if (b.y < 92) b.y = 92;
-            if (b.y > 246) b.y = 246;
+        if (dayTime !== 'night' && weather !== 'rainy') {
+          butterflies.forEach((b, bi) => {
+            b.phase += dt * 9.5;
+            b.x += (bi % 2 === 0 ? 18 : -16) * dt;
+            b.y = 148 + bi * 32 + Math.sin(b.phase * 0.35 + bi) * 20;
+            if (b.x < 96) b.x = MAP_W - 96;
+            if (b.x > MAP_W - 96) b.x = 96;
           });
         }
       } else if (currentMap === 'interior') {
@@ -5116,6 +5758,28 @@
             vx: (Math.random() - 0.5) * 6, vy: -18 - Math.random() * 6,
             size: 5 + Math.random() * 3, life: 1.4, maxLife: 1.4
           });
+        }
+      }
+
+      // v28 Lightweight Rain Streak & Puddle Ripple update (only when raining!)
+      if (weather === 'rainy') {
+        if (currentMap === 'farm' || currentMap === 'balcony') {
+          for (let i = 0; i < rainDrops.length; i++) {
+            const rd = rainDrops[i];
+            rd.x -= rd.speed * 0.22 * dt;
+            rd.y += rd.speed * dt;
+            if (rd.y > MAP_H + 60) {
+              rd.y = -70 - (i % 5) * 14;
+              rd.x = ((i * 57 + time * 90) % (MAP_W + 140)) - 40;
+            }
+          }
+          if (currentMap === 'farm') {
+            for (let i = 0; i < rainRipples.length; i++) {
+              const rp = rainRipples[i];
+              rp.t += dt;
+              if (rp.t >= rp.dur) rp.t -= rp.dur;
+            }
+          }
         }
       }
 
@@ -5146,15 +5810,24 @@
         curtainCatPeek.active = false;
       }
 
-      if ((currentMap === 'farm' || currentMap === 'balcony') && (dayTime === 'night' || dayTime === 'sunset')) {
+      // Pond & yard fireflies (sunset & night when not raining)
+      if ((currentMap === 'farm' || currentMap === 'balcony') && (dayTime === 'night' || dayTime === 'sunset') && weather !== 'rainy') {
         fireflies.forEach(f => {
-          f.phase += dt * 2.8;
+          f.phase += dt * 2.7;
           f.x += (f.vx + Math.sin(f.phase * 0.7) * 10) * dt;
           f.y += (f.vy + Math.cos(f.phase * 0.6) * 8) * dt;
-          if (f.x < 20) f.x = MAP_W - 20;
-          if (f.x > MAP_W - 20) f.x = 20;
-          if (f.y < 40) f.y = MAP_H - 40;
-          if (f.y > MAP_H - 40) f.y = 40;
+          if (f.nearPond) {
+            // Softly tether pond fireflies around the lotus pond & wishing well!
+            if (Math.hypot(f.x - 664, f.y - 296) > 115) {
+              f.vx = (664 - f.x) * 0.14;
+              f.vy = (296 - f.y) * 0.14;
+            }
+          } else {
+            if (f.x < 40) f.x = MAP_W - 40;
+            if (f.x > MAP_W - 40) f.x = 40;
+            if (f.y < 80) f.y = MAP_H - 60;
+            if (f.y > MAP_H - 60) f.y = 80;
+          }
         });
       }
 
@@ -5178,57 +5851,42 @@
     function updateFishing(dt) {
       fishing.timer += dt;
       if (fishing.phase === 'casting') {
-        if (fishing.timer >= 0.42) { fishing.phase = 'waiting'; fishing.timer = 0; callbacks.onFishingStateChange({ phase: 'waiting', active: true }); }
+        if (fishing.timer >= 0.38) {
+          fishing.phase = 'waiting';
+          fishing.timer = 0;
+          callbacks.onFishingStateChange({ phase: 'waiting', active: true, weather, dayTime });
+        }
       } else if (fishing.phase === 'waiting') {
         if (fishing.timer >= fishing.waitDur) {
-          fishing.phase = 'bite'; fishing.timer = 0;
+          fishing.phase = 'bite';
+          fishing.timer = 0;
           spawnSplash(fishing.bobberX, fishing.bobberY, '#9ee0ff', 12);
           callbacks.playSfx('bite');
-          callbacks.onFishingStateChange({ phase: 'bite', active: true });
+          callbacks.onFishingStateChange({ phase: 'bite', active: true, fish: fishing.targetFish });
         }
       } else if (fishing.phase === 'bite') {
-        if (fishing.timer >= 0.5) { fishing.phase = 'reeling'; fishing.timer = 0; callbacks.onFishingStateChange({ phase: 'reeling', active: true, fish: fishing.targetFish }); }
-      } else if (fishing.phase === 'reeling') {
-        const accel = fishing.holding ? -2.35 : 1.85;
-        fishing.barVy += accel * dt;
-        fishing.barVy *= 0.92;
-        fishing.barVy = Math.max(-1.15, Math.min(1.15, fishing.barVy));
-        fishing.barY += fishing.barVy * dt;
-        const maxTop = 1 - fishing.barH;
-        if (fishing.barY < 0) { fishing.barY = 0; fishing.barVy = Math.max(0, -fishing.barVy * 0.2); }
-        else if (fishing.barY > maxTop) { fishing.barY = maxTop; fishing.barVy = Math.min(0, -fishing.barVy * 0.35); }
-
-        const f = fishing.targetFish;
-        fishing.fishMoveTimer -= dt;
-        if (fishing.fishMoveTimer <= 0) {
-          fishing.fishMoveTimer = 0.65 + Math.random() * (1.25 / f.speed);
-          fishing.fishTargetY = 0.12 + Math.random() * 0.76;
+        if (fishing.timer >= 0.55) {
+          fishing.phase = 'timing';
+          fishing.timer = 0;
+          callbacks.onFishingStateChange({ phase: 'timing', active: true, fish: fishing.targetFish });
         }
-        fishing.fishY += (fishing.fishTargetY - fishing.fishY) * Math.min(1, dt * 2.1 * f.speed);
-        fishing.fishY = Math.max(0.08, Math.min(0.92, fishing.fishY));
-
-        const fishInBar = (fishing.fishY >= fishing.barY - 0.035) && (fishing.fishY <= fishing.barY + fishing.barH + 0.035);
-        if (fishInBar) fishing.progress = Math.min(1, fishing.progress + dt * 0.32);
-        else fishing.progress = Math.max(0, fishing.progress - dt * 0.14);
-
-        if (fishing.progress >= 1) {
-          fishing.phase = 'caught'; fishing.resultTimer = 1.5; fishing.catchY = fishing.bobberY;
-          spawnSplash(fishing.bobberX, fishing.bobberY, '#9ee0ff', 16);
-          spawnParticles(actor.x + 28, actor.y - 68, 16, '#ffe066', 140, -150, -60, 5, 0.9);
-          triggerRuiReaction('cheer', '🎉 好厉害!', '#d95b86');
-          callbacks.playSfx('catch');
-          const note = f.isBottle ? BOTTLE_NOTES[Math.floor(Math.random() * BOTTLE_NOTES.length)] : null;
-          callbacks.onFishingComplete({ success: true, fish: f, note });
-          callbacks.onFishingStateChange({ phase: 'caught', active: true, fish: f });
-        } else if (fishing.progress <= 0) {
-          fishing.phase = 'escaped'; fishing.resultTimer = 1.0;
-          callbacks.playSfx('escape');
-          callbacks.onFishingComplete({ success: false, fish: f });
-          callbacks.onFishingStateChange({ phase: 'escaped', active: true });
+      } else if (fishing.phase === 'timing') {
+        // Smooth ping-pong timing cursor sweep across horizontal strike gauge!
+        fishing.timingPos += fishing.timingDir * fishing.timingSpeed * dt;
+        if (fishing.timingPos >= 1) {
+          fishing.timingPos = 1;
+          fishing.timingDir = -1;
+        } else if (fishing.timingPos <= 0) {
+          fishing.timingPos = 0;
+          fishing.timingDir = 1;
+        }
+        // Gentle timeout after 5.8s without tapping -> fish swims away
+        if (fishing.timer >= 5.8) {
+          finishFishingEscape(fishing.targetFish || FISH_POOL[0]);
         }
       } else if (fishing.phase === 'caught' || fishing.phase === 'escaped') {
         fishing.resultTimer -= dt;
-        if (fishing.phase === 'caught') fishing.catchY -= dt * 52;
+        if (fishing.phase === 'caught') fishing.catchY -= dt * 46;
         if (fishing.resultTimer <= 0) cancelFishing();
       }
     }
@@ -5633,6 +6291,7 @@
         const cy = Math.round(box.y + box.h / 2);
 
         if (prog.state === 'empty') {
+          plotPrevStage[i] = 0;
           drawPixelRect(box.x + 4, box.y + 6, box.w - 8, box.h - 12, 'rgba(139, 92, 46, 0.34)');
           ctx.strokeStyle = 'rgba(104, 65, 29, 0.65)';
           ctx.lineWidth = 2;
@@ -5643,6 +6302,12 @@
           drawPixelRect(cx - 2, cy - 6, 4, 12, 'rgba(255, 246, 214, 0.78)');
           continue;
         }
+
+        const curStage = prog.state === 'ripe' ? 4 : (prog.pct < 0.35 ? 1 : (prog.pct < 0.72 ? 2 : 3));
+        if (plotPrevStage[i] > 0 && curStage > plotPrevStage[i]) {
+          triggerGrowthPop('plot_' + i, cx, cy, curStage === 4 ? ['#ffe466', '#ff9ec4', '#9bf285', '#ffffff'] : ['#84e874', '#d6ff9e', '#ffe878']);
+        }
+        plotPrevStage[i] = curStage;
 
         const soilMain = (plot && plot.watered) ? '#6e4323' : '#a8703b';
         const soilDark = (plot && plot.watered) ? '#4f2d14' : '#7d4f25';
@@ -5661,6 +6326,14 @@
           drawPixelRect(box.x + box.w - 13, box.y + 8 + dropY, 3, 2, '#d8f4ff');
         }
 
+        const pPop = growthPops['plot_' + i] || 0;
+        ctx.save();
+        if (pPop > 0) {
+          const sc = 1 + Math.sin(pPop * Math.PI) * 0.24;
+          ctx.translate(cx, cy + 8);
+          ctx.scale(sc, sc);
+          ctx.translate(-cx, -(cy + 8));
+        }
         if (prog.state === 'growing') {
           if (prog.pct < 0.35) {
             drawPixelRect(cx - 8, cy + 2, 4, 4, '#ead196');
@@ -5692,6 +6365,14 @@
           if (spOn) { drawPixelRect(box.x + box.w - 14, box.y + 6, 8, 2, '#fff6a6'); drawPixelRect(box.x + box.w - 11, box.y + 3, 2, 8, '#fff6a6'); }
           else { drawPixelRect(box.x + 8, box.y + 8, 6, 2, '#fff6a6'); drawPixelRect(box.x + 10, box.y + 6, 2, 6, '#fff6a6'); }
         }
+        if (pPop > 0.1) {
+          ctx.strokeStyle = `rgba(174, 246, 138, ${(pPop * 0.85).toFixed(2)})`;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 24 * (1.25 - pPop * 0.35), 14 * (1.25 - pPop * 0.35), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
       }
     }
 
@@ -6030,9 +6711,11 @@
       const scale = targetH / im.naturalHeight;
       const dw = Math.round(im.naturalWidth * scale), dh = Math.round(targetH);
 
+      const walking = Math.hypot(c.tx - c.x, c.ty - c.y) > 3;
+      const routine = getCatRoutine(c);
       const floatY = c.id === 'xiaoman' ? (Math.sin(time * 3.4) * 5 - 4) : 0;
       const hopY = c.hop > 0 ? -Math.sin(c.hop * Math.PI) * 18 : 0;
-      const walkBob = (Math.hypot(c.tx - c.x, c.ty - c.y) > 3) ? -Math.abs(Math.sin(time * 12)) * 4 : 0;
+      const walkBob = walking ? -Math.abs(Math.sin(time * 12)) * 4 : 0;
       const rubOx = c.rubRuiTimer > 0 ? Math.sin(time * 14) * 3.5 : 0;
 
       ctx.fillStyle = c.id === 'xiaoman' ? 'rgba(255, 224, 120, 0.45)' : 'rgba(26, 38, 22, 0.30)';
@@ -6044,10 +6727,24 @@
       }
 
       ctx.save();
-      const restPose = catRestIndex(c) >= 0 && !(c.hop > 0);
+      const restPose = (catRestIndex(c) >= 0 || routine === 'night_cozy' || routine === 'rain_shelter') && !(c.hop > 0) && !walking;
       ctx.translate(Math.round(c.x + rubOx), Math.round(c.y + floatY + hopY + walkBob));
       if (c.facing < 0) ctx.scale(-1, 1);
-      if (restPose) ctx.scale(1.06, 0.86 + Math.sin(time * 1.8) * 0.015);
+
+      if (!walking && !(c.hop > 0)) {
+        if (c.stretchTimer > 0) {
+          // Morning adorable front stretch!
+          const stAmt = Math.sin((c.stretchTimer / 2.1) * Math.PI);
+          ctx.scale(1 + stAmt * 0.19, 1 - stAmt * 0.16);
+        } else if (routine === 'sunny_roll' && c.id !== 'xiaoman') {
+          // Afternoon sunny belly-roll gentle rock!
+          ctx.rotate(Math.sin((c.rollPhase || 0)) * 0.18);
+          ctx.scale(1.05, 0.90);
+        } else if (restPose) {
+          ctx.scale(1.06, 0.86 + Math.sin(time * 1.8) * 0.015);
+        }
+      }
+
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(im, Math.round(-dw / 2), Math.round(-dh), dw, dh);
       ctx.restore();
@@ -6061,34 +6758,178 @@
       ctx.fillText(c.label, c.x, ty + 7.5);
     }
 
+    // v28 Shared Couple Pixel Umbrella when raining outdoors on farm or balcony!
+    function drawSharedUmbrella() {
+      if (weather !== 'rainy') return;
+      if (currentMap !== 'farm' && currentMap !== 'balcony') return;
+      if (currentMap === 'farm' && swingState.sitting) return;
+      if (currentMap === 'balcony' && balconySeat.kind === 'chair') return;
+
+      const dist = Math.hypot(actor.x - rui.x, actor.y - rui.y);
+      const ux = dist < 110 ? Math.round((actor.x + rui.x) * 0.5) : Math.round(actor.x);
+      const baseRefY = dist < 110 ? Math.min(actor.y, rui.y) : actor.y;
+      const bob = Math.sin(time * (actor.moving ? 10 : 3.2)) * 2;
+      const canopyY = Math.round(baseRefY - (currentMap === 'balcony' ? 116 : 104) + bob);
+      const handleBotY = Math.round(baseRefY - 46 + bob);
+
+      // Wooden umbrella shaft & curved J-handle
+      drawPixelRect(ux - 1, canopyY - 6, 3, handleBotY - canopyY + 6, '#5c3417');
+      drawPixelRect(ux, canopyY - 6, 1, handleBotY - canopyY + 6, '#a66b38');
+      drawPixelRect(ux - 5, handleBotY - 1, 6, 3, '#5c3417');
+      drawPixelRect(ux - 5, handleBotY - 4, 2, 4, '#5c3417');
+
+      // Lush sage-green & cream striped dome canopy (generously covers both Chongbao & Rui!)
+      const rx = dist < 110 ? 52 : 34;
+      const ry = 20;
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(ux, canopyY + 4, rx + 2, ry + 2, 0, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = '#2d4732';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(ux, canopyY + 4, rx, ry, 0, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = '#6ba873';
+      ctx.fill();
+
+      // Cream alternate center & side panels
+      ctx.beginPath();
+      ctx.ellipse(ux, canopyY + 4, rx * 0.52, ry - 1, 0, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = '#f5eed8';
+      ctx.fill();
+
+      // Top highlight sheen + brass finial tip
+      ctx.beginPath();
+      ctx.ellipse(ux - rx * 0.25, canopyY - 4, rx * 0.35, 5, -0.15, Math.PI, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.fill();
+      drawPixelRect(ux - 2, canopyY - ry - 2, 4, 6, '#e6b85c');
+
+      // Scalloped bottom hem + tiny rain bead glints on umbrella rim
+      for (let sx = -rx + 4; sx < rx - 4; sx += 12) {
+        drawPixelRect(ux + sx, canopyY + 3, 8, 3, '#4c8054');
+      }
+      ctx.restore();
+    }
+
+    // v28 Lightweight Rain Streaks & Puddle Ripples Overlay (outdoors + windowpane indoors!)
+    function drawWeatherOverlay(visL, visT, visR, visB) {
+      if (weather !== 'rainy') return;
+
+      if (currentMap === 'interior') {
+        // Subtle cozy rain streaks visible ONLY through the left cabin window!
+        if (curtainClosedAmt < 0.92) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(144, 96, 114, 86);
+          ctx.clip();
+          ctx.fillStyle = 'rgba(70, 108, 148, 0.16)';
+          ctx.fillRect(144, 96, 114, 86);
+          ctx.strokeStyle = 'rgba(210, 238, 255, 0.55)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let i = 0; i < 12; i++) {
+            const rx = 148 + ((i * 29 + time * 18) % 112);
+            const ry = 96 + ((i * 23 + time * 165) % 86);
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - 3, ry + 9);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+        return;
+      }
+
+      if (currentMap === 'kitchen') {
+        // Subtle rain streaks through right kitchen garden window!
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(584, 90, 120, 136);
+        ctx.clip();
+        ctx.fillStyle = 'rgba(65, 105, 145, 0.16)';
+        ctx.fillRect(584, 90, 120, 136);
+        ctx.strokeStyle = 'rgba(210, 238, 255, 0.52)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i < 12; i++) {
+          const rx = 586 + ((i * 31 + time * 16) % 118);
+          const ry = 90 + ((i * 27 + time * 165) % 136);
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 3, ry + 10);
+        }
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      // Outdoor rain atmosphere (farm & balcony): cool gentle misty tint + diagonal streaks + puddle ripples!
+      ctx.save();
+      ctx.fillStyle = dayTime === 'night' ? 'rgba(22, 42, 74, 0.18)' : 'rgba(92, 136, 174, 0.14)';
+      ctx.fillRect(visL, visT, visR - visL, visB - visT);
+
+      if (currentMap === 'farm') {
+        // Ground & pond puddle ripples
+        for (let i = 0; i < rainRipples.length; i++) {
+          const rp = rainRipples[i];
+          const p = rp.t / rp.dur;
+          const a = Math.max(0, (1 - p) * 0.55);
+          ctx.strokeStyle = `rgba(198, 238, 255, ${a.toFixed(2)})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(rp.x, rp.y, 4 + p * 14, 2 + p * 6, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Single batched path for all 36 diagonal raindrop streaks (ultra-fast on iPhone!)
+      ctx.strokeStyle = dayTime === 'night' ? 'rgba(182, 218, 255, 0.44)' : 'rgba(222, 244, 255, 0.58)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i < rainDrops.length; i++) {
+        const rd = rainDrops[i];
+        ctx.moveTo(rd.x, rd.y);
+        ctx.lineTo(rd.x - rd.len * 0.24, rd.y + rd.len);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function drawDayNightLighting(visL, visT, visR, visB) {
-      const beamK = Math.max(0.12, 1 - curtainClosedAmt * 0.85);
+      const beamK = Math.max(0.12, 1 - curtainClosedAmt * 0.85) * (weather === 'rainy' ? 0.35 : 1.0);
       // v23: Soft warm dim wash inside the cabin when cream-linen curtains are drawn shut
       if (currentMap === 'interior' && curtainClosedAmt > 0.04) {
-        const dimA = curtainClosedAmt * (dayTime === 'day' ? 0.17 : 0.10);
+        const dimA = curtainClosedAmt * ((dayTime === 'day' || dayTime === 'morning') ? 0.17 : 0.10);
         ctx.fillStyle = `rgba(38, 22, 12, ${dimA.toFixed(3)})`;
         const b = isPortraitView() ? getActiveBounds() : { x: 0, y: 0, w: MAP_W, h: MAP_H };
         ctx.fillRect(b.x, b.y, b.w, b.h);
       }
 
-      if (dayTime === 'day') {
+      const washTop = isPortraitView() ? visT : Math.max(0, visT);
+      if (dayTime === 'morning') {
+        // Fresh pastel rose-gold morning glow
+        ctx.fillStyle = 'rgba(255, 222, 186, 0.10)';
+        ctx.fillRect(visL, washTop, visR - visL, visB - washTop);
+      }
+
+      if (dayTime === 'day' || dayTime === 'morning') {
         if (currentMap === 'interior' && beamK > 0.14) {
           ctx.save();
-          // Warm diagonal afternoon sunbeam streaming through the left window (attenuated smoothly when curtains close)
           const beam = ctx.createLinearGradient(180, 108, 300, 468);
-          beam.addColorStop(0, `rgba(255, 250, 212, ${(0.28 * beamK).toFixed(3)})`);
-          beam.addColorStop(0.52, `rgba(255, 245, 194, ${(0.16 * beamK).toFixed(3)})`);
-          beam.addColorStop(1, `rgba(255, 242, 184, ${(0.02 * beamK).toFixed(3)})`);
+          const colA = dayTime === 'morning' ? '255, 236, 206' : '255, 250, 212';
+          beam.addColorStop(0, `rgba(${colA}, ${(0.28 * beamK).toFixed(3)})`);
+          beam.addColorStop(0.52, `rgba(${colA}, ${(0.16 * beamK).toFixed(3)})`);
+          beam.addColorStop(1, `rgba(${colA}, ${(0.02 * beamK).toFixed(3)})`);
           ctx.fillStyle = beam;
           ctx.beginPath();
           ctx.moveTo(142, 110); ctx.lineTo(260, 110); ctx.lineTo(366, 468); ctx.lineTo(146, 468);
           ctx.closePath(); ctx.fill();
-          // Secondary bright inner sun-shaft strip
           ctx.fillStyle = `rgba(255, 253, 224, ${(0.12 * beamK).toFixed(3)})`;
           ctx.beginPath();
           ctx.moveTo(166, 114); ctx.lineTo(228, 114); ctx.lineTo(304, 444); ctx.lineTo(192, 444);
           ctx.closePath(); ctx.fill();
-          // 6 lightweight floating sunlit dust motes inside the sunbeam
           for (let i = 0; i < 6; i++) {
             const mx = 174 + i * 24 + Math.sin(time * 0.7 + i * 2.1) * 9;
             const my = 166 + i * 42 + Math.cos(time * 0.55 + i * 1.7) * 7;
@@ -6100,7 +6941,6 @@
         return;
       }
 
-      const washTop = isPortraitView() ? visT : Math.max(0, visT);
       if (dayTime === 'sunset') {
         ctx.fillStyle = (currentMap === 'balcony' || currentMap === 'kitchen') ? 'rgba(255, 134, 58, 0.14)' : 'rgba(255, 134, 58, 0.18)';
         ctx.fillRect(visL, washTop, visR - visL, visB - washTop);
@@ -6150,62 +6990,81 @@
         ctx.restore();
       }
 
-      if (currentMap === 'farm') {
+      // Pond & yard fireflies glowing softly at night/sunset (paused in rain)
+      if (currentMap === 'farm' && weather !== 'rainy') {
         fireflies.forEach(f => {
-          const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(f.phase));
+          const a = 0.32 + 0.68 * (0.5 + 0.5 * Math.sin(f.phase));
           if (dayTime === 'sunset' && a < 0.65) return;
-          ctx.fillStyle = `rgba(255, 240, 120, ${a * 0.32})`;
-          ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 3.2, 0, Math.PI * 2); ctx.fill();
-          drawPixelRect(f.x - 2, f.y - 2, 4, 4, `rgba(255, 250, 175, ${a})`);
+          ctx.fillStyle = `rgba(220, 255, 128, ${(a * 0.34).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 3.4, 0, Math.PI * 2); ctx.fill();
+          drawPixelRect(f.x - 2, f.y - 2, 4, 4, `rgba(255, 252, 184, ${a.toFixed(2)})`);
         });
       }
     }
 
+    // v28 Fishing 2.0: Crisp Horizontal Timing Strike Bar (GOOD green + PERFECT gold sweet-spot!) + Pixel Fish Catch Badge
     function drawFishingMapOverlay() {
       if (!fishing.active) return;
 
       if (fishing.phase === 'caught' && fishing.targetFish) {
-        const cx = actor.x + 28, cy = Math.max(120, fishing.catchY - 40);
-        drawPixelRect(cx - 28, cy - 28, 56, 56, '#4f2b11');
-        drawPixelRect(cx - 25, cy - 25, 50, 50, '#fff5d1');
-        ctx.font = '32px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(fishing.targetFish.icon, cx, cy + 2);
+        const cx = Math.min(680, actor.x + 28), cy = Math.max(120, fishing.catchY - 42);
+        const f = fishing.targetFish;
+        const isGold = fishing.grade === 'perfect' || f.stars >= 3;
+        drawPixelRect(cx - 40, cy - 34, 80, 66, '#4f2b11');
+        drawPixelRect(cx - 37, cy - 31, 74, 60, isGold ? '#fff6d6' : '#f4fbec');
+        drawPixelFish(ctx, f, cx, cy - 6, 2.2, 1, time * 8);
+        ctx.fillStyle = '#4a2810';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`${fishing.caughtCm || f.minCm}cm`, cx, cy + 20);
         return;
       }
 
-      if (fishing.phase !== 'reeling') return;
+      if (fishing.phase !== 'timing') return;
 
-      // Iconic Stardew vertical gauge cleanly framed right inside the 800x600 complete scene!
-      const gx = 524, gy = 114, gw = 88, gh = 348;
-      drawPixelRect(gx - 6, gy - 6, gw + 12, gh + 12, '#47240d');
-      drawPixelRect(gx - 3, gy - 3, gw + 6, gh + 6, '#c78942');
+      // Crisp Stardew wooden-framed horizontal Timing Strike Bar centered cleanly above the pond!
+      const gw = 236, gh = 58;
+      const gx = Math.round(isPortraitView() ? 450 : 492);
+      const gy = 166;
+      drawPixelRect(gx - 5, gy - 5, gw + 10, gh + 10, '#3b200d');
+      drawPixelRect(gx - 2, gy - 2, gw + 4, gh + 4, '#c78942');
       drawPixelRect(gx, gy, gw, gh, '#7a471e');
 
-      const wx = gx + 10, wy = gy + 14, ww = 42, wh = gh - 28;
-      const grad = ctx.createLinearGradient(0, wy, 0, wy + wh);
-      grad.addColorStop(0, '#4bb3e8'); grad.addColorStop(1, '#1d5d96');
-      ctx.fillStyle = grad; ctx.fillRect(wx, wy, ww, wh);
-      ctx.strokeStyle = '#381e0b'; ctx.lineWidth = 3; ctx.strokeRect(wx, wy, ww, wh);
+      // Title strip showing fish rarity sparkle & action prompt
+      const f = fishing.targetFish || FISH_POOL[0];
+      const starsStr = '★'.repeat(f.stars || 1);
+      ctx.fillStyle = f.stars >= 4 ? '#ffe45e' : '#fff5d6';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(`🎯 点击判定！${starsStr}${weather === 'rainy' ? ' 🌧️加成' : ''}`, gx + gw * 0.5, gy + 13);
 
-      const by = Math.round(wy + fishing.barY * wh);
-      const bh = Math.round(fishing.barH * wh);
-      const fishInBar = (fishing.fishY >= fishing.barY - 0.035) && (fishing.fishY <= fishing.barY + fishing.barH + 0.035);
-      drawPixelRect(wx + 3, by, ww - 6, bh, fishInBar ? '#4ad44a' : '#7ac97a');
-      drawPixelRect(wx + 5, by + 3, ww - 10, bh - 6, fishInBar ? '#8cff66' : '#a8e89e');
+      // Water track bar
+      const tx = gx + 12, ty = gy + 26, tw = gw - 24, th = 22;
+      const grad = ctx.createLinearGradient(tx, 0, tx + tw, 0);
+      grad.addColorStop(0, '#1e4d7a'); grad.addColorStop(0.5, '#2b6ea3'); grad.addColorStop(1, '#1e4d7a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(tx, ty, tw, th);
+      ctx.strokeStyle = '#2b1609'; ctx.lineWidth = 2.5;
+      ctx.strokeRect(tx, ty, tw, th);
 
-      const fy = Math.round(wy + fishing.fishY * wh);
-      const f = fishing.targetFish;
-      drawPixelRect(wx + 8, fy - 9, 24, 18, '#381e0b');
-      drawPixelRect(wx + 10, fy - 7, 20, 14, f.color);
-      drawPixelRect(wx + 24, fy - 11, 7, 22, f.fin);
-      drawPixelRect(wx + 13, fy - 3, 4, 4, '#ffffff');
-      drawPixelRect(wx + 14, fy - 2, 2, 2, '#1f160c');
+      // Green GOOD zone
+      const goodL = Math.max(0, fishing.goodCenter - fishing.goodWidth * 0.5);
+      const goodW = Math.min(1 - goodL, fishing.goodWidth);
+      drawPixelRect(tx + goodL * tw, ty + 2, goodW * tw, th - 4, '#45c458');
+      drawPixelRect(tx + goodL * tw + 2, ty + 4, Math.max(2, goodW * tw - 4), th - 8, '#7ae874');
 
-      const px = gx + 62, py = wy, pw = 16, ph = wh;
-      drawPixelRect(px, py, pw, ph, '#29170b');
-      const fillH = Math.round((ph - 4) * fishing.progress);
-      const progColor = fishing.progress > 0.72 ? '#ffe047' : (fishing.progress > 0.35 ? '#75e657' : '#f28c38');
-      drawPixelRect(px + 2, py + ph - 2 - fillH, pw - 4, fillH, progColor);
+      // Glowing Gold PERFECT sweet-spot in the middle
+      const perfL = Math.max(0, fishing.goodCenter - fishing.perfectWidth * 0.5);
+      const perfW = Math.min(1 - perfL, fishing.perfectWidth);
+      drawPixelRect(tx + perfL * tw, ty + 2, perfW * tw, th - 4, '#f5b822');
+      drawPixelRect(tx + perfL * tw + 2, ty + 4, Math.max(2, perfW * tw - 4), th - 8, '#fff07a');
+
+      // Sweeping bobber needle indicator
+      const nx = Math.round(tx + fishing.timingPos * tw);
+      drawPixelRect(nx - 4, ty - 4, 8, th + 8, '#3b200d');
+      drawPixelRect(nx - 2, ty - 2, 4, th + 4, '#ffffff');
+      drawPixelRect(nx - 3, ty - 6, 6, 6, '#e84338');
+      drawPixelRect(nx - 1, ty - 5, 2, 2, '#fff5d6');
     }
 
     function drawParticles() {
@@ -6254,10 +7113,10 @@
         else if (visT < -1 || visB > MAP_H + 1) drawWarmTimberVineBorder(visL, visT, visR, visB, { x: 0, y: 0, w: MAP_W, h: MAP_H });
         ctx.drawImage(ensureBalconyStaticCanvas(), 0, 0, MAP_W, MAP_H);
         drawBalconySkyDynamic();
-        if (dayTime !== 'night') {
+        if (dayTime !== 'night' && weather !== 'rainy') {
           butterflies.forEach(b => {
             const by = Math.min(246, b.y);
-            const flap = Math.sin(b.phase) > 0 ? 3 : 2;
+            const flap = Math.sin(b.phase) > 0 ? 4 : 2;
             drawPixelRect(b.x - flap - 1, by - 2, flap, 3, b.color);
             drawPixelRect(b.x + 1, by - 2, flap, 3, b.wing);
           });
@@ -6347,18 +7206,30 @@
         drawables.push({ y: 398, draw: drawBalconyTelescope });
         drawables.push({ y: 438, draw: () => drawBalconyHangingChair(st) });
         drawables.push({ y: 440, draw: () => drawBalconyTeaTable(st) });
+        drawables.push({ y: 510, draw: drawBalconyAquarium });
       } else if (currentMap === 'kitchen') {
         drawables.push({ y: 434, draw: () => drawKitchenDiningTable(st) });
       }
       drawables.sort((a, b) => a.y - b.y);
       drawables.forEach(d => d.draw());
 
-      if (currentMap === 'farm' && dayTime !== 'night') {
+      // Shared couple umbrella rendered cleanly above Chongbao & Rui in outdoor rain!
+      drawSharedUmbrella();
+
+      // Upgraded vivid 2-wing pixel butterflies fluttering above yard flowerbeds & garden!
+      if (currentMap === 'farm' && dayTime !== 'night' && weather !== 'rainy') {
         butterflies.forEach(b => {
-          const flap = Math.sin(b.phase) > 0 ? 4 : 2;
-          drawPixelRect(b.x - flap - 1, b.y - 2, flap, 4, b.color);
-          drawPixelRect(b.x + 1, b.y - 2, flap, 4, b.wing);
-          drawPixelRect(b.x - 1, b.y - 1, 2, 3, '#4a2b12');
+          const flap = Math.sin(b.phase) > 0 ? 5 : 2;
+          const up = Math.sin(b.phase) > 0 ? -1 : 1;
+          drawPixelRect(b.x - flap - 1, b.y - 3 + up, flap, 4, b.color);
+          drawPixelRect(b.x - Math.max(2, flap - 1), b.y + 1, Math.max(2, flap - 1), 3, b.wing);
+          drawPixelRect(b.x + 1, b.y - 3 + up, flap, 4, b.color);
+          drawPixelRect(b.x + 1, b.y + 1, Math.max(2, flap - 1), 3, b.wing);
+          if (flap >= 4) {
+            drawPixelRect(b.x - 4, b.y - 2 + up, 2, 2, b.dot || '#ffffff');
+            drawPixelRect(b.x + 2, b.y - 2 + up, 2, 2, b.dot || '#ffffff');
+          }
+          drawPixelRect(b.x - 1, b.y - 2, 2, 5, '#4a2b12');
         });
       }
 
@@ -6377,6 +7248,7 @@
       }
 
       drawDayNightLighting(visL, visT, visR, visB);
+      drawWeatherOverlay(visL, visT, visR, visB);
       drawDecorGlow();
       drawFarmDecorGlow();
       drawBalconyGlow();
@@ -6463,19 +7335,23 @@
 
     return {
       start, stop, resize: resizeCanvas, refresh, whenMapReady, mapsReady, setMap, setDayTime,
+      setWeather, getWeather: () => weather, setAquariumFish,
       walkToActivity, focusCameraOn: function () {},
       triggerReaction, triggerRuiReaction, triggerBlanketLift, triggerFrameGlow, setFrameRitualReady, spawnPlotFx, spawnBurst,
       setDecorState, getDecorState, fadeTransition: startDoorFade,
-      roamCatsShuffle, startFishing, cancelFishing, setFishingHold,
-      isFishing: () => fishing.active, isSwinging: () => swingState.sitting,
+      roamCatsShuffle, startFishing, cancelFishing, setFishingHold, triggerFishingStrike, debugForceCatch, getAvailableFishPool,
+      isFishing: () => fishing.active,
+      getFishingPhase: () => fishing.phase,
+      isSwinging: () => swingState.sitting,
       isBalconySeated: () => !!balconySeat.kind,
       isKitchenBusy: () => kitchenState.phase !== 'idle',
       isKitchenEating: () => kitchenState.phase === 'eating',
       isBusy: () => !!(pendingWater || pendingFarm || pendingBalcony || kitchenState.phase === 'cooking' || kitchenState.phase === 'serving' || actor.moving),
       getRuiPos: () => ({ x: rui.x, y: rui.y, facing: rui.facing, moving: rui.moving }),
-      getMap: () => currentMap, FISH_POOL
+      getCatsInfo: () => cats.map(c => ({ id: c.id, zone: c.zone, x: Math.round(c.x), y: Math.round(c.y), routine: getCatRoutine(c) })),
+      getMap: () => currentMap, FISH_POOL, TREASURE_LOOT
     };
   }
 
-  global.StardewCottageEngine = { create: createEngine, FISH_POOL, BOTTLE_NOTES };
+  global.StardewCottageEngine = { create: createEngine, FISH_POOL, BOTTLE_NOTES, TREASURE_LOOT, drawPixelFish, getFishSpriteDataURL };
 })(window);

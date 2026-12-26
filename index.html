@@ -1211,6 +1211,108 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
+    /* v28 Fishing 2.0 Encyclopedia, Aquarium & Legendary Celebration */
+    .sdv-fish-silhouette {
+      filter: brightness(0) saturate(0) opacity(0.32);
+    }
+    .sdv-fish-pixel {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    #cottage-fishdex-progress-pill {
+      background: linear-gradient(180deg, #53a85f 0%, #3a7c45 100%) !important;
+      color: #ffffff !important;
+      font-size: 10px !important;
+      padding: 2px 8px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+    #cottage-fishdex-bar {
+      background: linear-gradient(90deg, #52b862 0%, #f0be42 100%) !important;
+    }
+    #cottage-fishdex-badges span {
+      font-size: 9.5px;
+      line-height: 1.25;
+      padding: 2px 7px;
+      background: #efe3c8;
+      border: 1px solid #cbb389;
+      color: #8b724f;
+    }
+    #cottage-fishdex-badges span.sdv-badge-earned {
+      background: linear-gradient(180deg, #fff6cf 0%, #ffe699 100%) !important;
+      border-color: #d6962c !important;
+      color: #6b3d06 !important;
+      opacity: 1 !important;
+    }
+    #cottage-fishdex-grid button {
+      background: #fffdf5;
+      border: 1.5px solid #cfa05b;
+      padding: 5px 3px;
+    }
+    #cottage-fishdex-grid button.sdv-dex-locked {
+      background: rgba(235, 222, 194, 0.85);
+      border-color: rgba(196, 166, 118, 0.72);
+    }
+    #cottage-fishdex-grid button.sdv-dex-selected {
+      background: #edf9ea !important;
+      border: 2px solid #3f8a4b !important;
+      box-shadow: 0 2px 6px rgba(52, 118, 63, 0.18);
+    }
+    #cottage-fishdex-grid .sdv-dex-name {
+      font-size: 10px;
+      line-height: 1.15;
+    }
+    #cottage-fishdex-grid .sdv-dex-sub {
+      font-size: 9px;
+      line-height: 1.1;
+    }
+    #cottage-aq-picker-grid button {
+      background: #fffdf5;
+      border: 1.5px solid #cfa05b;
+      padding: 5px 3px;
+    }
+    #cottage-aq-picker-grid button.sdv-aq-in {
+      background: #e5f6fc !important;
+      border: 2px solid #3589ab !important;
+    }
+    #cottage-aq-picker-grid .sdv-aq-name {
+      font-size: 10px;
+      line-height: 1.15;
+    }
+    #cottage-aq-picker-grid .sdv-aq-act {
+      font-size: 9.5px;
+      line-height: 1.1;
+      color: #2f6f3b;
+    }
+    #cottage-aq-picker-grid button.sdv-aq-in .sdv-aq-act {
+      color: #1c607c;
+    }
+    #cottage-cel-img-box {
+      background: linear-gradient(180deg, #dcf6ff 0%, #8fd7f2 100%);
+      border: 2px solid #c78d42;
+      box-shadow: inset 0 2px 6px rgba(255,255,255,0.65);
+    }
+    #cottage-modal.sdv-is-landscape #cottage-fishdex-card,
+    #cottage-modal.sdv-is-landscape #cottage-aquarium-card {
+      max-width: 680px;
+      max-height: 92%;
+    }
+    #cottage-modal.sdv-is-landscape #cottage-fishdex-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    @keyframes sdvCelebratePop {
+      0% { transform: scale(0.76); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .sdv-celebrate-card {
+      animation: sdvCelebratePop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sdv-celebrate-rays {
+      background: repeating-conic-gradient(from 0deg, rgba(255, 232, 128, 0.22) 0deg 15deg, rgba(255, 232, 128, 0) 15deg 30deg);
+      animation: spin 18s linear infinite;
+    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
     .sdv-hud-pill {
       background: rgba(88, 50, 21, 0.92);
       border: 1.5px solid #d4984c;
@@ -2608,17 +2710,22 @@
               </div>
             </div>
 
-            <!-- DECK 3: STARDEW FISHING -->
+            <!-- DECK 3: STARDEW FISHING 2.0 -->
             <div id="cottage-deck-fish" class="hidden flex flex-col gap-1.5">
-              <div id="cottage-fish-idle-row" class="grid grid-cols-2 gap-1.5">
-                <button id="cottage-fish-cast-btn" type="button" class="sdv-btn-emerald py-1.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer">🎣 甩杆钓鱼</button>
-                <button id="cottage-fish-feed-cats-btn" type="button" class="sdv-btn-wood py-1.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer">🐱 喂猫(<span id="cottage-fish-count">0</span>)</button>
+              <div id="cottage-fish-idle-row" class="grid grid-cols-4 gap-1">
+                <button id="cottage-fish-cast-btn" type="button" class="sdv-btn-emerald py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">🎣甩杆</button>
+                <button id="cottage-fish-dex-open-btn" type="button" class="sdv-btn-wood py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">📖图鉴<span id="cottage-fish-dex-mini">0/24</span></button>
+                <button id="cottage-fish-aquarium-btn" type="button" class="sdv-btn-wood py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">🐠鱼缸(<span id="cottage-aquarium-count">0</span>)</button>
+                <button id="cottage-fish-feed-cats-btn" type="button" class="sdv-btn-wood py-1.5 px-1 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">🐱喂猫(<span id="cottage-fish-count">0</span>)</button>
               </div>
               <div id="cottage-fish-active-row" class="hidden flex items-center gap-1.5">
-                <button id="cottage-fish-reel-btn" type="button" class="sdv-reel-btn flex-1 py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer text-center">⬆️ 按住拉起绿条！</button>
+                <button id="cottage-fish-reel-btn" type="button" class="sdv-reel-btn flex-1 py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer text-center">🎯 时机条点击收杆！</button>
                 <button id="cottage-fish-cancel-btn" type="button" class="sdv-btn-wood py-2 px-2.5 rounded-xl text-xs font-extrabold cursor-pointer shrink-0">收杆</button>
               </div>
-              <div id="cottage-fish-dex-grid" class="grid grid-cols-8 gap-1"></div>
+              <div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-xl bg-[#fff8e6] border border-[#c99652] text-[10px] font-bold text-[#5a3011]">
+                <span id="cottage-fish-env-hint" class="truncate">☀️ 白天晴天 · 水面微波粼粼</span>
+                <button id="cottage-weather-toggle-btn" type="button" class="shrink-0 px-2 py-0.5 rounded-lg bg-[#e8f5e9] border border-[#72ab78] text-[#265c33] text-[10px] font-extrabold cursor-pointer active:scale-95 transition">🌦️ 晴天</button>
+              </div>
             </div>
 
             <!-- DECK 4: KITCHEN DIY & MINI ENTERTAINMENT -->
@@ -2675,6 +2782,92 @@
             </div>
             <div id="cottage-outfits-grid" class="grid grid-cols-2 gap-2 mb-3"></div>
             <button id="cottage-wardrobe-done-btn" type="button" class="sdv-btn-emerald w-full py-2 rounded-xl text-xs font-extrabold cursor-pointer">穿好啦 💚</button>
+          </div>
+        </div>
+
+        <!-- v28 Fishing 2.0 Encyclopedia Collection Book Modal -->
+        <div id="cottage-fishdex-modal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-2.5 select-none" style="background: rgba(16, 28, 20, 0.80); backdrop-filter: blur(5px);" role="dialog" aria-modal="true" aria-labelledby="cottage-fishdex-heading">
+          <div id="cottage-fishdex-card" class="sdv-frame w-full max-w-[388px] max-h-[92%] flex flex-col rounded-[22px] p-3 text-[#4a2810] overflow-hidden">
+            <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
+              <div>
+                <h3 id="cottage-fishdex-heading" class="text-sm font-extrabold text-[#4f2a0e] flex items-center gap-1.5">
+                  <span>📖 钓鱼图鉴收集册</span>
+                  <span id="cottage-fishdex-progress-pill" class="px-2 py-0.5 rounded-full bg-[#448c4f] text-white text-[10px] font-extrabold tabular-nums">0/24</span>
+                </h3>
+                <div class="text-[10px] text-[#784c24] font-semibold mt-0.5 flex items-center gap-2">
+                  <span>🎁 宝箱 <strong id="cottage-fishdex-chests">0</strong></span>
+                  <span>💌 漂流瓶 <strong id="cottage-fishdex-bottles">0</strong></span>
+                </div>
+              </div>
+              <button id="close-cottage-fishdex-btn" type="button" class="w-7 h-7 rounded-full bg-[#fffaf0] border-2 border-[#b97e3b] text-[#5c3211] text-xs font-bold flex items-center justify-center cursor-pointer shrink-0" aria-label="关闭图鉴">✕</button>
+            </div>
+            <!-- Progress Bar -->
+            <div class="w-full h-2 rounded-full bg-[#e6d0a5] border border-[#b97e3b]/60 overflow-hidden mb-2 shrink-0">
+              <div id="cottage-fishdex-bar" class="h-full bg-gradient-to-r from-[#58b865] to-[#f0be42] transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <!-- Achievement Badges Strip -->
+            <div id="cottage-fishdex-badges" class="flex flex-wrap gap-1 mb-2 shrink-0"></div>
+            <!-- Filter Pills -->
+            <div id="cottage-fishdex-filters" class="flex items-center gap-1 mb-2 shrink-0 overflow-x-auto">
+              <button type="button" data-fish-filter="all" class="cottage-fish-filter px-2 py-0.5 rounded-full text-[10px] font-extrabold border cursor-pointer bg-[#448c4f] text-white border-[#346e3d]">全部(24)</button>
+              <button type="button" data-fish-filter="caught" class="cottage-fish-filter px-2 py-0.5 rounded-full text-[10px] font-extrabold border cursor-pointer bg-[#fffaf0] text-[#5c3211] border-[#c48d49]">已点亮</button>
+              <button type="button" data-fish-filter="missing" class="cottage-fish-filter px-2 py-0.5 rounded-full text-[10px] font-extrabold border cursor-pointer bg-[#fffaf0] text-[#5c3211] border-[#c48d49]">未发现</button>
+              <button type="button" data-fish-filter="rainy" class="cottage-fish-filter px-2 py-0.5 rounded-full text-[10px] font-extrabold border cursor-pointer bg-[#fffaf0] text-[#5c3211] border-[#c48d49]">🌧️雨天</button>
+              <button type="button" data-fish-filter="legend" class="cottage-fish-filter px-2 py-0.5 rounded-full text-[10px] font-extrabold border cursor-pointer bg-[#fffaf0] text-[#5c3211] border-[#c48d49]">👑传说</button>
+            </div>
+            <!-- Scrollable 24-Fish Pixel Grid -->
+            <div id="cottage-fishdex-grid" class="grid grid-cols-4 gap-1.5 overflow-y-auto pr-0.5 flex-1 min-h-0"></div>
+            <!-- Detail Inspector Card -->
+            <div id="cottage-fishdex-detail" class="mt-2 p-2.5 rounded-2xl bg-[#fffaf0] border-2 border-[#c68f4c] shrink-0">
+              <div class="text-[11px] font-bold text-[#6e4219] text-center">点击任意格子查看鱼儿资料、尺寸纪录或放进鱼缸 🐠</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- v28 Balcony Aquarium Display Modal -->
+        <div id="cottage-aquarium-modal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-2.5 select-none" style="background: rgba(14, 30, 38, 0.80); backdrop-filter: blur(5px);" role="dialog" aria-modal="true" aria-labelledby="cottage-aquarium-heading">
+          <div id="cottage-aquarium-card" class="sdv-frame w-full max-w-[384px] max-h-[90%] flex flex-col rounded-[22px] p-3 text-[#4a2810] overflow-hidden">
+            <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
+              <div>
+                <h3 id="cottage-aquarium-heading" class="text-sm font-extrabold text-[#2a5468]">🐠 阳台生态鱼缸展示</h3>
+                <p class="text-[10px] text-[#5c4a32] font-semibold">最多可放入 6 条已钓到的鱼，在二楼阳台悠闲游动 ✨</p>
+              </div>
+              <button id="close-cottage-aquarium-btn" type="button" class="w-7 h-7 rounded-full bg-[#fffaf0] border-2 border-[#b97e3b] text-[#5c3211] text-xs font-bold flex items-center justify-center cursor-pointer shrink-0" aria-label="关闭鱼缸">✕</button>
+            </div>
+            <!-- Active Swimming Fish in Tank -->
+            <div class="rounded-2xl p-2 mb-2 border-2 border-[#3f8aa8] shrink-0" style="background: linear-gradient(180deg, #5cc6e0 0%, #2a85a8 100%);">
+              <div class="text-[10px] font-extrabold text-[#fffdf2] mb-1.5 flex items-center justify-between">
+                <span>🌊 当前鱼缸内 (<span id="cottage-aq-slot-count">0</span>/6)</span>
+                <button id="cottage-aq-goto-balcony-btn" type="button" class="px-2 py-0.5 rounded-full bg-[#fff8df] text-[#3e2410] text-[10px] font-extrabold cursor-pointer active:scale-95">🌅 去阳台看鱼缸</button>
+              </div>
+              <div id="cottage-aq-active-list" class="grid grid-cols-3 gap-1.5"></div>
+            </div>
+            <!-- Select from Caught Fish -->
+            <div class="text-[10px] font-extrabold text-[#5c3211] mb-1 shrink-0">点击已解锁的鱼儿放入 / 移出鱼缸：</div>
+            <div id="cottage-aq-picker-grid" class="grid grid-cols-4 gap-1.5 overflow-y-auto pr-0.5 flex-1 min-h-0"></div>
+          </div>
+        </div>
+
+        <!-- v28 Fullscreen Rare / Legendary / New Record Catch Celebration Overlay -->
+        <div id="cottage-fish-celebrate" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 select-none overflow-hidden" style="background: rgba(14, 24, 34, 0.84); backdrop-filter: blur(6px);" role="dialog" aria-modal="true" aria-label="稀有大鱼庆祝">
+          <div class="sdv-celebrate-rays absolute w-[520px] h-[520px] rounded-full pointer-events-none opacity-80"></div>
+          <div class="sdv-celebrate-card sdv-frame relative z-10 w-full max-w-[336px] rounded-[24px] p-4 text-center text-[#4a2810]">
+            <div id="cottage-cel-tag" class="inline-block px-3 py-0.5 rounded-full bg-[#f5b822] text-[#4a2408] text-[11px] font-extrabold tracking-wide mb-2">👑 传说大鱼上钩啦！</div>
+            <div id="cottage-cel-img-box" class="w-28 h-20 mx-auto rounded-2xl flex items-center justify-center mb-2">
+              <img id="cottage-cel-img" alt="钓到的大鱼" class="sdv-fish-pixel w-24 h-16 object-contain">
+            </div>
+            <h3 id="cottage-cel-name" class="text-lg font-extrabold text-[#4f2a0e]">翡翠星穹锦皇</h3>
+            <div id="cottage-cel-meta" class="text-[11px] font-extrabold text-[#2f6e3a] mt-0.5">★★★★ 传说 · 88.6cm · 🏆 破纪录!</div>
+            <p id="cottage-cel-desc" class="text-[11px] text-[#6b4220] mt-1.5 leading-relaxed font-medium"></p>
+            <div id="cottage-cel-bonus" class="hidden mt-2 px-2.5 py-1.5 rounded-xl bg-[#fff3d1] border border-[#d69c52] text-[11px] font-bold text-[#6e3f14]"></div>
+            <div class="mt-2.5 p-2 rounded-2xl bg-[#fff3f6] border border-[#e6a4ba] flex items-center gap-2 text-left">
+              <img id="cottage-cel-rui-img" alt="蕊" class="w-10 h-10 rounded-xl border border-[#d48ba3] bg-[#fffaf0] object-contain shrink-0">
+              <p id="cottage-cel-rui-line" class="text-[11px] text-[#6e2d44] font-bold leading-snug"></p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-3">
+              <button id="cottage-cel-tank-btn" type="button" class="sdv-btn-wood py-2 rounded-xl text-xs font-extrabold cursor-pointer">🐠 放进鱼缸</button>
+              <button id="cottage-cel-ok-btn" type="button" class="sdv-btn-emerald py-2 rounded-xl text-xs font-extrabold cursor-pointer">太棒啦 ✨</button>
+            </div>
           </div>
         </div>
 
@@ -9879,6 +10072,36 @@
           balcony: [
             '二楼阳台的晚风好舒服呀，和你一起喝热茶看远山真好 🍵✨',
             '待会儿我们一起用小望远镜看星星吧，一颗两颗数不完 🌙💚'
+          ],
+          rain: [
+            '一把伞刚好够我们俩靠在一起，听着小雨声好浪漫呀 ☂️💗',
+            '下雨天池塘鱼儿更爱咬钩呢，快去试试雨天限定小鱼吧 🌧️🎣'
+          ]
+        };
+        const RUI_FISH_LINES = {
+          legend: [
+            '哇啊啊！！居然钓到了传说级大鱼！崇宝你也太厉害了吧，快放进阳台鱼缸每天看 ✨👑💗',
+            '天呐好闪亮！！这就是传说中的池塘守护鱼吗？奖励崇宝一个超大抱抱 🌟🫶'
+          ],
+          rare: [
+            '哇好漂亮的稀有鱼！快收进图鉴和鱼缸里好好展示呀 ✨🐠',
+            '崇宝手感绝了！这条稀有小鱼在阳光下闪闪发光呢 💚✨'
+          ],
+          record: [
+            '好大一条！！刷新最大尺寸纪录啦，崇宝是木屋第一钓鱼王 🏆💗',
+            '破纪录啦！！快记进钓鱼图鉴收集册里炫耀一下 📏✨'
+          ],
+          treasure: [
+            '哇塞顺手拉上来一只神秘宝箱！快看看里面藏着什么小礼物～🎁✨',
+            '今天运气爆棚呀，连水底的小宝箱都被我们钓上来啦 🎁💗'
+          ],
+          bottle: [
+            '嘿嘿是漂流瓶！偷偷塞进去的暖心小纸条都被我们钓上来啦 💌💗',
+            '打开漂流瓶的瞬间心都要化啦，崇宝写的字好温柔 💌✨'
+          ],
+          escape: [
+            '哎呀差一点点就拉上来啦～没关系崇宝，我在旁边给你打气，下一杆一定中！💗🎣',
+            '小鱼跑得好快呀！深呼吸盯着金色完美区再试一次，我相信你 💪💚'
           ]
         };
         let ruiTapIdx = 0;
@@ -9993,25 +10216,25 @@
 
         const RECIPES = [
           { id: 'matcha_sundae', short: '圣代', name: '抹茶草莓圣代', icon: '🍨', needs: 'crop', fallbackCost: 14, bond: 12, purr: 6, line: '冰凉清甜的抹茶草莓圣代做好啦，双手捧给大小姐先尝！🍨🍓' },
-          { id: 'fish_platter',  short: '鱼干', name: '香煎小鱼干',   icon: '🍱', needs: 'fish', fallbackCost: 16, bond: 10, purr: 9, line: '香煎小鱼干出锅！六六、八宝和小满全都开心围过来 🐟🐾' },
+          { id: 'fish_special',  short: '鲜鱼菜', name: '时令鲜鱼料理', icon: '🍱', needs: 'fish', fallbackCost: 16, bond: 12, purr: 9, dynamicFish: true, line: '刚钓的新鲜鱼儿做成特制料理出锅啦！蕊和三只猫全都围过来 🐟💗' },
           { id: 'clover_tea',    short: '花茶', name: '四叶草花茶',   icon: '🫖', needs: 'crop', fallbackCost: 10, bond: 10, purr: 5, line: '一壶暖胃四叶草花茶～瞬间消气回满元气，六六大顺 🍀🫖' },
-          { id: 'cozy_stew',     short: '炖汤', name: '田园炖汤',     icon: '🍲', needs: 'any',  fallbackCost: 14, bond: 12, purr: 6, leafBonus: 10, line: '热气腾腾的田园炖汤！还额外收获 +10🍃 好运 🍲💛' }
+          { id: 'fish_chowder',  short: '鲜鱼煲', name: '抹茶奶油鱼煲', icon: '🍲', needs: 'fish', fallbackCost: 14, bond: 13, purr: 8, leafBonus: 12, dynamicFish: true, line: '奶香浓郁的鲜鱼暖锅！鲜掉眉毛还额外收获 +12🍃 好运 🍲💛' }
         ];
 
         const FORTUNES = [
           '【上上签】666% 的好事正奔向蕊蕊！崇宝随时待命哄你开心 🍀✨',
           '【抹茶甜心签】今日宜喝奶茶、摸小猫、掀崇宝被子撒娇 🍵💚',
-          '【锦鲤签】去许愿井甩一杆，说不定能钓到藏情书的漂流瓶 🎣💌',
+          '【锦鲤签】去许愿井甩一杆，说不定能钓到宝箱或藏情书的漂流瓶 🎣💌',
           '【喵星祝福签】小满在云端眨眨眼：祝蕊蕊姐姐永远被温柔托住 ✨🐾',
           '【男仆特权签】今天可以免费指挥崇宝换任意穿搭、无限捏肩 🎩💕',
-          '【萤火虫签】点右上角切到 🌙 夜晚，院子会飘满金色萤火虫哦 🌙✨'
+          '【雨天锦鲤签】雨天钓鱼不仅有概率加成，还能钓到霓虹雨霁龙鲤哦 🌧️🌈'
         ];
 
         const CAT_QUOTES = {
           liuliu: {
             interior: '喵呜～六六巡视木屋，顺便蹭蹭蕊蕊姐姐 🧡',
             farm: '喵！六六在草地抓蝴蝶，保佑今天六六大顺 🍀',
-            balcony: '喵呜～六六趴在二楼阳台栏杆边吹风看小院子 🧡🌿',
+            balcony: '喵呜～六六趴在二楼阳台鱼缸和栏杆边吹风看小鱼 🧡🐠',
             kitchen: '喵呜～六六蹲在餐桌旁眼巴巴等着分小鱼干和煎蛋 🧡🍳'
           },
           babao: {
@@ -10023,15 +10246,58 @@
           xiaoman: {
             interior: '喵～小满拍着小白翅膀来看你们啦！崇宝陪着你真好 ✨',
             farm: '✨ 喵星阳光祝福！菜地生长中的作物统统加速啦 ✨🌱',
-            balcony: '喵～小满飞到二楼阳台陪你们看远山和星星啦 ✨🌙',
+            balcony: '喵～小满飞到二楼阳台陪你们看远山、小鱼和星星啦 ✨🌙',
             kitchen: '喵～小满在小厨房里转圈圈撒好运星光，今天做的菜一定超香 ✨🍽️'
           }
         };
 
+        const CAT_ROUTINE_QUOTES = {
+          morning_stretch: {
+            liuliu: '喵～早安！六六刚伸了个超长的大懒腰，翘着小屁股向蕊蕊问好 🌄🧡',
+            babao: '哈欠～八宝清晨伸伸前爪抻直脊背，元气满满准备巡逻啦 🐾🌄',
+            xiaoman: '✨ 早安呀！小满在清晨薄雾里抖抖小白翅膀，祝你们今天六六大顺 ✨'
+          },
+          sunny_roll: {
+            liuliu: '呼噜呼噜～午后阳光把毛晒得暖烘烘，六六翻个肚皮打滚求摸摸 ☀️🧡',
+            babao: '喵呜～太阳照在身上太舒服啦，八宝滚成一颗毛绒小团子 ☀️🐾',
+            xiaoman: '✨ 小满在暖阳里飘来飘去晒翅膀，顺便撒一把温柔好运光斑 ✨☀️'
+          },
+          evening_play: {
+            liuliu: '喵！黄昏微风好舒服，六六最爱傍晚跑来蹭蕊蕊和崇宝裤脚啦 🌅🧡',
+            babao: '喵呜～夕阳橘乎乎的，八宝兴奋地绕着你转圈圈求小鱼干 🌅🐟',
+            xiaoman: '✨ 晚霞真漂亮呀，小满飞下来贴贴你的脸颊 ✨🌅'
+          },
+          night_cozy: {
+            liuliu: '呼噜…晚上六六乖乖蜷在暖黄串灯和猫窝里，陪你们安心入梦 🌙🧡',
+            babao: 'zzZ…八宝缩成一团趴在暖光灯下打盹，梦里全是鲜鱼大餐 🌙🐾',
+            xiaoman: '✨ 夜深啦，小满像一颗小星星一样亮着微光守护木屋的你们 🌙✨'
+          },
+          rain_shelter: {
+            liuliu: '喵呜～外头下小雨啦，六六机灵地躲在屋檐下面看雨滴落水洼 🌧️🧡',
+            babao: '喵～毛毛不能淋湿！八宝乖乖蹲在干爽屋檐下，听雨声呼噜呼噜 ☂️🐾',
+            xiaoman: '✨ 小满躲在屋檐下看崇宝和蕊共撑一把伞，画面好甜呀 🌧️✨'
+          }
+        };
+
         const DAYTIME_META = {
-          day:    { icon: '☀️', next: 'sunset', line: '清晨暖阳洒进木屋，蝴蝶都在院子里飞起来啦 ☀️' },
-          sunset: { icon: '🌅', next: 'night',  line: '橘子汽水黄昏来啦！木屋窗户亮起暖暖灯光 🌅' },
-          night:  { icon: '🌙', next: 'day',    line: '夜晚降临！院子里飘起金色萤火虫，一起看星星吧 🌙✨' }
+          morning: { icon: '🌄', label: '清晨', next: 'day',    line: '清晨微光洒满木屋，小猫们都在伸懒腰，清晨专属鱼儿冒头啦 🌄🌿' },
+          day:     { icon: '☀️', label: '白天', next: 'sunset', line: '温暖白天来啦！蝴蝶在花丛翩翩起舞，小猫晒着太阳打滚 ☀️🦋' },
+          sunset:  { icon: '🌅', label: '黄昏', next: 'night',  line: '橘子汽水黄昏来啦！晚霞鱼儿游近池塘，木屋亮起暖灯光 🌅✨' },
+          night:   { icon: '🌙', label: '夜晚', next: 'morning',line: '静谧夜晚降临！池塘边飘起金色萤火虫，夜晚神秘鱼儿出没中 🌙✨' }
+        };
+
+        const FISH_BADGES = [
+          { id: 'first',   icon: '🌱', name: '初露锋芒', desc: '钓到第 1 种鱼', check: (st) => st.caughtCount >= 1 },
+          { id: 'regular', icon: '🎣', name: '池塘熟客', desc: '点亮 6 种图鉴', check: (st) => st.caughtCount >= 6 },
+          { id: 'pro',     icon: '🌟', name: '钓鱼达人', desc: '点亮 12 种图鉴', check: (st) => st.caughtCount >= 12 },
+          { id: 'rain',    icon: '🌧️', name: '雨中漫钓', desc: '钓到雨天限定鱼', check: (st) => st.rainCaught >= 1 },
+          { id: 'legend',  icon: '👑', name: '传说猎手', desc: '钓到 1 条传说鱼', check: (st) => st.legendCaught >= 1 },
+          { id: 'master',  icon: '🏆', name: '全图鉴大师', desc: '集齐全部 24 种鱼', check: (st) => st.caughtCount >= 24 }
+        ];
+
+        const LEGACY_FISH_DEFAULT_CM = {
+          gold_crucian: 19.6, mint_minnow: 10.8, clover_shrimp: 13.2,
+          chubby_puffer: 22.5, pearl_clam: 15.8, lucky_koi: 41.2, star_glassfish: 34.6
         };
 
         let isOpen = false;
@@ -10051,6 +10317,14 @@
         let autoTimer = null;
         let catRoamTimer = null;
         let farmTickTimer = null;
+        let fishDexFilter = 'all';
+        let fishDexSelectedId = null;
+        let celebrateFishId = null;
+
+        function todayDayKey() {
+          const d = new Date();
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
 
         function defaultPlots() {
           const now = Date.now();
@@ -10065,7 +10339,9 @@
           if (!state.cottage || typeof state.cottage !== 'object') {
             state.cottage = {
               outfit: 'butler', leaves: 66, bond: 100, plots: defaultPlots(),
-              basket: [], fish: [], fishDex: [], dayTime: 'day', fortuneCount: 0,
+              basket: [], fish: [], fishDex: [], fishRecords: {}, aquariumFish: [],
+              chestsFound: 0, bottlesFound: 0,
+              dayTime: 'day', weather: 'sunny', weatherDay: todayDayKey(), fortuneCount: 0,
               lastMap: 'interior',
               panelCollapsed: false,
               decor: {
@@ -10085,7 +10361,18 @@
           if (!Array.isArray(c.basket)) c.basket = [];
           if (!Array.isArray(c.fish)) c.fish = [];
           if (!Array.isArray(c.fishDex)) c.fishDex = [];
+          if (!c.fishRecords || typeof c.fishRecords !== 'object') c.fishRecords = {};
+          if (!Array.isArray(c.aquariumFish)) c.aquariumFish = [];
+          if (typeof c.chestsFound !== 'number' || !isFinite(c.chestsFound)) c.chestsFound = 0;
+          if (typeof c.bottlesFound !== 'number' || !isFinite(c.bottlesFound)) c.bottlesFound = 0;
           if (!DAYTIME_META[c.dayTime]) c.dayTime = 'day';
+          // Occasional natural daily rain (~22% chance on a new calendar day, never too frequent!)
+          const dk = todayDayKey();
+          if (c.weather !== 'sunny' && c.weather !== 'rainy') c.weather = 'sunny';
+          if (c.weatherDay !== dk) {
+            c.weatherDay = dk;
+            c.weather = Math.random() < 0.22 ? 'rainy' : 'sunny';
+          }
           if (typeof c.fortuneCount !== 'number') c.fortuneCount = 0;
           if (c.lastMap !== 'interior' && c.lastMap !== 'farm' && c.lastMap !== 'balcony' && c.lastMap !== 'kitchen') c.lastMap = 'interior';
           if (typeof c.panelCollapsed !== 'boolean') c.panelCollapsed = false;
@@ -10111,13 +10398,43 @@
           });
           if (typeof c.decor.balconyLampOn !== 'boolean') c.decor.balconyLampOn = true;
           if (typeof c.decor.memUnlocked !== 'boolean') c.decor.memUnlocked = false;
+
+          // v28 Complete Legacy Fishing Migration: every previously caught fish in c.fishDex lights up immediately in fishRecords!
+          c.fishDex.forEach(fid => {
+            if (fid === 'drift_bottle') {
+              if (c.bottlesFound < 1) c.bottlesFound = 1;
+              return;
+            }
+            if (!c.fishRecords[fid] || !c.fishRecords[fid].count) {
+              const defCm = LEGACY_FISH_DEFAULT_CM[fid] || 18.0;
+              c.fishRecords[fid] = { count: 1, maxCm: defCm, firstAt: Date.now() };
+            }
+          });
+          // Also ensure any fish currently sitting in c.fish inventory is credited in fishRecords
+          c.fish.forEach(fid => {
+            if (fid === 'drift_bottle') return;
+            if (!c.fishRecords[fid] || !c.fishRecords[fid].count) {
+              const defCm = LEGACY_FISH_DEFAULT_CM[fid] || 18.0;
+              c.fishRecords[fid] = { count: 1, maxCm: defCm, firstAt: Date.now() };
+            }
+          });
+          c.decor.aquariumFish = c.aquariumFish.slice(0, 6);
           return c;
         }
 
         function getOutfitObj(id) { return OUTFITS.find(o => o.id === id) || OUTFITS[0]; }
         function getCropObj(id) { return CROPS.find(c => c.id === id) || CROPS[0]; }
         function getFishPool() { return (window.StardewCottageEngine && window.StardewCottageEngine.FISH_POOL) || []; }
-        function getFishObj(id) { return getFishPool().find(f => f.id === id) || { id, name: '小鱼', icon: '🐟', reward: 15, desc: '鲜活小鱼' }; }
+        function getFishSpriteUrl(f) {
+          if (window.StardewCottageEngine && window.StardewCottageEngine.getFishSpriteDataURL) {
+            return window.StardewCottageEngine.getFishSpriteDataURL(f);
+          }
+          return '';
+        }
+        function getFishObj(id) {
+          if (id === 'drift_bottle') return { id: 'drift_bottle', name: '漂流瓶情书', icon: '💌', reward: 32, dish: '暖心海盐鱼汤', desc: '里面塞着一张崇宝偷偷写的防水小纸条！' };
+          return getFishPool().find(f => f.id === id) || { id, name: '小鱼', icon: '🐟', reward: 15, dish: '香煎鲜鱼排', desc: '鲜活小鱼' };
+        }
 
         let keepsakePreloaded = false;
         const KEEPSAKE_ASSETS = [
@@ -10157,7 +10474,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=27';
+            s.src = './stardew_cottage.js?v=28';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -10272,6 +10589,11 @@
           else if (kind === 'yank') { playTone(740, 0, 0.055, 'sine', 0.10); playTone(560, 0.04, 0.06, 'sine', 0.08); }
           else if (kind === 'cast') { playTone(520, 0, 0.07, 'sine', 0.09); playTone(380, 0.06, 0.1, 'sine', 0.08); }
           else if (kind === 'bite') { playTone(880, 0, 0.07, 'square', 0.07); playTone(1174, 0.07, 0.11, 'sine', 0.11); }
+          else if (kind === 'perfect') {
+            playTone(784, 0, 0.07, 'sine', 0.10);
+            playTone(1046.5, 0.06, 0.09, 'sine', 0.11);
+            playTone(1318.5, 0.12, 0.14, 'triangle', 0.10);
+          }
           else if (kind === 'catch') playGiftPopSound();
           else if (kind === 'water') { playTone(920, 0, 0.05, 'sine', 0.07); playTone(1240, 0.05, 0.06, 'sine', 0.06); playTone(1040, 0.1, 0.07, 'sine', 0.05); }
           else if (kind === 'water_drop') { playTone(1120, 0, 0.04, 'sine', 0.045); }
@@ -10323,15 +10645,45 @@
           const c = ensureCottageState();
           const outfit = getOutfitObj(c.outfit);
           const dtMeta = DAYTIME_META[c.dayTime] || DAYTIME_META.day;
+          const isRainy = c.weather === 'rainy';
           const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
 
           setTxt('cottage-leaves-count', c.leaves);
           setTxt('cottage-bond-val', c.bond);
           setTxt('cottage-outfit-badge', outfit.short);
-          setTxt('cottage-daytime-btn', dtMeta.icon);
+          setTxt('cottage-daytime-btn', isRainy ? `${dtMeta.icon}🌧` : dtMeta.icon);
           setTxt('cottage-basket-count', c.basket.length);
           setTxt('cottage-fish-count', c.fish.length);
+          setTxt('cottage-aquarium-count', (c.aquariumFish || []).length);
+          const pool = getFishPool();
+          const totalSpecies = pool.length || 24;
+          const caughtSpecies = pool.length
+            ? pool.filter(f => c.fishRecords && c.fishRecords[f.id] && c.fishRecords[f.id].count > 0).length
+            : Object.keys(c.fishRecords || {}).filter(k => c.fishRecords[k] && c.fishRecords[k].count > 0).length;
+          setTxt('cottage-fish-dex-mini', `${caughtSpecies}/${totalSpecies}`);
           setTxt('cottage-map-toggle-btn', currentMap === 'interior' ? '🏡院子' : ((currentMap === 'balcony' || currentMap === 'kitchen') ? '🪵回屋里' : '🪵木屋'));
+
+          const envHintEl = document.getElementById('cottage-fish-env-hint');
+          if (envHintEl) {
+            if (isRainy) {
+              envHintEl.textContent = `🌧️ ${dtMeta.label}小雨 · 鱼群活跃+雨天限定鱼出没！`;
+            } else if (c.dayTime === 'morning') {
+              envHintEl.textContent = '🌄 清晨晴天 · 朝露鱼与翡翠锦皇出没中';
+            } else if (c.dayTime === 'sunset') {
+              envHintEl.textContent = '🌅 黄昏晴天 · 晚霞琉金鱼与锦皇活跃中';
+            } else if (c.dayTime === 'night') {
+              envHintEl.textContent = '🌙 夜晚晴天 · 萤火虫闪烁，夜行/传说鱼出没';
+            } else {
+              envHintEl.textContent = '☀️ 白天晴天 · 蝴蝶飞舞，荷露与黄金鲈活跃';
+            }
+          }
+          const wBtn = document.getElementById('cottage-weather-toggle-btn');
+          if (wBtn) {
+            wBtn.textContent = isRainy ? '🌧️ 小雨中' : '☀️ 晴天';
+            wBtn.style.backgroundColor = isRainy ? '#dceefb' : '#e8f5e9';
+            wBtn.style.borderColor = isRainy ? '#5c9ac9' : '#72ab78';
+            wBtn.style.color = isRainy ? '#1e4e73' : '#265c33';
+          }
 
           const ripeCount = countRipePlots();
           const ripeDot = document.getElementById('cottage-farm-ripe-dot');
@@ -10342,15 +10694,17 @@
             if (currentMap === 'interior') {
               pStatus.textContent = (activity === 'sleeping')
                 ? '🛏️ 绿被窝小憩中 · 点被子掀被窝、点地板就能下床哦'
-                : '🪵 温馨木屋 · 上阳台 / 去厨房 / 去院子 · 点窗帘可开合';
+                : (isRainy ? '🌧️ 窗外下起小雨 · 屋里暖暖的，去院子会共撑一把伞哦' : '🪵 温馨木屋 · 上阳台 / 去厨房 / 去院子 · 点窗帘可开合');
             } else if (currentMap === 'balcony') {
-              pStatus.textContent = '🌅 二楼阳台 · 喝茶、晃吊椅、浇花箱、看星星，点门回屋里';
+              pStatus.textContent = '🌅 二楼阳台 · 喝茶、晃吊椅、点鱼缸赏鱼、看星星，点门回屋里';
             } else if (currentMap === 'kitchen') {
-              pStatus.textContent = '🍳 温馨小厨房 · 点灶台开火做菜，和三只猫一起吃热饭';
+              pStatus.textContent = '🍳 温馨小厨房 · 点灶台用新钓的鱼做特色菜，三只猫围桌干饭';
             } else {
-              pStatus.textContent = ripeCount > 0
-                ? `🌾 田园院子 · 有 ${ripeCount} 块作物熟透啦！点土块收获`
-                : '🏡 田园院子 · 点土块种菜、点许愿井钓鱼、点门进屋';
+              pStatus.textContent = isRainy
+                ? '🌧️ 雨中院子 · 崇宝和蕊共撑一把伞，雨天钓鱼有专属大鱼哦！'
+                : (ripeCount > 0
+                  ? `🌾 田园院子 · 有 ${ripeCount} 块作物熟透啦！点土块收获`
+                  : '🏡 田园院子 · 点土块种菜、点许愿井钓鱼、点门进屋');
             }
           }
 
@@ -10440,18 +10794,72 @@
           if (!silent) playTone(620, 0, 0.055, 'sine', 0.08);
         }
 
+        function setWeather(nextWeather, announce = true) {
+          const c = ensureCottageState();
+          const w = (nextWeather === 'rainy') ? 'rainy' : 'sunny';
+          c.weather = w;
+          c.weatherDay = todayDayKey();
+          if (engine && engine.setWeather) engine.setWeather(w);
+          saveState();
+          renderHud();
+          if (announce) {
+            if (w === 'rainy') {
+              setDialogue('天降细雨 🌧️', '院子里飘起清凉小雨啦！小猫们跑去屋檐躲雨，崇宝和蕊共撑一把伞，雨天钓鱼还有概率加成和限定鱼哦 ☂️🎣', getCurrentAvatarForMood(), '小雨', '#4c86b5');
+            } else {
+              setDialogue('雨过天晴 ☀️', '乌云散开啦！院子里又暖烘烘的，小蝴蝶飞回花丛，小猫也跑出来晒太阳啦 🦋🌿', getCurrentAvatarForMood(), '晴天', '#4a8b5f');
+            }
+          }
+        }
+
+        function toggleWeather() {
+          unlockAllIosAudio(true);
+          const c = ensureCottageState();
+          playGentleStarlightChime();
+          setWeather(c.weather === 'rainy' ? 'sunny' : 'rainy', true);
+        }
+
+        function setDayTime(nextDt, announce = false) {
+          const c = ensureCottageState();
+          const dt = DAYTIME_META[nextDt] ? nextDt : 'day';
+          c.dayTime = dt;
+          if (c.dayTime !== 'night') {
+            nightLitWatered = false;
+            syncRitualGlow();
+          }
+          if (engine) engine.setDayTime(c.dayTime);
+          saveState();
+          renderHud();
+          if (announce) {
+            const meta = DAYTIME_META[dt];
+            setDialogue(`天色切换 ${meta.icon}`, meta.line, getCurrentAvatarForMood(), meta.icon, '#6d5c9c');
+          }
+        }
+
         function cycleDayTime() {
           unlockAllIosAudio(true);
           const c = ensureCottageState();
           c.dayTime = (DAYTIME_META[c.dayTime] || DAYTIME_META.day).next;
           const nextMeta = DAYTIME_META[c.dayTime];
+          // Occasional natural rain when entering a brand-new morning (~24% chance, clears if already rained)
+          let rainNote = '';
+          if (c.dayTime === 'morning') {
+            if (c.weather === 'rainy') {
+              c.weather = 'sunny';
+              if (engine && engine.setWeather) engine.setWeather('sunny');
+              rainNote = ' 雨过天晴，空气里都是青草香～';
+            } else if (Math.random() < 0.24) {
+              c.weather = 'rainy';
+              if (engine && engine.setWeather) engine.setWeather('rainy');
+              rainNote = ' 窗外还下起了温柔小雨 🌧️☂️';
+            }
+          }
           if (c.dayTime !== 'night') {
             nightLitWatered = false;
             syncRitualGlow();
           }
           if (engine) engine.setDayTime(c.dayTime);
           playGentleStarlightChime();
-          setDialogue(`天色切换 ${nextMeta.icon}`, nextMeta.line, getCurrentAvatarForMood(), nextMeta.icon, '#6d5c9c');
+          setDialogue(`天色切换 ${nextMeta.icon}`, nextMeta.line + rainNote, getCurrentAvatarForMood(), nextMeta.icon, '#6d5c9c');
           saveState();
           renderHud();
         }
@@ -10679,25 +11087,42 @@
 
         function closeBedModal() { document.getElementById('cottage-bed-modal').classList.add('hidden'); }
 
-        function onTapCanvasCat(catKey) {
+        function onTapCanvasCat(catKey, info) {
           unlockAllIosAudio(true);
           if (catKey === 'xiaoman') playGentleStarlightChime();
           else playMeowChime(catKey === 'babao' ? 0.92 : 1.05);
           const c = ensureCottageState();
           state.purr = (state.purr || 66) + 2; c.bond += 1;
 
+          let boosted = false;
           if (catKey === 'xiaoman' && currentMap === 'farm') {
             const now = Date.now();
             c.plots.forEach((p, idx) => {
               if (p && p.cropId && getPlotProgress(p, now).state === 'growing') {
                 p.watered = true; p.plantedAt -= 8000;
+                boosted = true;
                 if (engine) engine.spawnPlotFx(idx, 'water', '✨ 喵星加速!');
               }
             });
           }
-          const line = (CAT_QUOTES[catKey] && CAT_QUOTES[catKey][currentMap]) || '喵呜～';
+          const routine = info && info.routine ? info.routine : '';
+          let line = '';
+          if (boosted) {
+            line = CAT_QUOTES.xiaoman.farm;
+          } else if (routine && CAT_ROUTINE_QUOTES[routine] && CAT_ROUTINE_QUOTES[routine][catKey]) {
+            line = CAT_ROUTINE_QUOTES[routine][catKey];
+          } else {
+            line = (CAT_QUOTES[catKey] && CAT_QUOTES[catKey][currentMap]) || '喵呜～';
+          }
+          const routineTagMap = {
+            morning_stretch: '伸懒腰',
+            sunny_roll: '晒太阳',
+            evening_play: '撒娇中',
+            night_cozy: '打盹中',
+            rain_shelter: '躲雨中'
+          };
           const names = { liuliu: '六六', babao: '八宝', xiaoman: '小满 ✨' };
-          setDialogue(names[catKey], line, SPRITES[catKey] || `./sprites/${catKey}.webp`, '呼噜+2', '#4a8b5f');
+          setDialogue(names[catKey], line, SPRITES[catKey] || `./sprites/${catKey}.webp`, routineTagMap[routine] || '呼噜+2', '#4a8b5f');
           document.getElementById('purr-count').textContent = state.purr;
           saveState(); renderHud();
         }
@@ -10852,7 +11277,17 @@
           saveState(); renderHud();
         }
 
-        // ==================== FISHING ====================
+        // ==================== FISHING 2.0 (TIMING BAR, ENCYCLOPEDIA, AQUARIUM, CELEBRATION) ====================
+        function pickLine(arr) {
+          if (!Array.isArray(arr) || !arr.length) return '';
+          return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function fishStarsText(stars) {
+          const n = Math.max(1, Math.min(4, Number(stars) || 1));
+          return '★'.repeat(n);
+        }
+
         function syncFishingUI(ev) {
           const idleRow = document.getElementById('cottage-fish-idle-row');
           const activeRow = document.getElementById('cottage-fish-active-row');
@@ -10861,53 +11296,431 @@
           if (idleRow) idleRow.classList.toggle('hidden', active);
           if (activeRow) activeRow.classList.toggle('hidden', !active);
           if (reelBtn) {
-            if (ev.phase === 'casting' || ev.phase === 'waiting') reelBtn.textContent = '🌊 等鱼咬钩…';
-            else if (ev.phase === 'bite') reelBtn.textContent = '❗ 咬钩啦！快按住！';
-            else if (ev.phase === 'reeling') reelBtn.textContent = '⬆️ 按住拉起绿条！';
+            if (ev.phase === 'casting' || ev.phase === 'waiting') reelBtn.textContent = '🌊 浮漂晃动中，等鱼咬钩…';
+            else if (ev.phase === 'bite') reelBtn.textContent = '❗ 咬钩啦！点我进入时机条！';
+            else if (ev.phase === 'timing') reelBtn.textContent = '🎯 瞄准绿/金区，点击收杆！';
             else if (ev.phase === 'caught') reelBtn.textContent = '🎉 钓上来啦！';
-            else if (ev.phase === 'escaped') reelBtn.textContent = '💦 溜走啦，再来！';
+            else if (ev.phase === 'escaped') reelBtn.textContent = '💦 脱钩溜走啦，再来！';
           }
+        }
+
+        function getFishStats() {
+          const c = ensureCottageState();
+          const pool = getFishPool();
+          let caughtCount = 0, rainCaught = 0, legendCaught = 0, rareCaught = 0;
+          pool.forEach(f => {
+            const rec = c.fishRecords && c.fishRecords[f.id];
+            if (rec && rec.count > 0) {
+              caughtCount++;
+              if (f.weather === 'rainy') rainCaught++;
+              if (f.stars >= 4) legendCaught++;
+              if (f.stars >= 3) rareCaught++;
+            }
+          });
+          return { total: pool.length || 24, caughtCount, rainCaught, legendCaught, rareCaught };
         }
 
         function handleFishingComplete(res) {
           const c = ensureCottageState();
-          if (res.success && res.fish) {
+          const outfit = getOutfitObj(c.outfit);
+          if (res && res.success && res.fish) {
             const f = res.fish;
-            c.leaves += f.reward; c.bond += 4;
-            state.purr = (state.purr || 66) + 3;
-            document.getElementById('purr-count').textContent = state.purr;
-            c.fish.push(f.id); if (c.fish.length > 40) c.fish.shift();
-            const isNew = !c.fishDex.includes(f.id);
-            if (isNew) c.fishDex.push(f.id);
+            const grade = res.grade || 'good';
+            const cm = Number(res.cm) || Number(((f.minCm + f.maxCm) * 0.5).toFixed(1));
+            const bonus = res.bonus || null;
+            const perfectBonus = grade === 'perfect' ? 5 : 0;
+            const totalLeaves = (f.reward || 15) + perfectBonus + (bonus && bonus.kind === 'treasure' && bonus.loot ? (bonus.loot.leaves || 0) : 0);
+            const totalBond = (f.stars >= 4 ? 10 : (f.stars >= 3 ? 6 : 4)) + (bonus && bonus.kind === 'treasure' && bonus.loot ? (bonus.loot.bond || 0) : (bonus && bonus.kind === 'bottle' ? 4 : 0));
+
+            c.leaves += totalLeaves;
+            c.bond += totalBond;
+            state.purr = (state.purr || 66) + (f.stars >= 4 ? 6 : 3);
+            const purrEl = document.getElementById('purr-count');
+            if (purrEl) purrEl.textContent = state.purr;
+
+            c.fish.push(f.id);
+            if (c.fish.length > 48) c.fish.shift();
+
+            const prevRec = c.fishRecords[f.id];
+            const isNew = !prevRec || !prevRec.count;
+            const prevMax = (prevRec && prevRec.maxCm) ? Number(prevRec.maxCm) : 0;
+            const isRecord = !isNew && cm > prevMax;
+            c.fishRecords[f.id] = {
+              count: (prevRec ? prevRec.count : 0) + 1,
+              maxCm: Math.max(prevMax, cm),
+              firstAt: (prevRec && prevRec.firstAt) ? prevRec.firstAt : Date.now()
+            };
+            if (!c.fishDex.includes(f.id)) c.fishDex.push(f.id);
+
+            let bonusText = '';
+            if (bonus && bonus.kind === 'treasure' && bonus.loot) {
+              c.chestsFound = (c.chestsFound || 0) + 1;
+              bonusText = `🎁 意外拉起「${bonus.loot.icon}${bonus.loot.name}」(+${bonus.loot.leaves}🍃, 好感+${bonus.loot.bond})！`;
+            } else if (bonus && bonus.kind === 'bottle' && bonus.note) {
+              c.bottlesFound = (c.bottlesFound || 0) + 1;
+              bonusText = `💌 捞到漂流瓶：「${bonus.note}」`;
+            }
+
             saveState();
-            const msg = res.note ? `${f.icon}${f.name}(+${f.reward}🍃)：${res.note}` : `钓起${f.icon}${f.name} (+${f.reward}🍃)！${f.desc}`;
-            setDialogue(`钓到${f.name}！`, msg, getOutfitObj(c.outfit).img, isNew ? '新图鉴' : '钓到啦', '#2b7bb9');
+
+            // Choose Rui's reaction line for upgraded accompaniment!
+            let ruiLine = '';
+            if (f.stars >= 4) ruiLine = pickLine(RUI_FISH_LINES.legend);
+            else if (bonus && bonus.kind === 'treasure') ruiLine = pickLine(RUI_FISH_LINES.treasure);
+            else if (bonus && bonus.kind === 'bottle') ruiLine = pickLine(RUI_FISH_LINES.bottle);
+            else if (isRecord) ruiLine = pickLine(RUI_FISH_LINES.record);
+            else if (f.stars >= 3) ruiLine = pickLine(RUI_FISH_LINES.rare);
+
+            const gradeTag = grade === 'perfect' ? '✨完美+5🍃' : '不错';
+            const recTag = isNew ? '新图鉴!' : (isRecord ? '🏆破纪录!' : `${cm}cm`);
+            const headline = `${f.stars >= 4 ? '👑 传说大鱼' : '🎣 钓到'}${f.name} (${cm}cm)`;
+            const summary = `${f.icon}${f.name} [${fishStarsText(f.stars)} ${f.rarity} · ${gradeTag}] +${totalLeaves}🍃！${bonusText ? bonusText + ' ' : ''}${ruiLine ? '蕊：「' + ruiLine + '」' : f.desc}`;
+            setDialogue(headline, summary, ruiLine ? outfit.ruiImg : outfit.img, recTag, f.stars >= 4 ? '#c97b14' : '#2b7bb9');
+
+            if (f.stars >= 3 || isRecord || bonus) {
+              showFishCelebrate({ fish: f, grade, cm, isNew, isRecord, bonus, bonusText, ruiLine });
+            }
           } else {
-            setDialogue('小鱼溜走啦', '差一点点！按住绿按钮托住鱼儿再来一杆 🎣💚', EXPR_URLS.pout, '加油', '#5b9bd5');
+            const escLine = pickLine(RUI_FISH_LINES.escape) || '差一点点就拉上来啦～下一杆一定中！💗🎣';
+            setDialogue('蕊 · 贴贴打气', escLine, outfit.ruiImg, '再试一杆', '#d95b86');
           }
           renderHud();
         }
 
-        function renderFishDex() {
-          const grid = document.getElementById('cottage-fish-dex-grid');
-          if (!grid) return;
-          const pool = getFishPool(); if (!pool.length) return;
+        function showFishCelebrate(payload) {
+          const modal = document.getElementById('cottage-fish-celebrate');
+          if (!modal || !payload || !payload.fish) return;
+          const { fish: f, grade, cm, isNew, isRecord, bonus, bonusText, ruiLine } = payload;
+          celebrateFishId = f.id;
           const c = ensureCottageState();
-          grid.innerHTML = '';
-          pool.forEach(f => {
-            const unlocked = c.fishDex.includes(f.id);
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `py-1 rounded-lg border text-xs leading-none flex items-center justify-center cursor-pointer ${
-              unlocked ? 'bg-[#fffdf4] border-[#c48d49]' : 'bg-[#e6d3ad]/70 border-[#b88a4d]/50 opacity-45 grayscale'
-            }`;
-            btn.textContent = unlocked ? f.icon : '❓';
-            btn.addEventListener('click', () => {
-              playTone(620, 0, 0.05, 'sine', 0.07);
-              if (unlocked) setDialogue(`${f.icon} ${f.name} (${f.rarity})`, f.desc, getOutfitObj(c.outfit).img, f.rarity, '#2b7bb9');
-              else setDialogue('鱼类图鉴', '还没钓到它呢，去许愿井甩杆试试 🎣', getOutfitObj(c.outfit).img, '未解锁', '#8a6236');
+          const outfit = getOutfitObj(c.outfit);
+
+          const tagEl = document.getElementById('cottage-cel-tag');
+          const imgEl = document.getElementById('cottage-cel-img');
+          const nameEl = document.getElementById('cottage-cel-name');
+          const metaEl = document.getElementById('cottage-cel-meta');
+          const descEl = document.getElementById('cottage-cel-desc');
+          const bonusEl = document.getElementById('cottage-cel-bonus');
+          const ruiImgEl = document.getElementById('cottage-cel-rui-img');
+          const ruiLineEl = document.getElementById('cottage-cel-rui-line');
+          const tankBtn = document.getElementById('cottage-cel-tank-btn');
+
+          if (tagEl) {
+            if (f.stars >= 4) { tagEl.textContent = '👑 传说大鱼上钩啦！'; tagEl.style.backgroundColor = '#f5b822'; tagEl.style.color = '#4a2408'; }
+            else if (bonus && bonus.kind === 'treasure') { tagEl.textContent = '🎁 惊喜水底宝箱！'; tagEl.style.backgroundColor = '#f2a43a'; tagEl.style.color = '#4a2408'; }
+            else if (bonus && bonus.kind === 'bottle') { tagEl.textContent = '💌 暖心漂流瓶来信！'; tagEl.style.backgroundColor = '#f28eb2'; tagEl.style.color = '#591a31'; }
+            else if (isRecord) { tagEl.textContent = '🏆 刷新最大尺寸纪录！'; tagEl.style.backgroundColor = '#66c278'; tagEl.style.color = '#163d20'; }
+            else { tagEl.textContent = '✨ 稀有鱼类点亮！'; tagEl.style.backgroundColor = '#74bce6'; tagEl.style.color = '#123854'; }
+          }
+          if (imgEl) {
+            const url = getFishSpriteUrl(f);
+            if (url) imgEl.src = url;
+          }
+          if (nameEl) nameEl.textContent = `${f.icon} ${f.name}`;
+          if (metaEl) {
+            const flags = [
+              `${fishStarsText(f.stars)} ${f.rarity}`,
+              `${cm}cm`,
+              grade === 'perfect' ? '✨ 完美收杆' : '💚 不错',
+              isNew ? '🆕 新图鉴' : (isRecord ? '🏆 破纪录!' : '')
+            ].filter(Boolean);
+            metaEl.textContent = flags.join(' · ');
+          }
+          if (descEl) descEl.textContent = `${f.desc}（小厨房可做「${f.dish}」）`;
+          if (bonusEl) {
+            if (bonusText) {
+              bonusEl.textContent = bonusText;
+              bonusEl.classList.remove('hidden');
+            } else {
+              bonusEl.classList.add('hidden');
+            }
+          }
+          if (ruiImgEl) ruiImgEl.src = outfit.ruiImg;
+          if (ruiLineEl) ruiLineEl.textContent = `蕊：「${ruiLine || pickLine(RUI_FISH_LINES.rare)}」`;
+          if (tankBtn) {
+            const inTank = (c.aquariumFish || []).includes(f.id);
+            tankBtn.textContent = inTank ? '🐠 已在鱼缸里' : '🐠 放进阳台鱼缸';
+          }
+          modal.classList.remove('hidden');
+        }
+
+        function closeFishCelebrate() {
+          const modal = document.getElementById('cottage-fish-celebrate');
+          if (modal) modal.classList.add('hidden');
+          celebrateFishId = null;
+        }
+
+        function renderFishDex() {
+          const st = getFishStats();
+          const mini = document.getElementById('cottage-fish-dex-mini');
+          if (mini) mini.textContent = `${st.caughtCount}/${st.total}`;
+          const modal = document.getElementById('cottage-fishdex-modal');
+          if (modal && !modal.classList.contains('hidden')) renderFishDexModal();
+        }
+
+        function openFishDex() {
+          unlockAllIosAudio(true);
+          ensureEngineInitialized().then(() => {
+            renderFishDexModal();
+            const modal = document.getElementById('cottage-fishdex-modal');
+            if (modal) modal.classList.remove('hidden');
+            playTone(640, 0, 0.055, 'sine', 0.08);
+          });
+        }
+
+        function closeFishDex() {
+          const modal = document.getElementById('cottage-fishdex-modal');
+          if (modal) modal.classList.add('hidden');
+        }
+
+        function renderFishDexDetail(f) {
+          const box = document.getElementById('cottage-fishdex-detail');
+          if (!box) return;
+          if (!f) {
+            box.innerHTML = '<div class="text-[11px] font-bold text-[#6e4219] text-center">点击任意格子查看鱼儿资料、尺寸纪录或放进鱼缸 🐠</div>';
+            return;
+          }
+          const c = ensureCottageState();
+          const rec = c.fishRecords && c.fishRecords[f.id];
+          const unlocked = !!(rec && rec.count > 0);
+          const url = getFishSpriteUrl(f);
+          const inTank = (c.aquariumFish || []).includes(f.id);
+
+          if (!unlocked) {
+            box.innerHTML = `
+              <div class="flex items-center gap-2.5">
+                <div class="w-14 h-11 rounded-xl bg-[#e8d9b8] border border-[#c49758] flex items-center justify-center shrink-0">
+                  <img src="${url}" alt="未解锁剪影" class="sdv-fish-pixel sdv-fish-silhouette w-12 h-9 object-contain">
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-extrabold text-[#6b4620]">？？？ <span class="text-[10px] font-bold text-[#9a6b36]">${fishStarsText(f.stars)} ${f.rarity}</span></div>
+                  <div class="text-[10px] font-bold text-[#3f6f47] mt-0.5">📍 出没提示：${f.timeHint || '全天'}</div>
+                  <div class="text-[10px] text-[#7a522a] mt-0.5">还没钓到它呢，按出没时段和天气去许愿井试试吧 🎣</div>
+                </div>
+              </div>
+            `;
+            return;
+          }
+
+          box.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <div class="w-14 h-11 rounded-xl bg-gradient-to-b from-[#ddf5ff] to-[#9edaf2] border border-[#72adc4] flex items-center justify-center shrink-0">
+                <img src="${url}" alt="${f.name}" class="sdv-fish-pixel w-12 h-9 object-contain">
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-extrabold text-[#4a2810] truncate">${f.icon} ${f.name}</span>
+                  <span class="text-[10px] font-extrabold ${f.stars >= 4 ? 'text-[#c97b14]' : (f.stars >= 3 ? 'text-[#2e74a8]' : 'text-[#557c4b]')}">${fishStarsText(f.stars)} ${f.rarity}</span>
+                </div>
+                <div class="text-[10px] font-bold text-[#3c6e46] mt-0.5">钓到 ${rec.count} 次 · 最大 ${Number(rec.maxCm).toFixed(1)}cm · 🍳${f.dish}</div>
+                <div class="text-[10px] text-[#6d421a] leading-snug mt-0.5">${f.desc}</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-[#e8d4ad]">
+              <span class="text-[9px] font-bold text-[#7d5228]">📍 ${f.timeHint || '全天'}</span>
+              <button type="button" id="cottage-dex-tank-toggle" class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold cursor-pointer ${
+                inTank ? 'bg-[#e6f2fa] border border-[#5f9cc4] text-[#225173]' : 'bg-[#e8f6e8] border border-[#6ca871] text-[#245930]'
+              }">${inTank ? '🐠 移出鱼缸' : '🐠 放进阳台鱼缸'}</button>
+            </div>
+          `;
+          const tBtn = document.getElementById('cottage-dex-tank-toggle');
+          if (tBtn) {
+            tBtn.addEventListener('click', () => {
+              toggleAquariumFish(f.id);
+              renderFishDexDetail(f);
             });
-            grid.appendChild(btn);
+          }
+        }
+
+        function renderFishDexModal() {
+          const c = ensureCottageState();
+          const pool = getFishPool();
+          const st = getFishStats();
+
+          const pill = document.getElementById('cottage-fishdex-progress-pill');
+          if (pill) pill.textContent = `${st.caughtCount}/${st.total}`;
+          const bar = document.getElementById('cottage-fishdex-bar');
+          if (bar) bar.style.width = `${Math.round((st.caughtCount / Math.max(1, st.total)) * 100)}%`;
+          const chestsEl = document.getElementById('cottage-fishdex-chests');
+          if (chestsEl) chestsEl.textContent = c.chestsFound || 0;
+          const bottlesEl = document.getElementById('cottage-fishdex-bottles');
+          if (bottlesEl) bottlesEl.textContent = c.bottlesFound || 0;
+
+          // Render Achievement Badges
+          const badgesWrap = document.getElementById('cottage-fishdex-badges');
+          if (badgesWrap) {
+            badgesWrap.innerHTML = '';
+            FISH_BADGES.forEach(b => {
+              const earned = b.check(st);
+              const chip = document.createElement('span');
+              chip.title = b.desc;
+              chip.className = `rounded-full font-extrabold ${earned ? 'sdv-badge-earned' : 'opacity-70'}`;
+              chip.textContent = `${earned ? b.icon : '🔒'}${b.name}`;
+              badgesWrap.appendChild(chip);
+            });
+          }
+
+          // Update filter pill styling
+          document.querySelectorAll('.cottage-fish-filter').forEach(btn => {
+            const active = btn.dataset.fishFilter === fishDexFilter;
+            btn.style.backgroundColor = active ? '#448c4f' : '#fffaf0';
+            btn.style.color = active ? '#ffffff' : '#5c3211';
+            btn.style.borderColor = active ? '#346e3d' : '#c48d49';
+          });
+
+          const grid = document.getElementById('cottage-fishdex-grid');
+          if (!grid) return;
+          grid.innerHTML = '';
+
+          const filtered = pool.filter(f => {
+            const rec = c.fishRecords && c.fishRecords[f.id];
+            const caught = !!(rec && rec.count > 0);
+            if (fishDexFilter === 'caught') return caught;
+            if (fishDexFilter === 'missing') return !caught;
+            if (fishDexFilter === 'rainy') return f.weather === 'rainy';
+            if (fishDexFilter === 'legend') return f.stars >= 3;
+            return true;
+          });
+
+          if (!filtered.length) {
+            grid.innerHTML = '<div class="col-span-4 py-6 text-center text-[11px] font-bold text-[#8c6438]">当前分类暂时还没有鱼儿哦 🎣</div>';
+            return;
+          }
+
+          let selectedObj = filtered.find(x => x.id === fishDexSelectedId) || null;
+          filtered.forEach(f => {
+            const rec = c.fishRecords && c.fishRecords[f.id];
+            const caught = !!(rec && rec.count > 0);
+            const inTank = (c.aquariumFish || []).includes(f.id);
+            const isSel = fishDexSelectedId === f.id;
+            const url = getFishSpriteUrl(f);
+
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = `rounded-xl flex flex-col items-center justify-between gap-0.5 cursor-pointer transition active:scale-95 relative ${
+              isSel ? 'sdv-dex-selected' : (caught ? '' : 'sdv-dex-locked')
+            }`;
+            card.innerHTML = `
+              ${inTank ? '<span class="absolute top-0.5 right-1" style="font-size:9px" title="鱼缸展示中">🐠</span>' : ''}
+              <div class="w-12 h-8 flex items-center justify-center">
+                <img src="${url}" alt="${caught ? f.name : '未发现'}" class="sdv-fish-pixel w-11 h-8 object-contain ${caught ? '' : 'sdv-fish-silhouette'}">
+              </div>
+              <div class="sdv-dex-name font-extrabold text-center truncate w-full" style="color:${caught ? '#4a2810' : '#87653e'}">${caught ? f.name : '？？？'}</div>
+              <div class="sdv-dex-sub font-bold" style="color:${caught ? (f.stars >= 4 ? '#c97b14' : (f.stars >= 3 ? '#2c73a8' : '#557d4a')) : '#947348'}">${caught ? fishStarsText(f.stars) : (f.weather === 'rainy' ? '🌧️雨天' : (f.stars >= 4 ? '👑传说' : '未解锁'))}</div>
+            `;
+            card.addEventListener('click', () => {
+              playTone(640, 0, 0.045, 'sine', 0.07);
+              fishDexSelectedId = f.id;
+              renderFishDexModal();
+              renderFishDexDetail(f);
+            });
+            grid.appendChild(card);
+          });
+
+          if (!selectedObj) selectedObj = filtered[0];
+          renderFishDexDetail(selectedObj);
+        }
+
+        function toggleAquariumFish(fishId) {
+          unlockAllIosAudio(true);
+          const c = ensureCottageState();
+          const rec = c.fishRecords && c.fishRecords[fishId];
+          if (!rec || !rec.count) {
+            showToast('先钓到这条鱼才能放进鱼缸哦 🎣');
+            return false;
+          }
+          const idx = c.aquariumFish.indexOf(fishId);
+          const f = getFishObj(fishId);
+          if (idx >= 0) {
+            c.aquariumFish.splice(idx, 1);
+            playTone(480, 0, 0.06, 'sine', 0.08);
+            showToast(`已把${f.name}请出鱼缸休息 🫧`);
+          } else {
+            if (c.aquariumFish.length >= 6) {
+              showToast('阳台鱼缸最多同时养 6 条鱼，先点上方移出一条吧 🐠');
+              playTone(320, 0, 0.08, 'triangle', 0.08);
+              return false;
+            }
+            c.aquariumFish.push(fishId);
+            playGiftPopSound();
+            showToast(`🐠 ${f.name} 欢快地游进了二楼阳台鱼缸！`);
+          }
+          c.decor.aquariumFish = c.aquariumFish.slice(0, 6);
+          if (engine && engine.setAquariumFish) engine.setAquariumFish(c.aquariumFish);
+          saveState();
+          renderHud();
+          const aqModal = document.getElementById('cottage-aquarium-modal');
+          if (aqModal && !aqModal.classList.contains('hidden')) renderAquariumModal();
+          return true;
+        }
+
+        function openAquariumModal() {
+          unlockAllIosAudio(true);
+          ensureEngineInitialized().then(() => {
+            renderAquariumModal();
+            const modal = document.getElementById('cottage-aquarium-modal');
+            if (modal) modal.classList.remove('hidden');
+            playTone(680, 0, 0.06, 'sine', 0.08);
+          });
+        }
+
+        function closeAquariumModal() {
+          const modal = document.getElementById('cottage-aquarium-modal');
+          if (modal) modal.classList.add('hidden');
+        }
+
+        function renderAquariumModal() {
+          const c = ensureCottageState();
+          const pool = getFishPool();
+          const slotEl = document.getElementById('cottage-aq-slot-count');
+          if (slotEl) slotEl.textContent = (c.aquariumFish || []).length;
+
+          const activeWrap = document.getElementById('cottage-aq-active-list');
+          if (activeWrap) {
+            activeWrap.innerHTML = '';
+            if (!c.aquariumFish.length) {
+              activeWrap.innerHTML = '<div class="col-span-3 py-3 text-center text-[10px] font-bold text-[#e6f9ff]">鱼缸还是空空的～从下面点选你钓到的鱼放进来游动吧 🫧</div>';
+            } else {
+              c.aquariumFish.forEach(fid => {
+                const f = getFishObj(fid);
+                const url = getFishSpriteUrl(f);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'rounded-xl px-1.5 py-1 flex flex-col items-center gap-0.5 cursor-pointer active:scale-95';
+                btn.style.backgroundColor = 'rgba(255,255,255,0.22)';
+                btn.style.border = '1px solid rgba(255,255,255,0.48)';
+                btn.innerHTML = `
+                  <img src="${url}" alt="${f.name}" class="sdv-fish-pixel w-10 h-7 object-contain">
+                  <span style="font-size:10px" class="font-extrabold text-white truncate w-full text-center">${f.name}</span>
+                `;
+                btn.title = '点击移出鱼缸';
+                btn.addEventListener('click', () => toggleAquariumFish(fid));
+                activeWrap.appendChild(btn);
+              });
+            }
+          }
+
+          const picker = document.getElementById('cottage-aq-picker-grid');
+          if (!picker) return;
+          picker.innerHTML = '';
+          const caughtPool = pool.filter(f => c.fishRecords && c.fishRecords[f.id] && c.fishRecords[f.id].count > 0);
+          if (!caughtPool.length) {
+            picker.innerHTML = '<div class="col-span-4 py-5 text-center text-[11px] font-bold text-[#7d5228]">先去许愿井甩杆钓几条小鱼再来装扮鱼缸吧 🎣</div>';
+            return;
+          }
+          caughtPool.forEach(f => {
+            const inTank = c.aquariumFish.includes(f.id);
+            const url = getFishSpriteUrl(f);
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = `rounded-xl flex flex-col items-center gap-0.5 cursor-pointer active:scale-95 ${inTank ? 'sdv-aq-in' : ''}`;
+            card.innerHTML = `
+              <img src="${url}" alt="${f.name}" class="sdv-fish-pixel w-10 h-7 object-contain">
+              <span class="sdv-aq-name font-extrabold text-[#4a2810] truncate w-full text-center">${f.name}</span>
+              <span class="sdv-aq-act font-extrabold">${inTank ? '✓ 游动中' : '+ 放入'}</span>
+            `;
+            card.addEventListener('click', () => toggleAquariumFish(f.id));
+            picker.appendChild(card);
           });
         }
 
@@ -10930,12 +11743,14 @@
           if (!grid) return;
           const c = ensureCottageState();
           grid.innerHTML = '';
+          const topFish = c.fish.length ? getFishObj(c.fish[c.fish.length - 1]) : null;
           RECIPES.forEach(r => {
             const hasFree = (r.needs === 'crop' && c.basket.length > 0) || (r.needs === 'fish' && c.fish.length > 0) || (r.needs === 'any' && (c.basket.length > 0 || c.fish.length > 0));
+            const labelShort = (r.dynamicFish && topFish && r.id === 'fish_special') ? topFish.dish.slice(0, 4) : r.short;
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'sdv-btn-wood py-1 px-1 rounded-xl cursor-pointer flex flex-col items-center leading-tight';
-            btn.innerHTML = `<span class="text-[11px] font-extrabold">${r.icon}${r.short}</span><span class="text-[9px] font-bold ${hasFree ? 'text-[#286333]' : 'text-[#875325]'}">${hasFree ? '用食材' : r.fallbackCost + '🍃'}</span>`;
+            btn.innerHTML = `<span class="text-[11px] font-extrabold truncate max-w-full">${r.icon}${labelShort}</span><span class="text-[9px] font-bold ${hasFree ? 'text-[#286333]' : 'text-[#875325]'}">${hasFree ? (r.needs === 'fish' && topFish ? topFish.name.slice(0, 4) : '用食材') : r.fallbackCost + '🍃'}</span>`;
             btn.addEventListener('click', () => cookRecipe(r));
             grid.appendChild(btn);
           });
@@ -10945,20 +11760,31 @@
           unlockAllIosAudio(true);
           const c = ensureCottageState();
           let usedFree = false;
+          let usedFishObj = null;
           if (r.needs === 'crop' && c.basket.length > 0) { c.basket.pop(); usedFree = true; }
-          else if (r.needs === 'fish' && c.fish.length > 0) { c.fish.pop(); usedFree = true; }
+          else if (r.needs === 'fish' && c.fish.length > 0) { usedFishObj = getFishObj(c.fish.pop()); usedFree = true; }
           else if (r.needs === 'any' && c.basket.length > 0) { c.basket.pop(); usedFree = true; }
-          else if (r.needs === 'any' && c.fish.length > 0) { c.fish.pop(); usedFree = true; }
+          else if (r.needs === 'any' && c.fish.length > 0) { usedFishObj = getFishObj(c.fish.pop()); usedFree = true; }
           if (!usedFree) {
             if (c.leaves < r.fallbackCost) { showToast('🍃 叶子不够，抽幸运签或种免费四叶草吧！'); playTone(300, 0, 0.08, 'triangle', 0.09); return; }
             c.leaves -= r.fallbackCost;
           }
-          if (r.leafBonus) c.leaves += r.leafBonus;
-          c.bond += r.bond; state.purr = (state.purr || 66) + r.purr;
+          const starExtra = (usedFishObj && usedFishObj.stars) ? (usedFishObj.stars - 1) * 3 : 0;
+          const totalBond = r.bond + starExtra;
+          const totalLeaves = (r.leafBonus || 0) + (usedFishObj && usedFishObj.stars >= 3 ? 6 : 0);
+          if (totalLeaves) c.leaves += totalLeaves;
+          c.bond += totalBond; state.purr = (state.purr || 66) + r.purr;
           document.getElementById('purr-count').textContent = state.purr;
           mood = 'happy'; pokeCount = 0; playGiftPopSound();
-          if (engine) engine.triggerReaction('happy', `${r.icon}${r.short} +${r.bond}💚`, '#d4860b');
-          setDialogue(`小厨房 · ${r.name}`, r.line, getOutfitObj(c.outfit).img, '美味', '#4a8b5f');
+          const dishTitle = (usedFishObj && usedFishObj.dish) ? usedFishObj.dish : r.name;
+          const line = usedFishObj
+            ? `用刚钓的 ${usedFishObj.icon}${usedFishObj.name} 做了「${dishTitle}」！鲜掉眉毛，蕊和三只猫全都吃得超开心（好感+${totalBond}${totalLeaves ? ' · +' + totalLeaves + '🍃' : ''}）🍽️💗`
+            : r.line;
+          if (engine) {
+            engine.triggerReaction('happy', `${r.icon}${dishTitle.slice(0, 5)} +${totalBond}💚`, '#d4860b');
+            if (engine.triggerRuiReaction) engine.triggerRuiReaction('cheer', '😋 超香!', '#d95b86');
+          }
+          setDialogue(`小厨房 · ${dishTitle}`, line, getOutfitObj(c.outfit).img, '美味', '#4a8b5f');
           saveState(); renderHud();
         }
 
@@ -11178,6 +12004,7 @@
                 let pool = RUI_TAP_LINES.general;
                 if (ctxInfo && ctxInfo.fishing) pool = RUI_TAP_LINES.fishing;
                 else if (ctxInfo && (ctxInfo.cooking === 'cooking' || ctxInfo.cooking === 'serving')) pool = RUI_TAP_LINES.cooking;
+                else if (c.weather === 'rainy' && ctxInfo && (ctxInfo.map === 'farm' || ctxInfo.map === 'balcony')) pool = RUI_TAP_LINES.rain;
                 else if (ctxInfo && ctxInfo.map === 'balcony') pool = RUI_TAP_LINES.balcony;
                 const line = pool[ruiTapIdx % pool.length];
                 ruiTapIdx++;
@@ -11202,16 +12029,17 @@
                 const c = ensureCottageState();
                 let dish;
                 if (c.fish.length > 0) {
-                  const fishId = c.fish.shift();
+                  const fishId = c.fish.pop();
                   const fObj = getFishObj(fishId);
+                  const stars = Number(fObj.stars) || 1;
                   dish = {
                     id: 'fish_' + fishId,
-                    name: `香煎${fObj.name}`,
+                    name: fObj.dish || `香煎${fObj.name}`,
                     icon: fObj.icon || '🐟',
-                    color: '#e8a85e',
-                    accent: '#76c46a',
-                    bond: 6,
-                    leaves: 8,
+                    color: fObj.color || '#e8a85e',
+                    accent: fObj.accent || '#76c46a',
+                    bond: 6 + (stars - 1) * 3,
+                    leaves: 8 + (stars - 1) * 4,
                     sourceText: `用了刚钓到的 ${fObj.icon || '🐟'}${fObj.name}`
                   };
                 } else if (c.basket.length > 0) {
@@ -11424,10 +12252,16 @@
                 playGentleStarlightChime();
                 setDialogue(isNight ? '崇宝 · 阳台看星星' : '崇宝 · 眺望远山', quote, getCurrentAvatarForMood(), isNight ? '观星中' : '望远中', isNight ? '#5868b0' : '#4a8b5f');
               },
+              onTapAquarium: () => {
+                openAquariumModal();
+              },
               playSfx: playEngineSfx
             });
-            engine.setDecorState(ensureCottageState().decor);
-            engine.setDayTime(ensureCottageState().dayTime);
+            const initState = ensureCottageState();
+            engine.setDecorState(initState.decor);
+            engine.setDayTime(initState.dayTime);
+            if (engine.setWeather) engine.setWeather(initState.weather);
+            if (engine.setAquariumFish) engine.setAquariumFish(initState.aquariumFish);
             return engine;
           });
         }
@@ -11773,12 +12607,15 @@
             if (!isOpen) return;
             eng.setDecorState(c.decor);
             eng.setDayTime(c.dayTime);
+            if (eng.setWeather) eng.setWeather(c.weather);
+            if (eng.setAquariumFish) eng.setAquariumFish(c.aquariumFish);
             syncRitualGlow();
             eng.setMap(currentMap, true);
             eng.start();
             syncOrientationLayout();
             setPanelCollapsed(!!c.panelCollapsed, false);
             renderFishDex();
+            renderHud();
           }).catch(() => showToast('像素木屋加载有点慢，请再试一次哦 🌿'));
         }
 
@@ -11792,6 +12629,9 @@
           hideMiniToast();
           if (engine) engine.stop();
           closeKeepsakeAlbum(true);
+          closeFishCelebrate();
+          closeFishDex();
+          closeAquariumModal();
           closeBedModal();
           closeWardrobe();
           orientPref = 'auto';
@@ -11807,6 +12647,12 @@
         function handleEscape() {
           const ksModal = document.getElementById('cottage-keepsake-modal');
           if (ksModal && !ksModal.classList.contains('hidden')) { closeKeepsakeAlbum(false); return true; }
+          const celModal = document.getElementById('cottage-fish-celebrate');
+          if (celModal && !celModal.classList.contains('hidden')) { closeFishCelebrate(); return true; }
+          const dexModal = document.getElementById('cottage-fishdex-modal');
+          if (dexModal && !dexModal.classList.contains('hidden')) { closeFishDex(); return true; }
+          const aqModal = document.getElementById('cottage-aquarium-modal');
+          if (aqModal && !aqModal.classList.contains('hidden')) { closeAquariumModal(); return true; }
           if (!document.getElementById('cottage-bed-modal').classList.contains('hidden')) { closeBedModal(); return true; }
           if (!document.getElementById('cottage-wardrobe-modal').classList.contains('hidden')) { closeWardrobe(); return true; }
           if (isOpen) { close(); return true; }
@@ -11991,7 +12837,7 @@
             comfortOrFeedChongbao();
           });
 
-          // Fishing buttons
+          // Fishing 2.0 buttons, Encyclopedia, Aquarium, Weather, & Celebration
           document.getElementById('cottage-fish-cast-btn').addEventListener('click', () => {
             unlockAllIosAudio(true);
             ensureEngineInitialized().then(eng => eng.startFishing());
@@ -11999,13 +12845,75 @@
           document.getElementById('cottage-fish-feed-cats-btn').addEventListener('click', feedFishToCats);
           document.getElementById('cottage-fish-cancel-btn').addEventListener('click', () => { if (engine) engine.cancelFishing(); });
 
+          const dexOpenBtn = document.getElementById('cottage-fish-dex-open-btn');
+          if (dexOpenBtn) dexOpenBtn.addEventListener('click', openFishDex);
+          const dexCloseBtn = document.getElementById('close-cottage-fishdex-btn');
+          if (dexCloseBtn) dexCloseBtn.addEventListener('click', closeFishDex);
+          const dexModalEl = document.getElementById('cottage-fishdex-modal');
+          if (dexModalEl) dexModalEl.addEventListener('click', (e) => { if (e.target.id === 'cottage-fishdex-modal') closeFishDex(); });
+          document.querySelectorAll('.cottage-fish-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+              playTone(620, 0, 0.04, 'sine', 0.07);
+              fishDexFilter = btn.dataset.fishFilter || 'all';
+              renderFishDexModal();
+            });
+          });
+
+          const aqOpenBtn = document.getElementById('cottage-fish-aquarium-btn');
+          if (aqOpenBtn) aqOpenBtn.addEventListener('click', openAquariumModal);
+          const aqCloseBtn = document.getElementById('close-cottage-aquarium-btn');
+          if (aqCloseBtn) aqCloseBtn.addEventListener('click', closeAquariumModal);
+          const aqModalEl = document.getElementById('cottage-aquarium-modal');
+          if (aqModalEl) aqModalEl.addEventListener('click', (e) => { if (e.target.id === 'cottage-aquarium-modal') closeAquariumModal(); });
+          const aqGoBalconyBtn = document.getElementById('cottage-aq-goto-balcony-btn');
+          if (aqGoBalconyBtn) {
+            aqGoBalconyBtn.addEventListener('click', () => {
+              unlockAllIosAudio(true);
+              closeAquariumModal();
+              if (mode !== 'room') setMode('room', true, true);
+              if (engine && engine.fadeTransition && currentMap !== 'balcony') {
+                engine.fadeTransition(() => setMap('balcony', true));
+              } else {
+                setMap('balcony', true);
+              }
+              setDialogue('崇宝 · 阳台生态鱼缸', '快看二楼阳台的小鱼缸！你放进去的小鱼正在阳光里悠闲吐泡泡呢 🐠✨', getCurrentAvatarForMood(), '赏鱼中', '#2b7bb9');
+            });
+          }
+
+          const weatherBtn = document.getElementById('cottage-weather-toggle-btn');
+          if (weatherBtn) weatherBtn.addEventListener('click', toggleWeather);
+
+          const celOkBtn = document.getElementById('cottage-cel-ok-btn');
+          if (celOkBtn) celOkBtn.addEventListener('click', closeFishCelebrate);
+          const celModalEl = document.getElementById('cottage-fish-celebrate');
+          if (celModalEl) celModalEl.addEventListener('click', (e) => { if (e.target.id === 'cottage-fish-celebrate') closeFishCelebrate(); });
+          const celTankBtn = document.getElementById('cottage-cel-tank-btn');
+          if (celTankBtn) {
+            celTankBtn.addEventListener('click', () => {
+              if (!celebrateFishId) return;
+              toggleAquariumFish(celebrateFishId);
+              const inTank = (ensureCottageState().aquariumFish || []).includes(celebrateFishId);
+              celTankBtn.textContent = inTank ? '🐠 已在鱼缸里' : '🐠 放进阳台鱼缸';
+            });
+          }
+
           const reelBtn = document.getElementById('cottage-fish-reel-btn');
-          const startHold = (e) => { e.preventDefault(); reelBtn.classList.add('holding'); if (engine) engine.setFishingHold(true); };
-          const endHold = () => { reelBtn.classList.remove('holding'); if (engine) engine.setFishingHold(false); };
-          reelBtn.addEventListener('pointerdown', startHold);
-          reelBtn.addEventListener('pointerup', endHold);
-          reelBtn.addEventListener('pointerleave', endHold);
-          reelBtn.addEventListener('pointercancel', endHold);
+          const startStrike = (e) => {
+            e.preventDefault();
+            reelBtn.classList.add('holding');
+            if (engine) {
+              if (engine.triggerFishingStrike) engine.triggerFishingStrike();
+              else engine.setFishingHold(true);
+            }
+          };
+          const endStrike = () => {
+            reelBtn.classList.remove('holding');
+            if (engine) engine.setFishingHold(false);
+          };
+          reelBtn.addEventListener('pointerdown', startStrike);
+          reelBtn.addEventListener('pointerup', endStrike);
+          reelBtn.addEventListener('pointerleave', endStrike);
+          reelBtn.addEventListener('pointercancel', endStrike);
 
           // Entertainment
           document.getElementById('cottage-fortune-btn').addEventListener('click', drawLuckySixFortune);
@@ -12018,6 +12926,25 @@
 
         return {
           init: bind, open, close, handleEscape, updatePromoCardStatus,
+          setWeather, setDayTime, setMap, setMode,
+          openFishDex, closeFishDex,
+          openAquarium: openAquariumModal, closeAquarium: closeAquariumModal,
+          toggleAquariumFish, closeFishCelebrate,
+          debugTriggerCatch: (opts) => (engine && engine.debugForceCatch) ? engine.debugForceCatch(opts) : null,
+          getEngine: () => engine,
+          getStateSnapshot: () => {
+            const c = ensureCottageState();
+            return {
+              map: currentMap, mode, dayTime: c.dayTime, weather: c.weather,
+              fishStats: getFishStats(),
+              fishInventory: c.fish.slice(),
+              aquariumFish: c.aquariumFish.slice(),
+              chestsFound: c.chestsFound,
+              bottlesFound: c.bottlesFound,
+              badges: FISH_BADGES.map(b => ({ id: b.id, name: b.name, earned: b.check(getFishStats()) })),
+              cats: (engine && engine.getCatsInfo) ? engine.getCatsInfo() : []
+            };
+          },
           syncBgmVolume: syncCottageBgmVolume,
           pauseBgm: pauseBgmForRunner,
           resumeBgmIfOpen: resumeBgmAfterRunner,
