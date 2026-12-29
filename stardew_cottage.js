@@ -17,20 +17,24 @@
   // Canonical 800x600 world-space rectangles covered by each native portrait map:
   // Every desk, bed, blanket, plot, well, lamp & cat coordinate aligns pixel-for-pixel automatically!
   const PORTRAIT_BOUNDS = {
-    interior: { x: 38, y: 34, w: 724, h: 678 },
-    farm:     { x: 114, y: -46, w: 664, h: 646 },
-    balcony:  { x: 80, y: 0, w: 640, h: 600 },
-    kitchen:  { x: 64, y: 0, w: 672, h: 600 },
-    pond:     { x: 80, y: 0, w: 640, h: 600 }
+    interior:   { x: 38, y: 34, w: 724, h: 678 },
+    farm:       { x: 114, y: -46, w: 664, h: 646 },
+    balcony:    { x: 80, y: 0, w: 640, h: 600 },
+    kitchen:    { x: 64, y: 0, w: 672, h: 600 },
+    pond:       { x: 80, y: 0, w: 640, h: 600 },
+    nezha_yard: { x: 80, y: 0, w: 640, h: 600 },
+    nezha_home: { x: 80, y: 0, w: 640, h: 600 }
   };
 
   // v23 Portrait expanded camera framing (full room width visible, zero side clipping, all bottom doorways clean!)
   const PORTRAIT_CAMERA_BOUNDS = {
-    interior: { x: 46, y: 50, w: 708, h: 660 },
-    farm:     { x: 114, y: -46, w: 664, h: 646 },
-    balcony:  { x: 80, y: 0, w: 640, h: 600 },
-    kitchen:  { x: 64, y: 0, w: 672, h: 600 },
-    pond:     { x: 80, y: 0, w: 640, h: 600 }
+    interior:   { x: 46, y: 50, w: 708, h: 660 },
+    farm:       { x: 114, y: -46, w: 664, h: 646 },
+    balcony:    { x: 80, y: 0, w: 640, h: 600 },
+    kitchen:    { x: 64, y: 0, w: 672, h: 600 },
+    pond:       { x: 80, y: 0, w: 640, h: 600 },
+    nezha_yard: { x: 80, y: 0, w: 640, h: 600 },
+    nezha_home: { x: 80, y: 0, w: 640, h: 600 }
   };
 
   const OUTFIT_SPRITE_URLS = {
@@ -57,6 +61,16 @@
     xiaoman: './sprites/stardew/px_xiaoman.webp'
   };
 
+  // v30 The Legend of Hei 2 — Nezha's Home Cast (crisp 16-bit pixel sprites matching Chongbao & Rui)
+  const NEZHA_CHAR_SPRITE_URLS = {
+    luye: './sprites/stardew/px_luye.webp?v=30',
+    xiaohei_boy: './sprites/stardew/px_xiaohei_boy.webp?v=30',
+    xiaohei_cat: './sprites/stardew/px_xiaohei_cat.webp?v=30',
+    xiaohei_beast: './sprites/stardew/px_xiaohei_beast.webp?v=30',
+    nezha: './sprites/stardew/px_nezha.webp?v=30',
+    wuxian: './sprites/stardew/px_wuxian.webp?v=30'
+  };
+
   const FARM_PLOTS = [
     { x: 446, y: 422, w: 66, h: 56 },
     { x: 527, y: 422, w: 66, h: 56 },
@@ -81,6 +95,7 @@
     interiorMonstera:    { x: 320, y: 236, w: 84,  h: 114 }, // corner monstera between desk & basket
     farmDoor:            { x: 248, y: 288, w: 92,  h: 98 },
     farmWell:            { x: 656, y: 232, w: 122, h: 122 }, // v29 pond & well fishing signpost entry
+    farmPortal:          { x: 158, y: 486, w: 116, h: 96 },  // v30 glowing teleportation rune circle to Nezha's home
     // v19 院子花园包 hotspots (strictly outside farmDoor, farmWell, and FARM_PLOTS)
     farmSwing:           { x: 164, y: 366, w: 66,  h: 72 },
     farmScarecrow:       { x: 404, y: 426, w: 38,  h: 66 },
@@ -106,7 +121,24 @@
     kitchenTable:        { x: 472, y: 372, w: 172, h: 102 },
     // v29 独立钓鱼小池塘 hotspots (return signpost on left mossy bank; wide open pond water on right!)
     pondExit:            { x: 88,  y: 454, w: 112, h: 86 },
-    pondWater:           { x: 336, y: 212, w: 460, h: 376 }
+    pondWater:           { x: 336, y: 212, w: 460, h: 376 },
+    // v30 哪吒的家 — 古风庭院 (nezha_yard)
+    nezhaYardPortal:       { x: 108, y: 472, w: 114, h: 98 },
+    nezhaYardDoor:         { x: 320, y: 172, w: 80,  h: 112 },
+    nezhaLuye:             { x: 386, y: 262, w: 66,  h: 126 },
+    nezhaXiaohei:          { x: 482, y: 292, w: 96,  h: 104 },
+    nezhaTrainingPost:     { x: 644, y: 356, w: 56,  h: 92 },
+    nezhaKoiPond:          { x: 124, y: 316, w: 168, h: 104 },
+    // v30 哪吒的家 — 超现代屋内 (nezha_home)
+    nezhaHomeDoor:         { x: 96,  y: 474, w: 116, h: 92 },
+    nezhaHomeTV:           { x: 102, y: 112, w: 170, h: 136 },
+    nezhaHomeCurtains:     { x: 294, y: 80,  w: 212, h: 176 },
+    nezhaHomeShelf:        { x: 518, y: 86,  w: 112, h: 170 },
+    nezhaHomeFridge:       { x: 632, y: 122, w: 64,  h: 142 },
+    nezhaHomeLightSwitch:  { x: 650, y: 274, w: 56,  h: 56 },
+    nezhaHomeNezha:        { x: 224, y: 296, w: 102, h: 112 },
+    nezhaHomeWuxian:       { x: 356, y: 292, w: 102, h: 114 },
+    nezhaHomeGuestSofa:    { x: 488, y: 344, w: 114, h: 96 }
   };
 
   const ACT_SPOTS = {
@@ -134,6 +166,7 @@
       sleeping:         { x: 338, y: 396 },
       from_interior:    { x: 356, y: 422 },
       from_pond:        { x: 642, y: 352 },
+      from_nezha:       { x: 286, y: 522 },
       fishing:          { x: 658, y: 342 },
       swinging:         { x: 196, y: 424 },
       water_bed_porch:  { x: 376, y: 404 },
@@ -175,6 +208,28 @@
       sleeping:         { x: 312, y: 418 },
       from_farm:        { x: 312, y: 418 },
       fishing:          { x: 312, y: 418 }
+    },
+    nezha_yard: {
+      writing:          { x: 312, y: 486 },
+      working:          { x: 312, y: 486 },
+      studying:         { x: 312, y: 486 },
+      daydream:         { x: 312, y: 486 },
+      resting:          { x: 312, y: 486 },
+      sleeping:         { x: 312, y: 486 },
+      from_farm:        { x: 274, y: 508 },
+      from_home:        { x: 354, y: 326 },
+      pet_xiaohei:      { x: 468, y: 418 }
+    },
+    nezha_home: {
+      writing:          { x: 294, y: 496 },
+      working:          { x: 294, y: 496 },
+      studying:         { x: 294, y: 496 },
+      daydream:         { x: 294, y: 496 },
+      resting:          { x: 534, y: 422 },
+      sleeping:         { x: 294, y: 496 },
+      from_yard:        { x: 254, y: 528 },
+      nezha_sofa:       { x: 524, y: 420 },
+      fridge:           { x: 616, y: 328 }
     }
   };
 
@@ -198,6 +253,14 @@
     pond: [
       { x: 204, y: 448 }, { x: 274, y: 452 }, { x: 162, y: 392 },
       { x: 186, y: 518 }, { x: 236, y: 452 }, { x: 146, y: 432 }
+    ],
+    nezha_yard: [
+      { x: 326, y: 448 }, { x: 446, y: 498 }, { x: 584, y: 476 },
+      { x: 298, y: 386 }, { x: 616, y: 518 }, { x: 378, y: 526 }
+    ],
+    nezha_home: [
+      { x: 274, y: 486 }, { x: 422, y: 498 }, { x: 576, y: 486 },
+      { x: 342, y: 468 }, { x: 622, y: 442 }, { x: 212, y: 438 }
     ]
   };
 
@@ -215,6 +278,12 @@
     ],
     pond: [
       { x: 194, y: 350, r: 78 }, { x: 316, y: 384, r: 62 }
+    ],
+    nezha_yard: [
+      { x: 282, y: 214, r: 58 }, { x: 468, y: 214, r: 76 }, { x: 144, y: 310, r: 54 }, { x: 296, y: 392, r: 48 }
+    ],
+    nezha_home: [
+      { x: 186, y: 176, r: 124 }, { x: 400, y: 92, r: 140 }, { x: 660, y: 188, r: 72 }
     ]
   };
 
@@ -566,6 +635,17 @@
       onLeaveKitchenTable: opts.onLeaveKitchenTable || function () {},
       onTapPhotoFrame: opts.onTapPhotoFrame || function () {},
       onTapRui: opts.onTapRui || function () {},
+      onTapPortal: opts.onTapPortal || function () {},
+      onTapLuye: opts.onTapLuye || function () {},
+      onPetXiaohei: opts.onPetXiaohei || function () {},
+      onTapNezha: opts.onTapNezha || function () {},
+      onTapWuxian: opts.onTapWuxian || function () {},
+      onTapNezhaFridge: opts.onTapNezhaFridge || function () {},
+      onToggleNezhaCurtains: opts.onToggleNezhaCurtains || function () {},
+      onToggleNezhaLights: opts.onToggleNezhaLights || function () {},
+      onSitNezhaSofa: opts.onSitNezhaSofa || function () {},
+      onLeaveNezhaSofa: opts.onLeaveNezhaSofa || function () {},
+      onTapNezhaExtra: opts.onTapNezhaExtra || function () {},
       playSfx: opts.playSfx || function () {}
     };
 
@@ -615,7 +695,7 @@
       });
     }
     function isProceduralMap(m) {
-      return m === 'balcony' || m === 'kitchen' || m === 'pond';
+      return m === 'balcony' || m === 'kitchen' || m === 'pond' || m === 'nezha_yard' || m === 'nezha_home';
     }
     function mapsReady() {
       if (isProceduralMap(currentMap)) return true;
@@ -654,6 +734,7 @@
     Object.keys(OUTFIT_SPRITE_URLS).forEach(k => loadImg('out_' + k, OUTFIT_SPRITE_URLS[k]));
     Object.keys(RUI_OUTFIT_SPRITE_URLS).forEach(k => loadImg('rui_' + k, RUI_OUTFIT_SPRITE_URLS[k]));
     Object.keys(CAT_SPRITE_URLS).forEach(k => loadImg('cat_' + k, CAT_SPRITE_URLS[k]));
+    Object.keys(NEZHA_CHAR_SPRITE_URLS).forEach(k => loadImg('nz_' + k, NEZHA_CHAR_SPRITE_URLS[k]));
 
     // Viewport metrics (Landscape: untouched v12 complete-scene contain-fit; Portrait: native 1:1 full-bleed cover!)
     let zoom = 1;
@@ -3146,10 +3227,13 @@
     function drawFarmDecorBack() {
       drawFarmLotusPond();
       drawFarmFlowerbeds();
+      drawTeleportPortal(216, 540, false);
     }
 
     function drawFarmDecorGlow() {
       if (currentMap !== 'farm') return;
+      // Portal soft emerald glow (visible day & enhanced at night!)
+      drawTeleportPortalGlow(216, 540);
       const isDark = (dayTime === 'night' || dayTime === 'sunset');
       if (!isDark) return;
       const k = dayTime === 'night' ? 1.0 : 0.55;
@@ -3181,16 +3265,18 @@
       ctx.restore();
     }
 
-    // ==================== v20 INDEPENDENT 2F BALCONY & SMOOTH DOOR TRANSITION ====================
-    const fadeState = { phase: 'idle', alpha: 0, onMidpoint: null };
-    function startDoorFade(onMidpoint) {
+    // ==================== v20 INDEPENDENT 2F BALCONY & SMOOTH DOOR / PORTAL TRANSITION ====================
+    const fadeState = { phase: 'idle', alpha: 0, mode: 'dark', onMidpoint: null };
+    function startDoorFade(onMidpoint, mode) {
       if (fadeState.phase === 'out') return;
       fadeState.phase = 'out';
+      fadeState.mode = mode === 'portal' ? 'portal' : 'dark';
       fadeState.onMidpoint = onMidpoint;
     }
     function updateFade(dt) {
       if (fadeState.phase === 'out') {
-        fadeState.alpha = Math.min(1, fadeState.alpha + dt / 0.16);
+        const dur = fadeState.mode === 'portal' ? 0.22 : 0.16;
+        fadeState.alpha = Math.min(1, fadeState.alpha + dt / dur);
         if (fadeState.alpha >= 1) {
           const fn = fadeState.onMidpoint;
           fadeState.onMidpoint = null;
@@ -3198,30 +3284,45 @@
           if (fn) fn();
         }
       } else if (fadeState.phase === 'in') {
-        fadeState.alpha = Math.max(0, fadeState.alpha - dt / 0.22);
+        const dur = fadeState.mode === 'portal' ? 0.30 : 0.22;
+        fadeState.alpha = Math.max(0, fadeState.alpha - dt / dur);
         if (fadeState.alpha <= 0) {
           fadeState.alpha = 0;
           fadeState.phase = 'idle';
+          fadeState.mode = 'dark';
         }
       }
     }
     function drawFadeOverlay(visL, visT, visR, visB) {
       if (fadeState.alpha <= 0.005) return;
       ctx.save();
-      ctx.fillStyle = `rgba(34, 21, 12, ${fadeState.alpha.toFixed(3)})`;
+      if (fadeState.mode === 'portal') {
+        const a = fadeState.alpha;
+        const cx = (visL + visR) * 0.5;
+        const cy = (visT + visB) * 0.5;
+        const rad = Math.max(visR - visL, visB - visT) * (0.65 + 0.35 * a);
+        const gr = ctx.createRadialGradient(cx, cy, 12, cx, cy, rad);
+        gr.addColorStop(0, `rgba(240, 255, 246, ${Math.min(1, a * 1.05).toFixed(3)})`);
+        gr.addColorStop(0.55, `rgba(116, 238, 178, ${(a * 0.92).toFixed(3)})`);
+        gr.addColorStop(1, `rgba(26, 98, 72, ${(a * 0.88).toFixed(3)})`);
+        ctx.fillStyle = gr;
+      } else {
+        ctx.fillStyle = `rgba(34, 21, 12, ${fadeState.alpha.toFixed(3)})`;
+      }
       ctx.fillRect(visL - 20, visT - 20, (visR - visL) + 40, (visB - visT) + 40);
       ctx.restore();
     }
 
-    function drawDoorSign(cx, y, label) {
+    function drawDoorSign(cx, y, label, accent) {
       const bob = Math.round(Math.sin(time * 2.8) * 1.4);
-      const w = 78, h = 22;
-      const sx = Math.round(cx - w / 2), sy = Math.round(y - h / 2 + bob);
-      drawPixelRect(sx - 2, sy - 2, w + 4, h + 4, '#3b200e');
-      drawPixelRect(sx, sy, w, h, '#c98e4c');
-      drawPixelRect(sx + 2, sy + 2, w - 4, h - 4, '#fff6df');
-      ctx.fillStyle = '#4a2912';
       ctx.font = 'bold 11px sans-serif';
+      const tw = ctx.measureText(label).width;
+      const w = Math.max(78, Math.ceil(tw) + 18), h = 22;
+      const sx = Math.round(cx - w / 2), sy = Math.round(y - h / 2 + bob);
+      drawPixelRect(sx - 2, sy - 2, w + 4, h + 4, accent === 'portal' ? '#174d3b' : '#3b200e');
+      drawPixelRect(sx, sy, w, h, accent === 'portal' ? '#4dc48f' : '#c98e4c');
+      drawPixelRect(sx + 2, sy + 2, w - 4, h - 4, accent === 'portal' ? '#ecfff5' : '#fff6df');
+      ctx.fillStyle = accent === 'portal' ? '#134735' : '#4a2912';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(label, Math.round(cx), sy + h / 2 + 0.5);
@@ -5414,6 +5515,1132 @@
       }
     }
 
+    // ==================== v30 NEZHA'S HOME (THE LEGEND OF HEI 2) — PORTAL, ANCIENT COURTYARD & MODERN INTERIOR ====================
+    const NEZHA_CAT_REST_SPOTS = [
+      { x: 332, y: 452 }, { x: 472, y: 506 }, { x: 604, y: 486 }
+    ];
+    const NEZHA_HOME_CAT_REST_SPOTS = [
+      { x: 266, y: 476 }, { x: 432, y: 492 }, { x: 582, y: 476 }
+    ];
+    const NEZHA_RAIN_SHELTER_SPOTS = [
+      { x: 312, y: 274 }, { x: 382, y: 276 }, { x: 456, y: 276 }
+    ];
+
+    const nezhaState = {
+      xiaoheiForm: 'boy',   // 'boy' | 'cat' | 'beast'
+      xiaoheiPets: 0,       // boy: 3 pets -> cat; cat: 2 pets -> beast; beast: 1 pet or timeout -> boy
+      beastTimer: 0,
+      morphFx: 0,           // 0..1 smoke & spirit flash animation
+      curtainsOpen: true,
+      curtainPos: 1,        // smooth 0..1 open fraction
+      lightMode: 'warm',    // 'warm' | 'gaming' | 'movie'
+      fridgeOpenTimer: 0,
+      sofaSitting: false,
+      trainingWobble: 0,
+      npcBounce: { luye: 0, xiaohei: 0, nezha: 0, wuxian: 0 }
+    };
+
+    const yardKoi = [
+      { x: 158, y: 356, vx: 11, vy: 2.5, col: '#ff7043', spot: '#fff8e1', phase: 0.4 },
+      { x: 226, y: 378, vx: -9, vy: -2.2, col: '#ffb74d', spot: '#ffffff', phase: 2.1 },
+      { x: 194, y: 396, vx: 8,  vy: -1.8, col: '#ef5350', spot: '#fff5e6', phase: 4.0 },
+      { x: 252, y: 348, vx: -10, vy: 2.0, col: '#ffd54f', spot: '#ff7043', phase: 5.2 }
+    ];
+
+    let nezhaYardStaticCanvas = null;
+    let nezhaYardStaticMode = '';
+    let nezhaHomeStaticCanvas = null;
+    let nezhaHomeStaticMode = '';
+
+    function setNezhaState(saved) {
+      if (!saved || typeof saved !== 'object') return;
+      if (saved.xiaoheiForm === 'boy' || saved.xiaoheiForm === 'cat' || saved.xiaoheiForm === 'beast') {
+        nezhaState.xiaoheiForm = saved.xiaoheiForm;
+      }
+      if (typeof saved.xiaoheiPets === 'number' && isFinite(saved.xiaoheiPets) && saved.xiaoheiPets >= 0) {
+        nezhaState.xiaoheiPets = Math.floor(saved.xiaoheiPets);
+      }
+      if (nezhaState.xiaoheiForm === 'beast' && nezhaState.beastTimer <= 0) {
+        nezhaState.beastTimer = 22;
+      }
+      if (typeof saved.curtainsOpen === 'boolean') {
+        nezhaState.curtainsOpen = saved.curtainsOpen;
+        nezhaState.curtainPos = saved.curtainsOpen ? 1 : 0;
+      }
+      if (saved.lightMode === 'warm' || saved.lightMode === 'gaming' || saved.lightMode === 'movie') {
+        nezhaState.lightMode = saved.lightMode;
+      }
+    }
+
+    function getNezhaState() {
+      return {
+        xiaoheiForm: nezhaState.xiaoheiForm,
+        xiaoheiPets: nezhaState.xiaoheiPets,
+        curtainsOpen: nezhaState.curtainsOpen,
+        lightMode: nezhaState.lightMode,
+        sofaSitting: nezhaState.sofaSitting
+      };
+    }
+
+    function exitNezhaSofa(silent) {
+      if (!nezhaState.sofaSitting) return;
+      nezhaState.sofaSitting = false;
+      if (!silent) callbacks.onLeaveNezhaSofa();
+    }
+
+    function triggerXiaoheiMorph(nextForm) {
+      const prevForm = nezhaState.xiaoheiForm;
+      nezhaState.xiaoheiForm = nextForm;
+      nezhaState.xiaoheiPets = 0;
+      nezhaState.morphFx = 1.0;
+      nezhaState.beastTimer = (nextForm === 'beast') ? 22 : 0;
+      nezhaState.npcBounce.xiaohei = 1.0;
+      const cx = 526, cy = 368;
+      // Swirling emerald-white spirit smoke & golden spark burst!
+      spawnParticles(cx, cy, nextForm === 'beast' ? 24 : 16, '#c8ffe0', 96, -88, -18, nextForm === 'beast' ? 9 : 7, 0.95);
+      spawnParticles(cx, cy - 12, 12, '#5ee8a4', 72, -74, -14, 6, 0.85);
+      spawnParticles(cx, cy - 20, 8, '#ffffff', 60, -60, -10, 5, 0.72);
+      const pop = nextForm === 'cat'
+        ? '💨 噗！变成小黑猫啦！'
+        : (nextForm === 'beast' ? '⚡ 妖化！巨型大黑猫现身！' : '💨 变回黑发少年啦～');
+      spawnBurst(cx, cy - (nextForm === 'beast' ? 112 : 68), pop, nextForm === 'beast' ? '#2c7a56' : '#3a8f5f');
+      callbacks.playSfx(nextForm === 'beast' ? 'perfect' : 'portal');
+      return { prevForm, nextForm };
+    }
+
+    function petXiaohei() {
+      nezhaState.npcBounce.xiaohei = 1.0;
+      const cx = 526, cy = 356;
+      spawnParticles(cx, cy - 28, 6, '#ff9ec4', 44, -64, -22, 5, 0.85);
+      if (nezhaState.xiaoheiForm === 'boy') {
+        nezhaState.xiaoheiPets++;
+        if (nezhaState.xiaoheiPets >= 3) {
+          const res = triggerXiaoheiMorph('cat');
+          callbacks.onPetXiaohei({ form: 'cat', prevForm: res.prevForm, pets: 0, morphed: true, countLabel: '摸头×3 → 变小猫！' });
+        } else {
+          const lbl = `💚 摸头×${nezhaState.xiaoheiPets}`;
+          spawnBurst(cx, cy - 72, lbl, '#3b8252');
+          callbacks.playSfx('water_drop');
+          callbacks.onPetXiaohei({ form: 'boy', prevForm: 'boy', pets: nezhaState.xiaoheiPets, morphed: false, countLabel: lbl });
+        }
+      } else if (nezhaState.xiaoheiForm === 'cat') {
+        nezhaState.xiaoheiPets++;
+        if (nezhaState.xiaoheiPets >= 2) {
+          const res = triggerXiaoheiMorph('beast');
+          callbacks.onPetXiaohei({ form: 'beast', prevForm: res.prevForm, pets: 0, morphed: true, countLabel: '摸头×2 → 妖化大黑猫！' });
+        } else {
+          const lbl = `💚 摸猫猫×${nezhaState.xiaoheiPets}`;
+          spawnBurst(cx, cy - 48, lbl, '#3b8252');
+          callbacks.playSfx('water_drop');
+          callbacks.onPetXiaohei({ form: 'cat', prevForm: 'cat', pets: nezhaState.xiaoheiPets, morphed: false, countLabel: lbl });
+        }
+      } else {
+        // Beast form: petting calms him back into black-haired boy form!
+        const res = triggerXiaoheiMorph('boy');
+        callbacks.onPetXiaohei({ form: 'boy', prevForm: res.prevForm, pets: 0, morphed: true, countLabel: '顺毛安抚 → 变回少年' });
+      }
+      return getNezhaState();
+    }
+
+    function toggleNezhaCurtains() {
+      nezhaState.curtainsOpen = !nezhaState.curtainsOpen;
+      spawnBurst(402, 146, nezhaState.curtainsOpen ? '🪟 电动窗帘已拉开' : '🪟 电动窗帘已合上', '#3d7080');
+      callbacks.playSfx('lamp');
+      callbacks.onToggleNezhaCurtains(nezhaState.curtainsOpen);
+      return nezhaState.curtainsOpen;
+    }
+
+    function cycleNezhaLights() {
+      const order = ['warm', 'gaming', 'movie'];
+      const next = order[(order.indexOf(nezhaState.lightMode) + 1) % order.length];
+      nezhaState.lightMode = next;
+      const labels = { warm: '💡 暖白居家光', gaming: '🎮 电竞霓虹氛围', movie: '🎬 影院微暗光' };
+      spawnBurst(668, 266, labels[next], next === 'gaming' ? '#7c5cff' : '#c98828');
+      callbacks.playSfx('lamp');
+      callbacks.onToggleNezhaLights(next);
+      return next;
+    }
+
+    function openNezhaFridge() {
+      nezhaState.fridgeOpenTimer = 3.2;
+      spawnParticles(662, 198, 10, '#c8f5ff', 42, -52, -12, 5, 0.9);
+      spawnBurst(660, 140, '🥤 冰汽水来两罐！', '#2b8ab8');
+      callbacks.playSfx('water');
+      callbacks.onTapNezhaFridge();
+    }
+
+    function sitNezhaSofa() {
+      nezhaState.sofaSitting = true;
+      actor.x = 524; actor.y = 420; actor.tx = 524; actor.ty = 420;
+      actor.facing = -1; actor.moving = false;
+      snapRuiBesideActor();
+      spawnBurst(544, 344, '🎮 一起联机开黑！', '#468a56');
+      callbacks.playSfx('step');
+      callbacks.onSitNezhaSofa();
+    }
+
+    // --- Movie-Authentic Glowing Circular Rune Teleportation Portal (used in Yard & Nezha Courtyard!) ---
+    function drawTeleportPortal(cx, cy, isReturn) {
+      const pulse = 0.86 + 0.14 * Math.sin(time * 3.4);
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Soft mossy stone ring shadow underneath
+      ctx.fillStyle = 'rgba(12, 34, 24, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 48, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Inner luminous jade-teal magic pool
+      const pg = ctx.createRadialGradient(0, 0, 4, 0, 0, 44);
+      pg.addColorStop(0, `rgba(215, 255, 232, ${(0.82 * pulse).toFixed(2)})`);
+      pg.addColorStop(0.55, `rgba(68, 224, 158, ${(0.58 * pulse).toFixed(2)})`);
+      pg.addColorStop(1, 'rgba(32, 168, 120, 0.05)');
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 44, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Concentric glowing rune rings (squashed 2.2:1 isometric ellipse)
+      ctx.scale(1, 0.45);
+      ctx.strokeStyle = `rgba(176, 255, 214, ${(0.92 * pulse).toFixed(2)})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.strokeStyle = `rgba(255, 242, 168, ${(0.82 * pulse).toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 31, 0, Math.PI * 2); ctx.stroke();
+
+      // Rotating geometric spatial hexagram & rune ticks (signature Luo Xiaohei spatial rune vibe!)
+      ctx.rotate(time * 0.75);
+      ctx.strokeStyle = 'rgba(220, 255, 236, 0.85)';
+      ctx.lineWidth = 2;
+      for (let t = 0; t < 2; t++) {
+        ctx.beginPath();
+        for (let k = 0; k < 3; k++) {
+          const ang = (k * Math.PI * 2) / 3 + t * Math.PI;
+          const rx = Math.cos(ang) * 29, ry = Math.sin(ang) * 29;
+          if (k === 0) ctx.moveTo(rx, ry);
+          else ctx.lineTo(rx, ry);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+      // 8 orbiting pixel rune glyphs around the ring
+      for (let r = 0; r < 8; r++) {
+        const ang = (r * Math.PI) / 4;
+        const rx = Math.round(Math.cos(ang) * 36);
+        const ry = Math.round(Math.sin(ang) * 36);
+        ctx.fillStyle = (r % 2 === 0) ? '#e8fff2' : '#ffe885';
+        ctx.fillRect(rx - 3, ry - 3, 6, 6);
+      }
+      ctx.restore();
+
+      // Rising floating spirit light motes above the portal!
+      for (let m = 0; m < 6; m++) {
+        const phase = (time * 0.65 + m * 0.17) % 1;
+        const mx = Math.round(cx + Math.sin(time * 2.1 + m * 1.9) * 26);
+        const my = Math.round(cy + 4 - phase * 48);
+        const ma = Math.sin(phase * Math.PI) * 0.9;
+        drawPixelRect(mx - 2, my - 2, 4, 4, (m % 2 === 0) ? `rgba(178, 255, 214, ${ma.toFixed(2)})` : `rgba(255, 245, 175, ${ma.toFixed(2)})`);
+      }
+    }
+
+    function drawTeleportPortalGlow(cx, cy) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const k = dayTime === 'night' ? 0.95 : (dayTime === 'sunset' ? 0.65 : 0.35);
+      const r = 64 + 8 * Math.sin(time * 3.0);
+      const gr = ctx.createRadialGradient(cx, cy - 6, 4, cx, cy - 6, r);
+      gr.addColorStop(0, `rgba(130, 255, 200, ${(0.55 * k).toFixed(2)})`);
+      gr.addColorStop(0.55, `rgba(56, 212, 152, ${(0.24 * k).toFixed(2)})`);
+      gr.addColorStop(1, 'rgba(32, 168, 120, 0)');
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.arc(cx, cy - 6, r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawNpcNameTag(cx, y, name, bgCol, borderCol, textCol) {
+      ctx.font = 'bold 10px sans-serif';
+      const tw = ctx.measureText(name).width;
+      const w = Math.max(30, Math.ceil(tw) + 10), h = 15;
+      const x = Math.round(cx - w / 2), ty = Math.round(y);
+      drawPixelRect(x - 1, ty - 1, w + 2, h + 2, borderCol || '#2a382c');
+      drawPixelRect(x, ty, w, h, bgCol || 'rgba(255, 250, 236, 0.92)');
+      ctx.fillStyle = textCol || '#2a382c';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(name, Math.round(cx), ty + h / 2 + 0.5);
+    }
+
+    // ==================== v30 SCENE 1: NEZHA'S ANCIENT COURTYARD (nezha_yard) ====================
+    function ensureNezhaYardStaticCanvas() {
+      const modeKey = dayTime;
+      if (nezhaYardStaticCanvas && nezhaYardStaticMode === modeKey) return nezhaYardStaticCanvas;
+      const c = document.createElement('canvas');
+      c.width = MAP_W; c.height = MAP_H;
+      const b = c.getContext('2d');
+      b.imageSmoothingEnabled = false;
+      const pr = (x, y, w, h, col) => { b.fillStyle = col; b.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+
+      const isNight = dayTime === 'night';
+      const isSunset = dayTime === 'sunset';
+      const isMorning = dayTime === 'morning';
+
+      // 1. Sky backdrop (y = 0..146)
+      const sg = b.createLinearGradient(0, 0, 0, 146);
+      if (isNight) {
+        sg.addColorStop(0, '#0f1838'); sg.addColorStop(0.6, '#1c2d5c'); sg.addColorStop(1, '#2b406e');
+      } else if (isSunset) {
+        sg.addColorStop(0, '#cb665a'); sg.addColorStop(0.55, '#f2a46c'); sg.addColorStop(1, '#ffdfa3');
+      } else if (isMorning) {
+        sg.addColorStop(0, '#7ccce8'); sg.addColorStop(0.6, '#c2edd9'); sg.addColorStop(1, '#ffebbf');
+      } else {
+        sg.addColorStop(0, '#62bceb'); sg.addColorStop(0.6, '#a4e0f7'); sg.addColorStop(1, '#dff4e3');
+      }
+      b.fillStyle = sg;
+      b.fillRect(0, 0, MAP_W, 148);
+
+      // 2. Distant Green Garden Trees + Autumn Red-Orange Maple Canopy peeking behind the courtyard walls!
+      const treeDark = isNight ? '#142e22' : (isSunset ? '#34572d' : '#2f6d34');
+      const treeMid  = isNight ? '#1c4230' : (isSunset ? '#4f7a38' : '#4a9644');
+      const treeHi   = isNight ? '#28593f' : (isSunset ? '#73a349' : '#73bf57');
+      const mapleRed = isNight ? '#5c261d' : (isSunset ? '#d6512c' : '#d95732');
+      const mapleOrg = isNight ? '#7a3c22' : (isSunset ? '#f08938' : '#f2953d');
+      for (let tx = 0; tx < MAP_W; tx += 36) {
+        const th = 22 + Math.round(hash2(tx * 0.21) * 24);
+        pr(tx - 6, 128 - th, 42, th + 26, treeDark);
+        pr(tx, 122 - th, 30, th + 12, treeMid);
+        pr(tx + 5, 118 - th, 18, 12, treeHi);
+      }
+      // Iconic bright red-orange maple canopy behind left-center & right house roofs (straight from nezha_sheet_1!)
+      [[260, 74, 62, 40], [648, 66, 78, 48], [696, 86, 60, 44]].forEach(([mx, my, mw, mh]) => {
+        pr(mx, my, mw, mh, mapleRed);
+        pr(mx + 6, my - 6, mw - 14, mh - 10, mapleOrg);
+        pr(mx + 14, my + 4, mw - 28, 12, isNight ? '#8c4b27' : '#ffbd4a');
+      });
+
+      // 3. Traditional White Stucco Courtyard Wall & Curved Grey Tile Coping (白墙灰瓦, y = 114..264)
+      const wallCol = isNight ? '#6e767d' : (isSunset ? '#e5d4be' : '#ece9df');
+      const wallSh  = isNight ? '#555d66' : (isSunset ? '#cbb89f' : '#d4d0c4');
+      const tileCol = isNight ? '#2a3340' : '#4d5761';
+      const tileHi  = isNight ? '#3c4756' : '#6e7a85';
+      const tileDk  = isNight ? '#1b222c' : '#323a42';
+
+      // Left background wall with circular moon-window (圆洞窗 behind the pavilion — straight from ref-25.jpg!)
+      pr(0, 148, 316, 124, wallCol);
+      pr(0, 152, 316, 8, wallSh);
+      // Grey tile coping ridge on left wall
+      pr(0, 134, 318, 16, tileDk);
+      pr(0, 136, 318, 10, tileCol);
+      for (let gx = 4; gx < 316; gx += 12) pr(gx, 136, 6, 10, tileHi);
+
+      // Circular Moon-Window (x=224, y=214) revealing lush green bamboo garden behind!
+      b.save();
+      b.beginPath(); b.arc(226, 214, 28, 0, Math.PI * 2); b.closePath();
+      b.fillStyle = tileDk; b.fill();
+      b.beginPath(); b.arc(226, 214, 24, 0, Math.PI * 2); b.closePath();
+      b.fillStyle = isNight ? '#1b3a2e' : '#7ec788'; b.fill();
+      b.clip();
+      pr(212, 194, 4, 46, treeMid); pr(222, 198, 4, 42, treeDark); pr(234, 190, 4, 50, treeHi);
+      b.restore();
+
+      // 4. Main Ancient-Exterior House Facade + Covered Wooden Corridor (x = 300..740, y = 104..284)
+      const woodDk  = isNight ? '#291c15' : '#4a3121';
+      const woodMid = isNight ? '#3d2a1f' : '#6b4730';
+      const woodHi  = isNight ? '#523b2c' : '#8c6142';
+      // Main curved upturned grey Chinese roof (飞檐灰瓦屋顶!)
+      pr(296, 128, 354, 18, tileDk);
+      pr(288, 114, 370, 18, tileCol);
+      pr(306, 100, 334, 16, tileCol);
+      pr(328, 90,  290, 12, tileDk);
+      pr(334, 86,  278, 6,  tileHi);
+      // Upturned eaves tips left & right!
+      pr(282, 106, 14, 10, tileDk); pr(284, 108, 10, 6, tileHi);
+      pr(650, 106, 14, 10, tileDk); pr(652, 108, 10, 6, tileHi);
+      // Vertical ceramic tile ribs
+      for (let rx = 300; rx < 646; rx += 14) {
+        pr(rx, 102, 4, 30, tileHi);
+        pr(rx + 4, 102, 2, 30, tileDk);
+      }
+
+      // House white wall & timber corridor beam
+      pr(306, 146, 336, 138, wallCol);
+      pr(306, 146, 336, 10, woodDk); // eaves shadow beam
+      pr(306, 274, 336, 12, '#8b918d'); // carved stone foundation plinth
+
+      // Wooden Entrance Sliding Lattice Door (🚪 进屋, x=326..394, y=166..276)
+      pr(324, 164, 72, 114, woodDk);
+      pr(328, 168, 64, 108, woodMid);
+      // Shoji lattice grid glowing warmly from inside!
+      const doorPaper = isNight ? '#ffe6a6' : '#f7f0dc';
+      pr(332, 174, 24, 52, doorPaper);
+      pr(362, 174, 24, 52, doorPaper);
+      for (let ly = 186; ly < 224; ly += 12) pr(332, ly, 54, 2, woodDk);
+      pr(344, 174, 2, 52, woodDk); pr(374, 174, 2, 52, woodDk);
+      pr(332, 232, 24, 40, woodHi); pr(362, 232, 24, 40, woodHi);
+      // Door handle & wooden doorstep
+      pr(355, 224, 3, 12, '#24160e');
+      pr(322, 276, 76, 8, '#a6aca4');
+
+      // HUGE Panoramic Floor-to-Ceiling Glass Window (大落地窗, x=410..622, y=164..274) — peeking into Nezha's ultra-modern room!
+      pr(408, 162, 218, 116, woodDk);
+      // Warm modern interior glimpse behind glass (bookshelf + recessed LED ceiling strip + warm indoor wall + beanbags!)
+      pr(412, 166, 210, 108, isNight ? '#332924' : '#52443b');
+      // Recessed smart LED strip on ceiling inside window
+      pr(434, 172, 140, 4, '#fff8d8');
+      // Terracotta accent hint on left inside window + full bookshelf wall on right inside window!
+      pr(414, 178, 42, 92, isNight ? '#823b26' : '#b85032');
+      // Bookshelf inside window (x=518..618)
+      pr(516, 176, 102, 94, '#242228');
+      for (let sy = 186; sy <= 254; sy += 16) {
+        pr(518, sy, 98, 2, '#3c3a44');
+        for (let bx = 522; bx < 612; bx += 8) {
+          const cols = ['#5c92b8', '#d97254', '#e8c468', '#68ad78', '#c8c0b4'];
+          pr(bx, sy - 11, 5, 11, cols[(bx + sy) % cols.length]);
+        }
+      }
+      // Silhouettes of grey & red beanbags inside window!
+      pr(452, 234, 28, 28, '#6e726e'); pr(484, 232, 28, 30, '#b53f34');
+      // Glass pane reflections & wooden sliding mullions
+      pr(480, 166, 4, 108, woodDk);
+      pr(550, 166, 4, 108, woodDk);
+      b.fillStyle = isNight ? 'rgba(130, 195, 225, 0.14)' : 'rgba(220, 248, 255, 0.22)';
+      b.fillRect(412, 166, 210, 108);
+      // Diagonal glass gleam strips
+      b.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      b.fillRect(424, 174, 18, 92);
+      b.fillRect(500, 174, 12, 92);
+
+      // Covered Corridor Wooden Pillars & Hanging Square Paper Lanterns (木柱回廊 + 宫灯!)
+      [308, 404, 628].forEach((px) => {
+        pr(px, 148, 12, 134, woodDk);
+        pr(px + 2, 148, 7, 132, woodMid);
+        pr(px + 3, 148, 2, 130, woodHi);
+        pr(px - 2, 276, 16, 8, '#909690'); // stone pillar base
+      });
+      // Two hanging square cream Chinese lanterns with red tassels!
+      [358, 514].forEach((lx) => {
+        pr(lx - 1, 148, 2, 10, woodDk);
+        pr(lx - 9, 158, 18, 18, '#8a2b22');
+        pr(lx - 7, 160, 14, 14, isNight ? '#ffe999' : '#fff6dc');
+        pr(lx - 2, 176, 4, 8, '#c9382b'); // red tassel!
+      });
+
+      // 5. Left-Mid Emerald Lotus & Koi Pond + Upturned-Eave Ancient Pavilion (凉亭 + 荷花锦鲤池, x=60..308, y=248..444)
+      // Lush mossy shoreline grass surrounding the left pond
+      const grassBase = isNight ? '#22452b' : (isSunset ? '#587d38' : '#63a64a');
+      const grassHi   = isNight ? '#2e5c39' : (isSunset ? '#789e4b' : '#80c45e');
+      pr(0, 266, 310, 210, grassBase);
+      for (let gx = 8; gx < 300; gx += 22) {
+        pr(gx, 274 + (gx % 15), 14, 6, grassHi);
+        pr(gx + 6, 428 + (gx % 12), 16, 6, grassHi);
+      }
+
+      // Pond water basin (x=76..292, y=306..428)
+      const pw = b.createLinearGradient(80, 306, 286, 428);
+      if (isNight) {
+        pw.addColorStop(0, '#14383b'); pw.addColorStop(1, '#0d262e');
+      } else if (isSunset) {
+        pw.addColorStop(0, '#3a7a6e'); pw.addColorStop(1, '#265754');
+      } else {
+        pw.addColorStop(0, '#338c7c'); pw.addColorStop(1, '#226b68');
+      }
+      b.save();
+      b.beginPath(); b.ellipse(186, 368, 114, 60, 0, 0, Math.PI * 2); b.closePath();
+      b.fillStyle = isNight ? '#3e4742' : '#8c9489'; b.fill(); // mossy rock rim
+      b.beginPath(); b.ellipse(186, 368, 106, 53, 0, 0, Math.PI * 2); b.closePath();
+      b.fillStyle = pw; b.fill();
+      b.restore();
+
+      // Ancient Wooden Pavilion (古风凉亭, x=94..210, y=184..324) overlooking the lotus pond!
+      pr(98, 294, 108, 14, woodDk);
+      pr(102, 296, 100, 8, woodHi); // wooden railing deck
+      for (let rx = 104; rx < 200; rx += 12) pr(rx, 282, 4, 16, woodMid);
+      pr(100, 280, 104, 4, woodDk);
+      // 4 pavilion corner columns
+      [104, 134, 170, 198].forEach((cx) => {
+        pr(cx, 224, 6, 74, woodDk);
+        pr(cx + 1, 224, 4, 72, woodMid);
+      });
+      // Upturned double-tier grey tile pavilion roof!
+      pr(88, 212, 128, 14, tileDk);
+      pr(92, 204, 120, 12, tileCol);
+      pr(106, 192, 92, 14, tileCol);
+      pr(126, 182, 52, 12, tileDk);
+      pr(146, 174, 12, 10, '#c9a659'); // brass roof finial!
+      for (let tx = 96; tx < 206; tx += 12) pr(tx, 204, 4, 18, tileHi);
+
+      // Carved Stone Lanterns (石灯笼 — straight from ref-15 & nezha_sheet_1!)
+      [[102, 344], [288, 396]].forEach(([sx, sy]) => {
+        pr(sx - 8, sy + 20, 16, 6, '#5c635e');
+        pr(sx - 4, sy + 4, 8, 18, '#8a918b');
+        pr(sx - 7, sy - 6, 14, 12, '#737a74');
+        pr(sx - 4, sy - 3, 8, 6, isNight || isSunset ? '#ffe58f' : '#d8dfd8');
+        pr(sx - 10, sy - 12, 20, 6, '#5c635e');
+        pr(sx - 6, sy - 16, 12, 5, '#7c857e');
+      });
+
+      // 6. Spacious Bluestone Courtyard Paving (青石板路, x=284..720, y=282..600 + lower-left path y=432..600)
+      const stoneA = isNight ? '#465259' : (isSunset ? '#a69e8e' : '#9eab9f');
+      const stoneB = isNight ? '#3d484f' : (isSunset ? '#968e7e' : '#8f9e92');
+      const stoneHi = isNight ? '#57656e' : (isSunset ? '#bab2a0' : '#b4c2b5');
+      const mortar = isNight ? '#273136' : (isSunset ? '#6d695e' : '#657868');
+
+      // Base courtyard paving
+      pr(296, 282, 424, 318, mortar);
+      pr(80, 444, 240, 156, grassBase);
+      // Stone path leading cleanly from main courtyard down-left to the teleport portal!
+      pr(102, 456, 210, 124, mortar);
+      for (let row = 0; row < 11; row++) {
+        const sy = 286 + row * 28;
+        const xMin = sy >= 454 ? 106 : 300;
+        const xMax = sy >= 454 ? 698 : 668;
+        const shift = (row % 2) * 18;
+        for (let sx = xMin + shift; sx < xMax - 24; sx += 44) {
+          const col = ((row + Math.floor(sx / 44)) % 2 === 0) ? stoneA : stoneB;
+          pr(sx, sy, 40, 24, col);
+          pr(sx + 1, sy + 1, 38, 3, stoneHi);
+        }
+      }
+      // Right mossy garden border strip (x=676..800) with bamboo & ancient maple!
+      pr(674, 278, 126, 322, grassBase);
+      pr(670, 282, 8, 318, '#5a6e59'); // stone curb
+
+      // Graceful Potted Emerald Bamboo (翠竹盆栽) beside the right courtyard corner
+      [694, 710, 722].forEach((bx, bi) => {
+        pr(bx, 224 + bi * 14, 5, 118 - bi * 14, isNight ? '#214d31' : '#4a9e4e');
+        for (let ny = 240 + bi * 14; ny < 330; ny += 18) pr(bx - 1, ny, 7, 2, isNight ? '#356b46' : '#8bd477');
+        pr(bx - 10, 232 + bi * 14, 14, 5, treeHi);
+        pr(bx + 4, 246 + bi * 14, 14, 5, treeMid);
+      });
+      // Ceramic bamboo planter pot
+      pr(686, 328, 44, 26, '#5c4b3c');
+      pr(688, 330, 40, 20, '#8c7258');
+      pr(684, 324, 48, 6, '#a6896b');
+
+      // Right Foreground Ancient Red-Green Maple Tree Trunk & Canopy Corner
+      pr(688, 468, 22, 92, woodDk);
+      pr(692, 468, 14, 90, woodMid);
+      pr(656, 446, 84, 34, mapleRed);
+      pr(666, 438, 66, 22, mapleOrg);
+      pr(678, 452, 42, 16, treeHi);
+
+      nezhaYardStaticCanvas = c;
+      nezhaYardStaticMode = modeKey;
+      return c;
+    }
+
+    function drawNezhaYardSurroundings(visL, visT, visR, visB) {
+      const vw = visR - visL;
+      const isNight = dayTime === 'night';
+      const isSunset = dayTime === 'sunset';
+      const sg = ctx.createLinearGradient(0, 0, 0, 148);
+      if (isNight) { sg.addColorStop(0, '#0f1838'); sg.addColorStop(1, '#2b406e'); }
+      else if (isSunset) { sg.addColorStop(0, '#cb665a'); sg.addColorStop(1, '#ffdfa3'); }
+      else { sg.addColorStop(0, '#62bceb'); sg.addColorStop(1, '#dff4e3'); }
+      ctx.fillStyle = sg;
+      ctx.fillRect(visL, visT, vw, Math.max(0, 152 - visT));
+      // Seamless lush green bamboo & bush treeline behind courtyard wall across ultra-wide sides
+      const treeDk = isNight ? '#143022' : (isSunset ? '#2e4f28' : '#2d6b38');
+      const treeMid = isNight ? '#1f4731' : (isSunset ? '#477035' : '#438f44');
+      const startX = Math.floor(visL / 40) * 40;
+      for (let tx = startX; tx < visR + 40; tx += 40) {
+        const h = 44 + ((Math.abs(tx) * 7) % 18);
+        drawPixelRect(tx, 134 - h, 42, h, treeDk);
+        drawPixelRect(tx + 4, 138 - h, 34, Math.max(8, h - 12), treeMid);
+      }
+      const wallCol = isNight ? '#6e767d' : (isSunset ? '#e5d4be' : '#ece9df');
+      const tileCol = isNight ? '#2a3340' : '#4d5761';
+      const tileDk = isNight ? '#1b222c' : '#353e47';
+      const grassCol = isNight ? '#22452b' : (isSunset ? '#587d38' : '#63a64a');
+      drawPixelRect(visL, 130, vw, 12, tileCol);
+      drawPixelRect(visL, 142, vw, 4, tileDk);
+      drawPixelRect(visL, 146, vw, 122, wallCol);
+      drawPixelRect(visL, 266, vw, Math.max(0, visB - 266), grassCol);
+    }
+
+    function drawNezhaYardDynamic() {
+      const isNight = dayTime === 'night';
+      // 1. Sky stars/moon or sun/clouds
+      if (isNight) {
+        for (let s = 0; s < 26; s++) {
+          const sx = 90 + hash2(s + 31) * 620;
+          const sy = 10 + hash2(s + 71) * 76;
+          const tw = 0.35 + 0.65 * Math.abs(Math.sin(time * 2.1 + s * 1.5));
+          ctx.fillStyle = `rgba(255, 250, 210, ${tw.toFixed(2)})`;
+          ctx.fillRect(Math.round(sx), Math.round(sy), 3, 3);
+        }
+      } else {
+        // Gentle drifting sky clouds
+        for (let cl = 0; cl < 3; cl++) {
+          const cx = ((cl * 260 + time * (6 + cl * 2)) % 880) - 40;
+          const cy = 22 + cl * 16;
+          drawPixelRect(cx, cy, 48, 10, 'rgba(255,255,255,0.68)');
+          drawPixelRect(cx + 10, cy - 6, 26, 6, 'rgba(255,255,255,0.82)');
+        }
+      }
+
+      // 2. Swimming Koi Fish & Blooming Lotus Pads in the Left Courtyard Pond!
+      yardKoi.forEach((k) => {
+        const wag = Math.sin(time * 5 + k.phase) * 2;
+        const dir = k.vx >= 0 ? 1 : -1;
+        const kx = Math.round(k.x), ky = Math.round(k.y);
+        drawPixelRect(kx - 7, ky - 3, 14, 6, k.col);
+        drawPixelRect(kx - 3 * dir, ky - 2, 5, 4, k.spot);
+        drawPixelRect(kx - 10 * dir, ky - 2 + Math.round(wag * 0.5), 4, 4, k.col);
+      });
+      // Floating emerald lotus pads & blooming pink/white lotus flowers
+      [[146, 336, true], [198, 344, false], [242, 368, true], [164, 392, false], [218, 404, true]].forEach(([lx, ly, bloom], idx) => {
+        const bob = Math.round(Math.sin(time * 1.6 + idx) * 1.2);
+        drawPixelRect(lx - 11, ly - 5 + bob, 22, 10, isNight ? '#1f4f33' : '#3a8c4a');
+        drawPixelRect(lx - 9, ly - 4 + bob, 18, 6, isNight ? '#2d6b44' : '#5cb85c');
+        drawPixelRect(lx + 6, ly - 2 + bob, 5, 3, isNight ? '#14383b' : '#338c7c'); // leaf notch
+        if (bloom) {
+          drawPixelRect(lx - 4, ly - 9 + bob, 8, 6, idx % 2 === 0 ? '#ff9ec4' : '#fff5e4');
+          drawPixelRect(lx - 2, ly - 11 + bob, 4, 4, idx % 2 === 0 ? '#ffd4e6' : '#ffffff');
+          drawPixelRect(lx - 1, ly - 8 + bob, 2, 2, '#ffe066');
+        }
+      });
+
+      // 3. Wooden Martial-Arts Training Post (练功木桩, x=668, y=428) with wobble when tapped!
+      const wob = nezhaState.trainingWobble > 0 ? Math.sin(time * 36) * nezhaState.trainingWobble * 5 : 0;
+      const px = Math.round(668 + wob), py = 432;
+      drawPixelRect(px - 12, py - 2, 24, 8, 'rgba(20, 32, 20, 0.32)');
+      drawPixelRect(px - 8, py - 58, 16, 60, '#4a2e1a');
+      drawPixelRect(px - 6, py - 56, 12, 56, '#9c6c42');
+      drawPixelRect(px - 4, py - 54, 4, 52, '#bd8958');
+      // Rope wrap & wooden striking pegs
+      drawPixelRect(px - 9, py - 42, 18, 12, '#d4bd8c');
+      drawPixelRect(px - 9, py - 38, 18, 2, '#9e8455');
+      drawPixelRect(px - 22, py - 46, 14, 5, '#6e4729');
+      drawPixelRect(px + 8, py - 36, 14, 5, '#6e4729');
+
+      // 4. Teleportation Rune Portal back to Cottage (x=162, y=520)
+      drawTeleportPortal(162, 520, true);
+    }
+
+    function drawLuye() {
+      const lx = 416, ly = 382;
+      const bounce = nezhaState.npcBounce.luye > 0 ? Math.sin(nezhaState.npcBounce.luye * Math.PI) * 10 : Math.sin(time * 2.2) * 1.2;
+      // Soft ground shadow
+      ctx.fillStyle = 'rgba(18, 30, 22, 0.30)';
+      ctx.beginPath(); ctx.ellipse(lx, ly + 2, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
+      const im = images.nz_luye;
+      if (im && imgOk('nz_luye')) {
+        const dh = 108;
+        const dw = Math.round((im.naturalWidth / im.naturalHeight) * dh);
+        ctx.drawImage(im, Math.round(lx - dw / 2), Math.round(ly - dh - bounce), dw, dh);
+      }
+      drawNpcNameTag(lx, ly + 8, '鹿野', 'rgba(232, 242, 248, 0.94)', '#3f5266', '#26394d');
+    }
+
+    function drawXiaohei() {
+      const form = nezhaState.xiaoheiForm;
+      const xhX = form === 'beast' ? 548 : 524;
+      const xhY = form === 'beast' ? 404 : 386;
+      const bounce = nezhaState.npcBounce.xiaohei > 0 ? Math.sin(nezhaState.npcBounce.xiaohei * Math.PI) * 12 : Math.sin(time * 2.8 + 1.1) * 1.4;
+
+      // Ground shadow scaled to current form!
+      const shW = form === 'beast' ? 76 : (form === 'cat' ? 20 : 24);
+      const shH = form === 'beast' ? 22 : 8;
+      ctx.fillStyle = 'rgba(14, 22, 18, 0.36)';
+      ctx.beginPath(); ctx.ellipse(xhX, xhY + 4, shW, shH, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Subtle emerald spirit aura under giant demon cat beast!
+      if (form === 'beast') {
+        const a = 0.25 + 0.12 * Math.sin(time * 4.5);
+        ctx.strokeStyle = `rgba(92, 235, 168, ${a.toFixed(2)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(xhX, xhY + 4, 82, 24, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      const key = form === 'beast' ? 'nz_xiaohei_beast' : (form === 'cat' ? 'nz_xiaohei_cat' : 'nz_xiaohei_boy');
+      const im = images[key];
+      const dh = form === 'beast' ? 148 : (form === 'cat' ? 48 : 90);
+      if (im && imgOk(key)) {
+        const dw = Math.round((im.naturalWidth / im.naturalHeight) * dh);
+        ctx.drawImage(im, Math.round(xhX - dw / 2), Math.round(xhY - dh - bounce), dw, dh);
+      }
+
+      // Morphing smoke cloud puff overlay right during transformation!
+      if (nezhaState.morphFx > 0) {
+        const f = nezhaState.morphFx;
+        ctx.save();
+        ctx.globalAlpha = f * 0.88;
+        const puffR = (form === 'beast' ? 74 : 44) * (1.25 - f * 0.35);
+        for (let p = 0; p < 7; p++) {
+          const ang = (p * Math.PI * 2) / 7 + f * 2;
+          const px = xhX + Math.cos(ang) * puffR * 0.6;
+          const py = (xhY - dh * 0.45) + Math.sin(ang) * puffR * 0.45;
+          ctx.fillStyle = p % 2 === 0 ? '#e6fff2' : '#7ef0b5';
+          ctx.beginPath(); ctx.arc(px, py, 16 * f + 6, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      const tagLabel = form === 'beast' ? '小黑 · 妖化大黑猫' : (form === 'cat' ? '小黑 · 小猫' : '小黑');
+      drawNpcNameTag(xhX, xhY + 10, tagLabel,
+        form === 'beast' ? 'rgba(26, 46, 38, 0.94)' : 'rgba(234, 250, 236, 0.94)',
+        '#2c6b48',
+        form === 'beast' ? '#b8ffd8' : '#1f4f32');
+    }
+
+    function drawNezhaYardGlow() {
+      if (currentMap !== 'nezha_yard') return;
+      drawTeleportPortalGlow(162, 520);
+      if (dayTime === 'night' || dayTime === 'sunset') {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const k = dayTime === 'night' ? 0.92 : 0.45;
+        [[358, 168, 62], [514, 168, 72], [102, 344, 46], [288, 396, 46]].forEach(([gx, gy, gr]) => {
+          const rad = ctx.createRadialGradient(gx, gy, 3, gx, gy, gr);
+          rad.addColorStop(0, `rgba(255, 226, 138, ${(0.68 * k).toFixed(2)})`);
+          rad.addColorStop(1, 'rgba(255, 180, 82, 0)');
+          ctx.fillStyle = rad;
+          ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+        if (weather !== 'rainy') {
+          fireflies.forEach((f, idx) => {
+            const fx = 110 + ((f.x * 1.15 + idx * 29) % 580);
+            const fy = 260 + ((f.y * 0.8 + idx * 17) % 190);
+            const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(f.phase));
+            if (dayTime === 'sunset' && a < 0.7) return;
+            drawPixelRect(fx - 2, fy - 2, 4, 4, `rgba(248, 255, 178, ${a.toFixed(2)})`);
+          });
+        }
+      }
+    }
+
+    // ==================== v30 SCENE 2: NEZHA'S ULTRA-MODERN INTERIOR (nezha_home) ====================
+    function ensureNezhaHomeStaticCanvas() {
+      const modeKey = dayTime + '|' + nezhaState.lightMode;
+      if (nezhaHomeStaticCanvas && nezhaHomeStaticMode === modeKey) return nezhaHomeStaticCanvas;
+      const c = document.createElement('canvas');
+      c.width = MAP_W; c.height = MAP_H;
+      const b = c.getContext('2d');
+      b.imageSmoothingEnabled = false;
+      const pr = (x, y, w, h, col) => { b.fillStyle = col; b.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+
+      const lm = nezhaState.lightMode; // 'warm' | 'gaming' | 'movie'
+      const dim = lm === 'movie' ? 0.76 : 1.0;
+
+      // 1. Modern Smooth Ceiling with Recessed Smart LED Strip & Track Spotlights (y = 0..84)
+      pr(0, 0, MAP_W, 84, lm === 'movie' ? '#2c2928' : (lm === 'gaming' ? '#262436' : '#4f463d'));
+      pr(64, 62, 672, 18, lm === 'movie' ? '#1f1d1c' : '#332e2a');
+      // Recessed Ceiling Smart LED Light Bar (straight from nezha_sheet_1 middle-left!)
+      const ledCol = lm === 'gaming' ? '#6ef2ff' : (lm === 'movie' ? '#b89460' : '#fff8e0');
+      pr(190, 52, 420, 6, ledCol);
+      // Track spotlights
+      [156, 268, 532, 644].forEach((sx) => {
+        pr(sx - 6, 44, 12, 10, '#222126');
+        pr(sx - 3, 52, 6, 4, ledCol);
+      });
+
+      // 2. Back Walls: Left Terracotta-Orange TV Wall + Center Glass Window Frame + Right Dark Modern Geek Wall (y = 80..276)
+      // Left iconic warm terracotta-orange accent wall (暖橘红电视背景墙 — straight from ref-45.jpg!)
+      const terraMain = lm === 'movie' ? '#8c3c27' : (lm === 'gaming' ? '#a64434' : '#c95334');
+      const terraHi   = lm === 'movie' ? '#9e4730' : '#db6544';
+      pr(0, 80, 294, 200, terraMain);
+      pr(80, 84, 210, 12, terraHi);
+      // Right sleek charcoal-slate modern wall (for bookshelf, guitar & beverage fridge!)
+      pr(508, 80, 292, 200, lm === 'movie' ? '#24252b' : '#32343b');
+      // Center window trim surround
+      pr(290, 78, 222, 198, '#232429');
+
+      // 3. Sleek Floor-Standing Tower Speakers flanking the TV (立式音响, straight from ref-45.jpg!)
+      [88, 272].forEach((sx) => {
+        pr(sx, 134, 14, 136, '#1c1d22');
+        pr(sx + 2, 138, 10, 128, '#2f323b');
+        pr(sx + 4, 150, 6, 16, '#14151a');
+        pr(sx + 4, 174, 6, 16, '#14151a');
+        pr(sx + 4, 204, 6, 10, lm === 'gaming' ? '#6ef2ff' : '#4a4e59');
+      });
+
+      // Low Modern Media Console + PS5 Upright Tower + Nintendo Switch Dock + Spare Controllers!
+      pr(104, 236, 166, 38, '#2b2420');
+      pr(106, 238, 162, 6, '#5c4b3f');
+      pr(110, 248, 72, 20, '#1c1918');
+      pr(190, 248, 72, 20, '#1c1918');
+      // White upright PS5 tower on left of console!
+      pr(114, 212, 14, 28, '#e8eef5');
+      pr(118, 214, 6, 24, '#1b1d24');
+      pr(117, 216, 2, 18, '#4cc9ff'); // PS5 signature blue LED strip!
+      // Nintendo Switch dock with Neon Blue & Red Joy-Cons!
+      pr(146, 222, 28, 16, '#262930');
+      pr(142, 222, 5, 16, '#33b5ff'); // Neon Blue Joy-Con
+      pr(173, 222, 5, 16, '#ff4d5a'); // Neon Red Joy-Con
+      // Game cases & controller charging dock
+      pr(198, 226, 24, 12, '#3d414d');
+      pr(232, 224, 26, 14, '#244b8a'); pr(236, 226, 6, 10, '#e63946'); pr(244, 226, 6, 10, '#4cc9f0');
+
+      // 4. Right Wall: Floor-to-Ceiling Dark Bookshelf & Collectible Figurine Display (整墙书架 + 手办柜, x=520..626, y=88..264)
+      pr(520, 88, 106, 178, '#1e1c21');
+      pr(524, 92, 98, 170, '#2c2930');
+      for (let sy = 122; sy <= 250; sy += 32) {
+        pr(524, sy, 98, 4, '#1b191e');
+      }
+      // Shelf 1 (top): Colorful manga volumes & collector box
+      for (let bx = 528; bx < 616; bx += 8) {
+        const mc = ['#4f8ec4', '#d96248', '#ebbf4d', '#58ad72', '#c8b8a8', '#8d6eb8'];
+        pr(bx, 98, 6, 22, mc[bx % mc.length]);
+      }
+      // Shelf 2: Illuminated Glass Figurine Showcase (手办展示柜: yellow duck + mecha + retro handheld!)
+      pr(526, 128, 94, 26, '#393d4a');
+      pr(528, 130, 90, 2, '#fff5cc'); // shelf display LED!
+      // Yellow duck figurine (straight from ref-35.jpg!)
+      pr(536, 138, 12, 12, '#ffd447'); pr(546, 142, 4, 4, '#ff7b29'); pr(539, 140, 2, 2, '#222');
+      // Retro handheld gameboy/Famicom
+      pr(558, 140, 18, 10, '#e8dec8'); pr(561, 142, 8, 6, '#5cb87a'); pr(571, 144, 3, 3, '#d93d3d');
+      // Mini mecha / lotus figurine
+      pr(588, 134, 14, 16, '#e8eef5'); pr(591, 138, 8, 6, '#e63946'); pr(592, 132, 6, 3, '#ffd447');
+      // Shelf 3 & 4: More manga, art books & board games
+      for (let sy of [162, 194, 226]) {
+        for (let bx = 528; bx < 616; bx += 9) {
+          const mc = ['#e8d8b8', '#689970', '#c45b47', '#4f6e8c', '#d9a441', '#9c8c78'];
+          pr(bx, sy, 7, 22, mc[(bx + sy) % mc.length]);
+        }
+      }
+      // Iconic Red Electric Guitar leaning beside the bookshelf (straight from nezha_sheet_1!)
+      pr(508, 194, 5, 42, '#5c3c24'); // guitar neck
+      pr(506, 188, 9, 8, '#2b2626');  // headstock
+      pr(502, 232, 18, 28, '#c9322c'); // red electric body
+      pr(505, 238, 12, 14, '#f2e8dc'); // pickguard
+      pr(508, 242, 6, 6, '#242428');
+
+      // 5. Tall Glass-Door Beverage Mini-Fridge (满冰箱汽水, x=636..692, y=126..266)
+      pr(636, 126, 56, 140, '#1e2229');
+      pr(640, 130, 48, 14, '#2a303b');
+      pr(654, 134, 20, 6, '#4ae6ff'); // digital 4°C LED readout!
+      // Glowing cold interior shelves packed with colorful soda cans & bottles!
+      pr(642, 148, 44, 112, '#d6f2ff');
+      const sodaRows = [
+        ['#e63946', '#e63946', '#ff9f1c', '#2ec4b6', '#4cc9f0'],
+        ['#ff9f1c', '#ff9f1c', '#70c1b3', '#70c1b3', '#e63946'],
+        ['#4cc9f0', '#9b5de5', '#f15bb5', '#fee440', '#00bbf9'],
+        ['#52b788', '#52b788', '#e63946', '#ff9f1c', '#4cc9f0']
+      ];
+      sodaRows.forEach((row, ri) => {
+        const ry = 154 + ri * 26;
+        pr(642, ry + 18, 44, 3, '#8fb8cc');
+        row.forEach((col, ci) => {
+          pr(645 + ci * 8, ry + 4, 6, 14, col);
+          pr(646 + ci * 8, ry + 2, 4, 3, '#ffffff');
+        });
+      });
+      // Glass reflection overlay on fridge door
+      b.fillStyle = 'rgba(255, 255, 255, 0.20)';
+      b.fillRect(644, 150, 10, 108);
+
+      // Wall Smart-Home Lighting Touch Panel (💡 智能灯光开关, x=660..692, y=280..314)
+      pr(660, 280, 32, 34, '#262930');
+      pr(663, 283, 26, 28, '#eef4f8');
+      pr(667, 287, 18, 8, lm === 'gaming' ? '#8c5cff' : (lm === 'movie' ? '#4a4e5c' : '#ffd866'));
+      pr(667, 298, 7, 7, '#68c481'); pr(678, 298, 7, 7, '#58a6d8');
+
+      // 6. Warm Modern Wood Plank Floor (y = 276..600)
+      const flA = lm === 'movie' ? '#6e523a' : '#9c7754';
+      const flB = lm === 'movie' ? '#634933' : '#8f6b49';
+      const flLine = lm === 'movie' ? '#4f3927' : '#735336';
+      pr(0, 276, MAP_W, 324, flA);
+      for (let fy = 276; fy < MAP_H; fy += 24) {
+        if ((fy / 24) % 2 === 0) pr(0, fy, MAP_W, 24, flB);
+        pr(0, fy, MAP_W, 2, flLine);
+      }
+
+      // 7. Large Round Cream Plush Living Rug (米白圆形长毛地毯 — straight from nezha_sheet_1 & ref-35.jpg!)
+      b.save();
+      b.beginPath(); b.ellipse(396, 412, 206, 94, 0, 0, Math.PI * 2); b.closePath();
+      b.fillStyle = lm === 'movie' ? '#9e927c' : '#d6cbb4'; b.fill();
+      b.beginPath(); b.ellipse(396, 410, 198, 88, 0, 0, Math.PI * 2); b.closePath();
+      b.fillStyle = lm === 'movie' ? '#bfb39b' : '#f2ead7'; b.fill();
+      // Subtle plush texture speckles
+      b.fillStyle = lm === 'movie' ? '#b0a38b' : '#e6dcc5';
+      for (let rx = 230; rx < 560; rx += 26) {
+        for (let ry = 350; ry < 470; ry += 22) {
+          if (Math.hypot((rx - 396) / 185, (ry - 410) / 80) < 0.92) {
+            b.fillRect(rx + (ry % 9), ry, 6, 3);
+          }
+        }
+      }
+      b.restore();
+
+      // 8. Traditional Wooden Shoji Lattice Exit Doorway on Lower-Left (🚪 出院子, x=104..202, y=496..576)
+      pr(104, 496, 98, 76, '#3d2717');
+      pr(108, 500, 90, 68, '#7a5233');
+      pr(114, 506, 78, 56, '#efe6cf');
+      for (let lx = 134; lx <= 174; lx += 20) pr(lx, 506, 3, 56, '#5c3c24');
+      for (let ly = 524; ly <= 544; ly += 20) pr(114, ly, 78, 3, '#5c3c24');
+      // Subtle wooden floor mat inside doorway
+      pr(118, 480, 70, 14, '#6b8c63');
+      pr(122, 483, 62, 8, '#87ab7d');
+
+      nezhaHomeStaticCanvas = c;
+      nezhaHomeStaticMode = modeKey;
+      return c;
+    }
+
+    function drawNezhaHomeSurroundings(visL, visT, visR, visB) {
+      const vw = visR - visL;
+      const lm = nezhaState.lightMode;
+      drawPixelRect(visL, visT, vw, Math.max(0, 84 - visT), lm === 'movie' ? '#2c2928' : '#4f463d');
+      if (visL < 0) {
+        drawPixelRect(visL, 80, -visL + 2, 200, lm === 'movie' ? '#8c3c27' : '#c95334');
+      }
+      if (visR > MAP_W) {
+        drawPixelRect(MAP_W - 2, 80, visR - MAP_W + 4, 200, lm === 'movie' ? '#24252b' : '#32343b');
+      }
+      drawPixelRect(visL, 276, vw, Math.max(0, visB - 276), lm === 'movie' ? '#6e523a' : '#9c7754');
+      const plankLine = lm === 'movie' ? '#5c422c' : '#856242';
+      for (let py = 278; py < visB; py += 20) {
+        drawPixelRect(visL, py, vw, 2, plankLine);
+      }
+    }
+
+    function drawNezhaHomeDynamic() {
+      const isNight = dayTime === 'night';
+      const isSunset = dayTime === 'sunset';
+
+      // 1. Panoramic Glass Window Courtyard View + Motorized Sliding Charcoal Curtains (x=296..504, y=84..252)
+      const wx = 298, wy = 84, ww = 204, wh = 166;
+      // Outside sky & lush maple/bamboo garden visible through the panoramic window!
+      drawPixelRect(wx, wy, ww, 72, isNight ? '#16244a' : (isSunset ? '#f09f68' : '#8ed9f5'));
+      drawPixelRect(wx, wy + 72, ww, 94, isNight ? '#1b3d28' : (isSunset ? '#587d38' : '#66ab4e'));
+      // Distant white courtyard wall & maple branches framing window (straight from ref-65.jpg!)
+      drawPixelRect(wx + 12, wy + 52, 180, 44, isNight ? '#5c6670' : '#ece9df');
+      drawPixelRect(wx + 10, wy + 46, 184, 8, '#4a545e');
+      // Red-orange maple foliage on left + vibrant green bamboo palms on right!
+      drawPixelRect(wx + 4, wy + 18, 72, 48, isNight ? '#1f4a2e' : '#4fa346');
+      drawPixelRect(wx + 16, wy + 28, 46, 30, isNight ? '#6e2e20' : '#e05b32');
+      drawPixelRect(wx + 140, wy + 24, 58, 96, isNight ? '#1c4f31' : '#58b84e');
+      drawPixelRect(wx + 154, wy + 42, 34, 62, isNight ? '#2b6b42' : '#82d667');
+      if (isNight) {
+        drawPixelRect(wx + 88, wy + 20, 4, 4, '#fff8c4');
+        drawPixelRect(wx + 124, wy + 34, 3, 3, '#fff8c4');
+      }
+      // Subtle glass mullions
+      drawPixelRect(wx + 68, wy, 3, wh, '#2a2c33');
+      drawPixelRect(wx + 136, wy, 3, wh, '#2a2c33');
+
+      // Motorized Dark Charcoal Pleated Curtains (电动窗帘 — smooth slide!)
+      const closedFrac = 1 - nezhaState.curtainPos; // 0 = wide open (side panels only), 1 = fully closed
+      const sideW = Math.round(24 + closedFrac * 78);
+      // Left curtain panel
+      drawPixelRect(wx, wy, sideW, wh, '#2c2b30');
+      for (let fx = wx + 5; fx < wx + sideW - 3; fx += 10) {
+        drawPixelRect(fx, wy, 3, wh, '#3c3b42');
+      }
+      // Right curtain panel
+      drawPixelRect(wx + ww - sideW, wy, sideW, wh, '#2c2b30');
+      for (let fx = wx + ww - sideW + 4; fx < wx + ww - 3; fx += 10) {
+        drawPixelRect(fx, wy, 3, wh, '#3c3b42');
+      }
+      // Top motorized rail track
+      drawPixelRect(wx - 4, wy - 3, ww + 8, 5, '#191a1f');
+
+      // 2. HUGE Flat-Screen TV with LIVE Animated Pixel Game (`LVL 3-1` potted plant platformer from ref-45.jpg!)
+      const tx = 108, ty = 118, tw = 156, th = 104;
+      drawPixelRect(tx - 4, ty - 4, tw + 8, th + 8, '#17181d');
+      drawPixelRect(tx, ty, tw, th, '#e8f7e4'); // bright cheerful game sky!
+      // Game HUD bar: P1 hearts/coins, P2 hearts/coins, timer
+      drawPixelRect(tx + 6, ty + 5, 42, 7, '#58c9b9');
+      drawPixelRect(tx + 56, ty + 5, 42, 7, '#f26d5b');
+      drawPixelRect(tx + 124, ty + 5, 24, 7, '#4a4e59');
+      // Potted plant platforms (straight from ref-45.jpg!)
+      drawPixelRect(tx + 8, ty + 62, 46, 36, '#9c6c52');  // left terracotta pot
+      drawPixelRect(tx + 14, ty + 40, 34, 22, '#4f9c54'); // leafy bush
+      drawPixelRect(tx + 62, ty + 54, 52, 44, '#8a5c44'); // center big pot
+      drawPixelRect(tx + 58, ty + 24, 62, 30, '#62b856'); // tall palm fronds
+      drawPixelRect(tx + 118, ty + 70, 32, 28, '#8a8c94'); // right stone pot
+      // Bouncing animated game characters controlled by Nezha & Wuxian!
+      const p1Jump = Math.abs(Math.sin(time * 5.2)) * 16;
+      const p2Jump = Math.abs(Math.sin(time * 4.4 + 1.4)) * 18;
+      const p1X = Math.round(tx + 34 + Math.sin(time * 1.9) * 14);
+      const p1Y = Math.round(ty + 54 - p1Jump);
+      const p2X = Math.round(tx + 86 + Math.cos(time * 1.6) * 16);
+      const p2Y = Math.round(ty + 46 - p2Jump);
+      // Red/orange player critter (Nezha!)
+      drawPixelRect(p1X - 5, p1Y - 6, 10, 10, '#f25c43');
+      drawPixelRect(p1X - 2, p1Y - 4, 2, 2, '#1c1c1c'); drawPixelRect(p1X + 2, p1Y - 4, 2, 2, '#1c1c1c');
+      // Cyan-blue player critter (Wuxian!)
+      drawPixelRect(p2X - 5, p2Y - 6, 10, 10, '#44d4c6');
+      drawPixelRect(p2X - 2, p2Y - 4, 2, 2, '#1c1c1c'); drawPixelRect(p2X + 2, p2Y - 4, 2, 2, '#1c1c1c');
+      // Floating gold coins & purple enemy sprite
+      const coinBob = Math.round(Math.sin(time * 6) * 2);
+      drawPixelRect(tx + 76, ty + 32 + coinBob, 6, 6, '#ffd84d');
+      drawPixelRect(tx + 128, ty + 52 - coinBob, 10, 10, '#8d80e0');
+      // "LVL 3-1" bottom bar
+      drawPixelRect(tx + 54, ty + 92, 48, 9, 'rgba(20,24,28,0.65)');
+      ctx.fillStyle = '#fff8dc';
+      ctx.font = 'bold 8px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('LVL 3-1', tx + 78, ty + 97);
+
+      // 3. Open Fridge Door Animation when grabbing cold soda!
+      if (nezhaState.fridgeOpenTimer > 0) {
+        drawPixelRect(640, 146, 48, 116, '#e6f9ff');
+        // Swung-open glass door frame to the right
+        drawPixelRect(690, 138, 18, 126, '#2a303b');
+        drawPixelRect(693, 146, 12, 110, 'rgba(180, 238, 255, 0.55)');
+      }
+
+      // 4. Small Round Wooden Coffee Table with Cold Soda Cans & Snack Bowl (零食饮料区, x=344, y=424)
+      ctx.fillStyle = 'rgba(20, 16, 12, 0.24)';
+      ctx.beginPath(); ctx.ellipse(344, 434, 34, 12, 0, 0, Math.PI * 2); ctx.fill();
+      drawPixelRect(324, 418, 5, 16, '#6e492b');
+      drawPixelRect(359, 418, 5, 16, '#6e492b');
+      ctx.fillStyle = '#a87648';
+      ctx.beginPath(); ctx.ellipse(344, 414, 34, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#c9945e';
+      ctx.beginPath(); ctx.ellipse(344, 412, 30, 10, 0, 0, Math.PI * 2); ctx.fill();
+      // 2 cold soda cans + crispy potato chip snack bowl!
+      drawPixelRect(326, 402, 7, 11, '#e63946'); drawPixelRect(327, 401, 5, 2, '#e8eef5');
+      drawPixelRect(336, 403, 7, 10, '#2ec4b6'); drawPixelRect(337, 402, 5, 2, '#e8eef5');
+      drawPixelRect(348, 404, 16, 8, '#f5d259'); drawPixelRect(350, 401, 12, 4, '#ffe98a'); // chips bowl!
+    }
+
+    function drawNezhaCharacter() {
+      const nx = 274, ny = 384;
+      const mash = Math.sin(time * 12) * 1.3;
+      const bounce = nezhaState.npcBounce.nezha > 0 ? Math.sin(nezhaState.npcBounce.nezha * Math.PI) * 8 : 0;
+      // Iconic Plush Grey Beanbag Chair (灰色懒人沙发 — straight from ref-35.jpg!)
+      ctx.fillStyle = 'rgba(18, 16, 14, 0.28)';
+      ctx.beginPath(); ctx.ellipse(nx, ny + 8, 50, 18, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#5a5c58';
+      ctx.beginPath(); ctx.ellipse(nx - 4, ny - 14, 48, 36, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#7c7e76';
+      ctx.beginPath(); ctx.ellipse(nx - 6, ny - 20, 42, 30, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#92948b';
+      ctx.beginPath(); ctx.ellipse(nx - 12, ny - 28, 24, 14, -0.2, 0, Math.PI * 2); ctx.fill();
+
+      // Nezha pixel sprite lounging with red gamepad!
+      const im = images.nz_nezha;
+      if (im && imgOk('nz_nezha')) {
+        const dh = 92;
+        const dw = Math.round((im.naturalWidth / im.naturalHeight) * dh);
+        ctx.drawImage(im, Math.round(nx - dw / 2 + 2), Math.round(ny - dh + 10 - bounce + mash * 0.5), dw, dh);
+      }
+      drawNpcNameTag(nx, ny + 18, '哪吒', 'rgba(255, 244, 240, 0.94)', '#a8362a', '#7a1f16');
+    }
+
+    function drawWuxianCharacter() {
+      const wx = 408, wy = 382;
+      const mash = Math.sin(time * 8 + 1.1) * 0.8;
+      const bounce = nezhaState.npcBounce.wuxian > 0 ? Math.sin(nezhaState.npcBounce.wuxian * Math.PI) * 8 : 0;
+      // Iconic Plush Red Beanbag Chair (红色懒人沙发 — straight from ref-35.jpg!)
+      ctx.fillStyle = 'rgba(18, 16, 14, 0.28)';
+      ctx.beginPath(); ctx.ellipse(wx, wy + 8, 50, 18, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#8f261e';
+      ctx.beginPath(); ctx.ellipse(wx + 4, wy - 14, 48, 36, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#c43b30';
+      ctx.beginPath(); ctx.ellipse(wx + 6, wy - 20, 42, 30, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#de574b';
+      ctx.beginPath(); ctx.ellipse(wx + 12, wy - 28, 24, 14, 0.2, 0, Math.PI * 2); ctx.fill();
+
+      // Wuxian pixel sprite sitting upright calmly with dark grey gamepad!
+      const im = images.nz_wuxian;
+      if (im && imgOk('nz_wuxian')) {
+        const dh = 98;
+        const dw = Math.round((im.naturalWidth / im.naturalHeight) * dh);
+        ctx.drawImage(im, Math.round(wx - dw / 2 - 2), Math.round(wy - dh + 10 - bounce + mash * 0.4), dw, dh);
+      }
+      drawNpcNameTag(wx, wy + 18, '无限', 'rgba(235, 246, 244, 0.94)', '#47706a', '#234742');
+    }
+
+    function drawNezhaHomeGuestSofa() {
+      const sx = 544, sy = 414;
+      // Cozy Open Olive-Green Double Beanbag Lounger for Chongbao & Rui!
+      ctx.fillStyle = 'rgba(18, 16, 14, 0.26)';
+      ctx.beginPath(); ctx.ellipse(sx, sy + 10, 56, 20, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3b5732';
+      ctx.beginPath(); ctx.ellipse(sx, sy - 10, 54, 34, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#5c824c';
+      ctx.beginPath(); ctx.ellipse(sx, sy - 16, 48, 28, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#79a365';
+      ctx.beginPath(); ctx.ellipse(sx - 6, sy - 24, 28, 12, -0.1, 0, Math.PI * 2); ctx.fill();
+      // Spare gamepad resting on cushion when empty
+      if (!nezhaState.sofaSitting) {
+        drawPixelRect(sx - 9, sy - 12, 18, 10, '#2a2e38');
+        drawPixelRect(sx - 6, sy - 9, 4, 4, '#5ce6d0');
+        drawPixelRect(sx + 3, sy - 9, 4, 4, '#ff6b7a');
+        drawNpcNameTag(sx, sy + 18, '🎮 来一起玩', 'rgba(236, 250, 232, 0.92)', '#3f7848', '#22522b');
+      }
+    }
+
+    function drawNezhaHomeGlow() {
+      if (currentMap !== 'nezha_home') return;
+      const lm = nezhaState.lightMode;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      // TV lively cyan-green screen glow on room
+      const tvGr = ctx.createRadialGradient(186, 174, 10, 186, 174, 150);
+      tvGr.addColorStop(0, lm === 'movie' ? 'rgba(142, 245, 205, 0.44)' : 'rgba(142, 245, 205, 0.24)');
+      tvGr.addColorStop(1, 'rgba(80, 200, 170, 0)');
+      ctx.fillStyle = tvGr;
+      ctx.beginPath(); ctx.arc(186, 174, 150, 0, Math.PI * 2); ctx.fill();
+
+      // Ceiling smart ambient lighting wash!
+      if (lm === 'gaming') {
+        const g1 = ctx.createRadialGradient(260, 110, 10, 260, 110, 240);
+        g1.addColorStop(0, 'rgba(84, 224, 255, 0.34)');
+        g1.addColorStop(1, 'rgba(84, 224, 255, 0)');
+        ctx.fillStyle = g1; ctx.fillRect(0, 0, MAP_W, MAP_H);
+        const g2 = ctx.createRadialGradient(560, 120, 10, 560, 120, 240);
+        g2.addColorStop(0, 'rgba(186, 98, 255, 0.32)');
+        g2.addColorStop(1, 'rgba(186, 98, 255, 0)');
+        ctx.fillStyle = g2; ctx.fillRect(0, 0, MAP_W, MAP_H);
+      } else if (lm === 'warm') {
+        const w1 = ctx.createRadialGradient(400, 88, 12, 400, 88, 280);
+        w1.addColorStop(0, 'rgba(255, 242, 198, 0.34)');
+        w1.addColorStop(1, 'rgba(255, 214, 138, 0)');
+        ctx.fillStyle = w1; ctx.fillRect(0, 0, MAP_W, MAP_H);
+      }
+      // Fridge cool cyan glow
+      const fg = ctx.createRadialGradient(664, 196, 6, 664, 196, nezhaState.fridgeOpenTimer > 0 ? 110 : 62);
+      fg.addColorStop(0, nezhaState.fridgeOpenTimer > 0 ? 'rgba(164, 242, 255, 0.52)' : 'rgba(128, 228, 255, 0.24)');
+      fg.addColorStop(1, 'rgba(128, 228, 255, 0)');
+      ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(664, 196, 110, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Movie mode soft cozy vignette darkening
+      if (lm === 'movie' || !nezhaState.curtainsOpen) {
+        const darkA = (lm === 'movie' ? 0.24 : 0) + (!nezhaState.curtainsOpen ? 0.14 : 0);
+        ctx.fillStyle = `rgba(12, 14, 26, ${darkA.toFixed(2)})`;
+        ctx.fillRect(0, 0, MAP_W, MAP_H);
+      }
+    }
+
+    function hitNezhaDecor(pt) {
+      if (currentMap === 'nezha_yard') {
+        if (hitRect(pt, HOTSPOTS.nezhaYardPortal)) return { kind: 'portal', target: 'farm', rx: 162, ry: 520 };
+        if (hitRect(pt, HOTSPOTS.nezhaYardDoor)) return { kind: 'door', target: 'nezha_home', rx: 360, ry: 228 };
+        if (hitRect(pt, HOTSPOTS.nezhaLuye)) return { kind: 'nezha_luye', rx: 416, ry: 332 };
+        // Dynamic Xiaohei hitbox expands significantly when in giant demon cat beast form!
+        const xhRect = nezhaState.xiaoheiForm === 'beast'
+          ? { x: 454, y: 248, w: 188, h: 164 }
+          : (nezhaState.xiaoheiForm === 'cat' ? { x: 492, y: 330, w: 68, h: 66 } : HOTSPOTS.nezhaXiaohei);
+        if (hitRect(pt, xhRect)) return { kind: 'nezha_xiaohei', rx: nezhaState.xiaoheiForm === 'beast' ? 548 : 524, ry: 356 };
+        if (hitRect(pt, HOTSPOTS.nezhaTrainingPost)) return { kind: 'nezha_extra', id: 'training', rx: 668, ry: 404 };
+        if (hitRect(pt, HOTSPOTS.nezhaKoiPond)) return { kind: 'nezha_extra', id: 'koi_pond', rx: 204, ry: 368 };
+        return null;
+      }
+      if (currentMap === 'nezha_home') {
+        if (hitRect(pt, HOTSPOTS.nezhaHomeDoor)) return { kind: 'door', target: 'nezha_yard', rx: 152, ry: 526 };
+        if (hitRect(pt, HOTSPOTS.nezhaHomeNezha)) return { kind: 'nezha_nezha', rx: 274, ry: 356 };
+        if (hitRect(pt, HOTSPOTS.nezhaHomeWuxian)) return { kind: 'nezha_wuxian', rx: 408, ry: 356 };
+        if (hitRect(pt, HOTSPOTS.nezhaHomeGuestSofa)) return { kind: 'nezha_sofa', rx: 544, ry: 404 };
+        if (hitRect(pt, HOTSPOTS.nezhaHomeFridge)) return { kind: 'nezha_fridge', rx: 664, ry: 196 };
+        if (hitRect(pt, HOTSPOTS.nezhaHomeLightSwitch)) return { kind: 'nezha_lights', rx: 676, ry: 296 };
+        if (hitRect(pt, HOTSPOTS.nezhaHomeCurtains)) return { kind: 'nezha_curtains', rx: 402, ry: 164 };
+        if (hitRect(pt, HOTSPOTS.nezhaHomeTV)) return { kind: 'nezha_extra', id: 'tv', rx: 186, ry: 174 };
+        if (hitRect(pt, HOTSPOTS.nezhaHomeShelf)) return { kind: 'nezha_extra', id: 'shelf', rx: 572, ry: 174 };
+        return null;
+      }
+      return null;
+    }
+
     function catRestIndex(c) {
       if (c.zone !== currentMap) return -1;
       if (Math.hypot(c.tx - c.x, c.ty - c.y) > 2.5) return -1;
@@ -5423,7 +6650,11 @@
           ? FARM_CAT_REST_SPOTS
           : (currentMap === 'kitchen'
             ? KITCHEN_CAT_REST_SPOTS
-            : (currentMap === 'pond' ? POND_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS)));
+            : (currentMap === 'pond'
+              ? POND_CAT_REST_SPOTS
+              : (currentMap === 'nezha_yard'
+                ? NEZHA_CAT_REST_SPOTS
+                : (currentMap === 'nezha_home' ? NEZHA_HOME_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS)))));
       for (let i = 0; i < list.length; i++) {
         if (Math.hypot(c.x - list[i].x, c.y - list[i].y) < 12) return i;
       }
@@ -5541,6 +6772,19 @@
         const cl = clampWalkPoint(actor.x + 48, actor.y + 4);
         return { x: cl.x, y: cl.y, facing: cl.x > actor.x ? -1 : 1 };
       }
+      if (currentMap === 'nezha_yard') {
+        const side = actor.x > 460 ? -52 : 52;
+        const cl = clampWalkPoint(actor.x + side, actor.y + 6);
+        return { x: cl.x, y: cl.y, facing: cl.x > actor.x ? -1 : 1 };
+      }
+      if (currentMap === 'nezha_home') {
+        if (nezhaState.sofaSitting) {
+          return { x: 564, y: 422, facing: -1, seatedNezhaSofa: true };
+        }
+        const side = actor.x > 480 ? -52 : 52;
+        const cl = clampWalkPoint(actor.x + side, actor.y + 6);
+        return { x: cl.x, y: cl.y, facing: cl.x > actor.x ? -1 : 1 };
+      }
       return { x: actor.x + 54, y: actor.y + 6, facing: -1 };
     }
 
@@ -5562,8 +6806,8 @@
       if (rui.cheerTimer > 0) rui.cheerTimer = Math.max(0, rui.cheerTimer - dt);
 
       const tgt = computeRuiTarget(st);
-      // When integrated into couple furniture (bed / swing / dining / tea), snap cleanly to anchor
-      if (tgt.inBed || tgt.pushingSwing || tgt.seatedDining || tgt.seatedTea) {
+      // When integrated into couple furniture (bed / swing / dining / tea / Nezha gaming beanbag), snap cleanly to anchor
+      if (tgt.inBed || tgt.pushingSwing || tgt.seatedDining || tgt.seatedTea || tgt.seatedNezhaSofa) {
         rui.x = tgt.x; rui.y = tgt.y;
         rui.tx = tgt.x; rui.ty = tgt.y;
         rui.facing = tgt.facing;
@@ -5627,7 +6871,7 @@
     }
 
     function setMap(newMap, instantSnap) {
-      if (newMap !== 'interior' && newMap !== 'farm' && newMap !== 'balcony' && newMap !== 'kitchen' && newMap !== 'pond') return;
+      if (newMap !== 'interior' && newMap !== 'farm' && newMap !== 'balcony' && newMap !== 'kitchen' && newMap !== 'pond' && newMap !== 'nezha_yard' && newMap !== 'nezha_home') return;
       const prevMap = currentMap;
       const changed = currentMap !== newMap;
       currentMap = newMap;
@@ -5642,6 +6886,7 @@
         exitSwing(true);
         exitBalconySeat(true);
         exitKitchenDining(true);
+        exitNezhaSofa(true);
         if (fishing.active && newMap !== 'pond') cancelFishing();
         if (newMap !== 'interior') {
           resetBlanketState();
@@ -5660,8 +6905,16 @@
         spot = ACT_SPOTS.farm.from_interior;
       } else if (changed && newMap === 'farm' && prevMap === 'pond') {
         spot = ACT_SPOTS.farm.from_pond;
+      } else if (changed && newMap === 'farm' && prevMap === 'nezha_yard') {
+        spot = ACT_SPOTS.farm.from_nezha;
       } else if (changed && newMap === 'pond') {
         spot = ACT_SPOTS.pond.from_farm;
+      } else if (changed && newMap === 'nezha_yard' && prevMap === 'nezha_home') {
+        spot = ACT_SPOTS.nezha_yard.from_home;
+      } else if (changed && newMap === 'nezha_yard') {
+        spot = ACT_SPOTS.nezha_yard.from_farm;
+      } else if (changed && newMap === 'nezha_home') {
+        spot = ACT_SPOTS.nezha_home.from_yard;
       } else if (changed && newMap === 'interior' && prevMap === 'farm') {
         spot = ACT_SPOTS.interior.from_farm;
       } else if (changed && newMap === 'kitchen' && prevMap === 'interior') {
@@ -5723,7 +6976,7 @@
       const next = (w === 'rainy') ? 'rainy' : 'sunny';
       if (weather === next) return;
       weather = next;
-      // When rain starts while outdoors, nudge yard/pond cats gently toward dry shelter!
+      // When rain starts while outdoors, nudge yard/pond/courtyard cats gently toward dry shelter!
       if (weather === 'rainy') {
         cats.forEach((c, idx) => {
           if (c.zone === 'farm') {
@@ -5734,13 +6987,16 @@
           } else if (c.zone === 'pond') {
             const sh = POND_RAIN_SHELTER_SPOTS[idx % POND_RAIN_SHELTER_SPOTS.length];
             c.tx = sh.x; c.ty = sh.y; c.pause = 8 + idx * 2;
+          } else if (c.zone === 'nezha_yard') {
+            const sh = NEZHA_RAIN_SHELTER_SPOTS[idx % NEZHA_RAIN_SHELTER_SPOTS.length];
+            c.tx = sh.x; c.ty = sh.y; c.pause = 8 + idx * 2;
           }
         });
       }
     }
 
     function getCatRoutine(c) {
-      if (weather === 'rainy' && (c.zone === 'farm' || c.zone === 'balcony' || c.zone === 'pond')) return 'rain_shelter';
+      if (weather === 'rainy' && (c.zone === 'farm' || c.zone === 'balcony' || c.zone === 'pond' || c.zone === 'nezha_yard')) return 'rain_shelter';
       if (dayTime === 'morning') return 'morning_stretch';
       if (dayTime === 'day') return weather === 'rainy' ? 'night_cozy' : 'sunny_roll';
       if (dayTime === 'sunset') return 'evening_play';
@@ -5761,6 +7017,9 @@
       }
       if (actKey !== 'kitchen_eating') {
         exitKitchenDining(true);
+      }
+      if (actKey !== 'nezha_sofa') {
+        exitNezhaSofa(true);
       }
       if (actKey !== 'sleeping') {
         resetBlanketState();
@@ -5823,6 +7082,25 @@
         let cy = Math.max(372, Math.min(516, y));
         if (cx > 206) {
           cy = Math.max(396, Math.min(442, cy));
+        }
+        return { x: cx, y: cy };
+      }
+      if (currentMap === 'nezha_yard') {
+        // Bluestone ancient courtyard avoiding left lotus/koi pond (x<302, y<444) and right maple curb
+        let cx = Math.max(118, Math.min(654, x));
+        let cy = Math.max(296, Math.min(542, y));
+        if (cx < 306 && cy < 448) {
+          if ((306 - cx) < (448 - cy)) cx = 310;
+          else cy = 452;
+        }
+        return { x: cx, y: cy };
+      }
+      if (currentMap === 'nezha_home') {
+        // Warm modern wood floor & round rug clearing Nezha & Wuxian beanbags and snack table
+        let cx = Math.max(118, Math.min(676, x));
+        let cy = Math.max(308, Math.min(532, y));
+        if (cx > 218 && cx < 466 && cy > 336 && cy < 428) {
+          cy = cy < 378 ? 332 : 434;
         }
         return { x: cx, y: cy };
       }
@@ -5927,7 +7205,8 @@
       const isOnBalconyChair = (currentMap === 'balcony' && balconySeat.kind === 'chair');
       const isOnBalconyTea = (currentMap === 'balcony' && balconySeat.kind === 'tea');
       const isEatingInKitchen = (currentMap === 'kitchen' && kitchenState.phase === 'eating');
-      const isSeated = isSleepingInBed || isOnSwing || isOnBalconyChair || isOnBalconyTea || isEatingInKitchen;
+      const isOnNezhaSofa = (currentMap === 'nezha_home' && nezhaState.sofaSitting);
+      const isSeated = isSleepingInBed || isOnSwing || isOnBalconyChair || isOnBalconyTea || isEatingInKitchen || isOnNezhaSofa;
 
       // Stage 1: Exact hits (strict priority)
       if (isSleepingInBed && hitRect(pt, HOTSPOTS.interiorBed)) {
@@ -5944,6 +7223,9 @@
       }
       if (isEatingInKitchen && hitRect(pt, HOTSPOTS.kitchenTable)) {
         return { kind: 'kitchen_table', rx: 556, ry: 426 };
+      }
+      if (isOnNezhaSofa && hitRect(pt, HOTSPOTS.nezhaHomeGuestSofa)) {
+        return { kind: 'nezha_sofa', rx: 544, ry: 404 };
       }
       if (currentMap === 'interior' && (hitRect(pt, HOTSPOTS.interiorLamp) || hitRect(pt, HOTSPOTS.interiorWinLamp))) {
         return { kind: 'decor', id: 'lamp', rx: pt.mapX, ry: pt.mapY };
@@ -5962,15 +7244,17 @@
       }
 
       const overDecor = (currentMap === 'interior' && hitDecor(pt))
-        || (currentMap === 'farm' && hitFarmDecor(pt))
+        || (currentMap === 'farm' && (hitFarmDecor(pt) || hitRect(pt, HOTSPOTS.farmPortal)))
         || (currentMap === 'balcony' && hitBalconyDecor(pt))
-        || (currentMap === 'kitchen' && hitKitchenDecor(pt));
+        || (currentMap === 'kitchen' && hitKitchenDecor(pt))
+        || ((currentMap === 'nezha_yard' || currentMap === 'nezha_home') && hitNezhaDecor(pt));
       if (hitRect(pt, getActorRect(!!overDecor))) {
         if (isSleepingInBed) return { kind: 'bed_lift', rx: actor.x, ry: actor.y - 44 };
         if (isOnSwing) return { kind: 'farm_swing', rx: 196, ry: 404 };
         if (isOnBalconyChair) return { kind: 'balcony_chair', rx: 192, ry: 404 };
         if (isOnBalconyTea) return { kind: 'balcony_tea', rx: 394, ry: 424 };
         if (isEatingInKitchen) return { kind: 'kitchen_table', rx: 556, ry: 426 };
+        if (isOnNezhaSofa) return { kind: 'nezha_sofa', rx: 544, ry: 404 };
         return { kind: 'actor', rx: actor.x, ry: actor.y - 44 };
       }
       if (!isSleepingInBed && hitRect(pt, getRuiRect(!!overDecor))) {
@@ -6010,6 +7294,9 @@
           return { kind: 'bed', rx: pt.mapX, ry: pt.mapY };
         }
       } else if (currentMap === 'farm') {
+        if (hitRect(pt, HOTSPOTS.farmPortal)) {
+          return { kind: 'portal', target: 'nezha_yard', rx: 216, ry: 540 };
+        }
         for (let i = 0; i < FARM_PLOTS.length; i++) {
           if (hitRect(pt, FARM_PLOTS[i])) {
             const c = rectCenter(FARM_PLOTS[i]);
@@ -6045,6 +7332,9 @@
           const c = rectCenter(HOTSPOTS.pondExit);
           return { kind: 'door', target: 'farm', rx: c.x, ry: c.y };
         }
+      } else if (currentMap === 'nezha_yard' || currentMap === 'nezha_home') {
+        const nhit = hitNezhaDecor(pt);
+        if (nhit) return nhit;
       }
 
       // Stage 2: Magnetic near-hit (generous mobile touch padding; pick strictly nearest target!)
@@ -6098,6 +7388,9 @@
           addCand(distToRect(pt, yardDoorRect), 18, 3, { kind: 'door', target: 'farm', rx: ydc.x, ry: ydc.y });
         }
       } else if (currentMap === 'farm') {
+        if (pt.mapX <= 290 && pt.mapY >= 474) {
+          addCand(distToRect(pt, HOTSPOTS.farmPortal), 16, 2, { kind: 'portal', target: 'nezha_yard', rx: 216, ry: 540 });
+        }
         FARM_PLOTS.forEach((r, idx) => {
           const c = rectCenter(r);
           addCand(distToRect(pt, r), 14, 1, { kind: 'plot', idx, rx: c.x, ry: c.y });
@@ -6155,6 +7448,37 @@
           const pdc = rectCenter(HOTSPOTS.pondExit);
           addCand(distToRect(pt, HOTSPOTS.pondExit), 14, 3, { kind: 'door', target: 'farm', rx: pdc.x, ry: pdc.y });
         }
+      } else if (currentMap === 'nezha_yard') {
+        addCand(distToRect(pt, HOTSPOTS.nezhaLuye), 18, 1, { kind: 'nezha_luye', rx: 416, ry: 332 });
+        const xhRect = nezhaState.xiaoheiForm === 'beast'
+          ? { x: 454, y: 248, w: 188, h: 164 }
+          : (nezhaState.xiaoheiForm === 'cat' ? { x: 492, y: 330, w: 68, h: 66 } : HOTSPOTS.nezhaXiaohei);
+        addCand(distToRect(pt, xhRect), 20, 1, { kind: 'nezha_xiaohei', rx: nezhaState.xiaoheiForm === 'beast' ? 548 : 524, ry: 356 });
+        addCand(distToRect(pt, HOTSPOTS.nezhaTrainingPost), 16, 2, { kind: 'nezha_extra', id: 'training', rx: 668, ry: 404 });
+        addCand(distToRect(pt, HOTSPOTS.nezhaKoiPond), 14, 2, { kind: 'nezha_extra', id: 'koi_pond', rx: 204, ry: 368 });
+        // Strict localized snap for house door & return portal so walking on bluestone floor NEVER teleports!
+        if (pt.mapY <= 278) {
+          addCand(distToRect(pt, HOTSPOTS.nezhaYardDoor), 16, 2, { kind: 'door', target: 'nezha_home', rx: 360, ry: 228 });
+        }
+        if (pt.mapX <= 246 && pt.mapY >= 474) {
+          addCand(distToRect(pt, HOTSPOTS.nezhaYardPortal), 14, 3, { kind: 'portal', target: 'farm', rx: 162, ry: 520 });
+        }
+      } else if (currentMap === 'nezha_home') {
+        addCand(distToRect(pt, HOTSPOTS.nezhaHomeNezha), 18, 1, { kind: 'nezha_nezha', rx: 274, ry: 356 });
+        addCand(distToRect(pt, HOTSPOTS.nezhaHomeWuxian), 18, 1, { kind: 'nezha_wuxian', rx: 408, ry: 356 });
+        if (!isOnNezhaSofa) {
+          addCand(distToRect(pt, HOTSPOTS.nezhaHomeGuestSofa), 14, 2, { kind: 'nezha_sofa', rx: 544, ry: 404 });
+        }
+        addCand(distToRect(pt, HOTSPOTS.nezhaHomeFridge), 18, 1, { kind: 'nezha_fridge', rx: 664, ry: 196 });
+        addCand(distToRect(pt, HOTSPOTS.nezhaHomeLightSwitch), 18, 1, { kind: 'nezha_lights', rx: 676, ry: 296 });
+        if (pt.mapY <= 244) {
+          addCand(distToRect(pt, HOTSPOTS.nezhaHomeCurtains), 16, 2, { kind: 'nezha_curtains', rx: 402, ry: 164 });
+          addCand(distToRect(pt, HOTSPOTS.nezhaHomeTV), 16, 2, { kind: 'nezha_extra', id: 'tv', rx: 186, ry: 174 });
+          addCand(distToRect(pt, HOTSPOTS.nezhaHomeShelf), 16, 2, { kind: 'nezha_extra', id: 'shelf', rx: 572, ry: 174 });
+        }
+        if (pt.mapX <= 232 && pt.mapY >= 480) {
+          addCand(distToRect(pt, HOTSPOTS.nezhaHomeDoor), 14, 3, { kind: 'door', target: 'nezha_yard', rx: 152, ry: 526 });
+        }
       }
 
       if (candidates.length > 0) {
@@ -6174,7 +7498,7 @@
 
       const hit = resolveTapTarget(pt, isSleepingInBed);
       if (hit) {
-        spawnTapRipple(hit.rx, hit.ry, '#ffe27a');
+        spawnTapRipple(hit.rx, hit.ry, hit.kind === 'portal' ? '#70ffd2' : '#ffe27a');
         if (hit.kind === 'bed_lift') {
           callbacks.onLiftBlanket();
           return;
@@ -6184,11 +7508,12 @@
           exitSwing(true);
           exitBalconySeat(true);
           exitKitchenDining(true);
+          exitNezhaSofa(true);
           callbacks.onPokeChongbao();
           return;
         }
         if (hit.kind === 'rui') {
-          triggerRuiReaction('love', weather === 'rainy' && (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond') ? '☂️ 贴贴~' : '💗 贴贴~', '#d95b86');
+          triggerRuiReaction('love', weather === 'rainy' && (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond' || currentMap === 'nezha_yard') ? '☂️ 贴贴~' : '💗 贴贴~', '#d95b86');
           callbacks.onTapRui({ map: currentMap, activity: st.activity, fishing: fishing.active, cooking: kitchenState.phase, weather, dayTime });
           return;
         }
@@ -6218,11 +7543,84 @@
           onKitchenDecorTap(hit);
           return;
         }
+        if (hit.kind === 'portal') {
+          exitBedIfSleeping(isSleepingState, true);
+          exitSwing(true);
+          exitBalconySeat(true);
+          exitKitchenDining(true);
+          exitNezhaSofa(true);
+          const targetMap = hit.target;
+          spawnParticles(hit.rx, hit.ry, 18, '#78ffd8', 110, -135, -35, 5, 0.75);
+          callbacks.playSfx('portal');
+          startDoorFade(() => callbacks.onTapPortal(targetMap), 'portal');
+          return;
+        }
+        if (hit.kind === 'nezha_luye') {
+          nezhaState.npcBounce.luye = 1.0;
+          spawnBurst(416, 266, '🌿 鹿野', '#3a7a62');
+          callbacks.playSfx('water_drop');
+          callbacks.onTapLuye({ form: nezhaState.xiaoheiForm, dayTime, weather });
+          return;
+        }
+        if (hit.kind === 'nezha_xiaohei') {
+          petXiaohei();
+          return;
+        }
+        if (hit.kind === 'nezha_nezha') {
+          nezhaState.npcBounce.nezha = 1.0;
+          spawnBurst(274, 294, '🎮 哪吒', '#c23a2c');
+          callbacks.playSfx('water_drop');
+          callbacks.onTapNezha({ lightMode: nezhaState.lightMode, sofaSitting: nezhaState.sofaSitting });
+          return;
+        }
+        if (hit.kind === 'nezha_wuxian') {
+          nezhaState.npcBounce.wuxian = 1.0;
+          spawnBurst(408, 286, '🍵 无限', '#3a6e66');
+          callbacks.playSfx('water_drop');
+          callbacks.onTapWuxian({ lightMode: nezhaState.lightMode, sofaSitting: nezhaState.sofaSitting });
+          return;
+        }
+        if (hit.kind === 'nezha_sofa') {
+          sitNezhaSofa();
+          return;
+        }
+        if (hit.kind === 'nezha_fridge') {
+          exitNezhaSofa(true);
+          openNezhaFridge();
+          return;
+        }
+        if (hit.kind === 'nezha_lights') {
+          cycleNezhaLights();
+          return;
+        }
+        if (hit.kind === 'nezha_curtains') {
+          toggleNezhaCurtains();
+          return;
+        }
+        if (hit.kind === 'nezha_extra') {
+          if (hit.id === 'training') {
+            nezhaState.trainingWobble = 1.0;
+            spawnBurst(668, 344, '🥋 咚咚!', '#8a5528');
+            callbacks.playSfx('step');
+          } else if (hit.id === 'koi_pond') {
+            spawnSplash(204, 372, '#8de4ff', 8);
+            callbacks.playSfx('water_drop');
+          } else if (hit.id === 'tv') {
+            spawnBurst(186, 128, '🎮 LVL 3-1!', '#2fa86e');
+            callbacks.playSfx('lamp');
+          } else if (hit.id === 'shelf') {
+            spawnBurst(572, 132, '✨ 稀有手办', '#c48624');
+            callbacks.playSfx('water_drop');
+          }
+          callbacks.onTapNezhaExtra(hit.id);
+          return;
+        }
         if (hit.kind === 'door') {
           exitBedIfSleeping(isSleepingState, true);
           exitSwing(true);
           exitBalconySeat(true);
           exitKitchenDining(true);
+          exitNezhaSofa(true);
           const targetMap = hit.target;
           startDoorFade(() => callbacks.onTapDoor(targetMap));
           return;
@@ -6250,7 +7648,7 @@
         }
       }
 
-      // Tap-to-walk on floor / yard / balcony / kitchen / pond pier: cleanly leave seats; NEVER teleports!
+      // Tap-to-walk on floor / yard / balcony / kitchen / pond pier / Nezha home: cleanly leave seats; NEVER teleports!
       if (fishing.active && (fishing.phase === 'caught' || fishing.phase === 'escaped')) {
         cancelFishing();
       }
@@ -6262,6 +7660,8 @@
         exitBalconySeat(false);
       } else if (kitchenState.phase !== 'idle') {
         exitKitchenDining(false);
+      } else if (nezhaState.sofaSitting) {
+        exitNezhaSofa(false);
       } else if (st.activity && st.activity !== 'daydream') {
         actor.reactType = null;
         actor.reactTimer = 0;
@@ -6481,7 +7881,7 @@
           }
 
           if (c.pause <= 0) {
-            // In rain outdoors, keep cats cozily tucked under porch eaves / willow canopy / balcony overhang!
+            // In rain outdoors, keep cats cozily tucked under porch eaves / willow canopy / courtyard corridor!
             if (routine === 'rain_shelter') {
               if (currentMap === 'farm') {
                 const sh = FARM_RAIN_SHELTER_SPOTS[idx % FARM_RAIN_SHELTER_SPOTS.length];
@@ -6489,6 +7889,10 @@
                 c.ty = sh.y + (Math.random() - 0.5) * 6;
               } else if (currentMap === 'pond') {
                 const sh = POND_RAIN_SHELTER_SPOTS[idx % POND_RAIN_SHELTER_SPOTS.length];
+                c.tx = sh.x + (Math.random() - 0.5) * 8;
+                c.ty = sh.y + (Math.random() - 0.5) * 6;
+              } else if (currentMap === 'nezha_yard') {
+                const sh = NEZHA_RAIN_SHELTER_SPOTS[idx % NEZHA_RAIN_SHELTER_SPOTS.length];
                 c.tx = sh.x + (Math.random() - 0.5) * 8;
                 c.ty = sh.y + (Math.random() - 0.5) * 6;
               } else {
@@ -6504,7 +7908,11 @@
                   ? FARM_CAT_REST_SPOTS
                   : (currentMap === 'kitchen'
                     ? KITCHEN_CAT_REST_SPOTS
-                    : (currentMap === 'pond' ? POND_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS)));
+                    : (currentMap === 'pond'
+                      ? POND_CAT_REST_SPOTS
+                      : (currentMap === 'nezha_yard'
+                        ? NEZHA_CAT_REST_SPOTS
+                        : (currentMap === 'nezha_home' ? NEZHA_HOME_CAT_REST_SPOTS : BALCONY_CAT_REST_SPOTS)))));
               const free = restPool.filter(r => !cats.some(o => o !== c && o.zone === currentMap && Math.hypot(o.tx - r.x, o.ty - r.y) < 30));
               const ruiStanding = !rui.moving && !(currentMap === 'interior' && stForRui.activity === 'sleeping') && !(currentMap === 'farm' && swingState.sitting);
               const roll = Math.random();
@@ -6638,9 +8046,40 @@
         }
       }
 
-      // v28/v29 Lightweight Rain Streak & Pond/Puddle Ripple update (only when raining!)
+      // v30 Nezha's Courtyard & Modern Interior lightweight timers + koi pond swimming + beast auto-revert
+      if (nezhaState.morphFx > 0) nezhaState.morphFx = Math.max(0, nezhaState.morphFx - dt * 1.9);
+      if (nezhaState.fridgeOpenTimer > 0) nezhaState.fridgeOpenTimer = Math.max(0, nezhaState.fridgeOpenTimer - dt);
+      if (nezhaState.trainingWobble > 0) nezhaState.trainingWobble = Math.max(0, nezhaState.trainingWobble - dt * 1.7);
+      ['luye', 'xiaohei', 'nezha', 'wuxian'].forEach(k => {
+        if (nezhaState.npcBounce[k] > 0) nezhaState.npcBounce[k] = Math.max(0, nezhaState.npcBounce[k] - dt * 2.8);
+      });
+      const targetNzCurtain = nezhaState.curtainsOpen ? 1 : 0;
+      if (Math.abs(nezhaState.curtainPos - targetNzCurtain) > 0.004) {
+        nezhaState.curtainPos += (targetNzCurtain - nezhaState.curtainPos) * Math.min(1, dt * 6.5);
+      } else {
+        nezhaState.curtainPos = targetNzCurtain;
+      }
+      if (currentMap === 'nezha_yard') {
+        if (nezhaState.xiaoheiForm === 'beast' && nezhaState.beastTimer > 0) {
+          nezhaState.beastTimer -= dt;
+          if (nezhaState.beastTimer <= 0) {
+            const res = triggerXiaoheiMorph('boy');
+            callbacks.onPetXiaohei({ form: 'boy', prevForm: res.prevForm, pets: 0, morphed: true, autoRevert: true, countLabel: '妖气散去 → 变回少年' });
+          }
+        }
+        yardKoi.forEach(k => {
+          k.x += k.vx * dt;
+          k.y += k.vy * dt;
+          if (k.x < 138) { k.x = 138; k.vx = Math.abs(k.vx); }
+          if (k.x > 262) { k.x = 262; k.vx = -Math.abs(k.vx); }
+          if (k.y < 334) { k.y = 334; k.vy = Math.abs(k.vy); }
+          if (k.y > 406) { k.y = 406; k.vy = -Math.abs(k.vy); }
+        });
+      }
+
+      // v28/v29/v30 Lightweight Rain Streak & Pond/Puddle Ripple update (only when raining!)
       if (weather === 'rainy') {
-        if (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond') {
+        if (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond' || currentMap === 'nezha_yard') {
           for (let i = 0; i < rainDrops.length; i++) {
             const rd = rainDrops[i];
             rd.x -= rd.speed * 0.22 * dt;
@@ -6650,7 +8089,7 @@
               rd.x = ((i * 57 + time * 90) % (MAP_W + 140)) - 40;
             }
           }
-          if (currentMap === 'farm' || currentMap === 'pond') {
+          if (currentMap === 'farm' || currentMap === 'pond' || currentMap === 'nezha_yard') {
             for (let i = 0; i < rainRipples.length; i++) {
               const rp = rainRipples[i];
               rp.t += dt;
@@ -7424,7 +8863,7 @@
       if (!sprite || !sprite.complete || !sprite.naturalWidth) return;
 
       const isFarmLedge = (currentMap === 'farm' && actor.y < 290);
-      const targetH = isSleepingInBed ? 104 : (currentMap === 'interior' ? 118 : (currentMap === 'kitchen' ? 114 : (currentMap === 'balcony' ? 112 : (currentMap === 'pond' ? 108 : (isFarmLedge ? 74 : 98)))));
+      const targetH = isSleepingInBed ? 104 : (currentMap === 'interior' ? 118 : (currentMap === 'kitchen' ? 114 : (currentMap === 'balcony' ? 112 : (currentMap === 'pond' ? 108 : (currentMap === 'nezha_home' ? 102 : (currentMap === 'nezha_yard' ? 100 : (isFarmLedge ? 74 : 98)))))));
       const scale = targetH / sprite.naturalHeight;
       const drawW = Math.round(sprite.naturalWidth * scale);
       const drawH = Math.round(targetH);
@@ -7438,6 +8877,9 @@
       else if (currentMap === 'pond' && fishing.active && fishing.phase === 'reeling') {
         rot = -0.05 - fishing.tension * 0.07;
         ox = -Math.round(fishing.tension * 4);
+      }
+      else if (currentMap === 'nezha_home' && nezhaState.sofaSitting) {
+        oy = Math.sin(time * 10) * 1.2;
       }
       else if (!isSleepingInBed) oy = Math.sin(time * 3.1) * 2;
 
@@ -7463,6 +8905,14 @@
         ctx.fillRect(Math.round(drawW * 0.08), Math.round(-drawH * 0.65), 10, 6);
       }
       ctx.restore();
+
+      // Tiny pixel gamepad held by Chongbao while lounging on Nezha's guest beanbag!
+      if (currentMap === 'nezha_home' && nezhaState.sofaSitting) {
+        const gx = Math.round(actor.x - 16), gy = Math.round(actor.y - 44 + oy);
+        drawPixelRect(gx, gy, 16, 9, '#232833');
+        drawPixelRect(gx + 2, gy + 2, 4, 4, '#5ce6d0');
+        drawPixelRect(gx + 10, gy + 2, 4, 4, '#ffe066');
+      }
 
       // v26 Couple cuddling in bed: Chongbao hugs Rui under the checkered green quilt, heads nestled together!
       if (isSleepingInBed) {
@@ -7582,7 +9032,7 @@
         }
       }
 
-      if (currentMap !== 'pond' && !(fishing.active && (fishing.phase === 'bite' || fishing.phase === 'charging' || fishing.phase === 'reeling'))) {
+      if (currentMap !== 'pond' && currentMap !== 'nezha_yard' && currentMap !== 'nezha_home' && !(fishing.active && (fishing.phase === 'bite' || fishing.phase === 'charging' || fishing.phase === 'reeling'))) {
         drawEmoteBubble(isSleepingInBed ? (actor.x - 6) : actor.x, actor.y - drawH + (isSleepingInBed ? 8 : -4), mood, activity);
       }
     }
@@ -7613,7 +9063,7 @@
       if (!sprite || !sprite.complete || !sprite.naturalWidth) return;
 
       const isFarmLedge = (currentMap === 'farm' && rui.y < 290);
-      const baseH = currentMap === 'interior' ? 113 : (currentMap === 'kitchen' ? 109 : (currentMap === 'balcony' ? 107 : (currentMap === 'pond' ? 102 : (isFarmLedge ? 71 : 94))));
+      const baseH = currentMap === 'interior' ? 113 : (currentMap === 'kitchen' ? 109 : (currentMap === 'balcony' ? 107 : (currentMap === 'pond' ? 102 : (currentMap === 'nezha_home' ? 98 : (currentMap === 'nezha_yard' ? 96 : (isFarmLedge ? 71 : 94))))));
       const scale = baseH / sprite.naturalHeight;
       const drawW = Math.round(sprite.naturalWidth * scale);
       const drawH = Math.round(baseH);
@@ -7631,6 +9081,8 @@
       } else if (currentMap === 'pond' && fishing.active) {
         oy = -Math.abs(Math.sin(time * (fishing.phase === 'reeling' ? 9.5 : 5.2))) * (fishing.phase === 'reeling' ? 4.5 : 2.5);
         rot = Math.sin(time * 6.0) * 0.04;
+      } else if (currentMap === 'nezha_home' && nezhaState.sofaSitting) {
+        oy = Math.sin(time * 10 + 0.9) * 1.2;
       } else {
         oy = Math.sin(time * 2.9 + 1.2) * 1.8;
       }
@@ -7651,6 +9103,14 @@
         ctx.fillRect(Math.round(drawW * 0.09), Math.round(-drawH * 0.62), 9, 5);
       }
       ctx.restore();
+
+      // Tiny pixel gamepad held by Rui while gaming together on Nezha's guest beanbag!
+      if (currentMap === 'nezha_home' && nezhaState.sofaSitting) {
+        const gx = Math.round(rui.x - 16), gy = Math.round(rui.y - 42 + oy);
+        drawPixelRect(gx, gy, 15, 8, '#232833');
+        drawPixelRect(gx + 2, gy + 2, 4, 4, '#ff7ca3');
+        drawPixelRect(gx + 9, gy + 2, 4, 4, '#70e0a8');
+      }
 
       // Tiny companion vibe icon above Rui during key scenes (fishing cheer / cooking aroma / quiet study / stargazing)
       if (!rui.moving && (
@@ -7727,10 +9187,10 @@
       ctx.fillText(c.label, c.x, ty + 7.5);
     }
 
-    // v28/v29 Shared Couple Pixel Umbrella when raining outdoors on farm, balcony, or pond pier!
+    // v28/v29/v30 Shared Couple Pixel Umbrella when raining outdoors on farm, balcony, pond, or Nezha courtyard!
     function drawSharedUmbrella() {
       if (weather !== 'rainy') return;
-      if (currentMap !== 'farm' && currentMap !== 'balcony' && currentMap !== 'pond') return;
+      if (currentMap !== 'farm' && currentMap !== 'balcony' && currentMap !== 'pond' && currentMap !== 'nezha_yard') return;
       if (currentMap === 'farm' && swingState.sitting) return;
       if (currentMap === 'balcony' && balconySeat.kind === 'chair') return;
 
@@ -7784,9 +9244,32 @@
       ctx.restore();
     }
 
-    // v28/v29 Lightweight Rain Streaks & Puddle/Pond Ripples Overlay (outdoors + windowpane indoors!)
+    // v28/v29/v30 Lightweight Rain Streaks & Puddle/Pond Ripples Overlay (outdoors + windowpane indoors!)
     function drawWeatherOverlay(visL, visT, visR, visB) {
       if (weather !== 'rainy') return;
+
+      if (currentMap === 'nezha_home') {
+        if (nezhaState.curtainPos > 0.08) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(288, 92, 228, 162);
+          ctx.clip();
+          ctx.fillStyle = 'rgba(65, 105, 145, 0.14)';
+          ctx.fillRect(288, 92, 228, 162);
+          ctx.strokeStyle = 'rgba(210, 238, 255, 0.48)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          for (let i = 0; i < 16; i++) {
+            const rx = 290 + ((i * 33 + time * 18) % 224);
+            const ry = 92 + ((i * 25 + time * 170) % 162);
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - 3, ry + 10);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+        return;
+      }
 
       if (currentMap === 'interior') {
         // Subtle cozy rain streaks visible ONLY through the left cabin window!
@@ -7834,19 +9317,19 @@
         return;
       }
 
-      // Outdoor rain atmosphere (farm, balcony, & pond): cool gentle misty tint + diagonal streaks + ripples!
+      // Outdoor rain atmosphere (farm, balcony, pond, & nezha_yard): cool gentle misty tint + diagonal streaks + ripples!
       ctx.save();
       ctx.fillStyle = dayTime === 'night' ? 'rgba(22, 42, 74, 0.18)' : 'rgba(92, 136, 174, 0.14)';
       ctx.fillRect(visL, visT, visR - visL, visB - visT);
 
-      if (currentMap === 'farm' || currentMap === 'pond') {
+      if (currentMap === 'farm' || currentMap === 'pond' || currentMap === 'nezha_yard') {
         // Ground puddle & wide pond water ripples
         for (let i = 0; i < rainRipples.length; i++) {
           const rp = rainRipples[i];
           const p = rp.t / rp.dur;
           const a = Math.max(0, (1 - p) * 0.58);
-          const rx = currentMap === 'pond' ? (350 + ((rp.x * 1.1 + i * 47) % 330)) : rp.x;
-          const ry = currentMap === 'pond' ? (235 + ((rp.y * 0.8 + i * 37) % 300)) : rp.y;
+          const rx = currentMap === 'pond' ? (350 + ((rp.x * 1.1 + i * 47) % 330)) : (currentMap === 'nezha_yard' ? (128 + ((rp.x + i * 41) % 150)) : rp.x);
+          const ry = currentMap === 'pond' ? (235 + ((rp.y * 0.8 + i * 37) % 300)) : (currentMap === 'nezha_yard' ? (326 + ((rp.y + i * 29) % 92)) : rp.y);
           ctx.strokeStyle = `rgba(198, 238, 255, ${a.toFixed(2)})`;
           ctx.lineWidth = 1.6;
           ctx.beginPath();
@@ -8179,6 +9662,16 @@
         else if (visT < -1 || visB > MAP_H + 1) drawWarmTimberVineBorder(visL, visT, visR, visB, { x: 0, y: 0, w: MAP_W, h: MAP_H });
         ctx.drawImage(ensurePondStaticCanvas(), 0, 0, MAP_W, MAP_H);
         drawPondDynamic();
+      } else if (currentMap === 'nezha_yard') {
+        if (!isPortraitView()) drawNezhaYardSurroundings(visL, visT, visR, visB);
+        else if (visT < -1 || visB > MAP_H + 1) drawWarmTimberVineBorder(visL, visT, visR, visB, { x: 0, y: 0, w: MAP_W, h: MAP_H });
+        ctx.drawImage(ensureNezhaYardStaticCanvas(), 0, 0, MAP_W, MAP_H);
+        drawNezhaYardDynamic();
+      } else if (currentMap === 'nezha_home') {
+        if (!isPortraitView()) drawNezhaHomeSurroundings(visL, visT, visR, visB);
+        else if (visT < -1 || visB > MAP_H + 1) drawWarmTimberVineBorder(visL, visT, visR, visB, { x: 0, y: 0, w: MAP_W, h: MAP_H });
+        ctx.drawImage(ensureNezhaHomeStaticCanvas(), 0, 0, MAP_W, MAP_H);
+        drawNezhaHomeDynamic();
       } else if (currentMap === 'kitchen') {
         const kRect = { x: 46, y: 34, w: 708, h: 530 };
         ctx.drawImage(ensureKitchenStaticCanvas(), 0, 0, MAP_W, MAP_H);
@@ -8266,6 +9759,13 @@
         drawables.push({ y: 510, draw: drawBalconyAquarium });
       } else if (currentMap === 'kitchen') {
         drawables.push({ y: 434, draw: () => drawKitchenDiningTable(st) });
+      } else if (currentMap === 'nezha_yard') {
+        drawables.push({ y: 382, draw: drawLuye });
+        drawables.push({ y: nezhaState.xiaoheiForm === 'beast' ? 404 : 386, draw: drawXiaohei });
+      } else if (currentMap === 'nezha_home') {
+        drawables.push({ y: 384, draw: drawNezhaCharacter });
+        drawables.push({ y: 382, draw: drawWuxianCharacter });
+        drawables.push({ y: 414, draw: drawNezhaHomeGuestSofa });
       }
       drawables.sort((a, b) => a.y - b.y);
       drawables.forEach(d => d.draw());
@@ -8292,7 +9792,7 @@
         });
       }
 
-      // Clear door/stairs/pond navigation signs
+      // Clear door/stairs/pond/portal navigation signs
       if (currentMap === 'interior') {
         const signY = isPortraitView() ? 666 : 554;
         drawDoorSign(239, signY, '🪜 上阳台');
@@ -8301,12 +9801,18 @@
       } else if (currentMap === 'farm') {
         drawDoorSign(294, 298, '🪵 回屋里');
         drawDoorSign(712, 248, '🎣 去钓鱼');
+        drawDoorSign(216, 570, '🌀 传送法阵·去哪吒家', 'portal');
       } else if (currentMap === 'balcony') {
         drawDoorSign(272, 558, '🪵 回屋里');
       } else if (currentMap === 'kitchen') {
         drawDoorSign(272, 554, '🪵 回屋里');
       } else if (currentMap === 'pond') {
         drawDoorSign(134, 480, '🏡 回院子');
+      } else if (currentMap === 'nezha_yard') {
+        drawDoorSign(360, 166, '🚪 进屋');
+        drawDoorSign(162, 558, '🌀 回小屋', 'portal');
+      } else if (currentMap === 'nezha_home') {
+        drawDoorSign(152, 558, '🚪 出院子');
       }
 
       drawDayNightLighting(visL, visT, visR, visB);
@@ -8316,6 +9822,8 @@
       drawBalconyGlow();
       drawKitchenGlow();
       drawPondGlow();
+      drawNezhaYardGlow();
+      drawNezhaHomeGlow();
       drawParticles();
       if (tapRipples.length) {
         tapRipples.forEach(rp => {
@@ -8385,6 +9893,7 @@
       exitSwing(true);
       exitBalconySeat(true);
       exitKitchenDining(true);
+      exitNezhaSofa(true);
       resetBlanketState();
       fadeState.phase = 'idle';
       fadeState.alpha = 0;
@@ -8394,6 +9903,10 @@
       kitchenStaticCanvas = null;
       pondStaticCanvas = null;
       pondStaticMode = '';
+      nezhaYardStaticCanvas = null;
+      nezhaYardStaticMode = '';
+      nezhaHomeStaticCanvas = null;
+      nezhaHomeStaticMode = '';
       tapRipples.length = 0;
       cancelFishing();
     }
@@ -8403,7 +9916,9 @@
       setWeather, getWeather: () => weather, setAquariumFish,
       walkToActivity, focusCameraOn: function () {},
       triggerReaction, triggerRuiReaction, triggerBlanketLift, triggerFrameGlow, setFrameRitualReady, spawnPlotFx, spawnBurst,
-      setDecorState, getDecorState, fadeTransition: startDoorFade,
+      setDecorState, getDecorState, setNezhaState, getNezhaState, petXiaohei, toggleNezhaCurtains, cycleNezhaLights, openNezhaFridge, sitNezhaSofa,
+      leaveNezhaSofa: exitNezhaSofa,
+      fadeTransition: startDoorFade,
       roamCatsShuffle, startFishing, beginCastCharge, releaseCastCharge, setBait,
       cancelFishing, setFishingHold, triggerFishingStrike, debugForceCatch, debugSetFishingState, getFishingState, getAvailableFishPool,
       isFishing: () => fishing.active,
@@ -8412,9 +9927,16 @@
       isBalconySeated: () => !!balconySeat.kind,
       isKitchenBusy: () => kitchenState.phase !== 'idle',
       isKitchenEating: () => kitchenState.phase === 'eating',
+      isNezhaSofaSeated: () => nezhaState.sofaSitting,
       isBusy: () => !!(pendingWater || pendingFarm || pendingBalcony || kitchenState.phase === 'cooking' || kitchenState.phase === 'serving' || actor.moving),
       getRuiPos: () => ({ x: rui.x, y: rui.y, facing: rui.facing, moving: rui.moving }),
       getCatsInfo: () => cats.map(c => ({ id: c.id, zone: c.zone, x: Math.round(c.x), y: Math.round(c.y), routine: getCatRoutine(c) })),
+      worldToClient: (wx, wy) => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = (wx * zoom + offsetX) / (canvas.width / Math.max(1, rect.width));
+        const sy = (wy * zoom + offsetY) / (canvas.height / Math.max(1, rect.height));
+        return { x: rect.left + sx, y: rect.top + sy };
+      },
       getMap: () => currentMap, FISH_POOL, TREASURE_LOOT, BAIT_DEFS, CAST_ZONES
     };
   }

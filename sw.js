@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rui-cat-pwa-v29';
+const CACHE_NAME = 'rui-cat-pwa-v30';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -47,7 +47,7 @@ const CORE_ASSETS = [
   './sprites/anim/xiaoman_fly0.webp',
   './sprites/anim/xiaoman_fly1.webp',
   './sprites/stardew/promo_thumb.webp',
-  './stardew_cottage.js?v=29',
+  './stardew_cottage.js?v=30',
   './sprites/stardew/map_interior.webp',
   './sprites/stardew/map_farm.webp',
   './sprites/stardew/map_interior_portrait.webp',
@@ -73,6 +73,12 @@ const CORE_ASSETS = [
   './sprites/stardew/px_liuliu.webp',
   './sprites/stardew/px_babao.webp',
   './sprites/stardew/px_xiaoman.webp',
+  './sprites/stardew/px_luye.webp?v=30',
+  './sprites/stardew/px_xiaohei_boy.webp?v=30',
+  './sprites/stardew/px_xiaohei_cat.webp?v=30',
+  './sprites/stardew/px_xiaohei_beast.webp?v=30',
+  './sprites/stardew/px_nezha.webp?v=30',
+  './sprites/stardew/px_wuxian.webp?v=30',
   './sprites/stardew/m/a1.webp',
   './sprites/stardew/m/b1.webp',
   './sprites/stardew/m/a2.webp',
