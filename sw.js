@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rui-cat-pwa-v33';
+const CACHE_NAME = 'rui-cat-pwa-v34';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -47,7 +47,7 @@ const CORE_ASSETS = [
   './sprites/anim/xiaoman_fly0.webp',
   './sprites/anim/xiaoman_fly1.webp',
   './sprites/stardew/promo_thumb.webp',
-  './stardew_cottage.js?v=33',
+  './stardew_cottage.js?v=34',
   './sprites/stardew/map_interior.webp',
   './sprites/stardew/map_farm.webp',
   './sprites/stardew/map_interior_portrait.webp',
@@ -59,6 +59,10 @@ const CORE_ASSETS = [
   './sprites/stardew/map_kitchen.webp?v=33',
   './sprites/stardew/kitchen_dining_chairs.webp?v=33',
   './sprites/stardew/kitchen_dining_table.webp?v=33',
+  './sprites/stardew/map_park_spring.webp?v=34',
+  './sprites/stardew/map_park_summer.webp?v=34',
+  './sprites/stardew/map_park_autumn.webp?v=34',
+  './sprites/stardew/map_park_winter.webp?v=34',
   './sprites/stardew/px_butler.webp',
   './sprites/stardew/px_maid.webp',
   './sprites/stardew/px_default.webp',
@@ -94,7 +98,8 @@ const CORE_ASSETS = [
   './sprites/stardew/m/b3.webp',
   './sprites/stardew/m/a4.webp',
   './sprites/stardew/m/b4.webp',
-  './sprites/stardew/m/n5.webp'
+  './sprites/stardew/m/n5.webp',
+  './laowu.mp3?v=34'
 ];
 
 self.addEventListener('install', (event) => {

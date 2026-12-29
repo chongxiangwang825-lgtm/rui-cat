@@ -18,7 +18,11 @@
     nezha_yard_winter: './sprites/stardew/map_nezha_yard_winter.webp?v=32',
     kitchen: './sprites/stardew/map_kitchen.webp?v=33',
     kitchen_dining_chairs: './sprites/stardew/kitchen_dining_chairs.webp?v=33',
-    kitchen_dining_table: './sprites/stardew/kitchen_dining_table.webp?v=33'
+    kitchen_dining_table: './sprites/stardew/kitchen_dining_table.webp?v=33',
+    park_spring: './sprites/stardew/map_park_spring.webp?v=34',
+    park_summer: './sprites/stardew/map_park_summer.webp?v=34',
+    park_autumn: './sprites/stardew/map_park_autumn.webp?v=34',
+    park_winter: './sprites/stardew/map_park_winter.webp?v=34'
   };
 
   // Canonical 800x600 world-space rectangles covered by each native portrait map:
@@ -30,7 +34,8 @@
     kitchen:    { x: 44, y: 0, w: 712, h: 600 },
     pond:       { x: 80, y: 0, w: 640, h: 600 },
     nezha_yard: { x: 64, y: 0, w: 672, h: 600 },
-    nezha_home: { x: 80, y: 0, w: 640, h: 600 }
+    nezha_home: { x: 80, y: 0, w: 640, h: 600 },
+    park:       { x: 64, y: 0, w: 672, h: 600 }
   };
 
   // v23 Portrait expanded camera framing (full room width visible, zero side clipping, all bottom doorways clean!)
@@ -41,7 +46,8 @@
     kitchen:    { x: 44, y: 0, w: 712, h: 600 },
     pond:       { x: 80, y: 0, w: 640, h: 600 },
     nezha_yard: { x: 64, y: 0, w: 672, h: 600 },
-    nezha_home: { x: 80, y: 0, w: 640, h: 600 }
+    nezha_home: { x: 80, y: 0, w: 640, h: 600 },
+    park:       { x: 64, y: 0, w: 672, h: 600 }
   };
 
   const OUTFIT_SPRITE_URLS = {
@@ -103,6 +109,7 @@
     farmDoor:            { x: 248, y: 288, w: 92,  h: 98 },
     farmWell:            { x: 656, y: 232, w: 122, h: 122 }, // v29 pond & well fishing signpost entry
     farmPortal:          { x: 158, y: 486, w: 116, h: 96 },  // v30 glowing teleportation rune circle to Nezha's home
+    farmParkExit:        { x: 630, y: 0,   w: 100, h: 174 }, // v34 upper-right town road leading to the Park
     // v19 院子花园包 hotspots (strictly outside farmDoor, farmWell, and FARM_PLOTS)
     farmSwing:           { x: 164, y: 366, w: 66,  h: 72 },
     farmScarecrow:       { x: 404, y: 426, w: 38,  h: 66 },
@@ -145,7 +152,19 @@
     nezhaHomeLightSwitch:  { x: 650, y: 274, w: 56,  h: 56 },
     nezhaHomeNezha:        { x: 224, y: 296, w: 102, h: 112 },
     nezhaHomeWuxian:       { x: 356, y: 292, w: 102, h: 114 },
-    nezhaHomeGuestSofa:    { x: 488, y: 344, w: 114, h: 96 }
+    nezhaHomeGuestSofa:    { x: 488, y: 344, w: 114, h: 96 },
+    // v34 小镇公园 (park) — 4 town roads + lake + playground + fitness + picnic + bench + Lao Wu corner
+    parkExitHome:          { x: 348, y: 522, w: 104, h: 78 },
+    parkRoadNorth:         { x: 348, y: 0,   w: 104, h: 74 },
+    parkRoadWest:          { x: 64,  y: 254, w: 112, h: 78 },
+    parkRoadEast:          { x: 624, y: 254, w: 112, h: 78 },
+    parkLake:              { x: 128, y: 118, w: 170, h: 118 },
+    parkSwing:             { x: 506, y: 98,  w: 76,  h: 68 },
+    parkFitness:           { x: 524, y: 192, w: 164, h: 70 },
+    parkPicnic:            { x: 144, y: 364, w: 108, h: 62 },
+    parkBench:             { x: 320, y: 348, w: 72,  h: 54 },
+    parkLaoWuBench:        { x: 552, y: 368, w: 96,  h: 52 },
+    parkLaoWuCats:         { x: 550, y: 422, w: 100, h: 66 }
   };
 
   const ACT_SPOTS = {
@@ -174,6 +193,7 @@
       from_interior:    { x: 356, y: 422 },
       from_pond:        { x: 642, y: 352 },
       from_nezha:       { x: 286, y: 522 },
+      from_park:        { x: 676, y: 206 },
       fishing:          { x: 658, y: 342 },
       swinging:         { x: 196, y: 424 },
       water_bed_porch:  { x: 376, y: 404 },
@@ -237,6 +257,21 @@
       from_yard:        { x: 254, y: 528 },
       nezha_sofa:       { x: 524, y: 420 },
       fridge:           { x: 616, y: 328 }
+    },
+    park: {
+      writing:          { x: 400, y: 448 },
+      working:          { x: 400, y: 448 },
+      studying:         { x: 400, y: 448 },
+      daydream:         { x: 400, y: 448 },
+      resting:          { x: 356, y: 396 },
+      sleeping:         { x: 400, y: 448 },
+      from_farm:        { x: 400, y: 494 },
+      park_lake:        { x: 266, y: 204 },
+      park_bench:       { x: 356, y: 396 },
+      park_picnic:      { x: 196, y: 404 },
+      park_swing:       { x: 546, y: 168 },
+      park_fitness:     { x: 600, y: 252 },
+      park_laowu:       { x: 598, y: 410 }
     }
   };
 
@@ -268,6 +303,9 @@
     nezha_home: [
       { x: 274, y: 486 }, { x: 422, y: 498 }, { x: 576, y: 486 },
       { x: 342, y: 468 }, { x: 622, y: 442 }, { x: 212, y: 438 }
+    ],
+    park: [
+      { x: 400, y: 448 }, { x: 306, y: 302 }, { x: 494, y: 302 }
     ]
   };
 
@@ -291,6 +329,10 @@
     ],
     nezha_home: [
       { x: 186, y: 176, r: 124 }, { x: 400, y: 92, r: 140 }, { x: 660, y: 188, r: 72 }
+    ],
+    park: [
+      { x: 300, y: 198, r: 96 }, { x: 500, y: 198, r: 96 },
+      { x: 300, y: 382, r: 96 }, { x: 500, y: 382, r: 96 }
     ]
   };
 
@@ -653,6 +695,9 @@
       onSitNezhaSofa: opts.onSitNezhaSofa || function () {},
       onLeaveNezhaSofa: opts.onLeaveNezhaSofa || function () {},
       onTapNezhaExtra: opts.onTapNezhaExtra || function () {},
+      onParkInteract: opts.onParkInteract || function () {},
+      syncLaoWuAudio: opts.syncLaoWuAudio || function () {},
+      stopLaoWuSfx: opts.stopLaoWuSfx || function () {},
       playSfx: opts.playSfx || function () {}
     };
 
@@ -702,7 +747,7 @@
       });
     }
     function isProceduralMap(m) {
-      return m === 'balcony' || m === 'kitchen' || m === 'pond' || m === 'nezha_yard' || m === 'nezha_home';
+      return m === 'balcony' || m === 'kitchen' || m === 'pond' || m === 'nezha_yard' || m === 'nezha_home' || m === 'park';
     }
     function mapsReady() {
       if (isProceduralMap(currentMap)) return true;
@@ -722,7 +767,7 @@
     }
     function drawBgPlaceholder(x, y, w, h) {
       const night = dayTime === 'night';
-      const farm = currentMap === 'farm';
+      const farm = currentMap === 'farm' || currentMap === 'park';
       const c1 = farm ? (night ? '#1a2e2a' : '#5d8f48') : (night ? '#2a1f1a' : '#8a6038');
       const c2 = farm ? (night ? '#0e1c19' : '#3f6a34') : (night ? '#1c1411' : '#5e3f24');
       const g = ctx.createLinearGradient(0, y, 0, y + h);
@@ -745,11 +790,22 @@
     loadImg('map_kitchen', MAP_URLS.kitchen);
     loadImg('kitchen_dining_chairs', MAP_URLS.kitchen_dining_chairs);
     loadImg('kitchen_dining_table', MAP_URLS.kitchen_dining_table);
+    loadImg('map_park_spring', MAP_URLS.park_spring);
+    loadImg('map_park_summer', MAP_URLS.park_summer);
+    loadImg('map_park_autumn', MAP_URLS.park_autumn);
+    loadImg('map_park_winter', MAP_URLS.park_winter);
     function getNezhaYardImg() {
       const k = 'map_nezha_yard_' + (season || 'spring');
       if (imgOk(k)) return images[k];
       if (imgOk('map_nezha_yard_summer')) return images.map_nezha_yard_summer;
       if (imgOk('map_nezha_yard_spring')) return images.map_nezha_yard_spring;
+      return null;
+    }
+    function getParkImg() {
+      const k = 'map_park_' + (season || 'spring');
+      if (imgOk(k)) return images[k];
+      if (imgOk('map_park_spring')) return images.map_park_spring;
+      if (imgOk('map_park_summer')) return images.map_park_summer;
       return null;
     }
     Object.keys(OUTFIT_SPRITE_URLS).forEach(k => loadImg('out_' + k, OUTFIT_SPRITE_URLS[k]));
@@ -7087,6 +7143,912 @@
       return null;
     }
 
+    // ==================== v34 TOWN PARK (park) + LAO WU CORNER + SILENT HOME CAT STANDOFF ====================
+    const parkState = {
+      seat: null,         // null | 'bench' | 'picnic' | 'swing' | 'fitness' | 'laowu' | 'lake'
+      timer: 0,
+      fitnessKind: 0,     // 0=太极推手器, 1=漫步机, 2=单杠
+      swingPhase: 0,
+      pending: null       // { kind, tx, ty }
+    };
+
+    const PARK_FISH = [
+      { x: 162, y: 158, vx: 14, vy: 3,  col: '#f27c38', hi: '#ffd4a3', phase: 0.4 },
+      { x: 214, y: 186, vx: -12, vy: -2, col: '#f5b642', hi: '#fff1b8', phase: 1.9 },
+      { x: 184, y: 204, vx: 11, vy: -3, col: '#eb5e4f', hi: '#ffc6be', phase: 3.1 },
+      { x: 248, y: 138, vx: -13, vy: 2, col: '#e8eff2', hi: '#ffffff', phase: 4.5 }
+    ];
+
+    // 6-stage classic Lao Wu nose-to-nose standoff loop (Intermittent appearance + real streamed laowu.mp3 audio!)
+    const LAO_WU_PHASES = [
+      { id: 'wail',     dur: 2.35, speaker: 'cow',    text: '老吴——！！' },
+      { id: 'mumble',   dur: 2.25, speaker: 'orange', text: '内个内个内个…' },
+      { id: 'chomp',    dur: 1.95, speaker: 'cow',    text: '嚼嚼嚼…' },
+      { id: 'hiss',     dur: 1.85, speaker: 'orange', text: '哈——！！' },
+      { id: 'paw',      dur: 2.05, speaker: 'cow',    text: '（抬爪试探）' },
+      { id: 'deadlock', dur: 2.55, speaker: 'both',   text: '……（僵持不动）' }
+    ];
+    const laoWuState = {
+      mode: 'away',         // 'away' | 'entering' | 'standoff' | 'leaving'
+      modeTimer: 0,
+      modeDur: 4.2,
+      phaseIdx: 0,
+      phaseTimer: 0,
+      audioActive: false
+    };
+
+    function resetParkLaoWuCycle(initialWait) {
+      laoWuState.mode = 'away';
+      laoWuState.modeTimer = 0;
+      laoWuState.modeDur = typeof initialWait === 'number' ? initialWait : 4.2;
+      laoWuState.phaseIdx = 0;
+      laoWuState.phaseTimer = 0;
+      if (laoWuState.audioActive) {
+        laoWuState.audioActive = false;
+        callbacks.syncLaoWuAudio(false);
+      }
+    }
+
+    function triggerParkLaoWu(targetMode) {
+      if (currentMap !== 'park') return false;
+      if (targetMode === 'away') {
+        resetParkLaoWuCycle(18);
+        return true;
+      }
+      if (targetMode === 'entering') {
+        laoWuState.mode = 'entering';
+        laoWuState.modeTimer = 0;
+        laoWuState.modeDur = 1.6;
+        laoWuState.phaseIdx = 0;
+        laoWuState.phaseTimer = 0;
+        laoWuState.audioActive = false;
+        callbacks.syncLaoWuAudio(false);
+        return true;
+      }
+      laoWuState.mode = 'standoff';
+      laoWuState.modeTimer = 0;
+      laoWuState.modeDur = 18.5;
+      laoWuState.phaseIdx = 0;
+      laoWuState.phaseTimer = 0;
+      laoWuState.audioActive = true;
+      callbacks.syncLaoWuAudio(true);
+      return true;
+    }
+
+    // Occasional silent mini Lao Wu standoff among our 3 home cats in the cottage yard (STRICTLY ZERO SOUND!)
+    const HOME_DRAMA_STAGES = [
+      { speaker: 0, text: '老吴——' },
+      { speaker: 1, text: '内个内个内个…' },
+      { speaker: 0, text: '嚼嚼嚼…' },
+      { speaker: 1, text: '哈！（抬爪）' }
+    ];
+    const homeDrama = {
+      active: false,
+      timer: 0,
+      duration: 7.2,
+      cooldown: 24 + Math.random() * 16,
+      catA: -1,
+      catB: -1,
+      spectator: -1,
+      cx: 400,
+      cy: 424
+    };
+
+    function cancelHomeCatStandoff() {
+      if (!homeDrama.active) return;
+      homeDrama.active = false;
+      homeDrama.catA = -1;
+      homeDrama.catB = -1;
+      homeDrama.spectator = -1;
+      homeDrama.timer = 0;
+      homeDrama.cooldown = 26 + Math.random() * 20;
+    }
+
+    function startHomeCatStandoff(forceForTest) {
+      if (currentMap !== 'farm') return false;
+      if (!forceForTest && (weather === 'rainy' || weather === 'snowy')) return false;
+      if (cats.some(c => c.calledTimer > 0)) return false;
+
+      let yardIdxs = [];
+      cats.forEach((c, idx) => { if (c.zone === 'farm') yardIdxs.push(idx); });
+      if (forceForTest && yardIdxs.length < 3) {
+        // For deterministic testing: bring home cats gently into the yard
+        cats.forEach((c, idx) => {
+          c.zone = 'farm';
+          c.calledTimer = 0;
+        });
+        yardIdxs = [0, 1, 2];
+      }
+      if (yardIdxs.length < 2) return false;
+
+      // Shuffle pick 2 duelists + optional 3rd spectator
+      const pick = yardIdxs.slice();
+      if (!forceForTest) {
+        for (let i = pick.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pick[i]; pick[i] = pick[j]; pick[j] = tmp;
+        }
+      }
+      homeDrama.active = true;
+      homeDrama.timer = 0;
+      homeDrama.duration = 7.4;
+      homeDrama.catA = pick[0];
+      homeDrama.catB = pick[1];
+      homeDrama.spectator = pick.length >= 3 ? pick[2] : -1;
+      homeDrama.cx = 304;
+      homeDrama.cy = 492;
+
+      const cA = cats[homeDrama.catA];
+      const cB = cats[homeDrama.catB];
+      if (forceForTest) {
+        cA.x = homeDrama.cx - 22; cA.y = homeDrama.cy;
+        cB.x = homeDrama.cx + 22; cB.y = homeDrama.cy;
+      }
+      cA.tx = homeDrama.cx - 22; cA.ty = homeDrama.cy; cA.facing = 1; cA.pause = 8;
+      cB.tx = homeDrama.cx + 22; cB.ty = homeDrama.cy; cB.facing = -1; cB.pause = 8;
+      if (homeDrama.spectator >= 0) {
+        const cS = cats[homeDrama.spectator];
+        if (forceForTest) { cS.x = homeDrama.cx; cS.y = homeDrama.cy + 46; }
+        cS.tx = homeDrama.cx; cS.ty = homeDrama.cy + 46; cS.facing = 1; cS.pause = 8;
+      }
+      return true;
+    }
+
+    function updateHomeCatStandoff(dt) {
+      if (currentMap !== 'farm' || weather === 'rainy' || weather === 'snowy' || cats.some(c => c.calledTimer > 0)) {
+        if (homeDrama.active) cancelHomeCatStandoff();
+        return;
+      }
+      if (!homeDrama.active) {
+        homeDrama.cooldown -= dt;
+        if (homeDrama.cooldown <= 0) {
+          if (!startHomeCatStandoff(false)) {
+            homeDrama.cooldown = 16 + Math.random() * 14;
+          }
+        }
+        return;
+      }
+      homeDrama.timer += dt;
+      const cA = cats[homeDrama.catA];
+      const cB = cats[homeDrama.catB];
+      if (!cA || !cB || cA.zone !== 'farm' || cB.zone !== 'farm') {
+        cancelHomeCatStandoff();
+        return;
+      }
+      // Keep the two home duelists facing nose-to-nose cleanly
+      cA.tx = homeDrama.cx - 22; cA.ty = homeDrama.cy;
+      cB.tx = homeDrama.cx + 22; cB.ty = homeDrama.cy;
+      if (Math.hypot(cA.tx - cA.x, cA.ty - cA.y) < 4) cA.facing = 1;
+      if (Math.hypot(cB.tx - cB.x, cB.ty - cB.y) < 4) cB.facing = -1;
+      if (homeDrama.spectator >= 0) {
+        const cS = cats[homeDrama.spectator];
+        if (cS && cS.zone === 'farm') {
+          cS.tx = homeDrama.cx; cS.ty = homeDrama.cy + 46;
+        }
+      }
+      if (homeDrama.timer >= homeDrama.duration) {
+        cancelHomeCatStandoff();
+        // Gently scatter duelists back to normal yard waypoints
+        const wps = CAT_WAYPOINTS.farm;
+        [cA, cB].forEach((cat, i) => {
+          const wp = wps[(i * 2 + Math.floor(Math.random() * 3)) % wps.length];
+          cat.tx = wp.x; cat.ty = wp.y; cat.pause = 2.0 + Math.random() * 3.0;
+        });
+      }
+    }
+
+    function drawDramaBubble(cx, cy, text, bgCol, borderCol, textCol, shakeAmt) {
+      ctx.save();
+      ctx.font = 'bold 11px "PingFang SC", "Hiragino Sans GB", sans-serif';
+      const padX = 7;
+      const w = Math.max(40, Math.ceil(ctx.measureText(text).width) + padX * 2);
+      const h = 21;
+      const sx = shakeAmt ? Math.round((Math.sin(time * 42) * shakeAmt)) : 0;
+      const sy = shakeAmt ? Math.round((Math.cos(time * 36) * shakeAmt * 0.6)) : 0;
+      const bx = Math.round(cx - w * 0.5) + sx;
+      const by = Math.round(cy - h) + sy;
+      ctx.fillStyle = bgCol || 'rgba(255, 252, 240, 0.96)';
+      ctx.strokeStyle = borderCol || '#5c3c1e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, w, h, 7);
+      ctx.fill();
+      ctx.stroke();
+      // Pointer triangle
+      ctx.beginPath();
+      ctx.moveTo(Math.round(cx) - 4 + sx, by + h - 1);
+      ctx.lineTo(Math.round(cx) + 4 + sx, by + h - 1);
+      ctx.lineTo(Math.round(cx) + sx, by + h + 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = textCol || '#3d220e';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, Math.round(cx) + sx, by + h * 0.5 + 0.5);
+      ctx.restore();
+    }
+
+    function drawHomeCatStandoffBubbles() {
+      if (currentMap !== 'farm' || !homeDrama.active) return;
+      const cA = cats[homeDrama.catA];
+      const cB = cats[homeDrama.catB];
+      if (!cA || !cB || cA.zone !== 'farm' || cB.zone !== 'farm') return;
+      if (Math.hypot(cA.tx - cA.x, cA.ty - cA.y) > 18 || Math.hypot(cB.tx - cB.x, cB.ty - cB.y) > 18) return;
+
+      const stageIdx = Math.min(HOME_DRAMA_STAGES.length - 1, Math.floor((homeDrama.timer / homeDrama.duration) * HOME_DRAMA_STAGES.length));
+      const stg = HOME_DRAMA_STAGES[stageIdx];
+      const speaker = stg.speaker === 0 ? cA : cB;
+      // Silent dramatic bubble (STRICTLY ZERO AUDIO!)
+      drawDramaBubble(speaker.x, speaker.y - 54, stg.text, 'rgba(255, 249, 232, 0.96)', '#8c4b1f', '#52260e', stageIdx === 0 || stageIdx === 3 ? 1.4 : 0.4);
+      // Tension spark between noses
+      if (Math.floor(time * 6) % 2 === 0) {
+        drawPixelRect(Math.round((cA.x + cB.x) * 0.5) - 2, Math.round(cA.y - 28), 4, 4, '#ff6b4a');
+      }
+      // 3rd cat spectating quietly
+      if (homeDrama.spectator >= 0) {
+        const cS = cats[homeDrama.spectator];
+        if (cS && cS.zone === 'farm' && Math.hypot(cS.tx - cS.x, cS.ty - cS.y) < 22) {
+          drawDramaBubble(cS.x, cS.y - 52, '👀 吃瓜看戏…', 'rgba(242, 250, 238, 0.94)', '#4c7a52', '#2b5232', 0);
+        }
+      }
+    }
+
+    function exitParkSeat(silent) {
+      parkState.pending = null;
+      if (!parkState.seat) return;
+      const prev = parkState.seat;
+      parkState.seat = null;
+      parkState.timer = 0;
+      if (prev === 'bench') { actor.x = 356; actor.y = 406; }
+      else if (prev === 'picnic') { actor.x = 196; actor.y = 428; }
+      else if (prev === 'swing') { actor.x = 546; actor.y = 176; }
+      else if (prev === 'fitness') { actor.x = 600; actor.y = 268; }
+      else if (prev === 'laowu') { actor.x = 598; actor.y = 422; }
+      else if (prev === 'lake') { actor.x = 278; actor.y = 224; }
+      actor.tx = actor.x; actor.ty = actor.y;
+      actor.moving = false;
+      snapRuiBesideActor();
+      if (!silent) {
+        callbacks.onParkInteract({ kind: 'leave_seat', prev });
+      }
+    }
+
+    function hitParkDecor(pt) {
+      if (currentMap !== 'park') return null;
+      if (hitRect(pt, HOTSPOTS.parkExitHome)) return { kind: 'door', target: 'farm', rx: 400, ry: 560 };
+      if (hitRect(pt, HOTSPOTS.parkRoadNorth)) return { kind: 'park_road', dir: 'north', rx: 400, ry: 42 };
+      if (hitRect(pt, HOTSPOTS.parkRoadWest)) return { kind: 'park_road', dir: 'west', rx: 102, ry: 294 };
+      if (hitRect(pt, HOTSPOTS.parkRoadEast)) return { kind: 'park_road', dir: 'east', rx: 698, ry: 294 };
+      if (hitRect(pt, HOTSPOTS.parkLaoWuCats)) return { kind: 'park_laowu', via: 'cats', rx: 600, ry: 454 };
+      if (hitRect(pt, HOTSPOTS.parkLaoWuBench)) return { kind: 'park_laowu', via: 'bench', rx: 600, ry: 394 };
+      if (hitRect(pt, HOTSPOTS.parkBench)) return { kind: 'park_bench', rx: 356, ry: 374 };
+      if (hitRect(pt, HOTSPOTS.parkPicnic)) return { kind: 'park_picnic', rx: 196, ry: 394 };
+      if (hitRect(pt, HOTSPOTS.parkSwing)) return { kind: 'park_swing', rx: 546, ry: 136 };
+      if (hitRect(pt, HOTSPOTS.parkFitness)) return { kind: 'park_fitness', rx: 600, ry: 226 };
+      if (hitRect(pt, HOTSPOTS.parkLake)) return { kind: 'park_lake', rx: 228, ry: 184 };
+      return null;
+    }
+
+    function onParkDecorTap(hit) {
+      if (currentMap !== 'park') return;
+      if (hit.kind === 'park_road') {
+        exitParkSeat(true);
+        const targetPos = hit.dir === 'north' ? { x: 400, y: 84 } : (hit.dir === 'west' ? { x: 124, y: 294 } : { x: 676, y: 294 });
+        startWalkTo(targetPos.x, targetPos.y);
+        callbacks.playSfx('step');
+        callbacks.onParkInteract({ kind: 'road_teaser', dir: hit.dir });
+        return;
+      }
+      if (hit.kind === 'park_bench' || hit.kind === 'park_picnic' || hit.kind === 'park_swing' || hit.kind === 'park_fitness' || hit.kind === 'park_laowu' || hit.kind === 'park_lake') {
+        const seatKey = hit.kind.replace('park_', '');
+        if (parkState.seat === seatKey && seatKey === 'fitness') {
+          parkState.fitnessKind = (parkState.fitnessKind + 1) % 3;
+          parkState.timer = 0;
+          spawnParticles(600, 214, 8, '#ffe078', 80, -90, -25, 4, 0.65);
+          callbacks.playSfx('water_drop');
+          callbacks.onParkInteract({ kind: 'fitness', fitnessKind: parkState.fitnessKind });
+          return;
+        }
+        if (parkState.seat === seatKey && seatKey === 'laowu') {
+          if (laoWuState.mode === 'away') {
+            // Fast-forward entrance slightly when spectators tap again while waiting!
+            laoWuState.modeTimer = Math.max(laoWuState.modeTimer, laoWuState.modeDur - 0.8);
+            callbacks.onParkInteract({ kind: 'laowu', waiting: true, via: hit.via || 'bench' });
+          } else {
+            // Clicking again while watching Lao Wu advances drama & triggers fresh commentary!
+            laoWuState.phaseIdx = (laoWuState.phaseIdx + 1) % LAO_WU_PHASES.length;
+            laoWuState.phaseTimer = 0;
+            callbacks.onParkInteract({ kind: 'laowu', waiting: false, phase: LAO_WU_PHASES[laoWuState.phaseIdx].id, via: hit.via || 'bench' });
+          }
+          return;
+        }
+        exitParkSeat(true);
+        const spot = ACT_SPOTS.park['park_' + seatKey] || ACT_SPOTS.park.writing;
+        parkState.pending = { kind: seatKey, tx: spot.x, ty: spot.y, via: hit.via || '' };
+        startWalkTo(spot.x, spot.y);
+        actor.tapRing = { x: spot.x, y: spot.y, life: 0.55 };
+        callbacks.playSfx('step');
+      }
+    }
+
+    function updatePark(dt) {
+      if (currentMap !== 'park') {
+        if (laoWuState.audioActive) {
+          laoWuState.audioActive = false;
+          callbacks.syncLaoWuAudio(false);
+        }
+        return;
+      }
+
+      // 1. Pending walk-to park attraction arrival
+      if (parkState.pending) {
+        const p = parkState.pending;
+        const dist = Math.hypot(actor.x - p.tx, actor.y - p.ty);
+        if (!actor.moving || dist < 16) {
+          parkState.pending = null;
+          parkState.seat = p.kind;
+          parkState.timer = 0;
+          actor.x = p.tx; actor.y = p.ty;
+          actor.tx = p.tx; actor.ty = p.ty;
+          actor.moving = false;
+          let waitingForLaoWu = false;
+          if (p.kind === 'lake') {
+            actor.facing = -1;
+            rui.x = p.tx + 24; rui.y = p.ty + 10; rui.tx = rui.x; rui.ty = rui.y; rui.facing = -1; rui.moving = false;
+          } else if (p.kind === 'fitness') {
+            parkState.fitnessKind = (parkState.fitnessKind + 1) % 3;
+            rui.x = 640; rui.y = 256; rui.tx = rui.x; rui.ty = rui.y; rui.facing = -1; rui.moving = false;
+            spawnParticles(600, 214, 8, '#ffe078', 80, -90, -25, 4, 0.65);
+          } else if (p.kind === 'laowu') {
+            rui.x = 614; rui.y = 406; rui.tx = rui.x; rui.ty = rui.y; rui.moving = false;
+            if (laoWuState.mode === 'away') {
+              waitingForLaoWu = true;
+              // Spectators sat down with watermelons! Cue the cats to stroll out soon (~1.4s)
+              laoWuState.modeTimer = Math.max(laoWuState.modeTimer, laoWuState.modeDur - 1.4);
+            } else if (laoWuState.mode === 'standoff' && laoWuState.phaseIdx === 5) {
+              laoWuState.phaseIdx = 0;
+              laoWuState.phaseTimer = 0;
+            }
+          } else if (p.kind === 'swing') {
+            parkState.swingPhase = 0;
+          }
+          callbacks.playSfx(p.kind === 'lake' ? 'water_drop' : 'step');
+          callbacks.onParkInteract({
+            kind: p.kind,
+            waiting: waitingForLaoWu,
+            fitnessKind: parkState.fitnessKind,
+            phase: LAO_WU_PHASES[laoWuState.phaseIdx].id,
+            via: p.via
+          });
+        }
+      }
+
+      if (parkState.seat) {
+        parkState.timer += dt;
+        if (parkState.seat === 'swing') parkState.swingPhase += dt * 3.1;
+      }
+
+      // 2. Swim colorful pixel fish smoothly in the upper-left park lake
+      PARK_FISH.forEach(f => {
+        f.x += f.vx * dt;
+        f.y += (f.vy + Math.sin(time * 2.0 + f.phase) * 2.5) * dt;
+        if (f.x < 138) { f.x = 138; f.vx = Math.abs(f.vx); }
+        if (f.x > 258) { f.x = 258; f.vx = -Math.abs(f.vx); }
+        if (f.y < 134) { f.y = 134; f.vy = Math.abs(f.vy); }
+        if (f.y > 218) { f.y = 218; f.vy = -Math.abs(f.vy); }
+      });
+
+      // 3. Intermittent Lao Wu Corner lifecycle: away -> entering -> standoff (real laowu.mp3 audio!) -> leaving -> away
+      laoWuState.modeTimer += dt;
+      if (laoWuState.mode === 'away') {
+        if (laoWuState.modeTimer >= laoWuState.modeDur) {
+          laoWuState.mode = 'entering';
+          laoWuState.modeTimer = 0;
+          laoWuState.modeDur = 1.65;
+          laoWuState.phaseIdx = 0;
+          laoWuState.phaseTimer = 0;
+        }
+      } else if (laoWuState.mode === 'entering') {
+        if (laoWuState.modeTimer >= laoWuState.modeDur) {
+          laoWuState.mode = 'standoff';
+          laoWuState.modeTimer = 0;
+          laoWuState.modeDur = 17.5 + Math.random() * 5.0;
+          laoWuState.phaseIdx = 0;
+          laoWuState.phaseTimer = 0;
+        }
+      } else if (laoWuState.mode === 'standoff') {
+        const curPhase = LAO_WU_PHASES[laoWuState.phaseIdx];
+        laoWuState.phaseTimer += dt;
+        if (laoWuState.phaseTimer >= curPhase.dur) {
+          laoWuState.phaseTimer = 0;
+          laoWuState.phaseIdx = (laoWuState.phaseIdx + 1) % LAO_WU_PHASES.length;
+        }
+        if (laoWuState.modeTimer >= laoWuState.modeDur) {
+          laoWuState.mode = 'leaving';
+          laoWuState.modeTimer = 0;
+          laoWuState.modeDur = 1.75;
+        }
+      } else if (laoWuState.mode === 'leaving') {
+        if (laoWuState.modeTimer >= laoWuState.modeDur) {
+          laoWuState.mode = 'away';
+          laoWuState.modeTimer = 0;
+          laoWuState.modeDur = 15.0 + Math.random() * 9.0;
+        }
+      }
+
+      // Sync real laowu.mp3 playback strictly to active 'standoff' mode in park
+      const wantAudio = laoWuState.mode === 'standoff';
+      if (wantAudio !== laoWuState.audioActive) {
+        laoWuState.audioActive = wantAudio;
+        callbacks.syncLaoWuAudio(wantAudio);
+      }
+    }
+
+    function drawParkSurroundings(visL, visT, visR, visB) {
+      const pImg = getParkImg();
+      if (!pImg) return;
+      const vw = visR - visL;
+      const stripW = 96;
+      if (visL < 0) {
+        let x = 0, flip = true;
+        while (x > visL) {
+          ctx.save();
+          if (flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(pImg, 0, 0, stripW, MAP_H, 0, 0, stripW, MAP_H); }
+          else { ctx.drawImage(pImg, 0, 0, stripW, MAP_H, x - stripW, 0, stripW, MAP_H); }
+          ctx.restore();
+          x -= stripW; flip = !flip;
+        }
+      }
+      if (visR > MAP_W) {
+        let x = MAP_W, flip = true;
+        while (x < visR) {
+          ctx.save();
+          if (flip) { ctx.translate(x + stripW, 0); ctx.scale(-1, 1); ctx.drawImage(pImg, MAP_W - stripW, 0, stripW, MAP_H, 0, 0, stripW, MAP_H); }
+          else { ctx.drawImage(pImg, MAP_W - stripW, 0, stripW, MAP_H, x, 0, stripW, MAP_H); }
+          ctx.restore();
+          x += stripW; flip = !flip;
+        }
+      }
+      if (visT < 0) {
+        ctx.fillStyle = season === 'winter' ? '#1c3645' : (season === 'autumn' ? '#362114' : '#183a1e');
+        ctx.fillRect(visL, visT, vw, -visT + 2);
+      }
+      if (visB > MAP_H) {
+        ctx.fillStyle = season === 'winter' ? '#1c3645' : (season === 'autumn' ? '#362114' : '#183a1e');
+        ctx.fillRect(visL, MAP_H - 1, vw, visB - MAP_H + 2);
+      }
+    }
+
+    function drawParkDynamic() {
+      if (currentMap !== 'park') return;
+
+      // 1. Sparkling animated fountain water droplets & gentle concentric basin ripples at (400, 286)
+      ctx.save();
+      const rp = (time * 0.9) % 1;
+      ctx.strokeStyle = `rgba(225, 250, 255, ${(0.55 * (1 - rp)).toFixed(2)})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(400, 288, 12 + rp * 18, 7 + rp * 10, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 4; i++) {
+        const ft = (time * 2.2 + i * 0.25) % 1;
+        const side = (i % 2 === 0 ? -1 : 1) * (4 + i * 1.4);
+        const fx = 400 + side * ft * 2.2;
+        const fy = 266 - Math.sin(ft * Math.PI) * 14 + ft * 16;
+        drawPixelRect(fx - 1, fy - 1, 3, 3, 'rgba(232, 252, 255, 0.85)');
+      }
+      ctx.restore();
+
+      // 2. Animated swimming koi/goldfish & sunlight glints in the upper-left park lake
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(198, 178, 76, 48, -0.18, 0, Math.PI * 2);
+      ctx.clip();
+      PARK_FISH.forEach(f => {
+        const dir = f.vx >= 0 ? 1 : -1;
+        const wag = Math.sin(time * 8 + f.phase) * 1.6;
+        drawPixelRect(f.x - 4, f.y - 2, 8, 4, f.col);
+        drawPixelRect(f.x - 2, f.y - 2, 4, 2, f.hi);
+        drawPixelRect(f.x - dir * 6, f.y - 1 + wag * 0.5, 3, 3, f.col);
+      });
+      // Soft water shimmer dashes
+      for (let g = 0; g < 3; g++) {
+        const gx = 152 + g * 34 + Math.sin(time * 1.3 + g) * 6;
+        const gy = 148 + g * 24;
+        const ga = 0.28 + 0.25 * Math.sin(time * 2.6 + g * 1.7);
+        drawPixelRect(gx, gy, 8, 2, `rgba(235, 252, 255, ${ga.toFixed(2)})`);
+      }
+      ctx.restore();
+
+      // 3. Subtle spinning golden shine on fitness equipment when Chongbao is exercising!
+      if (parkState.seat === 'fitness') {
+        const spin = time * 5.2;
+        if (parkState.fitnessKind === 0) {
+          // Tai Chi twin wheel sparkle at (554, 224)
+          for (let k = 0; k < 2; k++) {
+            const wx = 544 + k * 18;
+            const wy = 216 + (k === 0 ? -4 : 4);
+            drawPixelRect(wx + Math.cos(spin + k * 2) * 6, wy + Math.sin(spin + k * 2) * 6, 3, 3, '#fff8c4');
+          }
+        }
+      }
+    }
+
+    // Crisp 2px-grid pixel-art Lao Wu rival cats in iconic HIGH-ARCHED DRAGON-SHADOW COMBAT STANCE (弓背炸毛 + 四肢撑地横着走)!
+    function drawLaoWuCat(cx, cy, isCow, facing, phaseId, phaseT, archRatio) {
+      const f = facing; // +1 right (cow), -1 left (orange)
+      const a = Math.max(0, Math.min(1, typeof archRatio === 'number' ? archRatio : 1));
+      const isSpeaker = (isCow && (phaseId === 'wail' || phaseId === 'chomp' || phaseId === 'paw')) ||
+                        (!isCow && (phaseId === 'mumble' || phaseId === 'hiss'));
+      const recoil = (!isCow && phaseId === 'paw' && phaseT > 0.5) ? 3 : 0;
+      const jitter = (isSpeaker && (phaseId === 'wail' || phaseId === 'hiss' || phaseId === 'mumble'))
+        ? Math.round(Math.sin(time * 30 + (isCow ? 0 : 2)) * 1) : 0;
+      const bx = Math.round(cx + recoil * (-f) + jitter);
+      const by = Math.round(cy);
+
+      const archH = Math.round(10 * a); // High arched spine peak!
+      const legH = Math.round(6 + 6 * a); // Long stiff braced legs when arched!
+      // Stiff sideways crab-walk alternating foot lift (横着走小碎步!)
+      const crabFreq = a > 0.65 ? 9.5 : 7.0;
+      const crabAmp = a > 0.65 ? 2.4 : 1.5;
+      const stepA = Math.round(Math.max(0, Math.sin(time * crabFreq + (isCow ? 0 : 1.6))) * crabAmp);
+      const stepB = Math.round(Math.max(0, -Math.sin(time * crabFreq + (isCow ? 0 : 1.6))) * crabAmp);
+
+      // Ground contact shadow (wider for stiff-legged crab-walk!)
+      ctx.fillStyle = 'rgba(38, 22, 10, 0.32)';
+      ctx.beginPath();
+      ctx.ellipse(bx - f * 2, by + 2, 18, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const out = '#2a180c';
+      const base = isCow ? '#f7f5f0' : '#ef9a42';
+      const dark = isCow ? '#25272d' : '#c6651e';
+      const belly = isCow ? '#ffffff' : '#ffe3b3';
+
+      // Helper for facing-mirrored 2px pixel blocks relative to (bx, by)
+      const p = (ox, oy, w, h, col) => {
+        const rx = f > 0 ? bx + ox : bx - ox - w;
+        drawPixelRect(rx, by + oy, w, h, col);
+      };
+
+      // Subtle dragon-shadow combat aura wisps (龙影形态微光!) when fully puffed up!
+      if (a > 0.78) {
+        const auraFlicker = Math.floor(time * 8 + (isCow ? 0 : 2)) % 3;
+        const auraCol = isCow ? 'rgba(92, 68, 168, 0.55)' : 'rgba(224, 112, 34, 0.55)';
+        const auraHi = isCow ? 'rgba(182, 160, 255, 0.72)' : 'rgba(255, 220, 120, 0.72)';
+        p(-16, -34 - auraFlicker, 3, 4, auraCol);
+        p(-5, -39 - ((auraFlicker + 1) % 3), 4, 4, auraHi);
+        p(5, -35 - ((auraFlicker + 2) % 3), 3, 3, auraCol);
+      }
+
+      // Massive puffed bottlebrush tail curving straight UP behind the arch (炸毛大尾巴!)
+      const tailSway = Math.round(Math.sin(time * (isSpeaker ? 13 : 6.5) + (isCow ? 0 : 2.1)) * 2);
+      const tX = -18 + tailSway;
+      const tTop = -36 - Math.round(4 * a);
+      const tW = a > 0.5 ? 7 : 5;
+      p(tX, tTop, tW, 20, out);
+      p(tX + 1, tTop + 1, tW - 2, 18, isCow ? dark : base);
+      if (!isCow) {
+        p(tX + 1, tTop + 3, tW - 2, 3, dark);
+        p(tX + 1, tTop + 9, tW - 2, 3, dark);
+        p(tX + 1, tTop + 15, tW - 2, 3, dark);
+      }
+      // Bristled fur spikes sticking off the bottlebrush tail!
+      if (a > 0.55) {
+        p(tX - 2, tTop + 3, 2, 3, out);
+        p(tX - 2, tTop + 10, 2, 3, out);
+        p(tX + tW, tTop + 6, 2, 3, out);
+      }
+
+      // 4 LONG STIFF BRACED LEGS (四肢撑地横着走 — leaving clear hollow gap under the high-arched belly!)
+      // Far-back leg
+      p(-15, -legH - stepB, 4, legH, out);
+      p(-14, -legH + 1 - stepB, 2, Math.max(2, legH - 2), isCow ? dark : dark);
+      // Near-back leg
+      p(-10, -legH - stepA, 5, legH + 1, out);
+      p(-9, -legH + 1 - stepA, 3, Math.max(2, legH - 1), base);
+      p(-9, -2 - stepA, 3, 2, belly);
+      // Far-front leg
+      p(2, -legH - stepA, 4, legH, out);
+      p(3, -legH + 1 - stepA, 2, Math.max(2, legH - 2), isCow ? dark : dark);
+      // Near-front leg (or raised paw feint during 'paw' phase!)
+      if (isCow && phaseId === 'paw' && a > 0.7) {
+        const lift = Math.min(1, phaseT * 1.6);
+        const py = Math.round(-legH + 2 - lift * 9);
+        const px = Math.round(7 + lift * 6);
+        p(px, py, 7, 5, out);
+        p(px + 1, py + 1, 5, 3, belly);
+      } else {
+        p(6, -legH - stepB, 5, legH + 1, out);
+        p(7, -legH + 1 - stepB, 3, Math.max(2, legH - 1), base);
+        p(7, -2 - stepB, 3, 2, belly);
+      }
+
+      // HIGH-ARCHED SPINE DOME (身子高高弓起来 — stepped inverted-U with hollow under-belly!)
+      const bellyY = -legH - Math.round(3 * a);
+      // Rear haunch rising steeply
+      p(-15, bellyY - 12 - Math.round(archH * 0.45), 9, 13 + Math.round(archH * 0.45), out);
+      p(-13, bellyY - 10 - Math.round(archH * 0.45), 6, 11 + Math.round(archH * 0.45), base);
+      // Tall peaked central mountain hump!
+      p(-10, bellyY - 15 - archH, 16, 13 + Math.round(archH * 0.35), out);
+      p(-8, bellyY - 13 - archH, 12, 10 + Math.round(archH * 0.35), base);
+      // Front shoulder sloping down into tucked head
+      p(1, bellyY - 12 - Math.round(archH * 0.55), 10, 12 + Math.round(archH * 0.35), out);
+      p(2, bellyY - 10 - Math.round(archH * 0.55), 8, 9 + Math.round(archH * 0.35), base);
+      // Soft belly curve highlight (high above ground!)
+      p(-7, bellyY - 4 - Math.round(archH * 0.3), 10, 3, belly);
+
+      // Coat markings following the high arched back!
+      if (isCow) {
+        p(-12, bellyY - 10 - Math.round(archH * 0.45), 5, 7, dark);
+        p(-8, bellyY - 13 - archH, 9, 6, dark);
+        p(1, bellyY - 9 - Math.round(archH * 0.45), 4, 5, dark);
+      } else {
+        p(-12, bellyY - 10 - Math.round(archH * 0.45), 3, 6, dark);
+        p(-6, bellyY - 13 - archH, 3, 7, dark);
+        p(-1, bellyY - 13 - archH, 3, 7, dark);
+        p(4, bellyY - 10 - Math.round(archH * 0.5), 3, 5, dark);
+      }
+
+      // SPIKY BRISTLED FUR along the entire arched spine ridge (全身毛炸开!)
+      if (a > 0.45) {
+        const bristleJ = Math.floor(time * 10 + (isCow ? 0 : 1)) % 2;
+        const spikeCol = isCow ? dark : dark;
+        const ridgeY = bellyY - 15 - archH;
+        p(-15, ridgeY + 5 - bristleJ, 3, 3, out);
+        p(-12, ridgeY + 1, 3, 4, out); p(-11, ridgeY + 2, 2, 2, spikeCol);
+        p(-7, ridgeY - 3 - bristleJ, 3, 4, out); p(-6, ridgeY - 2 - bristleJ, 2, 2, spikeCol);
+        p(-2, ridgeY - 4, 3, 4, out); p(-1, ridgeY - 3, 2, 2, spikeCol);
+        p(3, ridgeY - 2 - bristleJ, 3, 4, out); p(4, ridgeY - 1 - bristleJ, 2, 2, spikeCol);
+        p(7, ridgeY + 2, 3, 3, out);
+      }
+
+      // Tucked lowered aggressive cat head facing opponent nose-to-nose!
+      const headTiltY = (isCow && phaseId === 'wail') ? -2 : 0;
+      const hx = 6, hy = -27 - Math.round(archH * 0.25) + headTiltY;
+      p(hx - 1, hy - 1, 17, 15, out);
+      p(hx, hy, 15, 13, base);
+      if (isCow) {
+        p(hx, hy, 7, 6, dark);
+        p(hx + 9, hy, 6, 4, dark);
+      } else {
+        p(hx + 3, hy + 1, 2, 4, dark);
+        p(hx + 7, hy + 1, 2, 4, dark);
+        p(hx + 11, hy + 1, 2, 3, dark);
+      }
+
+      // Flattened airplane ears (飞机耳 — ALWAYS pinned back during arched combat stance!)
+      const flatEar = a > 0.65 || ((phaseId === 'mumble' || phaseId === 'hiss') && isSpeaker);
+      if (flatEar) {
+        p(hx - 3, hy - 2, 6, 4, out); p(hx - 2, hy - 1, 4, 2, dark);
+        p(hx + 10, hy - 2, 6, 4, out); p(hx + 11, hy - 1, 4, 2, isCow ? dark : base);
+      } else {
+        p(hx + 1, hy - 5, 5, 5, out); p(hx + 2, hy - 4, 3, 4, isCow ? dark : base);
+        p(hx + 9, hy - 5, 5, 5, out); p(hx + 10, hy - 4, 3, 4, isCow ? dark : base);
+      }
+
+      // Fierce glowing battle eyes
+      if (isCow && phaseId === 'wail') {
+        p(hx + 9, hy + 5, 4, 2, out); // intense wail squint
+      } else {
+        p(hx + 8, hy + 4, 5, 3, out);
+        p(hx + 9, hy + 5, 3, 2, isCow ? '#ffe96b' : '#78e058');
+        p(hx + 10, hy + 5, 1, 2, out); // sharp slit pupil!
+      }
+
+      // Pink nose & animated mouth
+      p(hx + 13, hy + 7, 2, 2, '#f08c9e');
+      if ((isCow && phaseId === 'wail') || (!isCow && phaseId === 'hiss')) {
+        const openH = 4 + (Math.floor(time * 12) % 2);
+        p(hx + 11, hy + 9, 5, openH, '#5e1a24');
+        p(hx + 12, hy + 10, 3, Math.max(2, openH - 2), '#eb6a7e');
+        p(hx + 12, hy + 9, 1, 2, '#ffffff'); // fang!
+      } else if (isCow && phaseId === 'chomp') {
+        const chew = Math.floor(time * 14) % 2;
+        p(hx + 11, hy + 9 + chew, 4, 2, '#5e1a24');
+      } else if (!isCow && phaseId === 'mumble') {
+        const mum = Math.floor(time * 16) % 2;
+        p(hx + 11, hy + 9, 4, 2 + mum, '#5e1a24');
+      }
+    }
+
+    function drawParkLaoWuCorner() {
+      if (currentMap !== 'park') return;
+      if (laoWuState.mode === 'away') return; // Intermittent: cats are not always there!
+
+      const curPhase = LAO_WU_PHASES[laoWuState.phaseIdx];
+      let cowX = 574, orangeX = 626, archRatio = 1.0;
+
+      if (laoWuState.mode === 'entering') {
+        const t = Math.min(1, laoWuState.modeTimer / Math.max(0.1, laoWuState.modeDur));
+        const ease = 1 - Math.pow(1 - t, 2);
+        cowX = 530 + (574 - 530) * ease;
+        orangeX = 670 - (670 - 626) * ease;
+        archRatio = 0.25 + 0.75 * ease;
+        drawLaoWuCat(cowX, 460, true, 1, 'deadlock', 0, archRatio);
+        drawLaoWuCat(orangeX, 460, false, -1, 'deadlock', 0, archRatio);
+        if (t > 0.35) {
+          drawDramaBubble(600, 412, '炸毛登场…！', 'rgba(255, 248, 230, 0.95)', '#6e3f19', '#4a250a', 0.4);
+        }
+        return;
+      }
+
+      if (laoWuState.mode === 'leaving') {
+        const t = Math.min(1, laoWuState.modeTimer / Math.max(0.1, laoWuState.modeDur));
+        cowX = 574 - (574 - 528) * t;
+        orangeX = 626 + (672 - 626) * t;
+        archRatio = Math.max(0.15, 1.0 - t * 0.85);
+        drawLaoWuCat(cowX, 460, true, -1, 'deadlock', 0, archRatio);
+        drawLaoWuCat(orangeX, 460, false, 1, 'deadlock', 0, archRatio);
+        if (t < 0.65) {
+          drawDramaBubble(cowX, 416, '哼，先休战…', 'rgba(248, 246, 238, 0.94)', '#5e4c3a', '#3d2d1d', 0);
+        }
+        return;
+      }
+
+      // Active 'standoff' mode: synchronized sideways crab-walk (横着走!) in full dragon-shadow arched stance!
+      const crabShift = Math.sin(time * 2.8) * 9.0;
+      const gapPulse = Math.sin(time * 4.4) * 2.5;
+      cowX = 574 + crabShift - gapPulse;
+      orangeX = 626 + crabShift + gapPulse;
+      drawLaoWuCat(cowX, 460, true, 1, curPhase.id, laoWuState.phaseTimer, 1.0);
+      drawLaoWuCat(orangeX, 460, false, -1, curPhase.id, laoWuState.phaseTimer, 1.0);
+
+      // Tension comic spark between their noses!
+      const midX = Math.round((cowX + orangeX) * 0.5);
+      if (curPhase.id === 'deadlock' || curPhase.id === 'hiss' || curPhase.id === 'wail') {
+        if (Math.floor(time * 6) % 2 === 0) {
+          drawPixelRect(midX - 2, 434, 4, 4, '#ff5c47');
+          drawPixelRect(midX - 1, 431, 2, 2, '#ffe066');
+        }
+      }
+
+      // Classic Lao Wu speech bubble right above the active cat!
+      if (curPhase.speaker === 'cow') {
+        drawDramaBubble(cowX, 408, curPhase.text, 'rgba(255, 250, 234, 0.97)', '#3d2412', '#2b180a', curPhase.id === 'wail' ? 1.8 : 0.4);
+      } else if (curPhase.speaker === 'orange') {
+        drawDramaBubble(orangeX, 408, curPhase.text, 'rgba(255, 244, 224, 0.97)', '#a64d19', '#6e2c08', curPhase.id === 'hiss' ? 1.8 : 0.7);
+      } else {
+        drawDramaBubble(midX, 408, curPhase.text, 'rgba(246, 244, 238, 0.96)', '#5e4c3a', '#3d2d1d', 0);
+      }
+    }
+
+    // Crisp pixel-art triangular watermelon wedge (吃瓜群众专属像素西瓜瓣 + 啃一口动画!)
+    function drawPixelWatermelon(cx, cy, biteProgress) {
+      const liftY = biteProgress > 0 ? -Math.round(Math.sin(biteProgress * Math.PI) * 4) : 0;
+      const mx = Math.round(cx);
+      const my = Math.round(cy + liftY);
+      const nibbled = biteProgress > 0.25 && biteProgress < 0.85;
+
+      // Dark outline for crescent/wedge watermelon slice
+      drawPixelRect(mx - 9, my + 2, 18, 4, '#26170c');
+      drawPixelRect(mx - 8, my - 1, 16, 4, '#26170c');
+      drawPixelRect(mx - 6, my - 4, 12, 4, '#26170c');
+      if (!nibbled) {
+        drawPixelRect(mx - 4, my - 7, 8, 4, '#26170c');
+        drawPixelRect(mx - 2, my - 9, 4, 3, '#26170c');
+      } else {
+        // Cute half-moon bite notch taken out of the top tip!
+        drawPixelRect(mx - 5, my - 6, 3, 3, '#26170c');
+        drawPixelRect(mx + 2, my - 6, 3, 3, '#26170c');
+      }
+
+      // Dark green striped rind bottom arc
+      drawPixelRect(mx - 8, my + 3, 16, 2, '#27873f');
+      drawPixelRect(mx - 5, my + 3, 3, 2, '#185c29');
+      drawPixelRect(mx + 2, my + 3, 3, 2, '#185c29');
+      // Pale green/cream inner pith
+      drawPixelRect(mx - 7, my + 1, 14, 2, '#dcf5c4');
+      // Bright juicy watermelon-red flesh!
+      drawPixelRect(mx - 6, my - 2, 12, 3, '#f24756');
+      drawPixelRect(mx - 4, my - 5, 8, 3, '#f24756');
+      if (!nibbled) {
+        drawPixelRect(mx - 2, my - 8, 4, 3, '#ff6e7c');
+      } else {
+        drawPixelRect(mx - 4, my - 5, 2, 2, '#ff6e7c');
+        drawPixelRect(mx + 2, my - 5, 2, 2, '#ff6e7c');
+      }
+      // Crisp tiny dark watermelon seeds!
+      drawPixelRect(mx - 4, my - 1, 2, 2, '#2a180d');
+      drawPixelRect(mx + 2, my - 1, 2, 2, '#2a180d');
+      drawPixelRect(mx - 1, my - 4, 2, 2, '#2a180d');
+
+      // Tiny juicy nibble crumb sparkle when biting!
+      if (biteProgress > 0.3 && biteProgress < 0.72) {
+        drawPixelRect(mx - 6, my - 9, 2, 2, '#ff8590');
+        drawPixelRect(mx + 5, my - 8, 2, 2, '#ffe066');
+      }
+    }
+
+    function drawParkSeatedCouple(st) {
+      if (currentMap !== 'park' || !parkState.seat) return;
+      if (parkState.seat !== 'bench' && parkState.seat !== 'picnic' && parkState.seat !== 'swing' && parkState.seat !== 'laowu') return;
+
+      const outfitKey = (st && st.outfit) || 'butler';
+      const cImg = images['out_' + outfitKey] || images.out_butler;
+      const rImg = images['rui_' + outfitKey] || images.rui_default || images.rui_butler;
+      if (!cImg || !cImg.complete || !cImg.naturalWidth) return;
+
+      let cx = 342, cy = 384, rx = 370, ry = 384, dh = 90, rdh = 86;
+      let swingDx = 0, swingDy = 0;
+      if (parkState.seat === 'picnic') {
+        cx = 180; cy = 406; rx = 212; ry = 406; dh = 86; rdh = 82;
+      } else if (parkState.seat === 'laowu') {
+        cx = 582; cy = 402; rx = 616; ry = 402; dh = 90; rdh = 86;
+      } else if (parkState.seat === 'swing') {
+        const sw = Math.sin(parkState.swingPhase);
+        swingDx = Math.round(sw * 7);
+        swingDy = Math.round(Math.abs(sw) * -4);
+        cx = 538 + swingDx; cy = 148 + swingDy;
+        rx = 576; ry = 152;
+        dh = 84; rdh = 82;
+      }
+
+      const bob = Math.sin(time * 3.4) * 1.2;
+      const rBob = Math.sin(time * 3.4 + 1.2) * 1.2;
+      const dw = Math.round(cImg.naturalWidth * (dh / cImg.naturalHeight));
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(cImg, Math.round(cx - dw * 0.5), Math.round(cy - dh + bob), dw, dh);
+      if (rImg && rImg.complete && rImg.naturalWidth) {
+        const rdw = Math.round(rImg.naturalWidth * (rdh / rImg.naturalHeight));
+        const rPush = parkState.seat === 'swing' ? Math.round(Math.max(0, -Math.sin(parkState.swingPhase)) * -5) : 0;
+        ctx.drawImage(rImg, Math.round(rx + rPush - rdw * 0.5), Math.round(ry - rdh + rBob), rdw, rdh);
+        drawRuiTag(rx + rPush, ry + 5);
+      }
+
+      // 吃瓜群众梗: When seated on the Lao Wu wooden bench, both Chongbao & Rui conjure pixel watermelon slices and munch!
+      if (parkState.seat === 'laowu') {
+        const cCycle = (time % 2.8);
+        const cBite = cCycle < 0.55 ? (cCycle / 0.55) : 0;
+        const rCycle = ((time + 1.4) % 2.8);
+        const rBite = rCycle < 0.55 ? (rCycle / 0.55) : 0;
+        drawPixelWatermelon(cx + 2, cy - 33 + bob, cBite);
+        drawPixelWatermelon(rx - 2, ry - 31 + rBob, rBite);
+      }
+      ctx.restore();
+
+      // Cute floating heart/emote icon while relaxing together in the park!
+      const iconMap = { bench: '🌿', picnic: '🍓', swing: '✨', laowu: '🍉' };
+      if (Math.sin(time * 2.2) > 0.15) {
+        ctx.save();
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(iconMap[parkState.seat] || '💚', Math.round((cx + rx) * 0.5), Math.round(Math.min(cy, ry) - dh - 8 + bob));
+        ctx.restore();
+      }
+    }
+
+    function drawParkGlow() {
+      if (currentMap !== 'park') return;
+      if (dayTime === 'night' || dayTime === 'sunset') {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const k = dayTime === 'night' ? 0.94 : 0.45;
+        // 4 vintage park street lamps along the walking loop
+        NIGHT_LIGHTS.park.forEach(lm => {
+          const rad = ctx.createRadialGradient(lm.x, lm.y, 4, lm.x, lm.y, lm.r);
+          rad.addColorStop(0, `rgba(255, 232, 152, ${(0.72 * k).toFixed(2)})`);
+          rad.addColorStop(0.5, `rgba(255, 200, 108, ${(0.32 * k).toFixed(2)})`);
+          rad.addColorStop(1, 'rgba(255, 174, 72, 0)');
+          ctx.fillStyle = rad;
+          ctx.beginPath(); ctx.arc(lm.x, lm.y, lm.r, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+
+        // Magical fireflies dancing above the park lake & flowerbeds at night
+        if (weather !== 'rainy' && weather !== 'snowy' && season !== 'winter') {
+          fireflies.forEach((f, idx) => {
+            const fx = 128 + ((f.x * 0.72 + idx * 31) % 210);
+            const fy = 122 + ((f.y * 0.58 + idx * 23) % 130);
+            const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(f.phase));
+            if (dayTime === 'sunset' && a < 0.7) return;
+            drawPixelRect(fx - 2, fy - 2, 4, 4, `rgba(248, 255, 178, ${a.toFixed(2)})`);
+          });
+        }
+      }
+    }
+
     function catRestIndex(c) {
       if (c.zone !== currentMap) return -1;
       if (Math.hypot(c.tx - c.x, c.ty - c.y) > 2.5) return -1;
@@ -7317,7 +8279,7 @@
     }
 
     function setMap(newMap, instantSnap) {
-      if (newMap !== 'interior' && newMap !== 'farm' && newMap !== 'balcony' && newMap !== 'kitchen' && newMap !== 'pond' && newMap !== 'nezha_yard' && newMap !== 'nezha_home') return;
+      if (newMap !== 'interior' && newMap !== 'farm' && newMap !== 'balcony' && newMap !== 'kitchen' && newMap !== 'pond' && newMap !== 'nezha_yard' && newMap !== 'nezha_home' && newMap !== 'park') return;
       const prevMap = currentMap;
       const changed = currentMap !== newMap;
       currentMap = newMap;
@@ -7333,6 +8295,14 @@
         exitBalconySeat(true);
         exitKitchenDining(true);
         exitNezhaSofa(true);
+        exitParkSeat(true);
+        cancelHomeCatStandoff();
+        if (prevMap === 'park' || newMap !== 'park') {
+          resetParkLaoWuCycle(4.2);
+          callbacks.stopLaoWuSfx();
+        } else if (newMap === 'park') {
+          resetParkLaoWuCycle(4.2);
+        }
         if (fishing.active && newMap !== 'pond') cancelFishing();
         if (newMap !== 'interior') {
           resetBlanketState();
@@ -7353,6 +8323,10 @@
         spot = ACT_SPOTS.farm.from_pond;
       } else if (changed && newMap === 'farm' && prevMap === 'nezha_yard') {
         spot = ACT_SPOTS.farm.from_nezha;
+      } else if (changed && newMap === 'farm' && prevMap === 'park') {
+        spot = ACT_SPOTS.farm.from_park;
+      } else if (changed && newMap === 'park') {
+        spot = ACT_SPOTS.park.from_farm;
       } else if (changed && newMap === 'pond') {
         spot = ACT_SPOTS.pond.from_farm;
       } else if (changed && newMap === 'nezha_yard' && prevMap === 'nezha_home') {
@@ -7450,6 +8424,7 @@
       if (CAT_HOME_ZONES.indexOf(currentMap) < 0) {
         return { ok: false, away: true, map: currentMap };
       }
+      cancelHomeCatStandoff();
       const offsets = [
         { dx: -44, dy: 14 },
         { dx: 48, dy: 18 },
@@ -7658,6 +8633,28 @@
         }
         return { x: cx, y: cy };
       }
+      if (currentMap === 'park') {
+        let cx = Math.max(96, Math.min(704, x));
+        let cy = Math.max(76, Math.min(542, y));
+        // Avoid walking straight through the central stone fountain basin (400, 286)
+        const fdx = cx - 400, fdy = cy - 286;
+        const fd = Math.hypot(fdx, fdy);
+        if (fd < 56) {
+          const ang = Math.atan2(fdy || 1, fdx || 0);
+          cx = 400 + Math.cos(ang) * 58;
+          cy = 286 + Math.sin(ang) * 58;
+        }
+        // Avoid walking into the upper-left park lake water (keep viewing deck x>=248, y>=178 walkable!)
+        if (cx < 248 && cy > 116 && cy < 236) {
+          if ((248 - cx) < (236 - cy)) cx = 252;
+          else cy = 240;
+        }
+        return { x: cx, y: cy };
+      }
+      // Farm: allow normal yard + upper-right town road corridor (x=636..712, y=160..366)
+      if (x >= 624 && y < 366) {
+        return { x: Math.max(638, Math.min(710, x)), y: Math.max(166, Math.min(366, y)) };
+      }
       return { x: Math.max(135, Math.min(675, x)), y: Math.max(366, Math.min(556, y)) };
     }
 
@@ -7760,7 +8757,8 @@
       const isOnBalconyTea = (currentMap === 'balcony' && balconySeat.kind === 'tea');
       const isEatingInKitchen = (currentMap === 'kitchen' && kitchenState.phase === 'eating');
       const isOnNezhaSofa = (currentMap === 'nezha_home' && nezhaState.sofaSitting);
-      const isSeated = isSleepingInBed || isOnSwing || isOnBalconyChair || isOnBalconyTea || isEatingInKitchen || isOnNezhaSofa;
+      const isOnParkSeat = (currentMap === 'park' && !!parkState.seat);
+      const isSeated = isSleepingInBed || isOnSwing || isOnBalconyChair || isOnBalconyTea || isEatingInKitchen || isOnNezhaSofa || isOnParkSeat;
 
       // Stage 1: Exact hits (strict priority)
       if (isSleepingInBed && hitRect(pt, HOTSPOTS.interiorBed)) {
@@ -7798,10 +8796,11 @@
       }
 
       const overDecor = (currentMap === 'interior' && hitDecor(pt))
-        || (currentMap === 'farm' && (hitFarmDecor(pt) || hitRect(pt, HOTSPOTS.farmPortal)))
+        || (currentMap === 'farm' && (hitFarmDecor(pt) || hitRect(pt, HOTSPOTS.farmPortal) || hitRect(pt, HOTSPOTS.farmParkExit)))
         || (currentMap === 'balcony' && hitBalconyDecor(pt))
         || (currentMap === 'kitchen' && hitKitchenDecor(pt))
-        || ((currentMap === 'nezha_yard' || currentMap === 'nezha_home') && hitNezhaDecor(pt));
+        || ((currentMap === 'nezha_yard' || currentMap === 'nezha_home') && hitNezhaDecor(pt))
+        || (currentMap === 'park' && hitParkDecor(pt));
       if (hitRect(pt, getActorRect(!!overDecor))) {
         if (isSleepingInBed) return { kind: 'bed_lift', rx: actor.x, ry: actor.y - 44 };
         if (isOnSwing) return { kind: 'farm_swing', rx: 196, ry: 404 };
@@ -7848,6 +8847,9 @@
           return { kind: 'bed', rx: pt.mapX, ry: pt.mapY };
         }
       } else if (currentMap === 'farm') {
+        if (hitRect(pt, HOTSPOTS.farmParkExit)) {
+          return { kind: 'door', target: 'park', rx: 676, ry: 118 };
+        }
         if (hitRect(pt, HOTSPOTS.farmPortal)) {
           return { kind: 'portal', target: 'nezha_yard', rx: 216, ry: 540 };
         }
@@ -7889,6 +8891,9 @@
       } else if (currentMap === 'nezha_yard' || currentMap === 'nezha_home') {
         const nhit = hitNezhaDecor(pt);
         if (nhit) return nhit;
+      } else if (currentMap === 'park') {
+        const phit = hitParkDecor(pt);
+        if (phit) return phit;
       }
 
       // Stage 2: Magnetic near-hit (generous mobile touch padding; pick strictly nearest target!)
@@ -7942,6 +8947,9 @@
           addCand(distToRect(pt, yardDoorRect), 18, 3, { kind: 'door', target: 'farm', rx: ydc.x, ry: ydc.y });
         }
       } else if (currentMap === 'farm') {
+        if (pt.mapX >= 612 && pt.mapY <= 190) {
+          addCand(distToRect(pt, HOTSPOTS.farmParkExit), 18, 2, { kind: 'door', target: 'park', rx: 676, ry: 118 });
+        }
         if (pt.mapX <= 290 && pt.mapY >= 474) {
           addCand(distToRect(pt, HOTSPOTS.farmPortal), 16, 2, { kind: 'portal', target: 'nezha_yard', rx: 216, ry: 540 });
         }
@@ -8030,6 +9038,26 @@
         if (pt.mapX <= 232 && pt.mapY >= 480) {
           addCand(distToRect(pt, HOTSPOTS.nezhaHomeDoor), 14, 3, { kind: 'door', target: 'nezha_yard', rx: 152, ry: 526 });
         }
+      } else if (currentMap === 'park') {
+        addCand(distToRect(pt, HOTSPOTS.parkLaoWuCats), 16, 1, { kind: 'park_laowu', via: 'cats', rx: 600, ry: 454 });
+        if (parkState.seat !== 'laowu') addCand(distToRect(pt, HOTSPOTS.parkLaoWuBench), 14, 2, { kind: 'park_laowu', via: 'bench', rx: 600, ry: 394 });
+        if (parkState.seat !== 'bench') addCand(distToRect(pt, HOTSPOTS.parkBench), 14, 2, { kind: 'park_bench', rx: 356, ry: 374 });
+        if (parkState.seat !== 'picnic') addCand(distToRect(pt, HOTSPOTS.parkPicnic), 14, 2, { kind: 'park_picnic', rx: 196, ry: 394 });
+        if (parkState.seat !== 'swing') addCand(distToRect(pt, HOTSPOTS.parkSwing), 14, 2, { kind: 'park_swing', rx: 546, ry: 136 });
+        addCand(distToRect(pt, HOTSPOTS.parkFitness), 14, 2, { kind: 'park_fitness', rx: 600, ry: 226 });
+        addCand(distToRect(pt, HOTSPOTS.parkLake), 14, 2, { kind: 'park_lake', rx: 228, ry: 184 });
+        if (pt.mapY >= 512) {
+          addCand(distToRect(pt, HOTSPOTS.parkExitHome), 16, 3, { kind: 'door', target: 'farm', rx: 400, ry: 560 });
+        }
+        if (pt.mapY <= 82) {
+          addCand(distToRect(pt, HOTSPOTS.parkRoadNorth), 14, 3, { kind: 'park_road', dir: 'north', rx: 400, ry: 42 });
+        }
+        if (pt.mapX <= 156) {
+          addCand(distToRect(pt, HOTSPOTS.parkRoadWest), 14, 3, { kind: 'park_road', dir: 'west', rx: 102, ry: 294 });
+        }
+        if (pt.mapX >= 644) {
+          addCand(distToRect(pt, HOTSPOTS.parkRoadEast), 14, 3, { kind: 'park_road', dir: 'east', rx: 698, ry: 294 });
+        }
       }
 
       if (candidates.length > 0) {
@@ -8060,14 +9088,15 @@
           exitBalconySeat(true);
           exitKitchenDining(true);
           exitNezhaSofa(true);
+          exitParkSeat(true);
           callbacks.onPokeChongbao();
           return;
         }
         if (hit.kind === 'rui') {
-          const isOut = (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond' || currentMap === 'nezha_yard');
+          const isOut = (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond' || currentMap === 'nezha_yard' || currentMap === 'park');
           const ruiTxt = isOut && weather === 'rainy' ? '☂️ 贴贴~' : (isOut && weather === 'snowy' ? '❄️ 贴贴~' : '💗 贴贴~');
           triggerRuiReaction('love', ruiTxt, '#d95b86');
-          callbacks.onTapRui({ map: currentMap, activity: st.activity, fishing: fishing.active, cooking: kitchenState.phase, weather, dayTime, season });
+          callbacks.onTapRui({ map: currentMap, activity: st.activity, fishing: fishing.active, cooking: kitchenState.phase, parkSeat: parkState.seat, weather, dayTime, season });
           return;
         }
         if (hit.kind === 'cat') {
@@ -8173,12 +9202,17 @@
           callbacks.onTapNezhaExtra(hit.id);
           return;
         }
+        if (hit.kind === 'park_road' || hit.kind === 'park_bench' || hit.kind === 'park_picnic' || hit.kind === 'park_swing' || hit.kind === 'park_fitness' || hit.kind === 'park_laowu' || hit.kind === 'park_lake') {
+          onParkDecorTap(hit);
+          return;
+        }
         if (hit.kind === 'door') {
           exitBedIfSleeping(isSleepingState, true);
           exitSwing(true);
           exitBalconySeat(true);
           exitKitchenDining(true);
           exitNezhaSofa(true);
+          exitParkSeat(true);
           const targetMap = hit.target;
           startDoorFade(() => callbacks.onTapDoor(targetMap));
           return;
@@ -8206,7 +9240,7 @@
         }
       }
 
-      // Tap-to-walk on floor / yard / balcony / kitchen / pond pier / Nezha home: cleanly leave seats; NEVER teleports!
+      // Tap-to-walk on floor / yard / balcony / kitchen / pond pier / Nezha home / park: cleanly leave seats; NEVER teleports!
       if (fishing.active && (fishing.phase === 'caught' || fishing.phase === 'escaped')) {
         cancelFishing();
       }
@@ -8220,6 +9254,8 @@
         exitKitchenDining(false);
       } else if (nezhaState.sofaSitting) {
         exitNezhaSofa(false);
+      } else if (parkState.seat || parkState.pending) {
+        exitParkSeat(false);
       } else if (st.activity && st.activity !== 'daydream') {
         actor.reactType = null;
         actor.reactTimer = 0;
@@ -8459,6 +9495,10 @@
           }
 
           if (c.pause <= 0) {
+            if (homeDrama.active && (idx === homeDrama.catA || idx === homeDrama.catB || idx === homeDrama.spectator)) {
+              c.pause = 1.0;
+              return;
+            }
             // While summoned by '喊猫', linger affectionately near Chongbao & Rui before resuming natural roaming!
             if (c.calledTimer > 0) {
               const sideX = (idx === 0 ? -42 : (idx === 1 ? 44 : 6)) + (Math.random() - 0.5) * 20;
@@ -8525,27 +9565,31 @@
       });
 
       // 4. Clouds, smoke, steam, butterflies, fireflies, pond shadows, rain/snow/petals (strictly active-map only!)
-      const isOutdoorMap = (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond' || currentMap === 'nezha_yard');
+      updatePark(dt);
+      updateHomeCatStandoff(dt);
+      const isOutdoorMap = (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond' || currentMap === 'nezha_yard' || currentMap === 'park');
       const butterfliesAllowed = (dayTime !== 'night' && weather !== 'rainy' && weather !== 'snowy' && season !== 'winter');
 
-      if (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond') {
+      if (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond' || currentMap === 'park') {
         clouds.forEach(cl => {
           cl.x += cl.speed * dt;
           if (cl.x > MAP_W + 180) cl.x = -180;
         });
       }
 
-      if (currentMap === 'farm') {
-        smokeTimer += dt;
-        if (smokeTimer > 0.42) {
-          smokeTimer = 0;
-          particles.push({
-            kind: 'smoke', x: 370 + (Math.random() - 0.5) * 8, y: 54,
-            vx: 10 + Math.random() * 10, vy: -24 - Math.random() * 10,
-            size: 8 + Math.random() * 5, life: 2.6, maxLife: 2.6
-          });
+      if (currentMap === 'farm' || currentMap === 'park') {
+        if (currentMap === 'farm') {
+          smokeTimer += dt;
+          if (smokeTimer > 0.42) {
+            smokeTimer = 0;
+            particles.push({
+              kind: 'smoke', x: 370 + (Math.random() - 0.5) * 8, y: 54,
+              vx: 10 + Math.random() * 10, vy: -24 - Math.random() * 10,
+              size: 8 + Math.random() * 5, life: 2.6, maxLife: 2.6
+            });
+          }
         }
-        // Daytime sunny butterflies fluttering gracefully from flowerbed to garden plots!
+        // Daytime sunny butterflies fluttering gracefully from flowerbed to garden plots & park flowers!
         if (butterfliesAllowed) {
           butterflies.forEach((b, bi) => {
             b.phase += dt * (b.perch > 0 ? 4.2 : 12.5);
@@ -9452,6 +10496,7 @@
       if (currentMap === 'farm' && swingState.sitting) return;
       if (currentMap === 'balcony' && (balconySeat.kind === 'chair' || balconySeat.kind === 'tea')) return;
       if (currentMap === 'kitchen' && kitchenState.phase === 'eating') return;
+      if (currentMap === 'park' && (parkState.seat === 'bench' || parkState.seat === 'picnic' || parkState.seat === 'swing' || parkState.seat === 'laowu')) return;
       const outfitId = (st && st.outfit) || 'butler';
       const mood = (st && st.mood) || 'happy';
       const activity = (st && st.activity) || 'writing';
@@ -9462,12 +10507,23 @@
       if (!sprite || !sprite.complete || !sprite.naturalWidth) return;
 
       const isFarmLedge = (currentMap === 'farm' && actor.y < 290);
-      const targetH = isSleepingInBed ? 104 : (currentMap === 'interior' ? 118 : (currentMap === 'kitchen' ? 114 : (currentMap === 'balcony' ? 112 : (currentMap === 'pond' ? 108 : (currentMap === 'nezha_home' ? 102 : (currentMap === 'nezha_yard' ? 100 : (isFarmLedge ? 74 : 98)))))));
+      const targetH = isSleepingInBed ? 104 : (currentMap === 'interior' ? 118 : (currentMap === 'kitchen' ? 114 : (currentMap === 'balcony' ? 112 : (currentMap === 'pond' ? 108 : (currentMap === 'nezha_home' ? 102 : (currentMap === 'nezha_yard' ? 100 : (currentMap === 'park' ? 92 : (isFarmLedge ? 74 : 98))))))));
       const scale = targetH / sprite.naturalHeight;
       const drawW = Math.round(sprite.naturalWidth * scale);
       const drawH = Math.round(targetH);
 
       let ox = 0, oy = 0, rot = 0;
+      if (currentMap === 'park' && parkState.seat === 'fitness') {
+        if (parkState.fitnessKind === 0) {
+          ox = Math.round(Math.sin(time * 5.2) * 3.5);
+          oy = Math.round(Math.cos(time * 5.2) * 1.8);
+        } else if (parkState.fitnessKind === 1) {
+          ox = Math.round(Math.sin(time * 7.5) * 4.5);
+          oy = -Math.abs(Math.round(Math.sin(time * 7.5) * 3));
+        } else {
+          oy = -Math.abs(Math.round(Math.sin(time * 4.8) * 9));
+        }
+      }
       if (actor.moving) { oy = -Math.abs(Math.sin(actor.walkPhase)) * 7; rot = Math.sin(actor.walkPhase) * 0.055; }
       else if (isSleepingInBed && blanket.pull > 0.2) { ox = Math.sin(time * 28) * 3.5; oy = -Math.abs(Math.sin(time * 16)) * 3; }
       else if (actor.reactType === 'angry') ox = Math.sin(time * 42) * 4;
@@ -9631,7 +10687,7 @@
         }
       }
 
-      if (currentMap !== 'pond' && currentMap !== 'nezha_yard' && currentMap !== 'nezha_home' && !(fishing.active && (fishing.phase === 'bite' || fishing.phase === 'charging' || fishing.phase === 'reeling'))) {
+      if (currentMap !== 'pond' && currentMap !== 'nezha_yard' && currentMap !== 'nezha_home' && currentMap !== 'park' && !(fishing.active && (fishing.phase === 'bite' || fishing.phase === 'charging' || fishing.phase === 'reeling'))) {
         drawEmoteBubble(isSleepingInBed ? (actor.x - 6) : actor.x, actor.y - drawH + (isSleepingInBed ? 8 : -4), mood, activity);
       }
     }
@@ -9652,17 +10708,18 @@
     function drawRui(st) {
       const outfitId = (st && st.outfit) || 'butler';
       const activity = (st && st.activity) || 'writing';
-      // Skip standalone draw when rendered directly inside couple bed / swing / balcony tea / kitchen dining
+      // Skip standalone draw when rendered directly inside couple bed / swing / balcony tea / kitchen dining / park seats
       if (currentMap === 'interior' && activity === 'sleeping' && !actor.moving && Math.hypot(actor.x - 646, actor.y - 356) < 28) return;
       if (currentMap === 'farm' && swingState.sitting) return;
       if (currentMap === 'balcony' && balconySeat.kind === 'tea') return;
       if (currentMap === 'kitchen' && kitchenState.phase === 'eating') return;
+      if (currentMap === 'park' && (parkState.seat === 'bench' || parkState.seat === 'picnic' || parkState.seat === 'swing' || parkState.seat === 'laowu')) return;
 
       const sprite = images['rui_' + outfitId] || images.rui_default || images.rui_butler;
       if (!sprite || !sprite.complete || !sprite.naturalWidth) return;
 
       const isFarmLedge = (currentMap === 'farm' && rui.y < 290);
-      const baseH = currentMap === 'interior' ? 113 : (currentMap === 'kitchen' ? 109 : (currentMap === 'balcony' ? 107 : (currentMap === 'pond' ? 102 : (currentMap === 'nezha_home' ? 98 : (currentMap === 'nezha_yard' ? 96 : (isFarmLedge ? 71 : 94))))));
+      const baseH = currentMap === 'interior' ? 113 : (currentMap === 'kitchen' ? 109 : (currentMap === 'balcony' ? 107 : (currentMap === 'pond' ? 102 : (currentMap === 'nezha_home' ? 98 : (currentMap === 'nezha_yard' ? 96 : (currentMap === 'park' ? 88 : (isFarmLedge ? 71 : 94)))))));
       const scale = baseH / sprite.naturalHeight;
       const drawW = Math.round(sprite.naturalWidth * scale);
       const drawH = Math.round(baseH);
@@ -9789,9 +10846,10 @@
     // v28/v29/v30/v31 Shared Couple Pixel Umbrella when raining or snowing outdoors!
     function drawSharedUmbrella() {
       if (weather !== 'rainy' && weather !== 'snowy') return;
-      if (currentMap !== 'farm' && currentMap !== 'balcony' && currentMap !== 'pond' && currentMap !== 'nezha_yard') return;
+      if (currentMap !== 'farm' && currentMap !== 'balcony' && currentMap !== 'pond' && currentMap !== 'nezha_yard' && currentMap !== 'park') return;
       if (currentMap === 'farm' && swingState.sitting) return;
       if (currentMap === 'balcony' && balconySeat.kind === 'chair') return;
+      if (currentMap === 'park' && (parkState.seat === 'swing' || parkState.seat === 'bench' || parkState.seat === 'picnic' || parkState.seat === 'laowu')) return;
 
       const dist = Math.hypot(actor.x - rui.x, actor.y - rui.y);
       const ux = dist < 110 ? Math.round((actor.x + rui.x) * 0.5) : Math.round(actor.x);
@@ -9845,11 +10903,11 @@
 
     // v31 Four-Season Visual Overlay (Spring blossoms, Summer lush glow, Autumn maple leaves, Winter snow caps — pure overlay, base maps untouched!)
     function drawSeasonalOverlay(visL, visT, visR, visB) {
-      const isOut = (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond' || currentMap === 'nezha_yard');
+      const isOut = (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond' || currentMap === 'nezha_yard' || currentMap === 'park');
       if (!isOut) return;
 
       ctx.save();
-      const tintMul = (currentMap === 'nezha_yard' && getNezhaYardImg()) ? 0.28 : 1.0;
+      const tintMul = ((currentMap === 'nezha_yard' && getNezhaYardImg()) || (currentMap === 'park' && getParkImg())) ? 0.24 : 1.0;
       // Subtle harmonious seasonal color atmosphere
       if (season === 'spring') {
         ctx.fillStyle = `rgba(195, 245, 200, ${(0.045 * tintMul).toFixed(3)})`;
@@ -10452,6 +11510,16 @@
         else if (visT < -1 || visB > MAP_H + 1) drawWarmTimberVineBorder(visL, visT, visR, visB, { x: 0, y: 0, w: MAP_W, h: MAP_H });
         ctx.drawImage(ensureNezhaHomeStaticCanvas(), 0, 0, MAP_W, MAP_H);
         drawNezhaHomeDynamic();
+      } else if (currentMap === 'park') {
+        if (!isPortraitView()) drawParkSurroundings(visL, visT, visR, visB);
+        else if (visT < -1 || visB > MAP_H + 1) drawWarmTimberVineBorder(visL, visT, visR, visB, { x: 0, y: 0, w: MAP_W, h: MAP_H });
+        const pBg = getParkImg();
+        if (pBg) {
+          ctx.drawImage(pBg, 0, 0, MAP_W, MAP_H);
+        } else {
+          drawBgPlaceholder(0, 0, MAP_W, MAP_H);
+        }
+        drawParkDynamic();
       } else if (currentMap === 'kitchen') {
         const kRect = { x: 40, y: 36, w: 720, h: 524 };
         if (imgOk('map_kitchen')) {
@@ -10550,17 +11618,24 @@
         drawables.push({ y: 384, draw: drawNezhaCharacter });
         drawables.push({ y: 382, draw: drawWuxianCharacter });
         drawables.push({ y: 414, draw: drawNezhaHomeGuestSofa });
+      } else if (currentMap === 'park') {
+        drawables.push({ y: 456, draw: drawParkLaoWuCorner });
+        if (parkState.seat === 'bench' || parkState.seat === 'picnic' || parkState.seat === 'swing' || parkState.seat === 'laowu') {
+          const seatY = parkState.seat === 'swing' ? 156 : (parkState.seat === 'bench' ? 386 : (parkState.seat === 'laowu' ? 404 : 408));
+          drawables.push({ y: seatY, draw: () => drawParkSeatedCouple(st) });
+        }
       }
       drawables.sort((a, b) => a.y - b.y);
       drawables.forEach(d => d.draw());
 
+      if (currentMap === 'farm') drawHomeCatStandoffBubbles();
       if (currentMap === 'pond') drawPondForegroundReeds();
 
       // Shared couple umbrella rendered cleanly above Chongbao & Rui in outdoor rain/snow!
       drawSharedUmbrella();
 
-      // Upgraded vivid 2-wing pixel butterflies fluttering above yard flowerbeds & garden!
-      if (currentMap === 'farm' && dayTime !== 'night' && weather !== 'rainy' && weather !== 'snowy' && season !== 'winter') {
+      // Upgraded vivid 2-wing pixel butterflies fluttering above yard & park flowerbeds!
+      if ((currentMap === 'farm' || currentMap === 'park') && dayTime !== 'night' && weather !== 'rainy' && weather !== 'snowy' && season !== 'winter') {
         butterflies.forEach(b => {
           const flap = Math.sin(b.phase) > 0 ? 5 : 2;
           const up = Math.sin(b.phase) > 0 ? -1 : 1;
@@ -10576,7 +11651,7 @@
         });
       }
 
-      // Clear door/stairs/pond/portal navigation signs
+      // Clear door/stairs/pond/portal/town-road navigation signs
       if (currentMap === 'interior') {
         const signY = isPortraitView() ? 666 : 554;
         drawDoorSign(239, signY, '🪜 上阳台');
@@ -10585,6 +11660,7 @@
       } else if (currentMap === 'farm') {
         drawDoorSign(294, 298, '🪵 回屋里');
         drawDoorSign(712, 248, '🎣 去钓鱼');
+        drawDoorSign(676, 118, '🌳 去公园');
         drawDoorSign(216, 570, '🌀 传送法阵·去哪吒家', 'portal');
       } else if (currentMap === 'balcony') {
         drawDoorSign(272, 558, '🪵 回屋里');
@@ -10597,6 +11673,11 @@
         drawDoorSign(162, 558, '🌀 回小屋', 'portal');
       } else if (currentMap === 'nezha_home') {
         drawDoorSign(152, 558, '🚪 出院子');
+      } else if (currentMap === 'park') {
+        drawDoorSign(400, 562, '🏡 回小屋');
+        drawDoorSign(400, 38, '🎡 敬请期待');
+        drawDoorSign(132, 294, '🍢 敬请期待');
+        drawDoorSign(668, 294, '🛍️ 敬请期待');
       }
 
       drawSeasonalOverlay(visL, visT, visR, visB);
@@ -10609,6 +11690,7 @@
       drawPondGlow();
       drawNezhaYardGlow();
       drawNezhaHomeGlow();
+      drawParkGlow();
       drawParticles();
       if (tapRipples.length) {
         tapRipples.forEach(rp => {
@@ -10679,6 +11761,10 @@
       exitBalconySeat(true);
       exitKitchenDining(true);
       exitNezhaSofa(true);
+      exitParkSeat(true);
+      cancelHomeCatStandoff();
+      resetParkLaoWuCycle(4.2);
+      callbacks.stopLaoWuSfx();
       resetBlanketState();
       fadeState.phase = 'idle';
       fadeState.alpha = 0;
@@ -10714,6 +11800,19 @@
       isKitchenBusy: () => kitchenState.phase !== 'idle',
       isKitchenEating: () => kitchenState.phase === 'eating',
       isNezhaSofaSeated: () => nezhaState.sofaSitting,
+      isParkSeated: () => !!parkState.seat,
+      getParkState: () => ({
+        seat: parkState.seat,
+        holdingWatermelon: parkState.seat === 'laowu',
+        fitnessKind: parkState.fitnessKind,
+        laoWuMode: laoWuState.mode,
+        laoWuPhase: LAO_WU_PHASES[laoWuState.phaseIdx].id,
+        laoWuText: LAO_WU_PHASES[laoWuState.phaseIdx].text,
+        laoWuAudioActive: laoWuState.audioActive,
+        homeDramaActive: homeDrama.active
+      }),
+      triggerParkLaoWu,
+      triggerHomeCatStandoff: () => startHomeCatStandoff(true),
       isBusy: () => !!(pendingWater || pendingFarm || pendingBalcony || kitchenState.phase === 'cooking' || kitchenState.phase === 'serving' || actor.moving),
       getRuiPos: () => ({ x: rui.x, y: rui.y, facing: rui.facing, moving: rui.moving }),
       getNezhaNpcPos: () => ({

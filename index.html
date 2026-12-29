@@ -2672,7 +2672,7 @@
                 <button id="mixer-bgm-mute-btn" type="button" class="w-7 h-7 rounded-xl bg-white border border-[#c8e4cb] flex items-center justify-center text-sm cursor-pointer shadow-2xs active:scale-95 transition" title="静音/恢复背景音乐">🎵</button>
                 <div>
                   <div class="text-xs font-bold text-[#214231] leading-tight">背景音乐</div>
-                  <div class="text-[10px] text-[#60826d] leading-tight mt-0.5">跑酷专属循环背景音乐</div>
+                  <div class="text-[10px] text-[#60826d] leading-tight mt-0.5">星露谷木屋春日与跑酷循环背景音乐</div>
                 </div>
               </div>
               <span id="mixer-bgm-pct" class="text-xs font-bold text-[#3b7752] bg-white/90 border border-[#cde5cf] px-2 py-0.5 rounded-full tabular-nums">72%</span>
@@ -2693,6 +2693,21 @@
               <span id="mixer-sfx-pct" class="text-xs font-bold text-[#3b7752] bg-white/90 border border-[#cde5cf] px-2 py-0.5 rounded-full tabular-nums">100%</span>
             </div>
             <input id="mixer-sfx-slider" type="range" min="0" max="100" step="1" value="100" class="audio-slider" aria-label="音效音量">
+          </div>
+
+          <!-- v34 Dedicated Lao Wu Volume Row -->
+          <div class="rounded-2xl border border-[#e6d7bd] px-3.5 py-3" style="background: rgba(255, 248, 235, 0.86);">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <button id="mixer-laowu-mute-btn" type="button" class="w-7 h-7 rounded-xl bg-white border border-[#e5cfa8] flex items-center justify-center text-sm cursor-pointer shadow-2xs active:scale-95 transition" title="静音/恢复老吴原声">🐱</button>
+                <div>
+                  <div class="text-xs font-bold text-[#4a2e16] leading-tight">老吴音量</div>
+                  <div class="text-[10px] text-[#7c5b3b] leading-tight mt-0.5">公园奶牛猫×橘猫对峙原声（离开公园停，总静音优先）</div>
+                </div>
+              </div>
+              <span id="mixer-laowu-pct" class="text-xs font-bold text-[#8a511e] bg-white/90 border border-[#e5cfa8] px-2 py-0.5 rounded-full tabular-nums">35%</span>
+            </div>
+            <input id="mixer-laowu-slider" type="range" min="0" max="100" step="1" value="35" class="audio-slider" aria-label="老吴音量">
           </div>
         </div>
 
@@ -2743,7 +2758,7 @@
             <button id="cottage-orient-btn" type="button" class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition" title="切换竖屏/横屏" aria-label="切换竖屏或横屏">
               🔄横屏
             </button>
-            <button id="cottage-sound-btn" type="button" class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] cursor-pointer active:scale-95 transition" title="静音/开启背景音乐" aria-label="静音或开启背景音乐">🔊</button>
+            <button id="cottage-sound-btn" type="button" class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] cursor-pointer active:scale-95 transition" title="声音设置与老吴音量" aria-label="声音设置与老吴音量">🔊</button>
             <button id="close-cottage-btn" type="button" class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition" aria-label="退出">
               ✕
             </button>
@@ -3469,8 +3484,10 @@
               openedIntro: Boolean(p.openedIntro),
               bgmVolume: clamp01(p.bgmVolume, 0.72),
               sfxVolume: clamp01(p.sfxVolume, 1.0),
+              laowuVolume: clamp01(p.laowuVolume, 0.35),
               bgmMuted: Boolean(p.bgmMuted),
               sfxMuted: Boolean(p.sfxMuted),
+              laowuMuted: Boolean(p.laowuMuted),
               cottage: (p.cottage && typeof p.cottage === 'object') ? p.cottage : null
             };
           }
@@ -3483,8 +3500,10 @@
           openedIntro: false,
           bgmVolume: 0.72,
           sfxVolume: 1.0,
+          laowuVolume: 0.35,
           bgmMuted: false,
           sfxMuted: false,
+          laowuMuted: false,
           cottage: null
         };
       }
@@ -3503,6 +3522,16 @@
       function getEffectiveSfxVolume() {
         if (state.sfxMuted) return 0;
         const v = clamp01(state.sfxVolume, 1.0);
+        return v <= 0.004 ? 0 : v;
+      }
+
+      function isGlobalMuted() {
+        return Boolean(state.bgmMuted && state.sfxMuted);
+      }
+
+      function getEffectiveLaoWuVolume() {
+        if (isGlobalMuted() || state.laowuMuted) return 0;
+        const v = clamp01(state.laowuVolume, 0.35);
         return v <= 0.004 ? 0 : v;
       }
 
@@ -9249,8 +9278,10 @@
       function syncAudioMixerUI() {
         const bgmEff = getEffectiveBgmVolume();
         const sfxEff = getEffectiveSfxVolume();
+        const laowuEff = getEffectiveLaoWuVolume();
         const bgmPct = Math.round(bgmEff * 100);
         const sfxPct = Math.round(sfxEff * 100);
+        const laowuPct = Math.round(laowuEff * 100);
         const anyOn = hasAnyAudioEnabled();
 
         // Main header & runner top-bar icon
@@ -9262,20 +9293,25 @@
         if (hIcon) hIcon.textContent = icon;
         if (hLabel) hLabel.textContent = anyOn ? '声音' : '静音';
         if (rIcon) rIcon.textContent = icon;
-        if (cIcon) cIcon.textContent = (bgmPct === 0) ? '🔇' : '🔊';
+        if (cIcon) cIcon.textContent = !anyOn ? '🔇' : (bgmPct === 0 ? '🔉' : '🔊');
 
         // Floating mixer modal controls
         setSliderVisual(document.getElementById('mixer-bgm-slider'), bgmPct);
         setSliderVisual(document.getElementById('mixer-sfx-slider'), sfxPct);
+        setSliderVisual(document.getElementById('mixer-laowu-slider'), laowuPct);
         const mBgmPct = document.getElementById('mixer-bgm-pct');
         const mSfxPct = document.getElementById('mixer-sfx-pct');
+        const mLaoWuPct = document.getElementById('mixer-laowu-pct');
         const mBgmMute = document.getElementById('mixer-bgm-mute-btn');
         const mSfxMute = document.getElementById('mixer-sfx-mute-btn');
+        const mLaoWuMute = document.getElementById('mixer-laowu-mute-btn');
         const mMuteAll = document.getElementById('mixer-mute-all-btn');
         if (mBgmPct) mBgmPct.textContent = bgmPct + '%';
         if (mSfxPct) mSfxPct.textContent = sfxPct + '%';
+        if (mLaoWuPct) mLaoWuPct.textContent = laowuPct + '%';
         if (mBgmMute) mBgmMute.textContent = bgmPct === 0 ? '🔇' : '🎵';
         if (mSfxMute) mSfxMute.textContent = sfxPct === 0 ? '🔇' : '🔔';
+        if (mLaoWuMute) mLaoWuMute.textContent = laowuPct === 0 ? '🔇' : '🐱';
         if (mMuteAll) mMuteAll.textContent = anyOn ? '🔇 全部静音' : '🔊 恢复声音';
 
         // Pause overlay inline sliders (kept 100% two-way synced)
@@ -9313,6 +9349,13 @@
         applyAudioSettings(persist);
       }
 
+      function setLaoWuPercent(pct, persist = true) {
+        const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+        state.laowuVolume = clamped / 100;
+        state.laowuMuted = clamped === 0;
+        applyAudioSettings(persist);
+      }
+
       function toggleBgmMute() {
         if (getEffectiveBgmVolume() > 0) {
           state.bgmMuted = true;
@@ -9334,20 +9377,36 @@
         if (getEffectiveSfxVolume() > 0) playPickupSound('coin');
       }
 
+      function toggleLaoWuMute() {
+        if (getEffectiveLaoWuVolume() > 0) {
+          state.laowuMuted = true;
+        } else {
+          state.laowuMuted = false;
+          if (state.laowuVolume <= 0.02) state.laowuVolume = 0.35;
+          if (isGlobalMuted()) {
+            showToast('🔇 当前处于全部静音状态，先点「恢复声音」即可听到老吴原声哦');
+          }
+        }
+        applyAudioSettings(true);
+      }
+
       function toggleMuteAll() {
         if (hasAnyAudioEnabled()) {
           state.bgmMuted = true;
           state.sfxMuted = true;
+          state.laowuMuted = true;
           applyAudioSettings(true);
           showToast('🔇 已全部静音');
         } else {
           state.bgmMuted = false;
           state.sfxMuted = false;
+          state.laowuMuted = false;
           if (state.bgmVolume <= 0.02) state.bgmVolume = 0.72;
           if (state.sfxVolume <= 0.02) state.sfxVolume = 1.0;
+          if (state.laowuVolume <= 0.02) state.laowuVolume = 0.35;
           applyAudioSettings(true);
           playPickupSound('coin');
-          showToast('🔊 已恢复背景音乐与互动音效');
+          showToast('🔊 已恢复背景音乐、音效与老吴原声');
         }
       }
 
@@ -9360,7 +9419,7 @@
         if (hintEl) {
           hintEl.textContent = liveRunFreeze
             ? '跑酷画面已自动定格，拖动背景音乐滑块可实时听音量变化哦～'
-            : '背景音乐和互动音效可以分开调节音量大小哦～';
+            : '背景音乐、互动音效和公园老吴原声都可以分开调节哦～';
         }
         syncAudioMixerUI();
         document.getElementById('audio-mixer-modal').classList.remove('hidden');
@@ -9757,6 +9816,7 @@
         });
         document.getElementById('mixer-bgm-mute-btn').addEventListener('click', toggleBgmMute);
         document.getElementById('mixer-sfx-mute-btn').addEventListener('click', toggleSfxMute);
+        document.getElementById('mixer-laowu-mute-btn').addEventListener('click', toggleLaoWuMute);
         document.getElementById('pause-bgm-mute-btn').addEventListener('click', toggleBgmMute);
         document.getElementById('pause-sfx-mute-btn').addEventListener('click', toggleSfxMute);
         document.getElementById('mixer-mute-all-btn').addEventListener('click', toggleMuteAll);
@@ -9784,6 +9844,11 @@
             if (getEffectiveSfxVolume() > 0) playPickupSound('coin');
           });
         });
+        const laowuSlider = document.getElementById('mixer-laowu-slider');
+        if (laowuSlider) {
+          laowuSlider.addEventListener('input', (e) => setLaoWuPercent(e.target.value, false));
+          laowuSlider.addEventListener('change', (e) => setLaoWuPercent(e.target.value, true));
+        }
         document.getElementById('replay-cover-btn').addEventListener('click', showCoverAgain);
         document.getElementById('open-editor-btn').addEventListener('click', () => openEditor('basic'));
         document.getElementById('quick-edit-quote-btn').addEventListener('click', (e) => {
@@ -10261,6 +10326,17 @@
           nezha_home: [
             '外面是古风大宅，里面居然全是主机、大屏电视和满冰箱汽水！反差萌拉满啦 🎮🥤',
             '哪吒和无限打游戏好认真呀，我们俩也去坐旁边那个橄榄绿懒人沙发一起开黑吧 💗🎮'
+          ],
+          park: [
+            '小镇公园好大好热闹呀～去湖边看鱼、荡秋千、野餐垫坐会儿，还是去右下角看猫吵架？🌳💗',
+            '沿着林荫步道散步吹风好舒服呀，喷泉水花闪闪的，路灯晚上亮起来一定更浪漫 ✨🌿',
+            '听说前面几条小路以后还会通向小吃街和游乐场，好期待和崇宝一起逛遍整个小镇呀 🎡🍢'
+          ],
+          park_laowu: [
+            '前排「吃瓜群众」正式就位！快咬一口冰西瓜，它俩背弓得像开了龙影形态横着走，又开始叫「老吴——」了 😂🍉',
+            '咔嚓啃一口瓜～快看奶牛猫和橘猫全身炸毛横移对峙，低吼「内个内个内个」还嚼嚼嚼，笑死我了 🍉🐱',
+            '咱俩真是标准吃瓜群众哈哈！手里凭空刷出两块大西瓜坐长椅看猫吵架，起身瓜就收走咯 🍉💗',
+            '嘘——它俩又弓着背抬爪试探、僵持不动了，边吃瓜边看这出公园限定大戏太解压啦 👀🍉'
           ]
         };
         const NEZHA_QUOTES = {
@@ -10711,7 +10787,7 @@
           c.weather = c.clock.weather;
 
           if (typeof c.fortuneCount !== 'number') c.fortuneCount = 0;
-          if (c.lastMap !== 'interior' && c.lastMap !== 'farm' && c.lastMap !== 'balcony' && c.lastMap !== 'kitchen' && c.lastMap !== 'pond' && c.lastMap !== 'nezha_yard' && c.lastMap !== 'nezha_home') c.lastMap = 'interior';
+          if (c.lastMap !== 'interior' && c.lastMap !== 'farm' && c.lastMap !== 'balcony' && c.lastMap !== 'kitchen' && c.lastMap !== 'pond' && c.lastMap !== 'nezha_yard' && c.lastMap !== 'nezha_home' && c.lastMap !== 'park') c.lastMap = 'interior';
           if (typeof c.panelCollapsed !== 'boolean') c.panelCollapsed = false;
           if (!c.nezha || typeof c.nezha !== 'object') {
             c.nezha = { xiaoheiForm: 'boy', xiaoheiPets: 0, curtainsOpen: true, lightMode: 'warm' };
@@ -10823,7 +10899,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=33';
+            s.src = './stardew_cottage.js?v=34';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -10945,6 +11021,79 @@
           if (mood === 'angry') return { short: '生气', color: '#de6255' };
           if (mood === 'smirk') return { short: '坏笑', color: '#5c8f68' };
           return { short: '开心', color: '#4a8b5f' };
+        }
+
+        // ==================== v34 REAL STREAMED LAO WU AUDIO (Trimmed Loop, Dedicated Volume + Global Mute Priority) ====================
+        const LAO_WU_AUDIO_URL = './laowu.mp3?v=34';
+        let laoWuAudioEl = null;
+        let laoWuWantPlay = false;
+        let laoWuPendingGesture = false;
+        let laoWuSfxCount = 0;
+
+        function ensureLaoWuAudioEl() {
+          if (typeof Audio === 'undefined') return null;
+          if (!laoWuAudioEl) {
+            laoWuAudioEl = new Audio();
+            laoWuAudioEl.src = LAO_WU_AUDIO_URL;
+            laoWuAudioEl.preload = 'metadata';
+            laoWuAudioEl.loop = true;
+            laoWuAudioEl.setAttribute('playsinline', '');
+            laoWuAudioEl.setAttribute('webkit-playsinline', '');
+            laoWuAudioEl.addEventListener('error', () => { laoWuPendingGesture = false; });
+          }
+          return laoWuAudioEl;
+        }
+
+        function targetLaoWuAudioVol() {
+          if (typeof getEffectiveLaoWuVolume !== 'function') return 0.32;
+          return Math.min(1, Math.max(0, getEffectiveLaoWuVolume() * 0.92));
+        }
+
+        function syncLaoWuAudio(active) {
+          if (typeof active === 'boolean') laoWuWantPlay = active;
+          const vol = targetLaoWuAudioVol();
+          const shouldPlay = Boolean(
+            isOpen &&
+            currentMap === 'park' &&
+            laoWuWantPlay &&
+            !document.hidden &&
+            !cottageBgmPausedByRunner &&
+            vol > 0.002
+          );
+          if (!shouldPlay) {
+            laoWuPendingGesture = false;
+            if (laoWuAudioEl) {
+              if (!laoWuAudioEl.paused) {
+                try { laoWuAudioEl.pause(); } catch (e) {}
+              }
+              if (!isOpen || currentMap !== 'park' || !laoWuWantPlay) {
+                try { laoWuAudioEl.currentTime = 0; } catch (e) {}
+              }
+            }
+            return;
+          }
+          const el = ensureLaoWuAudioEl();
+          if (!el) return;
+          el.volume = vol;
+          if (!el.paused) {
+            laoWuPendingGesture = false;
+            return;
+          }
+          laoWuSfxCount++;
+          try {
+            const pr = el.play();
+            if (pr && typeof pr.then === 'function') {
+              pr.then(() => { laoWuPendingGesture = false; }).catch(() => { laoWuPendingGesture = true; });
+            } else {
+              laoWuPendingGesture = false;
+            }
+          } catch (e) {
+            laoWuPendingGesture = true;
+          }
+        }
+
+        function stopLaoWuSfx() {
+          syncLaoWuAudio(false);
         }
 
         function playEngineSfx(kind) {
@@ -11095,7 +11244,7 @@
           setTxt('cottage-fish-dex-mini', `${caughtSpecies}/${totalSpecies}`);
           setTxt('cottage-map-toggle-btn',
             currentMap === 'interior' ? '🏡院子'
-              : (currentMap === 'pond' ? '🏡回院子'
+              : ((currentMap === 'pond' || currentMap === 'park') ? '🏡回院子'
                 : (currentMap === 'nezha_home' ? '🌿回庭院'
                   : (currentMap === 'nezha_yard' ? '🌀回小屋'
                     : ((currentMap === 'balcony' || currentMap === 'kitchen') ? '🪵回屋里' : '🪵木屋')))));
@@ -11149,12 +11298,16 @@
                 : '🍁 哪吒家古风庭院 · 鹿野和小黑在院里自由活动，摸小黑变身、点「进屋」打游戏';
             } else if (currentMap === 'nezha_home') {
               pStatus.textContent = '🎮 哪吒家超现代客厅 · 点冰箱拿汽水、点窗帘/智能灯、坐绿沙发陪哪吒无限打游戏！';
+            } else if (currentMap === 'park') {
+              pStatus.textContent = isRainy
+                ? '🌧️ 雨中小镇公园 · 共撑一把伞逛湖边、坐长椅，右下角两只猫还在雨里吵架！'
+                : '🌳 小镇公园 · 湖边看鱼、长椅、秋千、健身器材、野餐垫，右下角围观「老吴」对峙！';
             } else {
               pStatus.textContent = isRainy
-                ? '🌧️ 雨中院子 · 崇宝和蕊共撑一把伞，点池塘去钓鱼、点法阵去哪吒家！'
+                ? '🌧️ 雨中院子 · 崇宝和蕊共撑一把伞，右上小道去公园、点池塘钓鱼！'
                 : (ripeCount > 0
-                  ? `🌾 田园院子 · 有 ${ripeCount} 块作物熟透啦！左下发光法阵可传送去哪吒家`
-                  : '🏡 田园院子 · 种菜、去钓鱼、左下点发光传送法阵拜访哪吒的家！');
+                  ? `🌾 田园院子 · 有 ${ripeCount} 块作物熟透啦！右上小道去公园、左下法阵去哪吒家`
+                  : '🏡 田园院子 · 右上小道「去公园」，点池塘钓鱼、左下法阵拜访哪吒的家！');
             }
           }
 
@@ -11184,7 +11337,8 @@
         }
 
         function setMap(newMap, instantSnap = false, focusTarget = null) {
-          const validMap = (newMap === 'farm' || newMap === 'balcony' || newMap === 'kitchen' || newMap === 'pond' || newMap === 'nezha_yard' || newMap === 'nezha_home') ? newMap : 'interior';
+          const validMap = (newMap === 'farm' || newMap === 'balcony' || newMap === 'kitchen' || newMap === 'pond' || newMap === 'nezha_yard' || newMap === 'nezha_home' || newMap === 'park') ? newMap : 'interior';
+          if (validMap !== 'park') stopLaoWuSfx();
           currentMap = validMap;
           const c = ensureCottageState();
           c.lastMap = currentMap;
@@ -12656,7 +12810,7 @@
           stopTimers();
           autoTimer = setInterval(() => {
             if (!isOpen || document.hidden) return;
-            if (currentMap === 'balcony' || currentMap === 'kitchen' || currentMap === 'pond' || currentMap === 'nezha_yard' || currentMap === 'nezha_home') return;
+            if (currentMap === 'balcony' || currentMap === 'kitchen' || currentMap === 'pond' || currentMap === 'nezha_yard' || currentMap === 'nezha_home' || currentMap === 'park') return;
             if (activity === 'sleeping' || activity === 'swinging' || activity === 'balcony_tea' || activity === 'balcony_chair' || activity === 'kitchen_eating' || mood === 'angry' || mood === 'pout') return;
             if (engine && (engine.isFishing() || (engine.isSwinging && engine.isSwinging()) || (engine.isBalconySeated && engine.isBalconySeated()) || (engine.isKitchenBusy && engine.isKitchenBusy()) || (engine.isNezhaSofaSeated && engine.isNezhaSofaSeated()) || (engine.isBusy && engine.isBusy()))) return;
             if (Date.now() - lastPokeTs < 14000) return;
@@ -12718,7 +12872,12 @@
                     setDialogue('崇宝 · 走进院子', '推开木门走进阳光院子啦～花香和小微风迎面扑来 🏡🌿', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
                   } else if (prevMap === 'pond') {
                     setDialogue('崇宝 · 回到院子', '拎着满满一桶收获走回阳光院子啦～去给小猫分鱼或者去小厨房做鲜鱼大餐吧 🏡🎣', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
+                  } else if (prevMap === 'park') {
+                    setDialogue('崇宝 · 散步回院子', '顺着小镇公园南边的林荫小道慢悠悠走回小屋院子啦～三只小猫肯定在家里等我们呢 🏡🌿', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color);
                   }
+                } else if (targetMap === 'park') {
+                  if (mode !== 'room') setMode('room', true, true);
+                  setDialogue('崇宝 · 来到小镇公园', '顺着院子右上角的小路走进小镇公园啦！喷泉、湖边、秋千、健身器材还有野餐垫全都有，右下角好像还有两只猫在对峙？🌳🐱', getCurrentAvatarForMood(), '逛公园', '#3d8b55');
                 } else if (targetMap === 'pond') {
                   if (mode !== 'fish') setMode('fish', true);
                   setDialogue('崇宝 · 秘密钓鱼池塘', '来到钓鱼小池塘啦！先选喜欢的鱼饵，按住「甩杆」或直接按住水面蓄力把鱼漂抛出去吧 🎣💚', getCurrentAvatarForMood(), '钓鱼中', '#2b7bb9');
@@ -12961,7 +13120,9 @@
                 let pool = RUI_TAP_LINES.general;
                 if (ctxInfo && ctxInfo.fishing) pool = RUI_TAP_LINES.fishing;
                 else if (ctxInfo && (ctxInfo.cooking === 'cooking' || ctxInfo.cooking === 'serving')) pool = RUI_TAP_LINES.cooking;
-                else if (c.weather === 'rainy' && ctxInfo && (ctxInfo.map === 'farm' || ctxInfo.map === 'balcony' || ctxInfo.map === 'pond' || ctxInfo.map === 'nezha_yard')) pool = RUI_TAP_LINES.rain;
+                else if (c.weather === 'rainy' && ctxInfo && (ctxInfo.map === 'farm' || ctxInfo.map === 'balcony' || ctxInfo.map === 'pond' || ctxInfo.map === 'nezha_yard' || ctxInfo.map === 'park')) pool = RUI_TAP_LINES.rain;
+                else if (ctxInfo && ctxInfo.map === 'park' && ctxInfo.parkSeat === 'laowu') pool = RUI_TAP_LINES.park_laowu;
+                else if (ctxInfo && ctxInfo.map === 'park') pool = RUI_TAP_LINES.park;
                 else if (ctxInfo && ctxInfo.map === 'nezha_yard') pool = RUI_TAP_LINES.nezha_yard;
                 else if (ctxInfo && ctxInfo.map === 'nezha_home') pool = RUI_TAP_LINES.nezha_home;
                 else if (ctxInfo && ctxInfo.map === 'pond') pool = RUI_TAP_LINES.pond;
@@ -13217,6 +13378,52 @@
               onTapAquarium: () => {
                 openAquariumModal();
               },
+              onParkInteract: (info) => {
+                unlockAllIosAudio(true);
+                const c = ensureCottageState();
+                const outfit = getOutfitObj(c.outfit);
+                if (!info) return;
+                if (info.kind === 'bench') {
+                  c.bond += 1; saveState(); renderHud();
+                  setDialogue('崇宝 & 蕊 · 公园长椅', '和蕊蕊肩并肩坐在喷泉旁的木长椅上晒太阳吹风，听着水声好治愈呀 🌿💚（点地板起身）', getCurrentAvatarForMood(), '小憩+1', '#4a8b5f');
+                } else if (info.kind === 'picnic') {
+                  c.bond += 1; saveState(); renderHud();
+                  setDialogue('崇宝 & 蕊 · 树下野餐垫', '在绿格野餐垫上坐下来吃脆甜苹果和小点心～微风沙沙吹过树叶，好惬意呀 🍓🧺（点地板起身）', outfit.ruiImg, '野餐+1', '#d95b86');
+                } else if (info.kind === 'swing') {
+                  c.bond += 1; saveState(); renderHud();
+                  setDialogue('崇宝 & 蕊 · 公园秋千', '「我来推崇宝荡高一点！」蕊蕊在秋千旁轻轻一推，风呼呼从耳边吹过，开心得像小孩子一样 ✨🌿（点地板下来）', outfit.ruiImg, '荡秋千', '#4a8b5f');
+                } else if (info.kind === 'fitness') {
+                  const fk = info.fitnessKind || 0;
+                  const fitLines = [
+                    ['崇宝 · 太极推手器', '左右双手一起画圆转动太极推手器～「这玩意转起来还挺上头，公园大爷看了都说专业！💪」'],
+                    ['崇宝 · 太空漫步机', '踩上漫步机前后大幅度摆腿～「蕊蕊你看我像不像在太空漂浮！再点器材还能换项目哦 🏃✨」'],
+                    ['崇宝 · 公园单杠', '双手抓紧单杠拉起引体向上～「呼——给蕊蕊露一手！肩膀都活动开啦 💪🌿」']
+                  ];
+                  const pair = fitLines[fk % fitLines.length];
+                  setDialogue(pair[0], pair[1], getCurrentAvatarForMood(), '健身中', '#c48624');
+                } else if (info.kind === 'lake') {
+                  setDialogue('崇宝 & 蕊 · 湖边木栈台', '趴在湖边木栏杆上看红白小锦鲤在荷叶间悠闲游来游去，水面波光粼粼的真好看呀 🐟💧', getCurrentAvatarForMood(), '赏鱼中', '#2b7bb9');
+                } else if (info.kind === 'laowu') {
+                  if (info.waiting) {
+                    setDialogue('崇宝 & 蕊 · 吃瓜群众占座', '前排吃瓜群众提前抱好冰西瓜坐好啦！听草丛里沙沙响，奶牛猫和橘猫马上就弓着背登场开演 🍉👀（点地板起身）', outfit.ruiImg, '吃瓜群众', '#d94c5b');
+                  } else {
+                    const lines = RUI_TAP_LINES.park_laowu;
+                    const line = lines[ruiTapIdx % lines.length];
+                    ruiTapIdx++;
+                    setDialogue('崇宝 & 蕊 · 吃瓜群众前排', line, outfit.ruiImg, '吃瓜群众', '#d94c5b');
+                  }
+                } else if (info.kind === 'road_teaser') {
+                  const teasers = {
+                    north: ['路牌 · 游乐场方向', '顺着北边林荫大道往前就是小镇游乐场啦！摩天轮和旋转木马正在加紧建设中，敬请期待哦 🎡✨'],
+                    west:  ['路牌 · 小吃街方向', '西边这条石板小路通往香喷喷的小吃街！章鱼小丸子、烤冷面和奶茶摊正在筹备中，敬请期待 🍢🧋'],
+                    east:  ['路牌 · 小镇商店街', '东边小路通往温馨小镇商店街，以后还能一起逛书店、花店和甜品铺，敬请期待呀 🛍️🌿']
+                  };
+                  const t = teasers[info.dir] || teasers.north;
+                  setDialogue(t[0], t[1], getCurrentAvatarForMood(), '敬请期待', '#8a6236');
+                }
+              },
+              syncLaoWuAudio,
+              stopLaoWuSfx,
               playSfx: playEngineSfx
             });
             const initState = ensureCottageState();
@@ -13497,6 +13704,7 @@
         function syncCottageBgmVolume() {
           const vol = targetCottageBgmVol();
           if (cottageBgmEl) cottageBgmEl.volume = vol;
+          syncLaoWuAudio();
           if (!isOpen || cottageBgmPausedByRunner) return;
           if (state.bgmMuted || vol <= 0.002) pauseCottageBgm();
           else startCottageBgm();
@@ -13521,11 +13729,15 @@
         function pauseBgmForRunner() {
           cottageBgmPausedByRunner = true;
           pauseCottageBgm();
+          syncLaoWuAudio();
         }
 
         function resumeBgmAfterRunner() {
           cottageBgmPausedByRunner = false;
-          if (isOpen) startCottageBgm();
+          if (isOpen) {
+            startCottageBgm();
+            syncLaoWuAudio();
+          }
         }
 
         function open() {
@@ -13544,8 +13756,8 @@
           syncOrientationLayout();
           setPanelCollapsed(!!c.panelCollapsed, false);
 
-          // Safely restore lastMap (interior / farm / balcony / kitchen / pond / nezha_yard / nezha_home); fallback to interior on legacy/invalid saves
-          const savedMap = (c.lastMap === 'balcony' || c.lastMap === 'farm' || c.lastMap === 'kitchen' || c.lastMap === 'pond' || c.lastMap === 'nezha_yard' || c.lastMap === 'nezha_home') ? c.lastMap : 'interior';
+          // Safely restore lastMap (interior / farm / balcony / kitchen / pond / nezha_yard / nezha_home / park); fallback to interior on legacy/invalid saves
+          const savedMap = (c.lastMap === 'balcony' || c.lastMap === 'farm' || c.lastMap === 'kitchen' || c.lastMap === 'pond' || c.lastMap === 'nezha_yard' || c.lastMap === 'nezha_home' || c.lastMap === 'park') ? c.lastMap : 'interior';
           currentMap = savedMap;
           if (savedMap !== 'interior' && activity === 'sleeping') activity = 'daydream';
           if (savedMap !== 'farm' && activity === 'swinging') activity = 'daydream';
@@ -13567,6 +13779,9 @@
             setMode('room', true, true);
           } else if (savedMap === 'nezha_home') {
             setDialogue('哪吒的家 · 现代客厅', '欢迎回到哪吒家的超现代客厅～拿罐冰汽水、切换智能灯光，或坐绿沙发一起开黑吧 🎮🥤', getCurrentAvatarForMood(), '做客中', '#2f8266', { silentPreview: true });
+            setMode('room', true, true);
+          } else if (savedMap === 'park') {
+            setDialogue('崇宝 · 小镇公园', '欢迎回到小镇公园～湖边看鱼、坐长椅、荡秋千、健身、野餐，右下角还能围观「老吴」对峙 🌳🐱', getCurrentAvatarForMood(), '逛公园', '#3d8b55', { silentPreview: true });
             setMode('room', true, true);
           } else if (savedMap === 'farm') {
             setDialogue(`崇宝 · ${act.label}中`, '欢迎回到田园院子～种菜、去钓鱼池塘、荡秋千，或点左下发光法阵去哪吒家玩吧 🏡🌀', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color, { silentPreview: true });
@@ -13601,6 +13816,7 @@
           if (!isOpen) return;
           isOpen = false;
           pauseCottageBgm();
+          stopLaoWuSfx();
           nightLitWatered = false;
           syncRitualGlow();
           stopTimers();
@@ -13643,15 +13859,24 @@
           if (cModal) {
             cModal.addEventListener('pointerdown', () => {
               if (cottageBgmPendingGesture && isOpen && !state.bgmMuted) startCottageBgm();
+              if (laoWuPendingGesture && isOpen && currentMap === 'park' && laoWuWantPlay) syncLaoWuAudio(true);
             }, { passive: true });
           }
           document.addEventListener('visibilitychange', () => {
-            if (document.hidden) pauseCottageBgm();
-            else if (isOpen && !cottageBgmPausedByRunner && !state.bgmMuted) startCottageBgm();
+            if (document.hidden) {
+              pauseCottageBgm();
+              syncLaoWuAudio();
+            } else if (isOpen && !cottageBgmPausedByRunner) {
+              if (!state.bgmMuted) startCottageBgm();
+              syncLaoWuAudio();
+            }
           });
           document.getElementById('open-cottage-btn').addEventListener('click', open);
           document.getElementById('close-cottage-btn').addEventListener('click', close);
-          document.getElementById('cottage-sound-btn').addEventListener('click', toggleCottageBgmMute);
+          document.getElementById('cottage-sound-btn').addEventListener('click', () => {
+            unlockAllIosAudio(true);
+            openAudioMixer();
+          });
           document.getElementById('cottage-daytime-btn').addEventListener('click', cycleDayTime);
           document.getElementById('cottage-orient-btn').addEventListener('click', toggleOrientation);
           const pOrientBtn = document.getElementById('cottage-portrait-orient-btn');
@@ -13746,7 +13971,7 @@
 
           document.getElementById('cottage-map-toggle-btn').addEventListener('click', () => {
             unlockAllIosAudio(true); playTone(580, 0, 0.06, 'sine', 0.08);
-            if (currentMap === 'pond') {
+            if (currentMap === 'pond' || currentMap === 'park') {
               const goFarm = () => { setMode('farm', true); };
               if (engine && engine.fadeTransition) engine.fadeTransition(goFarm);
               else goFarm();
@@ -14043,10 +14268,34 @@
               chestsFound: c.chestsFound,
               bottlesFound: c.bottlesFound,
               badges: FISH_BADGES.map(b => ({ id: b.id, name: b.name, earned: b.check(getFishStats()) })),
-              cats: (engine && engine.getCatsInfo) ? engine.getCatsInfo() : []
+              cats: (engine && engine.getCatsInfo) ? engine.getCatsInfo() : [],
+              park: (engine && engine.getParkState) ? engine.getParkState() : null,
+              laoWuSfxCount
             };
           },
-          syncBgmVolume: syncCottageBgmVolume,
+          triggerHomeCatStandoff: () => (engine && engine.triggerHomeCatStandoff) ? engine.triggerHomeCatStandoff() : false,
+          triggerParkLaoWu: (mode) => (engine && engine.triggerParkLaoWu) ? engine.triggerParkLaoWu(mode) : false,
+          getParkState: () => (engine && engine.getParkState) ? engine.getParkState() : null,
+          getLaoWuSfxCount: () => laoWuSfxCount,
+          resetLaoWuSfxCount: () => { laoWuSfxCount = 0; },
+          setLaoWuVolume: (pct) => { setLaoWuPercent(pct, true); },
+          getLaoWuVolume: () => Math.round(clamp01(state.laowuVolume, 0.35) * 100),
+          getLaoWuAudioState: () => ({
+            hasEl: !!laoWuAudioEl,
+            src: laoWuAudioEl ? laoWuAudioEl.src : '',
+            loop: laoWuAudioEl ? laoWuAudioEl.loop : false,
+            paused: laoWuAudioEl ? laoWuAudioEl.paused : true,
+            wantPlay: !!laoWuWantPlay,
+            volume: laoWuAudioEl ? laoWuAudioEl.volume : 0,
+            sliderPct: Math.round(clamp01(state.laowuVolume, 0.35) * 100),
+            effectivePct: Math.round(getEffectiveLaoWuVolume() * 100),
+            laowuMuted: !!state.laowuMuted,
+            globalMuted: isGlobalMuted(),
+            currentTime: laoWuAudioEl ? laoWuAudioEl.currentTime : 0
+          }),
+          openAudioMixer: () => openAudioMixer(),
+          worldToClient: (wx, wy) => (engine && engine.worldToClient) ? engine.worldToClient(wx, wy) : null,
+          syncBgmVolume: () => { syncCottageBgmVolume(); },
           pauseBgm: pauseBgmForRunner,
           resumeBgmIfOpen: resumeBgmAfterRunner,
           getBgmState: () => ({
