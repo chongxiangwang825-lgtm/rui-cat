@@ -584,13 +584,20 @@
       position: relative;
       z-index: 25;
       flex: 0 0 auto;
-      padding: max(0.32rem, env(safe-area-inset-top)) 0.32rem 0.32rem;
+      padding: max(0.30rem, env(safe-area-inset-top)) 0.22rem 0.30rem;
       background: linear-gradient(180deg, #4b2b13 0%, #371e0c 100%);
       border-bottom: 2px solid #a86f33;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 2px;
+      overflow: hidden;
+    }
+    #cottage-top-hud .sdv-hud-pill {
+      padding-left: 0.32rem;
+      padding-right: 0.32rem;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     #cottage-stage {
@@ -603,6 +610,73 @@
       background: #2b201f;
       transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    /* v31 Compact Stardew Floating Season + 24h Clock + Weather Pill (Non-intrusive top-left corner of stage) */
+    #cottage-clock-pill {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      z-index: 16;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(54, 30, 13, 0.78);
+      border: 1.5px solid rgba(224, 178, 108, 0.78);
+      color: #fff6dc;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    #cottage-clock-pill:active { transform: scale(0.95); }
+    #cottage-clock-popover {
+      position: absolute;
+      top: 34px;
+      left: 7px;
+      z-index: 22;
+      width: min(244px, calc(100% - 14px));
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(255, 249, 234, 0.96);
+      border: 2px solid #9c6228;
+      box-shadow: 0 8px 20px rgba(32, 16, 4, 0.36);
+      color: #4a2810;
+      font-size: 10px;
+    }
+    #cottage-clock-popover .sdv-ck-btn {
+      padding: 3px 5px;
+      border-radius: 8px;
+      border: 1.5px solid #c99652;
+      background: #fffdf7;
+      color: #5a3011;
+      font-weight: 800;
+      font-size: 10px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+    #cottage-clock-popover .sdv-ck-btn.active {
+      background: #478a52;
+      border-color: #2f6338;
+      color: #fffef5;
+    }
+    .sdv-seed-season-dot {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: #47a855;
+    }
+    #cottage-modal.sdv-is-landscape .sdv-land-hide { display: none; }
 
     #cottage-bottom-wrap {
       position: relative;
@@ -2643,34 +2717,34 @@
         <!-- Crisp Non-Wrapping Stardew Wooden HUD Bar (Top strip in Portrait; Top of Right Sidebar in Landscape!) -->
         <div id="cottage-top-hud">
           <!-- Left resource + map/wardrobe pills -->
-          <div id="cottage-hud-left" class="flex items-center flex-nowrap shrink-0" style="gap: 3px;">
-            <span class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-extrabold tabular-nums">
+          <div id="cottage-hud-left" class="flex items-center flex-nowrap shrink-0" style="gap: 2px;">
+            <span class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] font-extrabold tabular-nums">
               🍃<span id="cottage-leaves-count">66</span>
             </span>
-            <span class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-extrabold tabular-nums">
+            <span class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] font-extrabold tabular-nums">
               💚<span id="cottage-bond-val">100</span>
             </span>
-            <button id="cottage-map-toggle-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition">
+            <button id="cottage-map-toggle-btn" type="button" class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition">
               🏡院子
             </button>
-            <button id="cottage-stage-wardrobe-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition">
+            <button id="cottage-stage-wardrobe-btn" type="button" class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition">
               👔<span id="cottage-outfit-badge">执事</span>
             </button>
           </div>
 
           <!-- Right system pills: Day/Night, Pure View, Portrait/Landscape, Sound Mute/Unmute, Exit -->
-          <div id="cottage-hud-right" class="flex items-center flex-nowrap shrink-0" style="gap: 3px;">
-            <button id="cottage-daytime-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-bold cursor-pointer active:scale-95 transition" title="切换白天/落日/萤火虫夜" aria-label="切换昼夜">
+          <div id="cottage-hud-right" class="flex items-center flex-nowrap shrink-0" style="gap: 2px;">
+            <button id="cottage-daytime-btn" type="button" class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] font-bold cursor-pointer active:scale-95 transition" title="切换白天/落日/萤火虫夜" aria-label="切换昼夜">
               ☀️
             </button>
-            <button id="cottage-hud-toggle-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-bold cursor-pointer active:scale-95 transition" title="纯净画面（隐藏/显示操作栏）" aria-label="隐藏或显示操作栏">
+            <button id="cottage-hud-toggle-btn" type="button" class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] font-bold cursor-pointer active:scale-95 transition" title="纯净画面（隐藏/显示操作栏）" aria-label="隐藏或显示操作栏">
               👁️
             </button>
-            <button id="cottage-orient-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition" title="切换竖屏/横屏" aria-label="切换竖屏或横屏">
+            <button id="cottage-orient-btn" type="button" class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition" title="切换竖屏/横屏" aria-label="切换竖屏或横屏">
               🔄横屏
             </button>
-            <button id="cottage-sound-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] cursor-pointer active:scale-95 transition" title="静音/开启背景音乐" aria-label="静音或开启背景音乐">🔊</button>
-            <button id="close-cottage-btn" type="button" class="sdv-hud-pill px-1.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition" aria-label="退出">
+            <button id="cottage-sound-btn" type="button" class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] cursor-pointer active:scale-95 transition" title="静音/开启背景音乐" aria-label="静音或开启背景音乐">🔊</button>
+            <button id="close-cottage-btn" type="button" class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition" aria-label="退出">
               ✕
             </button>
           </div>
@@ -2679,6 +2753,41 @@
         <!-- 100% COMPLETE-SCENE LIVE 16-BIT PIXEL CANVAS STAGE (ZERO cropping, ZERO UI overlap!) -->
         <div id="cottage-stage">
           <canvas id="stardew-canvas" class="sdv-canvas w-full h-full block"></canvas>
+
+          <!-- v31 Compact Season + 24h Clock + Weather Floating Corner Pill -->
+          <button id="cottage-clock-pill" type="button" aria-label="时间、季节与天气">
+            <span id="cottage-clock-season">🌸春1日</span>
+            <span id="cottage-clock-time">09:30</span>
+            <span id="cottage-clock-weather">☀️晴</span>
+          </button>
+          <div id="cottage-clock-popover" class="hidden" role="dialog" aria-label="四季与时间天气面板">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-extrabold text-[11px] text-[#4a2810]">🕰️ 四季与时间天气</span>
+              <button id="cottage-clock-close-btn" type="button" class="text-[11px] font-extrabold text-[#7d491d] px-1.5 cursor-pointer">✕</button>
+            </div>
+            <div class="text-[9px] font-bold text-[#7d5228] mb-1">季节（每7天自然轮换）</div>
+            <div class="grid grid-cols-4 gap-1 mb-2">
+              <button type="button" class="sdv-ck-btn" data-ck-season="spring">🌸春</button>
+              <button type="button" class="sdv-ck-btn" data-ck-season="summer">☀️夏</button>
+              <button type="button" class="sdv-ck-btn" data-ck-season="autumn">🍁秋</button>
+              <button type="button" class="sdv-ck-btn" data-ck-season="winter">❄️冬</button>
+            </div>
+            <div class="text-[9px] font-bold text-[#7d5228] mb-1">24小时天光（约14分钟/天）</div>
+            <div class="grid grid-cols-4 gap-1 mb-2">
+              <button type="button" class="sdv-ck-btn" data-ck-min="390">🌄清晨</button>
+              <button type="button" class="sdv-ck-btn" data-ck-min="690">☀️白天</button>
+              <button type="button" class="sdv-ck-btn" data-ck-min="1080">🌅黄昏</button>
+              <button type="button" class="sdv-ck-btn" data-ck-min="1290">🌙夜晚</button>
+            </div>
+            <div class="text-[9px] font-bold text-[#7d5228] mb-1">天气</div>
+            <div class="grid grid-cols-5 gap-1">
+              <button type="button" class="sdv-ck-btn" data-ck-weather="sunny">☀️晴</button>
+              <button type="button" class="sdv-ck-btn" data-ck-weather="cloudy">☁️阴</button>
+              <button type="button" class="sdv-ck-btn" data-ck-weather="rainy">🌧️雨</button>
+              <button type="button" class="sdv-ck-btn" data-ck-weather="snowy">❄️雪</button>
+              <button type="button" class="sdv-ck-btn" data-ck-weather="foggy">🌫️雾</button>
+            </div>
+          </div>
 
           <button id="cottage-mini-toast" type="button" aria-label="查看对话并展开面板"></button>
           <button id="cottage-expand-handle" type="button" aria-label="展开操作面板">
@@ -2761,13 +2870,14 @@
               </div>
             </div>
 
-            <!-- DECK 2: STARDEW MINI FARM (Ultra-compact 1-row 7-crop seeds + 1-row actions!) -->
+            <!-- DECK 2: STARDEW MINI FARM (Ultra-compact 1-row 7-crop seeds + 1-row 4 actions incl. 一键播种!) -->
             <div id="cottage-deck-farm" class="hidden flex flex-col gap-1.5">
               <div id="cottage-seed-strip"></div>
-              <div class="grid grid-cols-3 gap-1">
-                <button id="cottage-farm-water-all" type="button" class="sdv-btn-wood py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">💧一键浇水</button>
-                <button id="cottage-farm-harvest-all" type="button" class="sdv-btn-emerald py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">🧺一键丰收</button>
-                <button id="cottage-farm-feed-btn" type="button" class="sdv-btn-wood py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">🍓投喂(<span id="cottage-basket-count">0</span>)</button>
+              <div class="grid grid-cols-4 gap-1">
+                <button id="cottage-farm-plant-all" type="button" class="sdv-btn-emerald py-1.5 px-0.5 rounded-xl text-[10px] font-extrabold cursor-pointer truncate">🌱<span class="sdv-land-hide">一键</span>播种</button>
+                <button id="cottage-farm-water-all" type="button" class="sdv-btn-wood py-1.5 px-0.5 rounded-xl text-[10px] font-extrabold cursor-pointer truncate">💧<span class="sdv-land-hide">一键</span>浇水</button>
+                <button id="cottage-farm-harvest-all" type="button" class="sdv-btn-emerald py-1.5 px-0.5 rounded-xl text-[10px] font-extrabold cursor-pointer truncate">🧺<span class="sdv-land-hide">一键</span>丰收</button>
+                <button id="cottage-farm-feed-btn" type="button" class="sdv-btn-wood py-1.5 px-0.5 rounded-xl text-[10px] font-extrabold cursor-pointer truncate">🍓喂(<span id="cottage-basket-count">0</span>)</button>
               </div>
             </div>
 
@@ -10337,14 +10447,54 @@
         const AUTO_CYCLE_ACTS = ['writing', 'working', 'studying', 'daydream'];
 
         const CROPS = [
-          { id: 'clover',     name: '四叶草', icon: '🍀', seedCost: 0,  growSec: 14, reward: 12, feedLine: '哇！幸运四叶草夹进本子里，祝蕊宝永远六六大顺 🍀💚' },
-          { id: 'catnip',     name: '猫薄荷', icon: '🌿', seedCost: 5,  growSec: 18, reward: 18, feedLine: '鲜嫩猫薄荷！六六和八宝闻到味道直打转 🌿🐱' },
-          { id: 'carrot',     name: '胡萝卜', icon: '🥕', seedCost: 6,  growSec: 20, reward: 22, feedLine: '咔嚓咔嚓～宝宝种的小胡萝卜又脆又甜！🥕✨' },
-          { id: 'corn',       name: '甜玉米', icon: '🌽', seedCost: 7,  growSec: 22, reward: 26, feedLine: '金灿灿的甜玉米！还能剥玉米粒当鱼饵去池塘钓锦鲤 🌽🎣' },
-          { id: 'strawberry', name: '草莓',   icon: '🍓', seedCost: 8,  growSec: 24, reward: 28, feedLine: '超大颗奶油草莓！第一口先喂给我的蕊宝 🍓💚' },
-          { id: 'matcha',     name: '抹茶',   icon: '🍵', seedCost: 12, growSec: 28, reward: 40, feedLine: '现采宇治抹茶嫩芽！穿着男仆装为你点茶 🍵✨' },
-          { id: 'sunflower',  name: '向日葵', icon: '🌻', seedCost: 15, growSec: 32, reward: 50, feedLine: '金灿灿向日葵插在窗台，像蕊蕊一样闪耀 🌻💛' }
+          { id: 'clover',     name: '四叶草', icon: '🍀', seedCost: 0,  growSec: 240,  legacyGrowSec: 14, seasons: ['spring', 'summer', 'autumn', 'winter'], seasonText: '四季', reward: 12, feedLine: '哇！幸运四叶草夹进本子里，祝蕊宝永远六六大顺 🍀💚' },
+          { id: 'catnip',     name: '猫薄荷', icon: '🌿', seedCost: 5,  growSec: 360,  legacyGrowSec: 18, seasons: ['spring', 'summer'], seasonText: '春夏', reward: 18, feedLine: '鲜嫩猫薄荷！六六和八宝闻到味道直打转 🌿🐱' },
+          { id: 'carrot',     name: '胡萝卜', icon: '🥕', seedCost: 6,  growSec: 480,  legacyGrowSec: 20, seasons: ['spring', 'autumn'], seasonText: '春秋', reward: 22, feedLine: '咔嚓咔嚓～宝宝种的小胡萝卜又脆又甜！🥕✨' },
+          { id: 'corn',       name: '甜玉米', icon: '🌽', seedCost: 7,  growSec: 600,  legacyGrowSec: 22, seasons: ['summer', 'autumn'], seasonText: '夏秋', reward: 26, feedLine: '金灿灿的甜玉米！还能剥玉米粒当鱼饵去池塘钓锦鲤 🌽🎣' },
+          { id: 'strawberry', name: '草莓',   icon: '🍓', seedCost: 8,  growSec: 720,  legacyGrowSec: 24, seasons: ['spring'],           seasonText: '春季', reward: 28, feedLine: '超大颗奶油草莓！第一口先喂给我的蕊宝 🍓💚' },
+          { id: 'matcha',     name: '抹茶',   icon: '🍵', seedCost: 12, growSec: 900,  legacyGrowSec: 28, seasons: ['spring', 'summer'], seasonText: '春夏', reward: 40, feedLine: '现采宇治抹茶嫩芽！穿着男仆装为你点茶 🍵✨' },
+          { id: 'sunflower',  name: '向日葵', icon: '🌻', seedCost: 15, growSec: 1080, legacyGrowSec: 32, seasons: ['summer', 'autumn'], seasonText: '夏秋', reward: 50, feedLine: '金灿灿向日葵插在窗台，像蕊蕊一样闪耀 🌻💛' }
         ];
+
+        const SEASONS_META = {
+          spring: { id: 'spring', icon: '🌸', short: '春', name: '春季', next: 'summer', line: '春风吹拂木屋啦！嫩绿新芽伴着粉色花瓣飘落，草莓和抹茶正是当季 🌸🌱' },
+          summer: { id: 'summer', icon: '☀️', short: '夏', name: '夏季', next: 'autumn', line: '盛夏浓绿来啦！池塘荷花开得正艳，甜玉米和向日葵在阳光下舒展叶片 ☀️🪷' },
+          autumn: { id: 'autumn', icon: '🍁', short: '秋', name: '秋季', next: 'winter', line: '金秋微风起啦！院子和哪吒家的红枫随风飘落，胡萝卜和玉米大丰收 🍁🍂' },
+          winter: { id: 'winter', icon: '❄️', short: '冬', name: '冬季', next: 'spring', line: '冬日初雪覆盖木屋屋檐！屋里暖呼呼的，户外还能看到洁白雪景和积雪屋顶 ❄️☃️' }
+        };
+
+        const WEATHER_META = {
+          sunny:  { id: 'sunny',  icon: '☀️', short: '晴', label: '晴天', next: 'cloudy', line: '天空放晴啦！温暖阳光洒满院子，蝴蝶飞回花丛，小猫晒暖暖打滚 ☀️🦋' },
+          cloudy: { id: 'cloudy', icon: '☁️', short: '阴', label: '多云', next: 'rainy',  line: '云朵轻轻遮住太阳，风里凉丝丝的很舒服，适合在院子里慢慢散步 ☁️🌿' },
+          rainy:  { id: 'rainy',  icon: '🌧️', short: '雨', label: '小雨', next: 'foggy',  line: '院子里飘起温柔小雨！小猫躲进屋檐，崇宝和蕊共撑一把伞，雨天钓鱼有概率加成和限定鱼 ☂️🎣' },
+          snowy:  { id: 'snowy',  icon: '❄️', short: '雪', label: '飘雪', next: 'sunny',  line: '天空飘起细碎雪花啦！小猫缩回温暖屋里，崇宝和蕊撑着伞在雪地里贴贴 ❄️☂️' },
+          foggy:  { id: 'foggy',  icon: '🌫️', short: '雾', label: '薄雾', next: 'sunny',  line: '院子里弥漫起一层清甜薄雾，像住进童话森林里一样静谧温柔 🌫️✨' }
+        };
+        const DAYS_PER_SEASON = 7;
+        const GAME_MINS_PER_REAL_SEC = 1.667; // ~14.4 real minutes per full 24h game day
+
+        function deriveDayTimeFromMinutes(mins) {
+          const m = ((Number(mins) || 0) % 1440 + 1440) % 1440;
+          if (m >= 300 && m < 480) return 'morning';
+          if (m >= 480 && m < 1020) return 'day';
+          if (m >= 1020 && m < 1170) return 'sunset';
+          return 'night';
+        }
+
+        function formatGameTime(mins) {
+          const m = Math.floor(((Number(mins) || 0) % 1440 + 1440) % 1440);
+          const hh = String(Math.floor(m / 60)).padStart(2, '0');
+          const mm = String(m % 60).padStart(2, '0');
+          return `${hh}:${mm}`;
+        }
+
+        function formatRemTime(sec) {
+          if (sec <= 0) return '已成熟';
+          const m = Math.floor(sec / 60);
+          const s = sec % 60;
+          if (m <= 0) return `${s}秒`;
+          return s > 0 ? `${m}分${s}秒` : `${m}分钟`;
+        }
 
         const RECIPES = [
           { id: 'matcha_sundae', short: '圣代', name: '抹茶草莓圣代', icon: '🍨', needs: 'crop', fallbackCost: 14, bond: 12, purr: 6, line: '冰凉清甜的抹茶草莓圣代做好啦，双手捧给大小姐先尝！🍨🍓' },
@@ -10383,7 +10533,7 @@
           },
           xiaoman: {
             interior: '喵～小满拍着小白翅膀来看你们啦！崇宝陪着你真好 ✨',
-            farm: '✨ 喵星阳光祝福！菜地生长中的作物统统加速啦 ✨🌱',
+            farm: '✨ 喵星阳光祝福！菜地生长中的作物统统滋润了一下 ✨🌱',
             balcony: '喵～小满飞到二楼阳台陪你们看远山、小鱼和星星啦 ✨🌙',
             kitchen: '喵～小满在小厨房里转圈圈撒好运星光，今天做的菜一定超香 ✨🍽️',
             pond: '✨ 小满在水面荷叶上方轻轻拍翅膀，帮你把稀有大鱼影吸引过来啦 ✨🐟',
@@ -10414,17 +10564,17 @@
             xiaoman: '✨ 夜深啦，小满像一颗小星星一样亮着微光守护木屋的你们 🌙✨'
           },
           rain_shelter: {
-            liuliu: '喵呜～外头下小雨啦，六六机灵地躲在屋檐下面看雨滴落水洼 🌧️🧡',
-            babao: '喵～毛毛不能淋湿！八宝乖乖蹲在干爽屋檐下，听雨声呼噜呼噜 ☂️🐾',
+            liuliu: '喵呜～外头下小雨小雪啦，六六机灵地躲在屋檐下面看天气 🌧️🧡',
+            babao: '喵～毛毛不能淋湿！八宝乖乖蹲在干爽屋檐下，呼噜呼噜 ☂️🐾',
             xiaoman: '✨ 小满躲在屋檐下看崇宝和蕊共撑一把伞，画面好甜呀 🌧️✨'
           }
         };
 
         const DAYTIME_META = {
-          morning: { icon: '🌄', label: '清晨', next: 'day',    line: '清晨微光洒满木屋，小猫们都在伸懒腰，清晨专属鱼儿冒头啦 🌄🌿' },
-          day:     { icon: '☀️', label: '白天', next: 'sunset', line: '温暖白天来啦！蝴蝶在花丛翩翩起舞，小猫晒着太阳打滚 ☀️🦋' },
-          sunset:  { icon: '🌅', label: '黄昏', next: 'night',  line: '橘子汽水黄昏来啦！晚霞鱼儿游近池塘，木屋亮起暖灯光 🌅✨' },
-          night:   { icon: '🌙', label: '夜晚', next: 'morning',line: '静谧夜晚降临！池塘边飘起金色萤火虫，夜晚神秘鱼儿出没中 🌙✨' }
+          morning: { icon: '🌄', label: '清晨', next: 'day',    min: 390,  line: '清晨微光洒满木屋，小猫们都在伸懒腰，清晨专属鱼儿冒头啦 🌄🌿' },
+          day:     { icon: '☀️', label: '白天', next: 'sunset', min: 690,  line: '温暖白天来啦！蝴蝶在花丛翩翩起舞，小猫晒着太阳打滚 ☀️🦋' },
+          sunset:  { icon: '🌅', label: '黄昏', next: 'night',  min: 1080, line: '橘子汽水黄昏来啦！晚霞鱼儿游近池塘，木屋亮起暖灯光 🌅✨' },
+          night:   { icon: '🌙', label: '夜晚', next: 'morning',min: 1290, line: '静谧夜晚降临！池塘边飘起金色萤火虫，夜晚神秘鱼儿出没中 🌙✨' }
         };
 
         const FISH_BADGES = [
@@ -10465,7 +10615,9 @@
         let autoTimer = null;
         let catRoamTimer = null;
         let farmTickTimer = null;
+        let clockTickTimer = null;
         let pondAmbientTimer = null;
+        let clockLastSaveTs = 0;
         let fishDexFilter = 'all';
         let fishDexSelectedId = null;
         let celebrateFishId = null;
@@ -10478,8 +10630,8 @@
         function defaultPlots() {
           const now = Date.now();
           return [
-            { cropId: 'clover', plantedAt: now - 16000, watered: true },
-            { cropId: 'strawberry', plantedAt: now - 13000, watered: false },
+            { cropId: 'clover', plantedAt: now - 260000, watered: true, v31: true, growDurMs: 240000 },
+            { cropId: 'strawberry', plantedAt: now - 120000, watered: false, v31: true, growDurMs: 720000 },
             null, null, null, null,
           ];
         }
@@ -10493,6 +10645,7 @@
               selectedBait: 'worm',
               chestsFound: 0, bottlesFound: 0,
               dayTime: 'day', weather: 'sunny', weatherDay: todayDayKey(), fortuneCount: 0,
+              clock: { season: 'spring', day: 1, minutes: 9 * 60 + 30, weather: 'sunny', nextWeatherMin: 13 * 60 + 30 },
               lastMap: 'interior',
               panelCollapsed: false,
               nezha: { xiaoheiForm: 'boy', xiaoheiPets: 0, curtainsOpen: true, lightMode: 'warm' },
@@ -10528,13 +10681,31 @@
           if (typeof c.chestsFound !== 'number' || !isFinite(c.chestsFound)) c.chestsFound = 0;
           if (typeof c.bottlesFound !== 'number' || !isFinite(c.bottlesFound)) c.bottlesFound = 0;
           if (!DAYTIME_META[c.dayTime]) c.dayTime = 'day';
-          // Occasional natural daily rain (~22% chance on a new calendar day, never too frequent!)
-          const dk = todayDayKey();
-          if (c.weather !== 'sunny' && c.weather !== 'rainy') c.weather = 'sunny';
-          if (c.weatherDay !== dk) {
-            c.weatherDay = dk;
-            c.weather = Math.random() < 0.22 ? 'rainy' : 'sunny';
+          if (!WEATHER_META[c.weather]) c.weather = 'sunny';
+
+          // v31 4-Season + 24h Clock + 5-State Weather persistence (full legacy save compatibility!)
+          if (!c.clock || typeof c.clock !== 'object') {
+            const initMin = (DAYTIME_META[c.dayTime] && DAYTIME_META[c.dayTime].min) || (9 * 60 + 30);
+            c.clock = {
+              season: 'spring',
+              day: 1,
+              minutes: initMin,
+              weather: WEATHER_META[c.weather] ? c.weather : 'sunny',
+              nextWeatherMin: (initMin + 240) % 1440
+            };
+          } else {
+            if (!SEASONS_META[c.clock.season]) c.clock.season = 'spring';
+            const dNum = Number(c.clock.day);
+            c.clock.day = (isFinite(dNum) && dNum >= 1 && dNum <= DAYS_PER_SEASON) ? Math.floor(dNum) : 1;
+            const mNum = Number(c.clock.minutes);
+            c.clock.minutes = isFinite(mNum) ? ((mNum % 1440) + 1440) % 1440 : 570;
+            if (!WEATHER_META[c.clock.weather]) c.clock.weather = WEATHER_META[c.weather] ? c.weather : 'sunny';
+            if (!isFinite(Number(c.clock.nextWeatherMin))) c.clock.nextWeatherMin = (c.clock.minutes + 240) % 1440;
           }
+          // Keep top-level c.dayTime and c.weather synced with c.clock so all existing systems (fishing, fireflies, photo ritual) work seamlessly!
+          c.dayTime = deriveDayTimeFromMinutes(c.clock.minutes);
+          c.weather = c.clock.weather;
+
           if (typeof c.fortuneCount !== 'number') c.fortuneCount = 0;
           if (c.lastMap !== 'interior' && c.lastMap !== 'farm' && c.lastMap !== 'balcony' && c.lastMap !== 'kitchen' && c.lastMap !== 'pond' && c.lastMap !== 'nezha_yard' && c.lastMap !== 'nezha_home') c.lastMap = 'interior';
           if (typeof c.panelCollapsed !== 'boolean') c.panelCollapsed = false;
@@ -10570,7 +10741,7 @@
           if (typeof c.decor.balconyLampOn !== 'boolean') c.decor.balconyLampOn = true;
           if (typeof c.decor.memUnlocked !== 'boolean') c.decor.memUnlocked = false;
 
-          // v28 Complete Legacy Fishing Migration: every previously caught fish in c.fishDex lights up immediately in fishRecords!
+          // v28 Complete Legacy Fishing Migration
           c.fishDex.forEach(fid => {
             if (fid === 'drift_bottle') {
               if (c.bottlesFound < 1) c.bottlesFound = 1;
@@ -10581,7 +10752,6 @@
               c.fishRecords[fid] = { count: 1, maxCm: defCm, firstAt: Date.now() };
             }
           });
-          // Also ensure any fish currently sitting in c.fish inventory is credited in fishRecords
           c.fish.forEach(fid => {
             if (fid === 'drift_bottle') return;
             if (!c.fishRecords[fid] || !c.fishRecords[fid].count) {
@@ -10595,6 +10765,10 @@
 
         function getOutfitObj(id) { return OUTFITS.find(o => o.id === id) || OUTFITS[0]; }
         function getCropObj(id) { return CROPS.find(c => c.id === id) || CROPS[0]; }
+        function isCropInSeason(crop, seasonId) {
+          if (!crop || !Array.isArray(crop.seasons)) return true;
+          return crop.seasons.indexOf(seasonId || 'spring') >= 0;
+        }
         function getFishPool() { return (window.StardewCottageEngine && window.StardewCottageEngine.FISH_POOL) || []; }
         function getFishSpriteUrl(f) {
           if (window.StardewCottageEngine && window.StardewCottageEngine.getFishSpriteDataURL) {
@@ -10645,7 +10819,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=30';
+            s.src = './stardew_cottage.js?v=31';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -10657,10 +10831,24 @@
         function getPlotProgress(plot, now) {
           if (!plot || !plot.cropId) return { state: 'empty', pct: 0, remSec: 0 };
           const crop = getCropObj(plot.cropId);
-          const totalMs = crop.growSec * 1000 * (plot.watered ? 0.55 : 1.0);
+          const curSeason = (state.cottage && state.cottage.clock && state.cottage.clock.season) || 'spring';
+          const inSeason = isCropInSeason(crop, curSeason);
+          // Legacy pre-v31 plots preserve their legacy duration so already-grown saves NEVER reset to 0!
+          const isLegacy = !plot.v31;
+          const baseMs = isLegacy
+            ? (crop.legacyGrowSec || 20) * 1000
+            : ((plot.growDurMs && isFinite(plot.growDurMs)) ? plot.growDurMs : crop.growSec * 1000) * (inSeason ? 1.0 : 1.75);
+          const waterMul = plot.watered ? (isLegacy ? 0.55 : 0.78) : 1.0;
+          const totalMs = Math.max(10000, baseMs * waterMul);
           const elapsed = Math.max(0, now - (plot.plantedAt || now));
           const pct = Math.min(1, elapsed / totalMs);
-          return { state: pct >= 1 ? 'ripe' : 'growing', pct, remSec: Math.max(0, Math.ceil((totalMs - elapsed) / 1000)), crop };
+          return {
+            state: pct >= 1 ? 'ripe' : 'growing',
+            pct,
+            remSec: Math.max(0, Math.ceil((totalMs - elapsed) / 1000)),
+            inSeason,
+            crop
+          };
         }
 
         function countRipePlots() {
@@ -10850,20 +11038,51 @@
           }
         }
 
+        function renderClockPill() {
+          const c = ensureCottageState();
+          const ck = c.clock;
+          const sMeta = SEASONS_META[ck.season] || SEASONS_META.spring;
+          const wMeta = WEATHER_META[ck.weather] || WEATHER_META.sunny;
+          const sEl = document.getElementById('cottage-clock-season');
+          const tEl = document.getElementById('cottage-clock-time');
+          const wEl = document.getElementById('cottage-clock-weather');
+          if (sEl) sEl.textContent = `${sMeta.icon}${sMeta.short}${ck.day}日`;
+          if (tEl) tEl.textContent = formatGameTime(ck.minutes);
+          if (wEl) wEl.textContent = `${wMeta.icon}${wMeta.short}`;
+
+          const pop = document.getElementById('cottage-clock-popover');
+          if (pop && !pop.classList.contains('hidden')) {
+            pop.querySelectorAll('[data-ck-season]').forEach(btn => {
+              btn.classList.toggle('active', btn.dataset.ckSeason === ck.season);
+            });
+            pop.querySelectorAll('[data-ck-weather]').forEach(btn => {
+              btn.classList.toggle('active', btn.dataset.ckWeather === ck.weather);
+            });
+            pop.querySelectorAll('[data-ck-min]').forEach(btn => {
+              const dtOfBtn = deriveDayTimeFromMinutes(Number(btn.dataset.ckMin));
+              btn.classList.toggle('active', dtOfBtn === c.dayTime);
+            });
+          }
+        }
+
         function renderHud() {
           const c = ensureCottageState();
           const outfit = getOutfitObj(c.outfit);
           const dtMeta = DAYTIME_META[c.dayTime] || DAYTIME_META.day;
+          const wMeta = WEATHER_META[c.weather] || WEATHER_META.sunny;
           const isRainy = c.weather === 'rainy';
+          const isSnowy = c.weather === 'snowy';
           const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
 
           setTxt('cottage-leaves-count', c.leaves);
           setTxt('cottage-bond-val', c.bond);
           setTxt('cottage-outfit-badge', outfit.short);
-          setTxt('cottage-daytime-btn', isRainy ? `${dtMeta.icon}🌧` : dtMeta.icon);
+          setTxt('cottage-daytime-btn', isRainy ? `${dtMeta.icon}🌧` : (isSnowy ? `${dtMeta.icon}❄` : dtMeta.icon));
           setTxt('cottage-basket-count', c.basket.length);
           setTxt('cottage-fish-count', c.fish.length);
           setTxt('cottage-aquarium-count', (c.aquariumFish || []).length);
+          renderClockPill();
+
           const pool = getFishPool();
           const totalSpecies = pool.length || 24;
           const caughtSpecies = pool.length
@@ -10882,6 +11101,8 @@
             const baitObj = BAIT_UI_LIST.find(b => b.id === c.selectedBait) || BAIT_UI_LIST[0];
             if (isRainy) {
               envHintEl.textContent = `🌧️ ${dtMeta.label}小雨 · ${baitObj.icon}${baitObj.short} · 雨天限定鱼活跃！`;
+            } else if (isSnowy) {
+              envHintEl.textContent = `❄️ ${dtMeta.label}飘雪 · ${baitObj.icon}${baitObj.short} · 雪天静谧垂钓`;
             } else if (c.dayTime === 'morning') {
               envHintEl.textContent = `🌄 清晨 · ${baitObj.icon}${baitObj.short} · 深水区易出朝露/翡翠锦皇`;
             } else if (c.dayTime === 'sunset') {
@@ -10889,15 +11110,15 @@
             } else if (c.dayTime === 'night') {
               envHintEl.textContent = `🌙 夜晚 · ${baitObj.icon}${baitObj.short} · 萤火虫闪烁，传说夜鱼出没`;
             } else {
-              envHintEl.textContent = `☀️ 白天 · ${baitObj.icon}${baitObj.short} · 按住蓄力甩向近/中/深水`;
+              envHintEl.textContent = `${wMeta.icon} ${dtMeta.label}${wMeta.label} · ${baitObj.icon}${baitObj.short} · 按住蓄力甩向近/中/深水`;
             }
           }
           const wBtn = document.getElementById('cottage-weather-toggle-btn');
           if (wBtn) {
-            wBtn.textContent = isRainy ? '🌧️ 小雨中' : '☀️ 晴天';
-            wBtn.style.backgroundColor = isRainy ? '#dceefb' : '#e8f5e9';
-            wBtn.style.borderColor = isRainy ? '#5c9ac9' : '#72ab78';
-            wBtn.style.color = isRainy ? '#1e4e73' : '#265c33';
+            wBtn.textContent = `${wMeta.icon} ${wMeta.label}`;
+            wBtn.style.backgroundColor = (isRainy || isSnowy) ? '#dceefb' : (c.weather === 'cloudy' || c.weather === 'foggy' ? '#eef2f5' : '#e8f5e9');
+            wBtn.style.borderColor = (isRainy || isSnowy) ? '#5c9ac9' : (c.weather === 'cloudy' || c.weather === 'foggy' ? '#95a5b5' : '#72ab78');
+            wBtn.style.color = (isRainy || isSnowy) ? '#1e4e73' : '#265c33';
           }
 
           const ripeCount = countRipePlots();
@@ -10909,7 +11130,7 @@
             if (currentMap === 'interior') {
               pStatus.textContent = (activity === 'sleeping')
                 ? '🛏️ 绿被窝小憩中 · 点被子掀被窝、点地板就能下床哦'
-                : (isRainy ? '🌧️ 窗外下起小雨 · 屋里暖暖的，去院子会共撑一把伞哦' : '🪵 温馨木屋 · 上阳台 / 去厨房 / 去院子 · 点窗帘可开合');
+                : (isRainy ? '🌧️ 窗外下起小雨 · 屋里暖暖的，去院子会共撑一把伞哦' : (isSnowy ? '❄️ 窗外飘着雪花 · 屋里暖呼呼的，出门会共撑一把伞' : '🪵 温馨木屋 · 上阳台 / 去厨房 / 去院子 · 点窗帘可开合'));
             } else if (currentMap === 'balcony') {
               pStatus.textContent = '🌅 二楼阳台 · 喝茶、晃吊椅、点鱼缸赏鱼、看星星，点门回屋里';
             } else if (currentMap === 'kitchen') {
@@ -10921,7 +11142,7 @@
             } else if (currentMap === 'nezha_yard') {
               pStatus.textContent = isRainy
                 ? '🌧️ 雨中哪吒家庭院 · 摸小黑头试试变身，点「进屋」避雨打游戏！'
-                : '🍁 哪吒家古风庭院 · 摸小黑变身（3次小猫→2次大黑猫）、点鹿野聊天、点「进屋」看大电视';
+                : '🍁 哪吒家古风庭院 · 鹿野和小黑在院里自由活动，摸小黑变身、点「进屋」打游戏';
             } else if (currentMap === 'nezha_home') {
               pStatus.textContent = '🎮 哪吒家超现代客厅 · 点冰箱拿汽水、点窗帘/智能灯、坐绿沙发陪哪吒无限打游戏！';
             } else {
@@ -11036,20 +11257,44 @@
           if (!silent) playTone(620, 0, 0.055, 'sine', 0.08);
         }
 
+        function rollNaturalWeather(seasonId) {
+          const r = Math.random();
+          if (seasonId === 'winter') {
+            if (r < 0.44) return 'sunny';
+            if (r < 0.64) return 'cloudy';
+            if (r < 0.90) return 'snowy';
+            return 'foggy';
+          }
+          if (seasonId === 'spring') {
+            if (r < 0.50) return 'sunny';
+            if (r < 0.70) return 'cloudy';
+            if (r < 0.88) return 'rainy';
+            return 'foggy';
+          }
+          if (seasonId === 'summer') {
+            if (r < 0.56) return 'sunny';
+            if (r < 0.74) return 'cloudy';
+            if (r < 0.94) return 'rainy';
+            return 'foggy';
+          }
+          if (r < 0.48) return 'sunny';
+          if (r < 0.70) return 'cloudy';
+          if (r < 0.84) return 'rainy';
+          return 'foggy';
+        }
+
         function setWeather(nextWeather, announce = true) {
           const c = ensureCottageState();
-          const w = (nextWeather === 'rainy') ? 'rainy' : 'sunny';
+          const w = WEATHER_META[nextWeather] ? nextWeather : 'sunny';
           c.weather = w;
+          c.clock.weather = w;
           c.weatherDay = todayDayKey();
           if (engine && engine.setWeather) engine.setWeather(w);
           saveState();
           renderHud();
           if (announce) {
-            if (w === 'rainy') {
-              setDialogue('天降细雨 🌧️', '院子里飘起清凉小雨啦！小猫们跑去屋檐躲雨，崇宝和蕊共撑一把伞，雨天钓鱼还有概率加成和限定鱼哦 ☂️🎣', getCurrentAvatarForMood(), '小雨', '#4c86b5');
-            } else {
-              setDialogue('雨过天晴 ☀️', '乌云散开啦！院子里又暖烘烘的，小蝴蝶飞回花丛，小猫也跑出来晒太阳啦 🦋🌿', getCurrentAvatarForMood(), '晴天', '#4a8b5f');
-            }
+            const meta = WEATHER_META[w];
+            setDialogue(`天气变化 ${meta.icon}`, meta.line, getCurrentAvatarForMood(), meta.label, w === 'rainy' || w === 'snowy' ? '#4c86b5' : '#4a8b5f');
           }
         }
 
@@ -11057,52 +11302,151 @@
           unlockAllIosAudio(true);
           const c = ensureCottageState();
           playGentleStarlightChime();
-          setWeather(c.weather === 'rainy' ? 'sunny' : 'rainy', true);
+          const order = c.clock.season === 'winter'
+            ? ['sunny', 'cloudy', 'snowy', 'foggy']
+            : ['sunny', 'cloudy', 'rainy', 'foggy'];
+          const idx = order.indexOf(c.weather);
+          const next = order[(idx + 1) % order.length];
+          setWeather(next, true);
         }
 
-        function setDayTime(nextDt, announce = false) {
+        function setSeason(nextSeason, announce = true) {
           const c = ensureCottageState();
-          const dt = DAYTIME_META[nextDt] ? nextDt : 'day';
-          c.dayTime = dt;
+          const s = SEASONS_META[nextSeason] ? nextSeason : 'spring';
+          c.clock.season = s;
+          if (s !== 'winter' && c.clock.weather === 'snowy') {
+            c.clock.weather = 'sunny';
+            c.weather = 'sunny';
+          }
+          if (engine && engine.setClockState) engine.setClockState(c.clock);
+          saveState();
+          if (mode === 'farm') renderSeedStrip();
+          renderHud();
+          if (announce) {
+            const meta = SEASONS_META[s];
+            setDialogue(`季节更替 ${meta.icon}`, meta.line, getCurrentAvatarForMood(), meta.name, '#4a8b5f');
+          }
+        }
+
+        function setGameMinutes(nextMins, announce = false) {
+          const c = ensureCottageState();
+          const m = ((Number(nextMins) || 0) % 1440 + 1440) % 1440;
+          c.clock.minutes = m;
+          const nextDt = deriveDayTimeFromMinutes(m);
+          c.dayTime = nextDt;
           if (c.dayTime !== 'night') {
             nightLitWatered = false;
             syncRitualGlow();
           }
-          if (engine) engine.setDayTime(c.dayTime);
+          if (engine && engine.setGameMinutes) engine.setGameMinutes(m);
+          else if (engine) engine.setDayTime(c.dayTime);
           saveState();
           renderHud();
           if (announce) {
-            const meta = DAYTIME_META[dt];
-            setDialogue(`天色切换 ${meta.icon}`, meta.line, getCurrentAvatarForMood(), meta.icon, '#6d5c9c');
+            const meta = DAYTIME_META[nextDt];
+            setDialogue(`时刻 ${formatGameTime(m)} ${meta.icon}`, meta.line, getCurrentAvatarForMood(), meta.label, '#6d5c9c');
           }
+        }
+
+        function setClock(opts = {}, announce = false) {
+          const c = ensureCottageState();
+          if (opts.season && SEASONS_META[opts.season]) c.clock.season = opts.season;
+          if (typeof opts.day === 'number' && isFinite(opts.day)) c.clock.day = Math.max(1, Math.min(DAYS_PER_SEASON, Math.floor(opts.day)));
+          if (typeof opts.minutes === 'number' && isFinite(opts.minutes)) c.clock.minutes = ((opts.minutes % 1440) + 1440) % 1440;
+          if (opts.weather && WEATHER_META[opts.weather]) c.clock.weather = opts.weather;
+          c.dayTime = deriveDayTimeFromMinutes(c.clock.minutes);
+          c.weather = c.clock.weather;
+          if (c.dayTime !== 'night') {
+            nightLitWatered = false;
+            syncRitualGlow();
+          }
+          if (engine && engine.setClockState) engine.setClockState(c.clock);
+          saveState();
+          if (mode === 'farm') renderSeedStrip();
+          renderHud();
+          if (announce) {
+            const sMeta = SEASONS_META[c.clock.season];
+            const wMeta = WEATHER_META[c.clock.weather];
+            setDialogue(`${sMeta.icon}${sMeta.name}${c.clock.day}日 · ${formatGameTime(c.clock.minutes)}`, `${wMeta.icon} ${wMeta.label}，${sMeta.line}`, getCurrentAvatarForMood(), sMeta.short, '#4a8b5f');
+          }
+        }
+
+        function advanceGameClock(deltaMins) {
+          const c = ensureCottageState();
+          const ck = c.clock;
+          const prevMin = ck.minutes;
+          let nextMin = prevMin + deltaMins;
+          let wrappedDay = false;
+          if (nextMin >= 1440) {
+            nextMin -= 1440;
+            wrappedDay = true;
+            ck.day = (ck.day || 1) + 1;
+            if (ck.day > DAYS_PER_SEASON) {
+              ck.day = 1;
+              ck.season = (SEASONS_META[ck.season] || SEASONS_META.spring).next;
+              if (ck.season !== 'winter' && ck.weather === 'snowy') ck.weather = 'sunny';
+              if (mode === 'farm') renderSeedStrip();
+            }
+          }
+          ck.minutes = nextMin;
+          const prevDt = c.dayTime;
+          c.dayTime = deriveDayTimeFromMinutes(ck.minutes);
+          if (c.dayTime !== 'night' && prevDt === 'night') {
+            nightLitWatered = false;
+            syncRitualGlow();
+          }
+          const crossedWeatherMark = wrappedDay
+            ? (ck.nextWeatherMin < prevMin || ck.nextWeatherMin <= nextMin)
+            : (prevMin < ck.nextWeatherMin && nextMin >= ck.nextWeatherMin);
+          if (crossedWeatherMark) {
+            ck.weather = rollNaturalWeather(ck.season);
+            c.weather = ck.weather;
+            ck.nextWeatherMin = (Math.floor(nextMin) + 180 + Math.floor(Math.random() * 140)) % 1440;
+          }
+          if (engine && engine.setClockState) engine.setClockState(ck);
+          renderClockPill();
+          if (prevDt !== c.dayTime || crossedWeatherMark || wrappedDay) renderHud();
+          const nowTs = Date.now();
+          if (nowTs - clockLastSaveTs > 15000 || wrappedDay || crossedWeatherMark) {
+            clockLastSaveTs = nowTs;
+            saveState();
+          }
+        }
+
+        function setDayTime(nextDt, announce = false) {
+          const dt = DAYTIME_META[nextDt] ? nextDt : 'day';
+          setGameMinutes(DAYTIME_META[dt].min, announce);
         }
 
         function cycleDayTime() {
           unlockAllIosAudio(true);
           const c = ensureCottageState();
-          c.dayTime = (DAYTIME_META[c.dayTime] || DAYTIME_META.day).next;
-          const nextMeta = DAYTIME_META[c.dayTime];
-          // Occasional natural rain when entering a brand-new morning (~24% chance, clears if already rained)
-          let rainNote = '';
-          if (c.dayTime === 'morning') {
-            if (c.weather === 'rainy') {
-              c.weather = 'sunny';
-              if (engine && engine.setWeather) engine.setWeather('sunny');
-              rainNote = ' 雨过天晴，空气里都是青草香～';
-            } else if (Math.random() < 0.24) {
-              c.weather = 'rainy';
-              if (engine && engine.setWeather) engine.setWeather('rainy');
-              rainNote = ' 窗外还下起了温柔小雨 🌧️☂️';
+          const nextDt = (DAYTIME_META[c.dayTime] || DAYTIME_META.day).next;
+          const nextMeta = DAYTIME_META[nextDt];
+          c.clock.minutes = nextMeta.min;
+          c.dayTime = nextDt;
+          let weatherNote = '';
+          if (nextDt === 'morning') {
+            c.clock.day = (c.clock.day || 1) + 1;
+            if (c.clock.day > DAYS_PER_SEASON) {
+              c.clock.day = 1;
+              c.clock.season = (SEASONS_META[c.clock.season] || SEASONS_META.spring).next;
             }
+            const rolled = rollNaturalWeather(c.clock.season);
+            c.clock.weather = rolled;
+            c.weather = rolled;
+            const wm = WEATHER_META[rolled];
+            if (rolled !== 'sunny') weatherNote = ` 今日天气是${wm.icon}${wm.label}～`;
           }
           if (c.dayTime !== 'night') {
             nightLitWatered = false;
             syncRitualGlow();
           }
-          if (engine) engine.setDayTime(c.dayTime);
+          if (engine && engine.setClockState) engine.setClockState(c.clock);
           playGentleStarlightChime();
-          setDialogue(`天色切换 ${nextMeta.icon}`, nextMeta.line + rainNote, getCurrentAvatarForMood(), nextMeta.icon, '#6d5c9c');
+          setDialogue(`天色切换 ${nextMeta.icon}`, nextMeta.line + weatherNote, getCurrentAvatarForMood(), nextMeta.label, '#6d5c9c');
           saveState();
+          if (mode === 'farm') renderSeedStrip();
           renderHud();
         }
 
@@ -11423,20 +11767,27 @@
         function renderSeedStrip() {
           const strip = document.getElementById('cottage-seed-strip');
           if (!strip) return;
+          const c = ensureCottageState();
+          const curSeason = (c.clock && c.clock.season) || 'spring';
           strip.innerHTML = '';
           CROPS.forEach(crop => {
             const sel = selectedSeed === crop.id;
+            const inSeason = isCropInSeason(crop, curSeason);
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = `py-1 px-0.5 rounded-lg border-2 text-[10px] font-extrabold cursor-pointer transition flex flex-col items-center leading-tight ${
+            btn.className = `relative py-1 px-0.5 rounded-lg border-2 text-[10px] font-extrabold cursor-pointer transition flex flex-col items-center leading-tight ${
               sel ? 'sdv-seed-active' : 'sdv-seed-idle'
             }`;
-            btn.innerHTML = `<span class="text-sm leading-none">${crop.icon}</span><span class="text-[9px] mt-0.5">${crop.seedCost === 0 ? '免费' : crop.seedCost + '🍃'}</span>`;
-            btn.title = `${crop.name} (${crop.seedCost === 0 ? '免费' : crop.seedCost + '🍃'})`;
+            btn.innerHTML = `${inSeason ? '<span class="sdv-seed-season-dot" title="当季作物"></span>' : ''}<span class="text-sm leading-none">${crop.icon}</span><span class="text-[9px] mt-0.5">${crop.seedCost === 0 ? '免费' : crop.seedCost + '🍃'}</span>`;
+            const mins = Math.round(crop.growSec / 60);
+            btn.title = `${crop.name} · ${crop.seasonText}${inSeason ? '(当季)' : '(非当季偏慢)'} · 约${mins}分钟 · ${crop.seedCost === 0 ? '免费' : crop.seedCost + '🍃'}`;
             btn.addEventListener('click', () => {
               selectedSeed = crop.id;
               playTone(620, 0, 0.055, 'sine', 0.08);
               renderSeedStrip();
+              if (!inSeason) {
+                showToast(`${crop.icon}${crop.name}适合${crop.seasonText}，当前非当季会长得稍慢些哦 🌱`);
+              }
             });
             strip.appendChild(btn);
           });
@@ -11457,25 +11808,40 @@
               playTone(300, 0, 0.08, 'triangle', 0.09); return;
             }
             c.leaves -= crop.seedCost;
-            c.plots[idx] = { cropId: crop.id, plantedAt: now, watered: false };
+            const curSeason = (c.clock && c.clock.season) || 'spring';
+            const inSeason = isCropInSeason(crop, curSeason);
+            c.plots[idx] = { cropId: crop.id, plantedAt: now, watered: false, v31: true, growDurMs: crop.growSec * 1000, lastNudgeAt: 0 };
             if (engine) engine.spawnPlotFx(idx, 'plant', `🌱${crop.name}`);
             playTone(480, 0, 0.07, 'sine', 0.11); playTone(620, 0.05, 0.08, 'sine', 0.10);
-            setDialogue('小菜地', `种下${crop.icon}${crop.name}啦，再点可以浇水加速 💧`, getOutfitObj(c.outfit).img, '播种', '#4a8b5f');
+            const estSec = Math.round(crop.growSec * (inSeason ? 1.0 : 1.75));
+            const seasonNote = inSeason ? `（当季正旺，约${formatRemTime(estSec)}成熟）` : `（非当季长得慢一点，约${formatRemTime(estSec)}，浇水有帮助哦）`;
+            setDialogue('小菜地', `种下${crop.icon}${crop.name}啦${seasonNote} 💧`, getOutfitObj(c.outfit).img, '播种', '#4a8b5f');
           } else if (prog.state === 'growing') {
             if (!plot.watered) {
               plot.watered = true;
+              plot.lastNudgeAt = now;
               let wormNote = '';
               if (Math.random() < 0.35) {
                 c.baits.worm = Math.min(99, (c.baits.worm || 0) + 1);
                 wormNote = ' 还从湿润泥土里挖到 1 条小蚯蚓 🪱！';
               }
-              if (engine) engine.spawnPlotFx(idx, 'water', wormNote ? '💧+1🪱' : '💧加速!');
+              const nextProg = getPlotProgress(plot, now);
+              if (engine) engine.spawnPlotFx(idx, 'water', wormNote ? '💧+1🪱' : '💧已浇水');
               playTone(587.33, 0, 0.06, 'sine', 0.10); playTone(783.99, 0.05, 0.09, 'sine', 0.10);
-              setDialogue('小菜地', `浇水成功！${prog.crop.name}长得飞快 💧🌱${wormNote}`, getOutfitObj(c.outfit).img, '浇水', '#3e88c2');
+              setDialogue('小菜地', `浇水成功！${prog.crop.name}吸饱水长得更稳啦（还剩约${formatRemTime(nextProg.remSec)}）💧🌱${wormNote}`, getOutfitObj(c.outfit).img, '浇水', '#3e88c2');
             } else {
-              plot.plantedAt -= 3500;
-              if (engine) engine.spawnPlotFx(idx, 'water', '☀️-3.5s');
-              playTone(620, 0, 0.055, 'sine', 0.08);
+              // Gentle care nudge with cooldown so watering helps without instant-ripening!
+              const lastNudge = plot.lastNudgeAt || 0;
+              if (now - lastNudge >= 5000) {
+                plot.plantedAt -= 6000;
+                plot.lastNudgeAt = now;
+                const nextProg = getPlotProgress(plot, now);
+                if (engine) engine.spawnPlotFx(idx, 'water', '💧松松土');
+                playTone(620, 0, 0.055, 'sine', 0.08);
+                showToast(`${prog.crop.icon}${prog.crop.name}正在慢慢生长，还剩约 ${formatRemTime(nextProg.remSec)}`);
+              } else {
+                showToast(`土壤已经湿润润啦～还剩约 ${formatRemTime(prog.remSec)} 🌱`);
+              }
             }
           } else {
             c.leaves += prog.crop.reward; c.bond += 2;
@@ -11498,21 +11864,81 @@
           saveState(); renderHud();
         }
 
+        function plantAllEmptyPlots() {
+          unlockAllIosAudio(true);
+          if (mode !== 'farm') setMode('farm', true);
+          const c = ensureCottageState();
+          const now = Date.now();
+          const crop = getCropObj(selectedSeed || 'clover');
+          const curSeason = (c.clock && c.clock.season) || 'spring';
+          const inSeason = isCropInSeason(crop, curSeason);
+
+          const emptyIdxs = [];
+          for (let i = 0; i < c.plots.length; i++) {
+            if (!c.plots[i] || !c.plots[i].cropId) emptyIdxs.push(i);
+          }
+          if (!emptyIdxs.length) {
+            showToast('6 块菜地都已经种满啦 🌱');
+            playTone(420, 0, 0.06, 'sine', 0.07);
+            return { planted: 0, reason: 'full' };
+          }
+          if (crop.seedCost > 0 && c.leaves < crop.seedCost) {
+            showToast(`🍃 叶子不够种${crop.name}（需要 ${crop.seedCost}🍃/块），可以先选免费四叶草或钓鱼攒叶子哦！`);
+            playTone(300, 0, 0.08, 'triangle', 0.09);
+            return { planted: 0, reason: 'no_leaves' };
+          }
+
+          let planted = 0;
+          let spent = 0;
+          let shortOfLeaves = false;
+          for (let k = 0; k < emptyIdxs.length; k++) {
+            if (c.leaves < crop.seedCost) {
+              shortOfLeaves = true;
+              break;
+            }
+            const idx = emptyIdxs[k];
+            c.leaves -= crop.seedCost;
+            spent += crop.seedCost;
+            c.plots[idx] = { cropId: crop.id, plantedAt: now, watered: false, v31: true, growDurMs: crop.growSec * 1000, lastNudgeAt: 0 };
+            planted++;
+            if (engine) engine.spawnPlotFx(idx, 'plant', `🌱${crop.name}`);
+          }
+
+          playTone(480, 0, 0.06, 'sine', 0.11);
+          playTone(640, 0.05, 0.07, 'sine', 0.11);
+          playTone(784, 0.10, 0.09, 'sine', 0.10);
+          const estSec = Math.round(crop.growSec * (inSeason ? 1.0 : 1.75));
+          const costTxt = spent > 0 ? `消耗 ${spent}🍃` : '免费种子';
+          const shortTxt = shortOfLeaves ? '（剩余叶子不够，剩下的空地等你攒够叶子再种哦）' : '';
+          const seasonTxt = inSeason ? `当季正旺，约${formatRemTime(estSec)}成熟` : `非当季长得慢一点，约${formatRemTime(estSec)}成熟`;
+          if (shortOfLeaves) showToast(`🌱 已种 ${planted} 块${crop.name}，叶子用完啦！`);
+          setDialogue('一键播种 🌱', `一口气种下 ${planted} 块${crop.icon}${crop.name}（${costTxt}，${seasonTxt}）！${shortTxt} 记得浇水哦 💧`, getOutfitObj(c.outfit).img, `播种×${planted}`, '#4a8b5f');
+          saveState(); renderHud();
+          return { planted, spent, shortOfLeaves, cropId: crop.id };
+        }
+
         function waterAllPlots() {
           unlockAllIosAudio(true);
-          const c = ensureCottageState(); const now = Date.now(); let count = 0, wormsFound = 0;
+          const c = ensureCottageState(); const now = Date.now(); let count = 0, newlyWatered = 0, wormsFound = 0;
           c.plots.forEach((p, idx) => {
             if (p && p.cropId && getPlotProgress(p, now).state === 'growing') {
-              const firstWater = !p.watered;
-              if (firstWater) {
-                p.watered = true; count++;
+              if (!p.watered) {
+                p.watered = true; p.lastNudgeAt = now; count++; newlyWatered++;
                 if (Math.random() < 0.35) { c.baits.worm = Math.min(99, (c.baits.worm || 0) + 1); wormsFound++; }
-              } else { p.plantedAt -= 3500; count++; }
-              if (engine) engine.spawnPlotFx(idx, 'water', '💧加速!');
+                if (engine) engine.spawnPlotFx(idx, 'water', '💧已浇水');
+              } else if (now - (p.lastNudgeAt || 0) >= 5000) {
+                p.plantedAt -= 6000; p.lastNudgeAt = now; count++;
+                if (engine) engine.spawnPlotFx(idx, 'water', '💧松松土');
+              }
             }
           });
-          if (!count) { showToast('先点土地播下种子吧 🌱'); return; }
+          if (!count) {
+            const hasGrowing = c.plots.some(p => p && p.cropId && getPlotProgress(p, now).state === 'growing');
+            showToast(hasGrowing ? '土地都已经湿润润的啦，耐心等它们慢慢长大吧 🌱' : '先点「一键播种」或土地播下种子吧 🌱');
+            return;
+          }
           if (wormsFound > 0) showToast(`💧 浇水顺手挖到 🪱小蚯蚓 +${wormsFound}！`);
+          else if (newlyWatered > 0) showToast(`💧 已给 ${newlyWatered} 块作物浇水，生长更稳更快啦！`);
           playTone(587.33, 0, 0.07, 'sine', 0.11); playTone(880.0, 0.06, 0.11, 'sine', 0.11);
           saveState(); renderHud();
         }
@@ -12189,7 +12615,7 @@
           catRoamTimer = setInterval(() => {
             if (!isOpen || document.hidden) return;
             if (engine) engine.roamCatsShuffle();
-          }, 26000);
+          }, 34000);
 
           farmTickTimer = setInterval(() => {
             if (!isOpen || document.hidden) return;
@@ -12197,6 +12623,11 @@
             if (ripeDot) ripeDot.classList.toggle('hidden', countRipePlots() === 0);
             updatePromoCardStatus();
           }, 1200);
+
+          clockTickTimer = setInterval(() => {
+            if (!isOpen || document.hidden) return;
+            advanceGameClock(GAME_MINS_PER_REAL_SEC);
+          }, 1000);
           syncPondAmbientAudio();
         }
 
@@ -12204,6 +12635,7 @@
           clearInterval(autoTimer); autoTimer = null;
           clearInterval(catRoamTimer); catRoamTimer = null;
           clearInterval(farmTickTimer); farmTickTimer = null;
+          clearInterval(clockTickTimer); clockTickTimer = null;
           clearInterval(pondAmbientTimer); pondAmbientTimer = null;
         }
 
@@ -12736,8 +13168,11 @@
             const initState = ensureCottageState();
             engine.setDecorState(initState.decor);
             if (engine.setNezhaState) engine.setNezhaState(initState.nezha);
-            engine.setDayTime(initState.dayTime);
-            if (engine.setWeather) engine.setWeather(initState.weather);
+            if (engine.setClockState) engine.setClockState(initState.clock);
+            else {
+              engine.setDayTime(initState.dayTime);
+              if (engine.setWeather) engine.setWeather(initState.weather);
+            }
             if (engine.setAquariumFish) engine.setAquariumFish(initState.aquariumFish);
             return engine;
           });
@@ -13301,11 +13736,71 @@
             setActivity('writing', '打个大哈欠爬起来啦～继续陪蕊蕊玩 ☀️💚');
           });
 
-          document.getElementById('cottage-btn-call-cats').addEventListener('click', () => {
-            unlockAllIosAudio(true); playMeowChime(1.04);
-            if (engine) engine.roamCatsShuffle();
-            showToast('🐾 六六、八宝和小满跑过来啦！');
-          });
+          function callCats() {
+            unlockAllIosAudio(true);
+            playMeowChime(1.04);
+            const res = (engine && engine.callCatsToActor) ? engine.callCatsToActor() : { ok: false, away: true, map: currentMap };
+            if (res && res.ok) {
+              showToast('🐾 六六、八宝和小满哒哒跑来贴贴啦！');
+              setDialogue('崇宝 · 喊猫来啦 🐾', '呼唤一声，六六、八宝和小满立刻迈着小碎步朝你跑过来啦～陪你贴贴一会儿哦 💚', getCurrentAvatarForMood(), '猫猫集合', '#4a8b5f');
+            } else {
+              showToast('🏡 三只小猫都在小屋家里玩耍打盹呢，回屋里再喊它们吧~');
+              setDialogue('三只小猫在家里 🏡', '六六、八宝和小满只在咱们的小木屋和院子里撒欢打盹呢，回小屋喊一声它们就会跑来贴贴啦 🐾💚', getCurrentAvatarForMood(), '在家守屋', '#4a8b5f');
+            }
+            return res;
+          }
+
+          document.getElementById('cottage-btn-call-cats').addEventListener('click', callCats);
+
+          // v31 Floating Season + 24h Clock + Weather Popover Controls
+          const clockPill = document.getElementById('cottage-clock-pill');
+          const clockPopover = document.getElementById('cottage-clock-popover');
+          const clockCloseBtn = document.getElementById('cottage-clock-close-btn');
+          if (clockPill && clockPopover) {
+            clockPill.addEventListener('click', (e) => {
+              e.stopPropagation();
+              unlockAllIosAudio(true);
+              playTone(620, 0, 0.045, 'sine', 0.07);
+              clockPopover.classList.toggle('hidden');
+              renderClockPill();
+            });
+            if (clockCloseBtn) {
+              clockCloseBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                clockPopover.classList.add('hidden');
+              });
+            }
+            clockPopover.querySelectorAll('[data-ck-season]').forEach(btn => {
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                unlockAllIosAudio(true);
+                playGentleStarlightChime();
+                setSeason(btn.dataset.ckSeason, true);
+              });
+            });
+            clockPopover.querySelectorAll('[data-ck-min]').forEach(btn => {
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                unlockAllIosAudio(true);
+                playGentleStarlightChime();
+                setGameMinutes(Number(btn.dataset.ckMin), true);
+              });
+            });
+            clockPopover.querySelectorAll('[data-ck-weather]').forEach(btn => {
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                unlockAllIosAudio(true);
+                playGentleStarlightChime();
+                setWeather(btn.dataset.ckWeather, true);
+              });
+            });
+            const canvasElForPop = document.getElementById('stardew-canvas');
+            if (canvasElForPop) {
+              canvasElForPop.addEventListener('pointerdown', () => {
+                if (!clockPopover.classList.contains('hidden')) clockPopover.classList.add('hidden');
+              });
+            }
+          }
 
           document.querySelectorAll('.cottage-act-chip').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -13338,6 +13833,8 @@
           });
 
           // Farm buttons
+          const plantAllBtn = document.getElementById('cottage-farm-plant-all');
+          if (plantAllBtn) plantAllBtn.addEventListener('click', plantAllEmptyPlots);
           document.getElementById('cottage-farm-water-all').addEventListener('click', waterAllPlots);
           document.getElementById('cottage-farm-harvest-all').addEventListener('click', harvestAllPlots);
           document.getElementById('cottage-farm-feed-btn').addEventListener('click', () => {
@@ -13452,11 +13949,18 @@
 
         return {
           init: bind, open, close, handleEscape, updatePromoCardStatus,
-          setWeather, setDayTime, setMap, setMode, selectBait,
+          setWeather, setDayTime, setSeason, setGameMinutes, setClock, advanceGameClock,
+          setMap, setMode, selectBait,
+          plantAllEmptyPlots, waterAllPlots, harvestAllPlots,
+          callCats: () => {
+            const btn = document.getElementById('cottage-btn-call-cats');
+            if (btn) btn.click();
+          },
           openFishDex, closeFishDex,
           openAquarium: openAquariumModal, closeAquarium: closeAquariumModal,
           toggleAquariumFish, closeFishCelebrate,
           getNezhaState: () => (engine && engine.getNezhaState) ? engine.getNezhaState() : Object.assign({}, ensureCottageState().nezha),
+          getNezhaNpcPos: () => (engine && engine.getNezhaNpcPos) ? engine.getNezhaNpcPos() : null,
           petXiaohei: () => (engine && engine.petXiaohei) ? engine.petXiaohei() : null,
           toggleNezhaCurtains: () => (engine && engine.toggleNezhaCurtains) ? engine.toggleNezhaCurtains() : null,
           cycleNezhaLights: () => (engine && engine.cycleNezhaLights) ? engine.cycleNezhaLights() : null,
@@ -13468,11 +13972,17 @@
           getEngine: () => engine,
           getStateSnapshot: () => {
             const c = ensureCottageState();
+            const now = Date.now();
             return {
               map: currentMap, mode, dayTime: c.dayTime, weather: c.weather,
+              leaves: c.leaves,
+              selectedSeed,
+              clock: Object.assign({}, c.clock),
+              plots: c.plots.map(p => p ? Object.assign({}, p, { progress: getPlotProgress(p, now) }) : null),
               baits: Object.assign({}, c.baits),
               selectedBait: c.selectedBait,
               nezha: (engine && engine.getNezhaState) ? engine.getNezhaState() : Object.assign({}, c.nezha),
+              nezhaNpcPos: (engine && engine.getNezhaNpcPos) ? engine.getNezhaNpcPos() : null,
               fishStats: getFishStats(),
               fishInventory: c.fish.slice(),
               aquariumFish: c.aquariumFish.slice(),
