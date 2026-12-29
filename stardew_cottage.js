@@ -84,6 +84,18 @@
     wuxian: './sprites/stardew/px_wuxian.webp?v=30'
   };
 
+  // v35 Park Permanent Resident Cats (Cow Cat & Orange Tabby — fine 16-bit pixel sprites matching home cats!)
+  const PARK_CAT_SPRITE_URLS = {
+    cow_walk: './sprites/stardew/px_park_cow_walk.webp?v=35',
+    cow_sit: './sprites/stardew/px_park_cow_sit.webp?v=35',
+    cow_nap: './sprites/stardew/px_park_cow_nap.webp?v=35',
+    cow_arch: './sprites/stardew/px_park_cow_arch.webp?v=35',
+    orange_walk: './sprites/stardew/px_park_orange_walk.webp?v=35',
+    orange_sit: './sprites/stardew/px_park_orange_sit.webp?v=35',
+    orange_nap: './sprites/stardew/px_park_orange_nap.webp?v=35',
+    orange_arch: './sprites/stardew/px_park_orange_arch.webp?v=35'
+  };
+
   const FARM_PLOTS = [
     { x: 446, y: 422, w: 66, h: 56 },
     { x: 527, y: 422, w: 66, h: 56 },
@@ -812,6 +824,7 @@
     Object.keys(RUI_OUTFIT_SPRITE_URLS).forEach(k => loadImg('rui_' + k, RUI_OUTFIT_SPRITE_URLS[k]));
     Object.keys(CAT_SPRITE_URLS).forEach(k => loadImg('cat_' + k, CAT_SPRITE_URLS[k]));
     Object.keys(NEZHA_CHAR_SPRITE_URLS).forEach(k => loadImg('nz_' + k, NEZHA_CHAR_SPRITE_URLS[k]));
+    Object.keys(PARK_CAT_SPRITE_URLS).forEach(k => loadImg('pkcat_' + k, PARK_CAT_SPRITE_URLS[k]));
 
     // Viewport metrics (Landscape: untouched v12 complete-scene contain-fit; Portrait: native 1:1 full-bleed cover!)
     let zoom = 1;
@@ -7159,7 +7172,28 @@
       { x: 248, y: 138, vx: -13, vy: 2, col: '#e8eff2', hi: '#ffffff', phase: 4.5 }
     ];
 
-    // 6-stage classic Lao Wu nose-to-nose standoff loop (Intermittent appearance + real streamed laowu.mp3 audio!)
+    // v35 Permanent Park Resident Cats (Cow Cat & Orange Tabby — NEVER disappear; roam freely, Lao Wu when approached or seated on bench!)
+    const PARK_ROAM_SPOTS = [
+      { x: 256, y: 266, area: '湖边草坪',   pref: ['sit', 'nap', 'chase'] },
+      { x: 310, y: 174, area: '湖边栈道旁', pref: ['sit', 'walk'] },
+      { x: 212, y: 348, area: '野餐草地',   pref: ['nap', 'chase', 'sit'] },
+      { x: 294, y: 446, area: '花坛草坪',   pref: ['chase', 'sit', 'nap'] },
+      { x: 356, y: 422, area: '喷泉长椅旁', pref: ['sit', 'nap'] },
+      { x: 454, y: 430, area: '喷泉南草坪', pref: ['chase', 'sit'] },
+      { x: 486, y: 274, area: '喷泉东步道', pref: ['sit', 'walk'] },
+      { x: 526, y: 332, area: '林荫草地',   pref: ['nap', 'chase', 'sit'] },
+      { x: 564, y: 462, area: '老吴石台',   pref: ['sit', 'nap'] },
+      { x: 632, y: 458, area: '石台东侧',   pref: ['sit', 'nap'] },
+      { x: 472, y: 174, area: '秋千旁草坪', pref: ['chase', 'sit'] },
+      { x: 330, y: 224, area: '喷泉西花坛', pref: ['sit', 'chase'] }
+    ];
+
+    const parkCats = [
+      { id: 'cow',    name: '奶牛猫', x: 294, y: 446, tx: 294, ty: 446, facing: 1,  activity: 'sit',  actTimer: 4.5, spotIdx: 3,  bfAngle: 0,   quip: '', quipTimer: 0 },
+      { id: 'orange', name: '橘猫',   x: 534, y: 336, tx: 534, ty: 336, facing: -1, activity: 'nap',  actTimer: 5.2, spotIdx: 7,  bfAngle: 2.4, quip: '', quipTimer: 0 }
+    ];
+
+    // 6-stage classic Lao Wu nose-to-nose standoff loop (Real streamed laowu.mp3 audio + dedicated volume slider!)
     const LAO_WU_PHASES = [
       { id: 'wail',     dur: 2.35, speaker: 'cow',    text: '老吴——！！' },
       { id: 'mumble',   dur: 2.25, speaker: 'orange', text: '内个内个内个…' },
@@ -7169,50 +7203,142 @@
       { id: 'deadlock', dur: 2.55, speaker: 'both',   text: '……（僵持不动）' }
     ];
     const laoWuState = {
-      mode: 'away',         // 'away' | 'entering' | 'standoff' | 'leaving'
+      mode: 'roaming',      // 'roaming' | 'converging' | 'standoff'
       modeTimer: 0,
-      modeDur: 4.2,
+      modeDur: 16.0,
+      cooldown: 1.4,        // brief grace after entering park or finishing a round
+      stageX: 600,
+      stageY: 462,
+      forBench: false,
       phaseIdx: 0,
       phaseTimer: 0,
       audioActive: false
     };
 
-    function resetParkLaoWuCycle(initialWait) {
-      laoWuState.mode = 'away';
+    function clampParkStandoffStage(sx, sy) {
+      // If near the right-lower patio, snap cleanly onto the dedicated wooden-bench stone stage!
+      if (sx > 496 && sy > 364) return { x: 600, y: 462 };
+      let x = Math.max(178, Math.min(626, sx));
+      let y = Math.max(210, Math.min(484, sy));
+      // Avoid upper-left lake
+      if (x < 306 && y < 238) { x = 318; y = Math.max(y, 246); }
+      // Avoid central fountain circle (400, 290, r~90)
+      const fdx = x - 400, fdy = y - 290;
+      const fd = Math.hypot(fdx, fdy);
+      if (fd < 96) {
+        const ang = fd > 0.1 ? Math.atan2(fdy, fdx) : Math.PI * 0.5;
+        x = Math.max(178, Math.min(626, 400 + Math.cos(ang) * 104));
+        y = Math.max(210, Math.min(484, 290 + Math.sin(ang) * 104));
+      }
+      return { x: Math.round(x), y: Math.round(y) };
+    }
+
+    function pickParkCatNextSpot(cat, otherCat) {
+      let bestIdx = Math.floor(Math.random() * PARK_ROAM_SPOTS.length);
+      for (let tries = 0; tries < 8; tries++) {
+        const cand = Math.floor(Math.random() * PARK_ROAM_SPOTS.length);
+        if (cand === cat.spotIdx) continue;
+        const sp = PARK_ROAM_SPOTS[cand];
+        if (otherCat && Math.hypot(sp.x - otherCat.tx, sp.y - otherCat.ty) < 110) continue;
+        bestIdx = cand;
+        break;
+      }
+      const sp = PARK_ROAM_SPOTS[bestIdx];
+      cat.spotIdx = bestIdx;
+      cat.tx = sp.x + Math.round((Math.random() - 0.5) * 26);
+      cat.ty = sp.y + Math.round((Math.random() - 0.5) * 18);
+      cat.activity = 'walk';
+      cat.actTimer = 4.0 + Math.random() * 4.5;
+    }
+
+    function scatterParkCatsToRoam(showQuip) {
+      if (laoWuState.audioActive) {
+        laoWuState.audioActive = false;
+        callbacks.syncLaoWuAudio(false);
+      }
+      laoWuState.mode = 'roaming';
       laoWuState.modeTimer = 0;
-      laoWuState.modeDur = typeof initialWait === 'number' ? initialWait : 4.2;
+      laoWuState.forBench = false;
+      laoWuState.cooldown = 11.5;
+      // Send Cow Cat & Orange Tabby strolling to two different spots across the park — NEVER disappearing!
+      const farSpotsCow = [0, 2, 3, 11];
+      const farSpotsOrange = [5, 6, 7, 10];
+      const spC = PARK_ROAM_SPOTS[farSpotsCow[Math.floor(Math.random() * farSpotsCow.length)]];
+      const spO = PARK_ROAM_SPOTS[farSpotsOrange[Math.floor(Math.random() * farSpotsOrange.length)]];
+      parkCats[0].tx = spC.x; parkCats[0].ty = spC.y; parkCats[0].activity = 'walk'; parkCats[0].actTimer = 5.5;
+      parkCats[1].tx = spO.x; parkCats[1].ty = spO.y; parkCats[1].activity = 'walk'; parkCats[1].actTimer = 6.2;
+      if (showQuip) {
+        parkCats[0].quip = '哼，先去逛草坪…'; parkCats[0].quipTimer = 2.1;
+        parkCats[1].quip = '切，本橘去晒太阳…'; parkCats[1].quipTimer = 2.1;
+      }
+    }
+
+    function beginParkStandoff(stageX, stageY, forBench, instant) {
+      const stg = forBench ? { x: 600, y: 462 } : clampParkStandoffStage(stageX, stageY);
+      laoWuState.stageX = stg.x;
+      laoWuState.stageY = stg.y;
+      laoWuState.forBench = !!forBench;
+      laoWuState.phaseIdx = 0;
+      laoWuState.phaseTimer = 0;
+      laoWuState.modeTimer = 0;
+      parkCats[0].tx = stg.x - 28; parkCats[0].ty = stg.y;
+      parkCats[1].tx = stg.x + 28; parkCats[1].ty = stg.y;
+      if (instant) {
+        parkCats[0].x = stg.x - 28; parkCats[0].y = stg.y; parkCats[0].facing = 1;
+        parkCats[1].x = stg.x + 28; parkCats[1].y = stg.y; parkCats[1].facing = -1;
+        parkCats[0].activity = 'arch'; parkCats[1].activity = 'arch';
+        laoWuState.mode = 'standoff';
+        laoWuState.modeDur = forBench ? 20.0 : 15.5;
+        laoWuState.audioActive = true;
+        callbacks.syncLaoWuAudio(true);
+      } else {
+        parkCats[0].activity = 'walk'; parkCats[1].activity = 'walk';
+        parkCats[0].quip = '！'; parkCats[0].quipTimer = 1.2;
+        parkCats[1].quip = '！'; parkCats[1].quipTimer = 1.2;
+        laoWuState.mode = 'converging';
+        laoWuState.modeDur = 3.2;
+        if (laoWuState.audioActive) {
+          laoWuState.audioActive = false;
+          callbacks.syncLaoWuAudio(false);
+        }
+      }
+    }
+
+    function resetParkLaoWuCycle() {
+      laoWuState.mode = 'roaming';
+      laoWuState.modeTimer = 0;
+      laoWuState.modeDur = 16.0;
+      laoWuState.cooldown = 1.4;
+      laoWuState.forBench = false;
       laoWuState.phaseIdx = 0;
       laoWuState.phaseTimer = 0;
       if (laoWuState.audioActive) {
         laoWuState.audioActive = false;
         callbacks.syncLaoWuAudio(false);
       }
+      // Place both resident cats calmly on two separate sunlit park areas (never away/invisible!)
+      parkCats[0].x = 278; parkCats[0].y = 434; parkCats[0].tx = 256; parkCats[0].ty = 266;
+      parkCats[0].facing = 1; parkCats[0].activity = 'walk'; parkCats[0].actTimer = 5.5; parkCats[0].spotIdx = 0; parkCats[0].quip = ''; parkCats[0].quipTimer = 0;
+      parkCats[1].x = 532; parkCats[1].y = 334; parkCats[1].tx = 532; parkCats[1].ty = 334;
+      parkCats[1].facing = -1; parkCats[1].activity = 'nap'; parkCats[1].actTimer = 4.5; parkCats[1].spotIdx = 7; parkCats[1].quip = ''; parkCats[1].quipTimer = 0;
     }
 
     function triggerParkLaoWu(targetMode) {
       if (currentMap !== 'park') return false;
-      if (targetMode === 'away') {
-        resetParkLaoWuCycle(18);
+      if (targetMode === 'roaming' || targetMode === 'away') {
+        scatterParkCatsToRoam(false);
         return true;
       }
-      if (targetMode === 'entering') {
-        laoWuState.mode = 'entering';
-        laoWuState.modeTimer = 0;
-        laoWuState.modeDur = 1.6;
-        laoWuState.phaseIdx = 0;
-        laoWuState.phaseTimer = 0;
-        laoWuState.audioActive = false;
-        callbacks.syncLaoWuAudio(false);
+      if (targetMode === 'converging') {
+        beginParkStandoff(600, 462, parkState.seat === 'laowu', false);
         return true;
       }
-      laoWuState.mode = 'standoff';
-      laoWuState.modeTimer = 0;
-      laoWuState.modeDur = 18.5;
-      laoWuState.phaseIdx = 0;
-      laoWuState.phaseTimer = 0;
-      laoWuState.audioActive = true;
-      callbacks.syncLaoWuAudio(true);
+      beginParkStandoff(parkState.seat === 'laowu' ? 600 : laoWuState.stageX, parkState.seat === 'laowu' ? 462 : laoWuState.stageY, parkState.seat === 'laowu', true);
       return true;
+    }
+
+    function getParkCatRect(cat) {
+      return { x: cat.x - 24, y: cat.y - 46, w: 48, h: 50 };
     }
 
     // Occasional silent mini Lao Wu standoff among our 3 home cats in the cottage yard (STRICTLY ZERO SOUND!)
@@ -7415,11 +7541,15 @@
 
     function hitParkDecor(pt) {
       if (currentMap !== 'park') return null;
+      for (let i = 0; i < parkCats.length; i++) {
+        if (hitRect(pt, getParkCatRect(parkCats[i]))) {
+          return { kind: 'park_cat', catId: parkCats[i].id, rx: Math.round(parkCats[i].x), ry: Math.round(parkCats[i].y - 22) };
+        }
+      }
       if (hitRect(pt, HOTSPOTS.parkExitHome)) return { kind: 'door', target: 'farm', rx: 400, ry: 560 };
       if (hitRect(pt, HOTSPOTS.parkRoadNorth)) return { kind: 'park_road', dir: 'north', rx: 400, ry: 42 };
-      if (hitRect(pt, HOTSPOTS.parkRoadWest)) return { kind: 'park_road', dir: 'west', rx: 102, ry: 294 };
-      if (hitRect(pt, HOTSPOTS.parkRoadEast)) return { kind: 'park_road', dir: 'east', rx: 698, ry: 294 };
-      if (hitRect(pt, HOTSPOTS.parkLaoWuCats)) return { kind: 'park_laowu', via: 'cats', rx: 600, ry: 454 };
+      if (hitRect(pt, HOTSPOTS.parkRoadWest)) return { kind: 'park_road', dir: 'west', rx: 132, ry: 294 };
+      if (hitRect(pt, HOTSPOTS.parkRoadEast)) return { kind: 'park_road', dir: 'east', rx: 668, ry: 294 };
       if (hitRect(pt, HOTSPOTS.parkLaoWuBench)) return { kind: 'park_laowu', via: 'bench', rx: 600, ry: 394 };
       if (hitRect(pt, HOTSPOTS.parkBench)) return { kind: 'park_bench', rx: 356, ry: 374 };
       if (hitRect(pt, HOTSPOTS.parkPicnic)) return { kind: 'park_picnic', rx: 196, ry: 394 };
@@ -7431,6 +7561,25 @@
 
     function onParkDecorTap(hit) {
       if (currentMap !== 'park') return;
+      if (hit.kind === 'park_cat') {
+        const cat = parkCats.find(c => c.id === hit.catId) || parkCats[0];
+        if (laoWuState.mode === 'standoff') {
+          laoWuState.phaseIdx = (laoWuState.phaseIdx + 1) % LAO_WU_PHASES.length;
+          laoWuState.phaseTimer = 0;
+          callbacks.onParkInteract({ kind: 'laowu', waiting: false, phase: LAO_WU_PHASES[laoWuState.phaseIdx].id, via: 'cats' });
+          return;
+        }
+        exitParkSeat(true);
+        // Walk near the tapped resident cat so approaching naturally sparks a live Lao Wu standoff!
+        const walkX = Math.max(120, Math.min(680, cat.x + (actor.x < cat.x ? -44 : 44)));
+        const walkY = Math.max(110, Math.min(500, cat.y + 18));
+        laoWuState.cooldown = 0;
+        startWalkTo(walkX, walkY);
+        actor.tapRing = { x: Math.round(cat.x), y: Math.round(cat.y), life: 0.55 };
+        callbacks.playSfx('step');
+        callbacks.onParkInteract({ kind: 'park_cat_tap', catId: cat.id, activity: cat.activity });
+        return;
+      }
       if (hit.kind === 'park_road') {
         exitParkSeat(true);
         const targetPos = hit.dir === 'north' ? { x: 400, y: 84 } : (hit.dir === 'west' ? { x: 124, y: 294 } : { x: 676, y: 294 });
@@ -7450,12 +7599,12 @@
           return;
         }
         if (parkState.seat === seatKey && seatKey === 'laowu') {
-          if (laoWuState.mode === 'away') {
-            // Fast-forward entrance slightly when spectators tap again while waiting!
-            laoWuState.modeTimer = Math.max(laoWuState.modeTimer, laoWuState.modeDur - 0.8);
+          if (laoWuState.mode === 'roaming') {
+            beginParkStandoff(600, 462, true, false);
+            callbacks.onParkInteract({ kind: 'laowu', waiting: true, via: hit.via || 'bench' });
+          } else if (laoWuState.mode === 'converging') {
             callbacks.onParkInteract({ kind: 'laowu', waiting: true, via: hit.via || 'bench' });
           } else {
-            // Clicking again while watching Lao Wu advances drama & triggers fresh commentary!
             laoWuState.phaseIdx = (laoWuState.phaseIdx + 1) % LAO_WU_PHASES.length;
             laoWuState.phaseTimer = 0;
             callbacks.onParkInteract({ kind: 'laowu', waiting: false, phase: LAO_WU_PHASES[laoWuState.phaseIdx].id, via: hit.via || 'bench' });
@@ -7501,11 +7650,11 @@
             spawnParticles(600, 214, 8, '#ffe078', 80, -90, -25, 4, 0.65);
           } else if (p.kind === 'laowu') {
             rui.x = 614; rui.y = 406; rui.tx = rui.x; rui.ty = rui.y; rui.moving = false;
-            if (laoWuState.mode === 'away') {
+            // Spectators sat down with watermelons! Summon both resident cats to the patio stage right in front of the bench!
+            if (laoWuState.mode !== 'standoff' || !laoWuState.forBench) {
               waitingForLaoWu = true;
-              // Spectators sat down with watermelons! Cue the cats to stroll out soon (~1.4s)
-              laoWuState.modeTimer = Math.max(laoWuState.modeTimer, laoWuState.modeDur - 1.4);
-            } else if (laoWuState.mode === 'standoff' && laoWuState.phaseIdx === 5) {
+              beginParkStandoff(600, 462, true, false);
+            } else if (laoWuState.phaseIdx === 5) {
               laoWuState.phaseIdx = 0;
               laoWuState.phaseTimer = 0;
             }
@@ -7538,41 +7687,111 @@
         if (f.y > 218) { f.y = 218; f.vy = -Math.abs(f.vy); }
       });
 
-      // 3. Intermittent Lao Wu Corner lifecycle: away -> entering -> standoff (real laowu.mp3 audio!) -> leaving -> away
-      laoWuState.modeTimer += dt;
-      if (laoWuState.mode === 'away') {
-        if (laoWuState.modeTimer >= laoWuState.modeDur) {
-          laoWuState.mode = 'entering';
-          laoWuState.modeTimer = 0;
-          laoWuState.modeDur = 1.65;
-          laoWuState.phaseIdx = 0;
-          laoWuState.phaseTimer = 0;
+      // 3. Permanent Park Resident Cats (Cow Cat & Orange Tabby) — Roaming, Proximity Lao Wu, Bench Show!
+      parkCats.forEach(c => {
+        if (c.quipTimer > 0) c.quipTimer = Math.max(0, c.quipTimer - dt);
+        if (c.activity === 'chase') c.bfAngle += dt * 3.4;
+      });
+
+      if (laoWuState.mode === 'roaming') {
+        if (laoWuState.cooldown > 0) laoWuState.cooldown = Math.max(0, laoWuState.cooldown - dt);
+
+        // Update each resident cat's independent free-roaming behavior across the park
+        parkCats.forEach((c, idx) => {
+          const other = parkCats[1 - idx];
+          const dx = c.tx - c.x, dy = c.ty - c.y;
+          const dist = Math.hypot(dx, dy);
+          if (c.activity === 'walk') {
+            if (dist > 4) {
+              const spd = 48;
+              const step = Math.min(dist, spd * dt);
+              c.x += (dx / dist) * step;
+              c.y += (dy / dist) * step;
+              if (Math.abs(dx) > 1.5) c.facing = dx > 0 ? 1 : -1;
+            } else {
+              c.x = c.tx; c.y = c.ty;
+              const sp = PARK_ROAM_SPOTS[c.spotIdx] || PARK_ROAM_SPOTS[0];
+              const pool = (weather === 'rainy' || weather === 'snowy' || dayTime === 'night')
+                ? ['sit', 'nap']
+                : (sp.pref || ['sit', 'nap', 'chase']);
+              const nextAct = pool[Math.floor(Math.random() * pool.length)];
+              c.activity = nextAct;
+              c.actTimer = nextAct === 'nap' ? (5.0 + Math.random() * 4.5) : (3.5 + Math.random() * 3.5);
+            }
+          } else {
+            // Sitting/grooming, napping/sunbathing, or chasing a butterfly!
+            if (c.activity === 'chase') {
+              const bx = c.x + Math.cos(c.bfAngle) * 18;
+              if (Math.abs(bx - c.x) > 3) c.facing = bx > c.x ? 1 : -1;
+            }
+            c.actTimer -= dt;
+            if (c.actTimer <= 0) {
+              pickParkCatNextSpot(c, other);
+            }
+          }
+        });
+
+        // Proximity trigger: when Chongbao & Rui walk near EITHER cat (and cooldown expired), both cats converge for a Lao Wu standoff!
+        if (laoWuState.cooldown <= 0 && (!parkState.seat || parkState.seat === 'laowu')) {
+          const d0 = Math.hypot(actor.x - parkCats[0].x, actor.y - parkCats[0].y);
+          const d1 = Math.hypot(actor.x - parkCats[1].x, actor.y - parkCats[1].y);
+          if (Math.min(d0, d1) < 118) {
+            const nearCat = d0 <= d1 ? parkCats[0] : parkCats[1];
+            const stgX = nearCat.x + (nearCat.x >= actor.x ? 26 : -26);
+            const stgY = nearCat.y + 8;
+            beginParkStandoff(stgX, stgY, parkState.seat === 'laowu', false);
+          }
         }
-      } else if (laoWuState.mode === 'entering') {
-        if (laoWuState.modeTimer >= laoWuState.modeDur) {
+      } else if (laoWuState.mode === 'converging') {
+        laoWuState.modeTimer += dt;
+        let allArrived = true;
+        parkCats.forEach((c, idx) => {
+          const dx = c.tx - c.x, dy = c.ty - c.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 4) {
+            allArrived = false;
+            const spd = 112;
+            const step = Math.min(dist, spd * dt);
+            c.x += (dx / dist) * step;
+            c.y += (dy / dist) * step;
+            if (Math.abs(dx) > 1.5) c.facing = dx > 0 ? 1 : -1;
+          } else {
+            c.x = c.tx; c.y = c.ty;
+            c.facing = idx === 0 ? 1 : -1;
+          }
+        });
+        if (allArrived || laoWuState.modeTimer >= laoWuState.modeDur) {
+          parkCats[0].x = laoWuState.stageX - 28; parkCats[0].y = laoWuState.stageY; parkCats[0].facing = 1; parkCats[0].activity = 'arch';
+          parkCats[1].x = laoWuState.stageX + 28; parkCats[1].y = laoWuState.stageY; parkCats[1].facing = -1; parkCats[1].activity = 'arch';
           laoWuState.mode = 'standoff';
           laoWuState.modeTimer = 0;
-          laoWuState.modeDur = 17.5 + Math.random() * 5.0;
+          laoWuState.modeDur = laoWuState.forBench ? 20.0 : 15.5;
           laoWuState.phaseIdx = 0;
           laoWuState.phaseTimer = 0;
         }
       } else if (laoWuState.mode === 'standoff') {
+        laoWuState.modeTimer += dt;
         const curPhase = LAO_WU_PHASES[laoWuState.phaseIdx];
         laoWuState.phaseTimer += dt;
         if (laoWuState.phaseTimer >= curPhase.dur) {
           laoWuState.phaseTimer = 0;
           laoWuState.phaseIdx = (laoWuState.phaseIdx + 1) % LAO_WU_PHASES.length;
         }
-        if (laoWuState.modeTimer >= laoWuState.modeDur) {
-          laoWuState.mode = 'leaving';
-          laoWuState.modeTimer = 0;
-          laoWuState.modeDur = 1.75;
-        }
-      } else if (laoWuState.mode === 'leaving') {
-        if (laoWuState.modeTimer >= laoWuState.modeDur) {
-          laoWuState.mode = 'away';
-          laoWuState.modeTimer = 0;
-          laoWuState.modeDur = 15.0 + Math.random() * 9.0;
+        // Keep both cats arched on stage doing sideways crab-walk!
+        const crabShift = Math.sin(time * 2.8) * 10.0;
+        const gapPulse = Math.sin(time * 4.5) * 2.8;
+        parkCats[0].x = laoWuState.stageX - 28 + crabShift - gapPulse;
+        parkCats[0].y = laoWuState.stageY;
+        parkCats[0].facing = 1;
+        parkCats[0].activity = 'arch';
+        parkCats[1].x = laoWuState.stageX + 28 + crabShift + gapPulse;
+        parkCats[1].y = laoWuState.stageY;
+        parkCats[1].facing = -1;
+        parkCats[1].activity = 'arch';
+
+        const playerFar = parkState.seat !== 'laowu' && Math.hypot(actor.x - laoWuState.stageX, actor.y - laoWuState.stageY) > 250;
+        if (laoWuState.modeTimer >= laoWuState.modeDur || playerFar) {
+          scatterParkCatsToRoam(!playerFar);
         }
       }
 
@@ -7674,242 +7893,120 @@
       }
     }
 
-    // Crisp 2px-grid pixel-art Lao Wu rival cats in iconic HIGH-ARCHED DRAGON-SHADOW COMBAT STANCE (弓背炸毛 + 四肢撑地横着走)!
-    function drawLaoWuCat(cx, cy, isCow, facing, phaseId, phaseT, archRatio) {
-      const f = facing; // +1 right (cow), -1 left (orange)
-      const a = Math.max(0, Math.min(1, typeof archRatio === 'number' ? archRatio : 1));
-      const isSpeaker = (isCow && (phaseId === 'wail' || phaseId === 'chomp' || phaseId === 'paw')) ||
-                        (!isCow && (phaseId === 'mumble' || phaseId === 'hiss'));
-      const recoil = (!isCow && phaseId === 'paw' && phaseT > 0.5) ? 3 : 0;
-      const jitter = (isSpeaker && (phaseId === 'wail' || phaseId === 'hiss' || phaseId === 'mumble'))
-        ? Math.round(Math.sin(time * 30 + (isCow ? 0 : 2)) * 1) : 0;
-      const bx = Math.round(cx + recoil * (-f) + jitter);
-      const by = Math.round(cy);
+    // v35 Fine 16-bit Stardew Pixel Sprites for Permanent Park Resident Cats (Cow Cat & Orange Tabby)
+    function drawParkCat(cat) {
+      if (currentMap !== 'park' || !cat) return;
+      const isCow = cat.id === 'cow';
+      const inStandoff = laoWuState.mode === 'standoff';
+      const curPhase = LAO_WU_PHASES[laoWuState.phaseIdx];
+      const pose = inStandoff ? 'arch' : (cat.activity === 'sit' ? 'sit' : (cat.activity === 'nap' ? 'nap' : 'walk'));
+      const img = images['pkcat_' + cat.id + '_' + pose] || images['pkcat_' + cat.id + '_walk'];
+      const seed = isCow ? 0 : 1.7;
 
-      const archH = Math.round(10 * a); // High arched spine peak!
-      const legH = Math.round(6 + 6 * a); // Long stiff braced legs when arched!
-      // Stiff sideways crab-walk alternating foot lift (横着走小碎步!)
-      const crabFreq = a > 0.65 ? 9.5 : 7.0;
-      const crabAmp = a > 0.65 ? 2.4 : 1.5;
-      const stepA = Math.round(Math.max(0, Math.sin(time * crabFreq + (isCow ? 0 : 1.6))) * crabAmp);
-      const stepB = Math.round(Math.max(0, -Math.sin(time * crabFreq + (isCow ? 0 : 1.6))) * crabAmp);
+      const targetH = pose === 'arch' ? 54 : (pose === 'sit' ? 48 : (pose === 'nap' ? 36 : 44));
+      let bounceY = 0;
+      let tilt = 0;
+      let jitterX = 0;
 
-      // Ground contact shadow (wider for stiff-legged crab-walk!)
-      ctx.fillStyle = 'rgba(38, 22, 10, 0.32)';
+      if (inStandoff) {
+        const isSpeaker = (isCow && (curPhase.id === 'wail' || curPhase.id === 'chomp' || curPhase.id === 'paw')) ||
+                          (!isCow && (curPhase.id === 'mumble' || curPhase.id === 'hiss'));
+        // Stiff sideways crab-walk hop & menacing rock (横着走动画!)
+        bounceY = -Math.abs(Math.sin(time * 8.6 + seed)) * 2.8;
+        tilt = Math.sin(time * 8.6 + seed) * 0.055;
+        if (isSpeaker && (curPhase.id === 'wail' || curPhase.id === 'hiss' || curPhase.id === 'mumble')) {
+          jitterX = Math.round(Math.sin(time * 32 + seed) * 1.2);
+        }
+        if (isCow && curPhase.id === 'paw') {
+          const lunge = Math.sin(Math.min(1, laoWuState.phaseTimer * 1.4) * Math.PI);
+          jitterX += Math.round(lunge * 5);
+          tilt -= lunge * 0.09;
+        } else if (!isCow && curPhase.id === 'paw' && laoWuState.phaseTimer > 0.45) {
+          jitterX += 3;
+        }
+      } else if (cat.activity === 'walk' || cat.activity === 'chase') {
+        const freq = cat.activity === 'chase' ? 12.0 : 9.2;
+        bounceY = -Math.abs(Math.sin(time * freq + seed)) * (cat.activity === 'chase' ? 4.0 : 2.5);
+        tilt = Math.sin(time * freq + seed) * 0.04;
+      }
+
+      const cx = Math.round(cat.x + jitterX);
+      const cy = Math.round(cat.y);
+
+      // Soft warm ground contact shadow matching home cats
+      ctx.save();
+      ctx.fillStyle = 'rgba(36, 22, 10, 0.28)';
       ctx.beginPath();
-      ctx.ellipse(bx - f * 2, by + 2, 18, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy + 2, pose === 'nap' ? 22 : (pose === 'arch' ? 21 : 18), 5.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      const out = '#2a180c';
-      const base = isCow ? '#f7f5f0' : '#ef9a42';
-      const dark = isCow ? '#25272d' : '#c6651e';
-      const belly = isCow ? '#ffffff' : '#ffe3b3';
+      if (img && img.complete && img.naturalWidth) {
+        const dw = Math.round(img.naturalWidth * (targetH / img.naturalHeight));
+        const dh = targetH;
+        ctx.translate(cx, Math.round(cy + bounceY));
+        if (tilt) ctx.rotate(tilt);
+        ctx.scale(cat.facing < 0 ? -1 : 1, 1);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(img, Math.round(-dw * 0.5), Math.round(-dh + 3), dw, dh);
+      }
+      ctx.restore();
 
-      // Helper for facing-mirrored 2px pixel blocks relative to (bx, by)
-      const p = (ox, oy, w, h, col) => {
-        const rx = f > 0 ? bx + ox : bx - ox - w;
-        drawPixelRect(rx, by + oy, w, h, col);
-      };
-
-      // Subtle dragon-shadow combat aura wisps (龙影形态微光!) when fully puffed up!
-      if (a > 0.78) {
-        const auraFlicker = Math.floor(time * 8 + (isCow ? 0 : 2)) % 3;
-        const auraCol = isCow ? 'rgba(92, 68, 168, 0.55)' : 'rgba(224, 112, 34, 0.55)';
-        const auraHi = isCow ? 'rgba(182, 160, 255, 0.72)' : 'rgba(255, 220, 120, 0.72)';
-        p(-16, -34 - auraFlicker, 3, 4, auraCol);
-        p(-5, -39 - ((auraFlicker + 1) % 3), 4, 4, auraHi);
-        p(5, -35 - ((auraFlicker + 2) % 3), 3, 3, auraCol);
+      // Cozy roaming ambient animations: sunbathing zZ, grooming sparkle, or chasing butterfly!
+      if (!inStandoff && laoWuState.mode === 'roaming') {
+        if (cat.activity === 'nap') {
+          const zp = (time * 0.7 + seed) % 1;
+          ctx.save();
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillStyle = `rgba(255, 250, 232, ${(0.9 - zp * 0.8).toFixed(2)})`;
+          ctx.strokeStyle = `rgba(60, 36, 16, ${(0.8 - zp * 0.7).toFixed(2)})`;
+          ctx.lineWidth = 2;
+          const zx = cx + cat.facing * 10 + Math.sin(time * 2 + seed) * 3;
+          const zy = cy - 32 - zp * 14;
+          ctx.strokeText(zp < 0.5 ? 'z' : 'Z', zx, zy);
+          ctx.fillText(zp < 0.5 ? 'z' : 'Z', zx, zy);
+          ctx.restore();
+        } else if (cat.activity === 'sit' && Math.sin(time * 3.8 + seed) > 0.65) {
+          drawPixelRect(cx + cat.facing * 12, cy - 32, 3, 3, '#fff6b8');
+          drawPixelRect(cx + cat.facing * 14, cy - 35, 2, 2, '#ffffff');
+        } else if (cat.activity === 'chase') {
+          const bfx = Math.round(cat.x + Math.cos(cat.bfAngle) * 22);
+          const bfy = Math.round(cat.y - 26 + Math.sin(cat.bfAngle * 2.1) * 7);
+          const flap = Math.sin(time * 18) > 0 ? 4 : 2;
+          const wingCol = isCow ? '#ffe66d' : '#ffb8d4';
+          drawPixelRect(bfx - flap, bfy - 2, flap, 3, wingCol);
+          drawPixelRect(bfx + 1, bfy - 2, flap, 3, wingCol);
+          drawPixelRect(bfx, bfy - 1, 1, 3, '#4a2b12');
+        }
       }
 
-      // Massive puffed bottlebrush tail curving straight UP behind the arch (炸毛大尾巴!)
-      const tailSway = Math.round(Math.sin(time * (isSpeaker ? 13 : 6.5) + (isCow ? 0 : 2.1)) * 2);
-      const tX = -18 + tailSway;
-      const tTop = -36 - Math.round(4 * a);
-      const tW = a > 0.5 ? 7 : 5;
-      p(tX, tTop, tW, 20, out);
-      p(tX + 1, tTop + 1, tW - 2, 18, isCow ? dark : base);
-      if (!isCow) {
-        p(tX + 1, tTop + 3, tW - 2, 3, dark);
-        p(tX + 1, tTop + 9, tW - 2, 3, dark);
-        p(tX + 1, tTop + 15, tW - 2, 3, dark);
-      }
-      // Bristled fur spikes sticking off the bottlebrush tail!
-      if (a > 0.55) {
-        p(tX - 2, tTop + 3, 2, 3, out);
-        p(tX - 2, tTop + 10, 2, 3, out);
-        p(tX + tW, tTop + 6, 2, 3, out);
-      }
-
-      // 4 LONG STIFF BRACED LEGS (四肢撑地横着走 — leaving clear hollow gap under the high-arched belly!)
-      // Far-back leg
-      p(-15, -legH - stepB, 4, legH, out);
-      p(-14, -legH + 1 - stepB, 2, Math.max(2, legH - 2), isCow ? dark : dark);
-      // Near-back leg
-      p(-10, -legH - stepA, 5, legH + 1, out);
-      p(-9, -legH + 1 - stepA, 3, Math.max(2, legH - 1), base);
-      p(-9, -2 - stepA, 3, 2, belly);
-      // Far-front leg
-      p(2, -legH - stepA, 4, legH, out);
-      p(3, -legH + 1 - stepA, 2, Math.max(2, legH - 2), isCow ? dark : dark);
-      // Near-front leg (or raised paw feint during 'paw' phase!)
-      if (isCow && phaseId === 'paw' && a > 0.7) {
-        const lift = Math.min(1, phaseT * 1.6);
-        const py = Math.round(-legH + 2 - lift * 9);
-        const px = Math.round(7 + lift * 6);
-        p(px, py, 7, 5, out);
-        p(px + 1, py + 1, 5, 3, belly);
-      } else {
-        p(6, -legH - stepB, 5, legH + 1, out);
-        p(7, -legH + 1 - stepB, 3, Math.max(2, legH - 1), base);
-        p(7, -2 - stepB, 3, 2, belly);
-      }
-
-      // HIGH-ARCHED SPINE DOME (身子高高弓起来 — stepped inverted-U with hollow under-belly!)
-      const bellyY = -legH - Math.round(3 * a);
-      // Rear haunch rising steeply
-      p(-15, bellyY - 12 - Math.round(archH * 0.45), 9, 13 + Math.round(archH * 0.45), out);
-      p(-13, bellyY - 10 - Math.round(archH * 0.45), 6, 11 + Math.round(archH * 0.45), base);
-      // Tall peaked central mountain hump!
-      p(-10, bellyY - 15 - archH, 16, 13 + Math.round(archH * 0.35), out);
-      p(-8, bellyY - 13 - archH, 12, 10 + Math.round(archH * 0.35), base);
-      // Front shoulder sloping down into tucked head
-      p(1, bellyY - 12 - Math.round(archH * 0.55), 10, 12 + Math.round(archH * 0.35), out);
-      p(2, bellyY - 10 - Math.round(archH * 0.55), 8, 9 + Math.round(archH * 0.35), base);
-      // Soft belly curve highlight (high above ground!)
-      p(-7, bellyY - 4 - Math.round(archH * 0.3), 10, 3, belly);
-
-      // Coat markings following the high arched back!
-      if (isCow) {
-        p(-12, bellyY - 10 - Math.round(archH * 0.45), 5, 7, dark);
-        p(-8, bellyY - 13 - archH, 9, 6, dark);
-        p(1, bellyY - 9 - Math.round(archH * 0.45), 4, 5, dark);
-      } else {
-        p(-12, bellyY - 10 - Math.round(archH * 0.45), 3, 6, dark);
-        p(-6, bellyY - 13 - archH, 3, 7, dark);
-        p(-1, bellyY - 13 - archH, 3, 7, dark);
-        p(4, bellyY - 10 - Math.round(archH * 0.5), 3, 5, dark);
-      }
-
-      // SPIKY BRISTLED FUR along the entire arched spine ridge (全身毛炸开!)
-      if (a > 0.45) {
-        const bristleJ = Math.floor(time * 10 + (isCow ? 0 : 1)) % 2;
-        const spikeCol = isCow ? dark : dark;
-        const ridgeY = bellyY - 15 - archH;
-        p(-15, ridgeY + 5 - bristleJ, 3, 3, out);
-        p(-12, ridgeY + 1, 3, 4, out); p(-11, ridgeY + 2, 2, 2, spikeCol);
-        p(-7, ridgeY - 3 - bristleJ, 3, 4, out); p(-6, ridgeY - 2 - bristleJ, 2, 2, spikeCol);
-        p(-2, ridgeY - 4, 3, 4, out); p(-1, ridgeY - 3, 2, 2, spikeCol);
-        p(3, ridgeY - 2 - bristleJ, 3, 4, out); p(4, ridgeY - 1 - bristleJ, 2, 2, spikeCol);
-        p(7, ridgeY + 2, 3, 3, out);
-      }
-
-      // Tucked lowered aggressive cat head facing opponent nose-to-nose!
-      const headTiltY = (isCow && phaseId === 'wail') ? -2 : 0;
-      const hx = 6, hy = -27 - Math.round(archH * 0.25) + headTiltY;
-      p(hx - 1, hy - 1, 17, 15, out);
-      p(hx, hy, 15, 13, base);
-      if (isCow) {
-        p(hx, hy, 7, 6, dark);
-        p(hx + 9, hy, 6, 4, dark);
-      } else {
-        p(hx + 3, hy + 1, 2, 4, dark);
-        p(hx + 7, hy + 1, 2, 4, dark);
-        p(hx + 11, hy + 1, 2, 3, dark);
-      }
-
-      // Flattened airplane ears (飞机耳 — ALWAYS pinned back during arched combat stance!)
-      const flatEar = a > 0.65 || ((phaseId === 'mumble' || phaseId === 'hiss') && isSpeaker);
-      if (flatEar) {
-        p(hx - 3, hy - 2, 6, 4, out); p(hx - 2, hy - 1, 4, 2, dark);
-        p(hx + 10, hy - 2, 6, 4, out); p(hx + 11, hy - 1, 4, 2, isCow ? dark : base);
-      } else {
-        p(hx + 1, hy - 5, 5, 5, out); p(hx + 2, hy - 4, 3, 4, isCow ? dark : base);
-        p(hx + 9, hy - 5, 5, 5, out); p(hx + 10, hy - 4, 3, 4, isCow ? dark : base);
-      }
-
-      // Fierce glowing battle eyes
-      if (isCow && phaseId === 'wail') {
-        p(hx + 9, hy + 5, 4, 2, out); // intense wail squint
-      } else {
-        p(hx + 8, hy + 4, 5, 3, out);
-        p(hx + 9, hy + 5, 3, 2, isCow ? '#ffe96b' : '#78e058');
-        p(hx + 10, hy + 5, 1, 2, out); // sharp slit pupil!
-      }
-
-      // Pink nose & animated mouth
-      p(hx + 13, hy + 7, 2, 2, '#f08c9e');
-      if ((isCow && phaseId === 'wail') || (!isCow && phaseId === 'hiss')) {
-        const openH = 4 + (Math.floor(time * 12) % 2);
-        p(hx + 11, hy + 9, 5, openH, '#5e1a24');
-        p(hx + 12, hy + 10, 3, Math.max(2, openH - 2), '#eb6a7e');
-        p(hx + 12, hy + 9, 1, 2, '#ffffff'); // fang!
-      } else if (isCow && phaseId === 'chomp') {
-        const chew = Math.floor(time * 14) % 2;
-        p(hx + 11, hy + 9 + chew, 4, 2, '#5e1a24');
-      } else if (!isCow && phaseId === 'mumble') {
-        const mum = Math.floor(time * 16) % 2;
-        p(hx + 11, hy + 9, 4, 2 + mum, '#5e1a24');
+      // Brief personality quip bubble (e.g. '！' when noticing couple, or '哼，先去逛草坪…' after scattering)
+      if (!inStandoff && cat.quip && cat.quipTimer > 0) {
+        drawDramaBubble(cx, cy - targetH - 4, cat.quip, 'rgba(255, 251, 240, 0.95)', '#5c3c1e', '#3d2410', 0);
       }
     }
 
-    function drawParkLaoWuCorner() {
-      if (currentMap !== 'park') return;
-      if (laoWuState.mode === 'away') return; // Intermittent: cats are not always there!
-
+    function drawParkLaoWuBubbles() {
+      if (currentMap !== 'park' || laoWuState.mode !== 'standoff') return;
       const curPhase = LAO_WU_PHASES[laoWuState.phaseIdx];
-      let cowX = 574, orangeX = 626, archRatio = 1.0;
-
-      if (laoWuState.mode === 'entering') {
-        const t = Math.min(1, laoWuState.modeTimer / Math.max(0.1, laoWuState.modeDur));
-        const ease = 1 - Math.pow(1 - t, 2);
-        cowX = 530 + (574 - 530) * ease;
-        orangeX = 670 - (670 - 626) * ease;
-        archRatio = 0.25 + 0.75 * ease;
-        drawLaoWuCat(cowX, 460, true, 1, 'deadlock', 0, archRatio);
-        drawLaoWuCat(orangeX, 460, false, -1, 'deadlock', 0, archRatio);
-        if (t > 0.35) {
-          drawDramaBubble(600, 412, '炸毛登场…！', 'rgba(255, 248, 230, 0.95)', '#6e3f19', '#4a250a', 0.4);
-        }
-        return;
-      }
-
-      if (laoWuState.mode === 'leaving') {
-        const t = Math.min(1, laoWuState.modeTimer / Math.max(0.1, laoWuState.modeDur));
-        cowX = 574 - (574 - 528) * t;
-        orangeX = 626 + (672 - 626) * t;
-        archRatio = Math.max(0.15, 1.0 - t * 0.85);
-        drawLaoWuCat(cowX, 460, true, -1, 'deadlock', 0, archRatio);
-        drawLaoWuCat(orangeX, 460, false, 1, 'deadlock', 0, archRatio);
-        if (t < 0.65) {
-          drawDramaBubble(cowX, 416, '哼，先休战…', 'rgba(248, 246, 238, 0.94)', '#5e4c3a', '#3d2d1d', 0);
-        }
-        return;
-      }
-
-      // Active 'standoff' mode: synchronized sideways crab-walk (横着走!) in full dragon-shadow arched stance!
-      const crabShift = Math.sin(time * 2.8) * 9.0;
-      const gapPulse = Math.sin(time * 4.4) * 2.5;
-      cowX = 574 + crabShift - gapPulse;
-      orangeX = 626 + crabShift + gapPulse;
-      drawLaoWuCat(cowX, 460, true, 1, curPhase.id, laoWuState.phaseTimer, 1.0);
-      drawLaoWuCat(orangeX, 460, false, -1, curPhase.id, laoWuState.phaseTimer, 1.0);
+      const cow = parkCats[0], orange = parkCats[1];
+      const midX = Math.round((cow.x + orange.x) * 0.5);
+      const midY = Math.round((cow.y + orange.y) * 0.5);
 
       // Tension comic spark between their noses!
-      const midX = Math.round((cowX + orangeX) * 0.5);
       if (curPhase.id === 'deadlock' || curPhase.id === 'hiss' || curPhase.id === 'wail') {
         if (Math.floor(time * 6) % 2 === 0) {
-          drawPixelRect(midX - 2, 434, 4, 4, '#ff5c47');
-          drawPixelRect(midX - 1, 431, 2, 2, '#ffe066');
+          drawPixelRect(midX - 2, midY - 28, 4, 4, '#ff5c47');
+          drawPixelRect(midX - 1, midY - 31, 2, 2, '#ffe066');
         }
       }
 
-      // Classic Lao Wu speech bubble right above the active cat!
+      // Classic Lao Wu speech bubble floating cleanly above the active cat!
       if (curPhase.speaker === 'cow') {
-        drawDramaBubble(cowX, 408, curPhase.text, 'rgba(255, 250, 234, 0.97)', '#3d2412', '#2b180a', curPhase.id === 'wail' ? 1.8 : 0.4);
+        drawDramaBubble(cow.x, cow.y - 56, curPhase.text, 'rgba(255, 250, 234, 0.97)', '#3d2412', '#2b180a', curPhase.id === 'wail' ? 1.8 : 0.4);
       } else if (curPhase.speaker === 'orange') {
-        drawDramaBubble(orangeX, 408, curPhase.text, 'rgba(255, 244, 224, 0.97)', '#a64d19', '#6e2c08', curPhase.id === 'hiss' ? 1.8 : 0.7);
+        drawDramaBubble(orange.x, orange.y - 56, curPhase.text, 'rgba(255, 244, 224, 0.97)', '#a64d19', '#6e2c08', curPhase.id === 'hiss' ? 1.8 : 0.7);
       } else {
-        drawDramaBubble(midX, 408, curPhase.text, 'rgba(246, 244, 238, 0.96)', '#5e4c3a', '#3d2d1d', 0);
+        drawDramaBubble(midX, midY - 56, curPhase.text, 'rgba(246, 244, 238, 0.96)', '#5e4c3a', '#3d2d1d', 0);
       }
     }
 
@@ -9039,7 +9136,9 @@
           addCand(distToRect(pt, HOTSPOTS.nezhaHomeDoor), 14, 3, { kind: 'door', target: 'nezha_yard', rx: 152, ry: 526 });
         }
       } else if (currentMap === 'park') {
-        addCand(distToRect(pt, HOTSPOTS.parkLaoWuCats), 16, 1, { kind: 'park_laowu', via: 'cats', rx: 600, ry: 454 });
+        parkCats.forEach(c => {
+          addCand(distToRect(pt, getParkCatRect(c)), 18, 1, { kind: 'park_cat', catId: c.id, rx: Math.round(c.x), ry: Math.round(c.y - 22) });
+        });
         if (parkState.seat !== 'laowu') addCand(distToRect(pt, HOTSPOTS.parkLaoWuBench), 14, 2, { kind: 'park_laowu', via: 'bench', rx: 600, ry: 394 });
         if (parkState.seat !== 'bench') addCand(distToRect(pt, HOTSPOTS.parkBench), 14, 2, { kind: 'park_bench', rx: 356, ry: 374 });
         if (parkState.seat !== 'picnic') addCand(distToRect(pt, HOTSPOTS.parkPicnic), 14, 2, { kind: 'park_picnic', rx: 196, ry: 394 });
@@ -9052,11 +9151,11 @@
         if (pt.mapY <= 82) {
           addCand(distToRect(pt, HOTSPOTS.parkRoadNorth), 14, 3, { kind: 'park_road', dir: 'north', rx: 400, ry: 42 });
         }
-        if (pt.mapX <= 156) {
-          addCand(distToRect(pt, HOTSPOTS.parkRoadWest), 14, 3, { kind: 'park_road', dir: 'west', rx: 102, ry: 294 });
+        if (pt.mapX <= 176) {
+          addCand(distToRect(pt, HOTSPOTS.parkRoadWest), 14, 3, { kind: 'park_road', dir: 'west', rx: 132, ry: 294 });
         }
-        if (pt.mapX >= 644) {
-          addCand(distToRect(pt, HOTSPOTS.parkRoadEast), 14, 3, { kind: 'park_road', dir: 'east', rx: 698, ry: 294 });
+        if (pt.mapX >= 624) {
+          addCand(distToRect(pt, HOTSPOTS.parkRoadEast), 14, 3, { kind: 'park_road', dir: 'east', rx: 668, ry: 294 });
         }
       }
 
@@ -9202,7 +9301,7 @@
           callbacks.onTapNezhaExtra(hit.id);
           return;
         }
-        if (hit.kind === 'park_road' || hit.kind === 'park_bench' || hit.kind === 'park_picnic' || hit.kind === 'park_swing' || hit.kind === 'park_fitness' || hit.kind === 'park_laowu' || hit.kind === 'park_lake') {
+        if (hit.kind === 'park_cat' || hit.kind === 'park_road' || hit.kind === 'park_bench' || hit.kind === 'park_picnic' || hit.kind === 'park_swing' || hit.kind === 'park_fitness' || hit.kind === 'park_laowu' || hit.kind === 'park_lake') {
           onParkDecorTap(hit);
           return;
         }
@@ -11619,7 +11718,7 @@
         drawables.push({ y: 382, draw: drawWuxianCharacter });
         drawables.push({ y: 414, draw: drawNezhaHomeGuestSofa });
       } else if (currentMap === 'park') {
-        drawables.push({ y: 456, draw: drawParkLaoWuCorner });
+        parkCats.forEach(c => drawables.push({ y: c.y, draw: () => drawParkCat(c) }));
         if (parkState.seat === 'bench' || parkState.seat === 'picnic' || parkState.seat === 'swing' || parkState.seat === 'laowu') {
           const seatY = parkState.seat === 'swing' ? 156 : (parkState.seat === 'bench' ? 386 : (parkState.seat === 'laowu' ? 404 : 408));
           drawables.push({ y: seatY, draw: () => drawParkSeatedCouple(st) });
@@ -11629,6 +11728,7 @@
       drawables.forEach(d => d.draw());
 
       if (currentMap === 'farm') drawHomeCatStandoffBubbles();
+      if (currentMap === 'park') drawParkLaoWuBubbles();
       if (currentMap === 'pond') drawPondForegroundReeds();
 
       // Shared couple umbrella rendered cleanly above Chongbao & Rui in outdoor rain/snow!
@@ -11809,6 +11909,9 @@
         laoWuPhase: LAO_WU_PHASES[laoWuState.phaseIdx].id,
         laoWuText: LAO_WU_PHASES[laoWuState.phaseIdx].text,
         laoWuAudioActive: laoWuState.audioActive,
+        laoWuCooldown: Number(laoWuState.cooldown.toFixed(1)),
+        laoWuStage: { x: laoWuState.stageX, y: laoWuState.stageY },
+        parkCats: parkCats.map(c => ({ id: c.id, x: Math.round(c.x), y: Math.round(c.y), activity: c.activity, facing: c.facing })),
         homeDramaActive: homeDrama.active
       }),
       triggerParkLaoWu,

@@ -10899,7 +10899,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=34';
+            s.src = './stardew_cottage.js?v=35';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -13403,9 +13403,15 @@
                   setDialogue(pair[0], pair[1], getCurrentAvatarForMood(), '健身中', '#c48624');
                 } else if (info.kind === 'lake') {
                   setDialogue('崇宝 & 蕊 · 湖边木栈台', '趴在湖边木栏杆上看红白小锦鲤在荷叶间悠闲游来游去，水面波光粼粼的真好看呀 🐟💧', getCurrentAvatarForMood(), '赏鱼中', '#2b7bb9');
+                } else if (info.kind === 'park_cat_tap') {
+                  const isCow = info.catId === 'cow';
+                  const actMap = { sit: '舔毛理妆', nap: '趴草坪晒太阳', chase: '追蝴蝶', walk: '溜达巡园' };
+                  const actTxt = actMap[info.activity] || '逛公园';
+                  const name = isCow ? '公园奶牛猫' : '公园大橘';
+                  setDialogue(`崇宝 & 蕊 · 偶遇${name}`, `${name}刚才还在悠闲地${actTxt}呢～咱们走近一点，看它俩是不是又要凑一起弓背叫「老吴——」啦 🐱👀`, outfit.ruiImg, '偶遇常驻猫', isCow ? '#475569' : '#c96b24');
                 } else if (info.kind === 'laowu') {
                   if (info.waiting) {
-                    setDialogue('崇宝 & 蕊 · 吃瓜群众占座', '前排吃瓜群众提前抱好冰西瓜坐好啦！听草丛里沙沙响，奶牛猫和橘猫马上就弓着背登场开演 🍉👀（点地板起身）', outfit.ruiImg, '吃瓜群众', '#d94c5b');
+                    setDialogue('崇宝 & 蕊 · 吃瓜群众占座', '前排吃瓜群众抱好冰西瓜坐好啦！奶牛猫和橘猫看见咱们坐上长椅，正从草坪一路小跑赶来石台开演 🍉👀（点地板起身）', outfit.ruiImg, '吃瓜群众', '#d94c5b');
                   } else {
                     const lines = RUI_TAP_LINES.park_laowu;
                     const line = lines[ruiTapIdx % lines.length];

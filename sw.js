@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rui-cat-pwa-v34';
+const CACHE_NAME = 'rui-cat-pwa-v35';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -47,7 +47,7 @@ const CORE_ASSETS = [
   './sprites/anim/xiaoman_fly0.webp',
   './sprites/anim/xiaoman_fly1.webp',
   './sprites/stardew/promo_thumb.webp',
-  './stardew_cottage.js?v=34',
+  './stardew_cottage.js?v=35',
   './sprites/stardew/map_interior.webp',
   './sprites/stardew/map_farm.webp',
   './sprites/stardew/map_interior_portrait.webp',
@@ -63,6 +63,14 @@ const CORE_ASSETS = [
   './sprites/stardew/map_park_summer.webp?v=34',
   './sprites/stardew/map_park_autumn.webp?v=34',
   './sprites/stardew/map_park_winter.webp?v=34',
+  './sprites/stardew/px_park_cow_walk.webp?v=35',
+  './sprites/stardew/px_park_cow_sit.webp?v=35',
+  './sprites/stardew/px_park_cow_nap.webp?v=35',
+  './sprites/stardew/px_park_cow_arch.webp?v=35',
+  './sprites/stardew/px_park_orange_walk.webp?v=35',
+  './sprites/stardew/px_park_orange_sit.webp?v=35',
+  './sprites/stardew/px_park_orange_nap.webp?v=35',
+  './sprites/stardew/px_park_orange_arch.webp?v=35',
   './sprites/stardew/px_butler.webp',
   './sprites/stardew/px_maid.webp',
   './sprites/stardew/px_default.webp',
