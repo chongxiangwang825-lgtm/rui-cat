@@ -15,7 +15,10 @@
     nezha_yard_spring: './sprites/stardew/map_nezha_yard_spring.webp?v=32',
     nezha_yard_summer: './sprites/stardew/map_nezha_yard_summer.webp?v=32',
     nezha_yard_autumn: './sprites/stardew/map_nezha_yard_autumn.webp?v=32',
-    nezha_yard_winter: './sprites/stardew/map_nezha_yard_winter.webp?v=32'
+    nezha_yard_winter: './sprites/stardew/map_nezha_yard_winter.webp?v=32',
+    kitchen: './sprites/stardew/map_kitchen.webp?v=33',
+    kitchen_dining_chairs: './sprites/stardew/kitchen_dining_chairs.webp?v=33',
+    kitchen_dining_table: './sprites/stardew/kitchen_dining_table.webp?v=33'
   };
 
   // Canonical 800x600 world-space rectangles covered by each native portrait map:
@@ -24,7 +27,7 @@
     interior:   { x: 38, y: 34, w: 724, h: 678 },
     farm:       { x: 114, y: -46, w: 664, h: 646 },
     balcony:    { x: 80, y: 0, w: 640, h: 600 },
-    kitchen:    { x: 64, y: 0, w: 672, h: 600 },
+    kitchen:    { x: 44, y: 0, w: 712, h: 600 },
     pond:       { x: 80, y: 0, w: 640, h: 600 },
     nezha_yard: { x: 64, y: 0, w: 672, h: 600 },
     nezha_home: { x: 80, y: 0, w: 640, h: 600 }
@@ -35,7 +38,7 @@
     interior:   { x: 46, y: 50, w: 708, h: 660 },
     farm:       { x: 114, y: -46, w: 664, h: 646 },
     balcony:    { x: 80, y: 0, w: 640, h: 600 },
-    kitchen:    { x: 64, y: 0, w: 672, h: 600 },
+    kitchen:    { x: 44, y: 0, w: 712, h: 600 },
     pond:       { x: 80, y: 0, w: 640, h: 600 },
     nezha_yard: { x: 64, y: 0, w: 672, h: 600 },
     nezha_home: { x: 80, y: 0, w: 640, h: 600 }
@@ -278,7 +281,7 @@
     ],
     balcony: [],
     kitchen: [
-      { x: 384, y: 112, r: 92 }, { x: 556, y: 112, r: 92 }
+      { x: 392, y: 112, r: 92 }, { x: 556, y: 112, r: 92 }
     ],
     pond: [
       { x: 194, y: 350, r: 78 }, { x: 316, y: 384, r: 62 }
@@ -739,6 +742,9 @@
     loadImg('map_nezha_yard_summer', MAP_URLS.nezha_yard_summer);
     loadImg('map_nezha_yard_autumn', MAP_URLS.nezha_yard_autumn);
     loadImg('map_nezha_yard_winter', MAP_URLS.nezha_yard_winter);
+    loadImg('map_kitchen', MAP_URLS.kitchen);
+    loadImg('kitchen_dining_chairs', MAP_URLS.kitchen_dining_chairs);
+    loadImg('kitchen_dining_table', MAP_URLS.kitchen_dining_table);
     function getNezhaYardImg() {
       const k = 'map_nezha_yard_' + (season || 'spring');
       if (imgOk(k)) return images[k];
@@ -810,7 +816,7 @@
         // PORTRAIT (v23): full room width unclipped in both expanded & collapsed views; collapsed slightly enlarged to shrink border ratio!
         const mapB = getActiveBounds();
         if (isCollapsed) {
-          const camW = currentMap === 'interior' ? 702 : (currentMap === 'farm' ? 664 : (currentMap === 'kitchen' ? 672 : 648));
+          const camW = currentMap === 'interior' ? 702 : (currentMap === 'farm' ? 664 : (currentMap === 'kitchen' ? 712 : 648));
           const camH = currentMap === 'interior' ? 688 : mapB.h;
           zoom = Math.min(rw / camW, rh / camH);
           const visW = rw / zoom;
@@ -2536,21 +2542,17 @@
       ctx.rect(ix, iy, iw, ih);
       ctx.clip();
 
-      // Fresh cream-and-sage checkered kitchen floor peeking beyond archway
+      // v33 Warm honey-oak wooden kitchen floorboards peeking beyond archway (matches bedroom & new kitchen!)
       const kGrad = ctx.createLinearGradient(0, iy, 0, iy + ih);
-      kGrad.addColorStop(0, dayTime === 'night' ? '#587058' : '#e6f0de');
-      kGrad.addColorStop(1, dayTime === 'night' ? '#3d5240' : '#c8dec2');
+      kGrad.addColorStop(0, dayTime === 'night' ? '#5c3c22' : '#c98e52');
+      kGrad.addColorStop(1, dayTime === 'night' ? '#402816' : '#a86e39');
       ctx.fillStyle = kGrad;
       ctx.fillRect(ix, iy, iw, ih);
-      // Soft cream-white & pale sage kitchen floor tiles peeking inside
-      const tileSz = 12;
-      for (let ty = iy + 6; ty < iy + ih; ty += tileSz) {
-        for (let tx = ix; tx < ix + iw; tx += tileSz) {
-          if (((Math.floor((tx - ix) / tileSz) + Math.floor((ty - iy) / tileSz)) & 1) === 0) {
-            ctx.fillStyle = dayTime === 'night' ? 'rgba(232, 245, 224, 0.16)' : 'rgba(255, 253, 244, 0.62)';
-            ctx.fillRect(tx, ty, tileSz, tileSz);
-          }
-        }
+      for (let py = iy + 11; py < iy + ih; py += 11) {
+        ctx.fillStyle = dayTime === 'night' ? 'rgba(32, 16, 8, 0.45)' : 'rgba(92, 52, 22, 0.36)';
+        ctx.fillRect(ix, py, iw, 2);
+        ctx.fillStyle = dayTime === 'night' ? 'rgba(255, 214, 152, 0.08)' : 'rgba(248, 214, 158, 0.24)';
+        ctx.fillRect(ix, py + 2, iw, 1);
       }
       // Curved wooden arch spandrels in upper corners + cozy cream-linen cafe valance curtain (noren style!)
       drawPixelRect(ix, iy, 12, 8, '#784620');
@@ -4849,49 +4851,82 @@
     }
 
     function drawKitchenDynamicWindowAndStove() {
-      // 1. Dynamic sky & outdoor foliage in kitchen window (x=584..704, y=90..226)
+      // 1. Dynamic 24h sky & seasonal outdoor foliage in sunlit oak kitchen window (x=584..704, y=90..226)
       const wx = 584, wy = 90, ww = 120, wh = 136;
       const sg = ctx.createLinearGradient(0, wy, 0, wy + wh);
       if (dayTime === 'night') {
         sg.addColorStop(0, '#18284e'); sg.addColorStop(1, '#284270');
       } else if (dayTime === 'sunset') {
         sg.addColorStop(0, '#d4746a'); sg.addColorStop(0.55, '#f5a96b'); sg.addColorStop(1, '#ffdc96');
+      } else if (season === 'winter') {
+        sg.addColorStop(0, '#9cc4e2'); sg.addColorStop(0.65, '#d5eaf6'); sg.addColorStop(1, '#eef5fa');
       } else {
         sg.addColorStop(0, '#8ad2f5'); sg.addColorStop(0.62, '#cceffc'); sg.addColorStop(1, '#ecf7df');
       }
       ctx.fillStyle = sg;
       ctx.fillRect(wx, wy, ww, wh);
-      // Lush sunlit garden treetops outside kitchen window
-      const treeCol = dayTime === 'night' ? '#1e4230' : (dayTime === 'sunset' ? '#547d3d' : '#64ab50');
-      const treeHi  = dayTime === 'night' ? '#2d5c43' : (dayTime === 'sunset' ? '#78a34d' : '#92d46e');
-      pxEll(wx + 24, wy + 112, 32, 28, treeCol, 2);
-      pxEll(wx + 88, wy + 108, 36, 32, treeCol, 2);
-      pxEll(wx + 56, wy + 120, 38, 24, treeHi, 2);
+      // Seasonal sunlit garden treetops outside kitchen window
+      let treeCol = '#5ca349', treeHi = '#88cc64', treeDk = '#3b7030';
+      if (dayTime === 'night') {
+        treeCol = '#1e4230'; treeHi = '#2d5c43'; treeDk = '#142c20';
+      } else if (dayTime === 'sunset') {
+        treeCol = season === 'autumn' ? '#b85b2c' : '#547d3d';
+        treeHi = season === 'autumn' ? '#e38a42' : '#78a34d';
+        treeDk = '#3c4f28';
+      } else if (season === 'autumn') {
+        treeCol = '#c46a2c'; treeHi = '#e89d42'; treeDk = '#87421c';
+      } else if (season === 'winter') {
+        treeCol = '#56786b'; treeHi = '#e8f1f5'; treeDk = '#365248';
+      }
+      pxEll(wx + 24, wy + 110, 34, 30, treeDk, 2);
+      pxEll(wx + 90, wy + 106, 38, 34, treeDk, 2);
+      pxEll(wx + 24, wy + 108, 30, 26, treeCol, 2);
+      pxEll(wx + 88, wy + 104, 34, 30, treeCol, 2);
+      pxEll(wx + 56, wy + 118, 38, 24, treeHi, 2);
+      if (season === 'spring' && dayTime !== 'night') {
+        [[wx + 18, wy + 96], [wx + 32, wy + 102], [wx + 82, wy + 92], [wx + 98, wy + 100], [wx + 58, wy + 108]].forEach(([bx, by]) => {
+          drawPixelRect(bx, by, 5, 4, '#f7b8ca');
+          drawPixelRect(bx + 1, by, 2, 2, '#ffe4ec');
+        });
+      }
       if (dayTime === 'night') {
         drawPixelRect(wx + 26, wy + 22, 3, 3, '#fff9c4');
         drawPixelRect(wx + 82, wy + 34, 3, 3, '#fff9c4');
         drawPixelRect(wx + 58, wy + 18, 4, 4, '#fff4a8');
       }
-      // Crisp natural-oak window mullions
-      drawPixelRect(wx + 58, wy, 5, wh, '#b88248');
-      drawPixelRect(wx, wy + 64, ww, 5, '#b88248');
-      // Lush cascading green pothos vines draped gracefully from top of kitchen window!
-      const sw = Math.sin(time * 1.4) * 1.6;
+      // Subtle diagonal glass pane reflection
+      ctx.save();
+      ctx.fillStyle = dayTime === 'night' ? 'rgba(200, 224, 255, 0.06)' : 'rgba(255, 255, 245, 0.16)';
+      ctx.beginPath();
+      ctx.moveTo(wx + 8, wy); ctx.lineTo(wx + 26, wy); ctx.lineTo(wx + 6, wy + 64); ctx.lineTo(wx, wy + 64);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+      // Beveled honey-oak window mullions matching map_interior.webp window style
+      drawPixelRect(wx + 56, wy, 9, wh, '#4a2a15');
+      drawPixelRect(wx + 58, wy, 5, wh, '#c99054');
+      drawPixelRect(wx + 58, wy, 2, wh, '#e8bc84');
+      drawPixelRect(wx, wy + 62, ww, 9, '#4a2a15');
+      drawPixelRect(wx, wy + 64, ww, 5, '#c99054');
+      drawPixelRect(wx, wy + 64, ww, 2, '#e8bc84');
+      // Lush cascading green pothos vines draped gracefully from top of kitchen window
+      const sw = Math.sin(time * 1.4) * 1.5;
       const drawVineStrand = (sx, len) => {
         for (let k = 0; k < len; k += 8) {
-          const lx = sx + Math.sin(k * 0.14 + time * 1.2) * 2.5 + sw * (k / len);
+          const lx = sx + Math.sin(k * 0.14 + time * 1.2) * 2.2 + sw * (k / len);
           const ly = wy + 4 + k;
           leafBlob(Math.round(lx), Math.round(ly), 4.2, 3.4, k % 16 === 0 ? PAL_OLIVE : PAL_DEEP);
         }
       };
-      drawVineStrand(wx + 12, 58);
-      drawVineStrand(wx + 32, 38);
-      drawVineStrand(wx + 90, 42);
-      drawVineStrand(wx + 108, 60);
+      drawVineStrand(wx + 12, 54);
+      drawVineStrand(wx + 32, 36);
+      drawVineStrand(wx + 90, 40);
+      drawVineStrand(wx + 108, 56);
       // 3 vibrant basil, mint & flowering herb terracotta pots perched right on the sunny kitchen sill
       [[590, PAL_OLIVE, '#fff4a8'], [634, PAL_SAGE, '#ffd0dc'], [676, PAL_DEEP, '#fff8d4']].forEach(([px, pal, bud]) => {
-        drawPixelRect(px, 218, 18, 14, '#c46c44');
-        drawPixelRect(px - 2, 215, 22, 4, '#de855b');
+        drawPixelRect(px - 1, 217, 20, 15, '#4d2515');
+        drawPixelRect(px, 218, 18, 13, '#c4683e');
+        drawPixelRect(px - 2, 214, 22, 5, '#4d2515');
+        drawPixelRect(px - 1, 215, 20, 3, '#de855b');
         drawPixelRect(px + 2, 219, 4, 10, '#e6946c');
         leafBlob(px + 5, 210, 5.8, 4.8, pal);
         leafBlob(px + 13, 210, 5.8, 4.8, PAL_OLIVE);
@@ -4908,40 +4943,47 @@
         drawPixelRect(490, 240, 30, 12, `rgba(255, 162, 64, ${glowA.toFixed(2)})`);
       }
       // Warm copper simmering soup pot on left burner
-      drawPixelRect(426, 224 + (cooking ? jiggle : 0), 26, 20, '#6e3b18');
-      drawPixelRect(428, 226 + (cooking ? jiggle : 0), 22, 16, '#e39054');
+      drawPixelRect(426, 224 + (cooking ? jiggle : 0), 26, 20, '#5e2f14');
+      drawPixelRect(428, 226 + (cooking ? jiggle : 0), 22, 16, '#df884c');
       drawPixelRect(428, 224 + (cooking ? jiggle : 0), 22, 4, '#fac792');
+      drawPixelRect(430, 229 + (cooking ? jiggle : 0), 5, 8, '#f7bc84');
       drawPixelRect(436, 220 + (cooking ? jiggle : 0), 6, 4, '#f0ca78');
       // Sleek cast-iron skillet on right burner
-      drawPixelRect(488, 232 - jiggle, 32, 14, '#292e2a');
-      drawPixelRect(491, 234 - jiggle, 26, 10, '#49524b');
-      drawPixelRect(518, 237 - jiggle, 16, 4, '#292e2a');
+      drawPixelRect(488, 232 - jiggle, 32, 14, '#242925');
+      drawPixelRect(491, 234 - jiggle, 26, 10, '#454e47');
+      drawPixelRect(518, 237 - jiggle, 16, 4, '#242925');
       if (cooking && kitchenState.dish) {
         drawPixelRect(495, 236 - jiggle, 18, 6, kitchenState.dish.color || '#ffe066');
         drawPixelRect(500, 237 - jiggle, 8, 4, kitchenState.dish.accent || '#ff9944');
       }
     }
 
-    // Y-sorted Natural-Oak Kitchen Dining Table + Woven Placemats + Fresh Wildflower Vase + Seated Eating Chongbao!
+    // Y-sorted Volumetric Honey-Oak Kitchen Dining Table + Slatted Chairs + Seated Eating Chongbao & Rui!
     function drawKitchenDiningTable(st) {
       const cx = 556, cy = 426;
       const eating = (kitchenState.phase === 'eating');
+      const chImg = images.kitchen_dining_chairs;
+      const tbImg = images.kitchen_dining_table;
+      const hasSprites = !!(imgOk('kitchen_dining_chairs') && imgOk('kitchen_dining_table'));
 
-      // Soft airy floor shadow
-      ctx.fillStyle = 'rgba(66, 94, 68, 0.20)';
-      ctx.beginPath(); ctx.ellipse(cx, cy + 28, 68, 16, 0, 0, Math.PI * 2); ctx.fill();
-
-      // Left light-oak dining chair (Chongbao sits here when eating!)
-      drawPixelRect(cx - 64, cy - 18, 24, 38, '#734b26');
-      drawPixelRect(cx - 61, cy - 15, 18, 16, '#cfa066');
-      drawPixelRect(cx - 61, cy + 2, 18, 14, '#e3b67a');
-      drawPixelRect(cx - 60, cy + 4, 16, 8, '#88bf80'); // fresh sage cushion
-
-      // Right light-oak dining chair (reserved for Ruirui!)
-      drawPixelRect(cx + 40, cy - 18, 24, 38, '#734b26');
-      drawPixelRect(cx + 43, cy - 15, 18, 16, '#cfa066');
-      drawPixelRect(cx + 43, cy + 2, 18, 14, '#e3b67a');
-      drawPixelRect(cx + 44, cy + 4, 16, 8, '#f7c5d2'); // pastel blush cushion
+      if (hasSprites) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(chImg, cx - 88, cy - 44, 176, 88);
+        ctx.restore();
+      } else {
+        // Fallback procedural chairs while sprite decodes
+        ctx.fillStyle = 'rgba(54, 30, 14, 0.24)';
+        ctx.beginPath(); ctx.ellipse(cx, cy + 28, 72, 16, 0, 0, Math.PI * 2); ctx.fill();
+        drawPixelRect(cx - 66, cy - 18, 26, 38, '#734b26');
+        drawPixelRect(cx - 63, cy - 15, 20, 16, '#cfa066');
+        drawPixelRect(cx - 63, cy + 2, 20, 14, '#e3b67a');
+        drawPixelRect(cx - 62, cy + 4, 18, 8, '#88bf80');
+        drawPixelRect(cx + 40, cy - 18, 26, 38, '#734b26');
+        drawPixelRect(cx + 43, cy - 15, 20, 16, '#cfa066');
+        drawPixelRect(cx + 43, cy + 2, 20, 14, '#e3b67a');
+        drawPixelRect(cx + 44, cy + 4, 18, 8, '#f7c5d2');
+      }
 
       // If Chongbao is eating, render BOTH Chongbao (left chair) & Rui (right chair) eating happily together!
       if (eating) {
@@ -4950,7 +4992,7 @@
         if (img && img.complete && img.naturalWidth) {
           const dw = 68, dh = 96;
           const bob = Math.sin(time * 4.5) * 1.5;
-          ctx.drawImage(img, Math.round(cx - 50 - dw * 0.5), Math.round(cy + 20 - dh + bob), dw, dh);
+          ctx.drawImage(img, Math.round(cx - 56 - dw * 0.5), Math.round(cy + 20 - dh + bob), dw, dh);
         }
         const rImg = images['rui_' + outfitKey] || images.rui_default || images.rui_butler;
         if (rImg && rImg.complete && rImg.naturalWidth) {
@@ -4958,63 +5000,51 @@
           const rdw = Math.round(rImg.naturalWidth * (rdh / rImg.naturalHeight));
           const rBob = Math.sin(time * 4.5 + 1.4) * 1.5;
           ctx.save();
-          ctx.translate(Math.round(cx + 52), Math.round(cy + 20 + rBob));
+          ctx.translate(Math.round(cx + 58), Math.round(cy + 20 + rBob));
           ctx.scale(-1, 1);
           ctx.imageSmoothingEnabled = false;
           ctx.drawImage(rImg, Math.round(-rdw * 0.5), -rdh, rdw, rdh);
           ctx.restore();
-          drawRuiTag(cx + 52, cy + 24);
+          drawRuiTag(cx + 58, cy + 24);
         }
       }
 
-      // Natural Light-Oak Dining Table Legs + Tabletop
-      drawPixelRect(cx - 38, cy + 12, 8, 22, '#9e6f3d');
-      drawPixelRect(cx + 30, cy + 12, 8, 22, '#9e6f3d');
-      drawPixelRect(cx - 46, cy - 20, 92, 38, '#734b26');
-      drawPixelRect(cx - 43, cy - 17, 86, 30, '#deb074'); // bright natural wood top
-      drawPixelRect(cx - 43, cy - 17, 86, 5, '#f2d29e');  // sunlit top edge highlight
-
-      // Two natural-linen woven placemats on left & right seats + sage-cream center runner
-      drawPixelRect(cx - 39, cy - 11, 22, 18, '#c79e69');
-      drawPixelRect(cx - 37, cy - 9, 18, 14, '#f2e4c4');
-      drawPixelRect(cx + 17, cy - 11, 22, 18, '#c79e69');
-      drawPixelRect(cx + 19, cy - 9, 18, 14, '#f2e4c4');
-      // Soft sage-and-cream linen center runner
-      drawPixelRect(cx - 14, cy - 17, 28, 30, '#faf6e8');
-      drawPixelRect(cx - 11, cy - 17, 3, 30, '#96c48c');
-      drawPixelRect(cx + 8, cy - 17, 3, 30, '#96c48c');
-
-      // Glass flower vase with fresh garden bouquet (daisy + pink bloom + eucalyptus leaves!)
-      drawPixelRect(cx + 22, cy - 26, 10, 12, '#d4ebe6');
-      drawPixelRect(cx + 24, cy - 25, 6, 10, '#eef7f5');
-      drawPixelRect(cx + 26, cy - 35, 2, 9, '#5ca350');
-      drawPixelRect(cx + 22, cy - 33, 5, 4, '#7ac468');  // green leaf
-      drawPixelRect(cx + 28, cy - 32, 5, 4, '#5ca350');
-      drawPixelRect(cx + 23, cy - 39, 6, 5, '#fff6b8');  // sunny daisy
-      drawPixelRect(cx + 25, cy - 37, 2, 2, '#f0b842');
-      drawPixelRect(cx + 29, cy - 37, 5, 5, '#f7b2c4');  // pink blossom
+      if (hasSprites) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(tbImg, cx - 88, cy - 52, 176, 104);
+        ctx.restore();
+      } else {
+        drawPixelRect(cx - 42, cy + 12, 8, 22, '#9e6f3d');
+        drawPixelRect(cx + 34, cy + 12, 8, 22, '#9e6f3d');
+        drawPixelRect(cx - 50, cy - 20, 100, 38, '#734b26');
+        drawPixelRect(cx - 47, cy - 17, 94, 30, '#deb074');
+        drawPixelRect(cx - 47, cy - 17, 94, 5, '#f2d29e');
+      }
 
       // Freshly cooked steaming dish plate on table!
       if (kitchenState.dish && (eating || kitchenState.phase === 'serving')) {
-        pxEll(cx - 2, cy - 2, 18, 11, '#ffffff', 2);
-        pxEll(cx - 2, cy - 2, 14, 8, '#e6ede2', 2);
-        pxEll(cx - 2, cy - 3, 11, 6, kitchenState.dish.color || '#ffe066', 2);
-        drawPixelRect(cx - 5, cy - 5, 6, 4, kitchenState.dish.accent || '#ff9944');
+        pxEll(cx - 1, cy - 4, 18, 11, '#ffffff', 2);
+        pxEll(cx - 1, cy - 4, 14, 8, '#e6ede2', 2);
+        pxEll(cx - 1, cy - 5, 11, 6, kitchenState.dish.color || '#ffe066', 2);
+        drawPixelRect(cx - 4, cy - 7, 6, 4, kitchenState.dish.accent || '#ff9944');
         // Natural bamboo chopsticks beside both placemats
-        drawPixelRect(cx - 27, cy + 4, 16, 2, '#9e6f3d');
-        drawPixelRect(cx - 27, cy + 7, 16, 2, '#9e6f3d');
-        drawPixelRect(cx + 18, cy + 4, 16, 2, '#9e6f3d');
-        drawPixelRect(cx + 18, cy + 7, 16, 2, '#9e6f3d');
+        drawPixelRect(cx - 34, cy + 2, 16, 2, '#7d5026');
+        drawPixelRect(cx - 34, cy + 5, 16, 2, '#7d5026');
+        drawPixelRect(cx + 22, cy + 2, 16, 2, '#7d5026');
+        drawPixelRect(cx + 22, cy + 5, 16, 2, '#7d5026');
       } else {
-        // Two fresh ceramic mugs on the woven placemats waiting for mealtime
-        drawPixelRect(cx - 32, cy - 6, 8, 8, '#faf6e8');
-        drawPixelRect(cx - 30, cy - 5, 4, 4, '#88c47a'); // matcha tea
-        drawPixelRect(cx + 24, cy - 4, 8, 8, '#f7cad6'); // blush cup
+        // Two fresh ceramic mugs resting on the woven placemats
+        drawPixelRect(cx - 38, cy - 8, 10, 9, '#6e5c48');
+        drawPixelRect(cx - 37, cy - 7, 8, 7, '#faf6e8');
+        drawPixelRect(cx - 35, cy - 6, 4, 4, '#7ebc70'); // matcha tea
+        drawPixelRect(cx + 28, cy - 6, 10, 9, '#7a4c59');
+        drawPixelRect(cx + 29, cy - 5, 8, 7, '#f7cad6'); // blush cup
       }
 
       if (eating) {
         const mood = (st && st.mood) || 'happy';
-        drawEmoteBubble(cx - 50, cy - 76, mood, 'kitchen_eating');
+        drawEmoteBubble(cx - 56, cy - 76, mood, 'kitchen_eating');
       }
     }
 
@@ -5022,26 +5052,26 @@
       if (currentMap !== 'kitchen') return;
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
-      // Crisp morning/afternoon sunlight streaming in from the lush garden window
+      // Warm sunlit window beam streaming across the honey-oak kitchen floor
       if (dayTime === 'day') {
         const kb = ctx.createLinearGradient(644, 130, 520, 440);
-        kb.addColorStop(0, 'rgba(255, 253, 224, 0.28)');
-        kb.addColorStop(0.6, 'rgba(255, 250, 214, 0.12)');
-        kb.addColorStop(1, 'rgba(255, 248, 200, 0)');
+        kb.addColorStop(0, 'rgba(255, 251, 218, 0.24)');
+        kb.addColorStop(0.6, 'rgba(255, 246, 206, 0.10)');
+        kb.addColorStop(1, 'rgba(255, 244, 196, 0)');
         ctx.fillStyle = kb;
         ctx.beginPath();
         ctx.moveTo(584, 110); ctx.lineTo(704, 110); ctx.lineTo(646, 440); ctx.lineTo(474, 440);
         ctx.closePath(); ctx.fill();
       }
-      // Gentle, cozy warm-yellow pendant lamp halos (soft & soothing at sunset/night, never harsh glare!)
-      const pAlpha = dayTime === 'night' ? 0.42 : (dayTime === 'sunset' ? 0.30 : 0.14);
-      [384, 556].forEach(lx => {
-        const pg = ctx.createRadialGradient(lx, 96, 4, lx, 128, 126);
+      // Cozy warm-amber pendant lamp halos (aligned to x=392 & x=556)
+      const pAlpha = dayTime === 'night' ? 0.44 : (dayTime === 'sunset' ? 0.32 : 0.15);
+      [392, 556].forEach(lx => {
+        const pg = ctx.createRadialGradient(lx, 98, 4, lx, 130, 128);
         pg.addColorStop(0, `rgba(255, 228, 152, ${pAlpha})`);
         pg.addColorStop(0.55, `rgba(255, 210, 124, ${(pAlpha * 0.45).toFixed(2)})`);
         pg.addColorStop(1, 'rgba(255, 196, 104, 0)');
         ctx.fillStyle = pg;
-        ctx.beginPath(); ctx.arc(lx, 128, 126, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(lx, 130, 128, 0, Math.PI * 2); ctx.fill();
       });
       // Soft warm stove & dining table ambiance when cooking or at dusk/night
       const k = dayTime === 'night' ? 0.48 : (dayTime === 'sunset' ? 0.34 : (kitchenState.phase === 'cooking' ? 0.42 : 0.08));
@@ -10423,17 +10453,21 @@
         ctx.drawImage(ensureNezhaHomeStaticCanvas(), 0, 0, MAP_W, MAP_H);
         drawNezhaHomeDynamic();
       } else if (currentMap === 'kitchen') {
-        const kRect = { x: 46, y: 34, w: 708, h: 530 };
-        ctx.drawImage(ensureKitchenStaticCanvas(), 0, 0, MAP_W, MAP_H);
+        const kRect = { x: 40, y: 36, w: 720, h: 524 };
+        if (imgOk('map_kitchen')) {
+          ctx.drawImage(images.map_kitchen, 0, 0, MAP_W, MAP_H);
+        } else {
+          ctx.drawImage(ensureKitchenStaticCanvas(), 0, 0, MAP_W, MAP_H);
+        }
         drawKitchenDynamicWindowAndStove();
-        // Draw warm timber-vine frame seamlessly outside the kitchen's actual wood walls (zero dark margin gaps!)
+        // Draw warm timber-vine frame seamlessly outside the kitchen's actual beveled oak walls (zero dark margin gaps!)
         if (visL < kRect.x - 1 || visT < kRect.y - 1 || visR > kRect.x + kRect.w + 1 || visB > kRect.y + kRect.h + 1) {
           ctx.save();
           ctx.beginPath();
           ctx.rect(visL, visT, visR - visL, visB - visT);
           ctx.rect(kRect.x, kRect.y, kRect.w, kRect.h);
-          // Also keep bottom return archway cutout open!
-          ctx.rect(208, 524, 128, 76);
+          // Keep bottom return wooden doorway cutout open!
+          ctx.rect(212, 536, 120, 64);
           ctx.clip('evenodd');
           drawWarmTimberVineBorder(visL, visT, visR, visB, kRect);
           ctx.restore();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rui-cat-pwa-v32';
+const CACHE_NAME = 'rui-cat-pwa-v33';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -47,7 +47,7 @@ const CORE_ASSETS = [
   './sprites/anim/xiaoman_fly0.webp',
   './sprites/anim/xiaoman_fly1.webp',
   './sprites/stardew/promo_thumb.webp',
-  './stardew_cottage.js?v=32',
+  './stardew_cottage.js?v=33',
   './sprites/stardew/map_interior.webp',
   './sprites/stardew/map_farm.webp',
   './sprites/stardew/map_interior_portrait.webp',
@@ -56,6 +56,9 @@ const CORE_ASSETS = [
   './sprites/stardew/map_nezha_yard_summer.webp?v=32',
   './sprites/stardew/map_nezha_yard_autumn.webp?v=32',
   './sprites/stardew/map_nezha_yard_winter.webp?v=32',
+  './sprites/stardew/map_kitchen.webp?v=33',
+  './sprites/stardew/kitchen_dining_chairs.webp?v=33',
+  './sprites/stardew/kitchen_dining_table.webp?v=33',
   './sprites/stardew/px_butler.webp',
   './sprites/stardew/px_maid.webp',
   './sprites/stardew/px_default.webp',
