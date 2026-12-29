@@ -2772,7 +2772,7 @@
               <button type="button" class="sdv-ck-btn" data-ck-season="autumn">🍁秋</button>
               <button type="button" class="sdv-ck-btn" data-ck-season="winter">❄️冬</button>
             </div>
-            <div class="text-[9px] font-bold text-[#7d5228] mb-1">24小时天光（约14分钟/天）</div>
+            <div class="text-[9px] font-bold text-[#7d5228] mb-1">24小时天光（每秒均匀推进1分）</div>
             <div class="grid grid-cols-4 gap-1 mb-2">
               <button type="button" class="sdv-ck-btn" data-ck-min="390">🌄清晨</button>
               <button type="button" class="sdv-ck-btn" data-ck-min="690">☀️白天</button>
@@ -10471,7 +10471,8 @@
           foggy:  { id: 'foggy',  icon: '🌫️', short: '雾', label: '薄雾', next: 'sunny',  line: '院子里弥漫起一层清甜薄雾，像住进童话森林里一样静谧温柔 🌫️✨' }
         };
         const DAYS_PER_SEASON = 7;
-        const GAME_MINS_PER_REAL_SEC = 1.667; // ~14.4 real minutes per full 24h game day
+        const MS_PER_GAME_MIN = 1000; // Exact 1 integer game minute per 1.000 real second (24 real min/day, zero +1/+2 jitter!)
+        const MAX_RESUME_CATCHUP_MINS = 10; // Smooth cap when returning from background sleep
 
         function deriveDayTimeFromMinutes(mins) {
           const m = ((Number(mins) || 0) % 1440 + 1440) % 1440;
@@ -10618,6 +10619,9 @@
         let clockTickTimer = null;
         let pondAmbientTimer = null;
         let clockLastSaveTs = 0;
+        let clockAnchorRealMs = 0;
+        let clockAccumMs = 0;
+        let clockPendingCatchupMins = 0;
         let fishDexFilter = 'all';
         let fishDexSelectedId = null;
         let celebrateFishId = null;
@@ -10683,7 +10687,7 @@
           if (!DAYTIME_META[c.dayTime]) c.dayTime = 'day';
           if (!WEATHER_META[c.weather]) c.weather = 'sunny';
 
-          // v31 4-Season + 24h Clock + 5-State Weather persistence (full legacy save compatibility!)
+          // v31/v32 4-Season + 24h Clock + 5-State Weather persistence (full legacy save compatibility!)
           if (!c.clock || typeof c.clock !== 'object') {
             const initMin = (DAYTIME_META[c.dayTime] && DAYTIME_META[c.dayTime].min) || (9 * 60 + 30);
             c.clock = {
@@ -10698,7 +10702,7 @@
             const dNum = Number(c.clock.day);
             c.clock.day = (isFinite(dNum) && dNum >= 1 && dNum <= DAYS_PER_SEASON) ? Math.floor(dNum) : 1;
             const mNum = Number(c.clock.minutes);
-            c.clock.minutes = isFinite(mNum) ? ((mNum % 1440) + 1440) % 1440 : 570;
+            c.clock.minutes = isFinite(mNum) ? Math.floor(((mNum % 1440) + 1440) % 1440) : 570;
             if (!WEATHER_META[c.clock.weather]) c.clock.weather = WEATHER_META[c.weather] ? c.weather : 'sunny';
             if (!isFinite(Number(c.clock.nextWeatherMin))) c.clock.nextWeatherMin = (c.clock.minutes + 240) % 1440;
           }
@@ -10819,7 +10823,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=31';
+            s.src = './stardew_cottage.js?v=32';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -11328,10 +11332,17 @@
           }
         }
 
+        function resetClockBeat() {
+          clockAnchorRealMs = Date.now();
+          clockAccumMs = 0;
+          clockPendingCatchupMins = 0;
+        }
+
         function setGameMinutes(nextMins, announce = false) {
           const c = ensureCottageState();
-          const m = ((Number(nextMins) || 0) % 1440 + 1440) % 1440;
+          const m = Math.floor(((Number(nextMins) || 0) % 1440 + 1440) % 1440);
           c.clock.minutes = m;
+          resetClockBeat();
           const nextDt = deriveDayTimeFromMinutes(m);
           c.dayTime = nextDt;
           if (c.dayTime !== 'night') {
@@ -11352,7 +11363,10 @@
           const c = ensureCottageState();
           if (opts.season && SEASONS_META[opts.season]) c.clock.season = opts.season;
           if (typeof opts.day === 'number' && isFinite(opts.day)) c.clock.day = Math.max(1, Math.min(DAYS_PER_SEASON, Math.floor(opts.day)));
-          if (typeof opts.minutes === 'number' && isFinite(opts.minutes)) c.clock.minutes = ((opts.minutes % 1440) + 1440) % 1440;
+          if (typeof opts.minutes === 'number' && isFinite(opts.minutes)) {
+            c.clock.minutes = Math.floor(((opts.minutes % 1440) + 1440) % 1440);
+            resetClockBeat();
+          }
           if (opts.weather && WEATHER_META[opts.weather]) c.clock.weather = opts.weather;
           c.dayTime = deriveDayTimeFromMinutes(c.clock.minutes);
           c.weather = c.clock.weather;
@@ -11372,10 +11386,11 @@
         }
 
         function advanceGameClock(deltaMins) {
+          const step = Math.max(1, Math.round(Number(deltaMins) || 1));
           const c = ensureCottageState();
           const ck = c.clock;
-          const prevMin = ck.minutes;
-          let nextMin = prevMin + deltaMins;
+          const prevMin = Math.floor(ck.minutes);
+          let nextMin = prevMin + step;
           let wrappedDay = false;
           if (nextMin >= 1440) {
             nextMin -= 1440;
@@ -11401,7 +11416,7 @@
           if (crossedWeatherMark) {
             ck.weather = rollNaturalWeather(ck.season);
             c.weather = ck.weather;
-            ck.nextWeatherMin = (Math.floor(nextMin) + 180 + Math.floor(Math.random() * 140)) % 1440;
+            ck.nextWeatherMin = (nextMin + 180 + Math.floor(Math.random() * 140)) % 1440;
           }
           if (engine && engine.setClockState) engine.setClockState(ck);
           renderClockPill();
@@ -11410,6 +11425,43 @@
           if (nowTs - clockLastSaveTs > 15000 || wrappedDay || crossedWeatherMark) {
             clockLastSaveTs = nowTs;
             saveState();
+          }
+        }
+
+        function tickSmoothGameClock() {
+          if (!isOpen) return;
+          const nowMs = Date.now();
+          if (document.hidden) {
+            // Keep anchor paused while hidden; resume handler will compute capped catch-up smoothly!
+            return;
+          }
+          if (!clockAnchorRealMs) {
+            clockAnchorRealMs = nowMs;
+            return;
+          }
+          const elapsed = Math.max(0, nowMs - clockAnchorRealMs);
+          clockAnchorRealMs = nowMs;
+
+          // If returning from background/sleep (> 3.5s gap), cap catch-up smoothly at MAX_RESUME_CATCHUP_MINS (10 game mins)
+          // and roll them forward 1 minute per 200ms beat so it NEVER jumps abruptly or skips seasons!
+          if (elapsed > 3500) {
+            const catchup = Math.min(MAX_RESUME_CATCHUP_MINS, Math.floor(elapsed / MS_PER_GAME_MIN));
+            clockPendingCatchupMins = Math.min(MAX_RESUME_CATCHUP_MINS, clockPendingCatchupMins + catchup);
+            clockAccumMs = 0;
+          } else {
+            clockAccumMs += elapsed;
+          }
+
+          if (clockPendingCatchupMins > 0) {
+            clockPendingCatchupMins--;
+            advanceGameClock(1);
+            return;
+          }
+          if (clockAccumMs >= MS_PER_GAME_MIN) {
+            // Consume exactly one 1000ms beat per tick (prevents +2 jumps!)
+            clockAccumMs -= MS_PER_GAME_MIN;
+            if (clockAccumMs > MS_PER_GAME_MIN) clockAccumMs = clockAccumMs % MS_PER_GAME_MIN;
+            advanceGameClock(1);
           }
         }
 
@@ -11424,6 +11476,7 @@
           const nextDt = (DAYTIME_META[c.dayTime] || DAYTIME_META.day).next;
           const nextMeta = DAYTIME_META[nextDt];
           c.clock.minutes = nextMeta.min;
+          resetClockBeat();
           c.dayTime = nextDt;
           let weatherNote = '';
           if (nextDt === 'morning') {
@@ -12624,10 +12677,8 @@
             updatePromoCardStatus();
           }, 1200);
 
-          clockTickTimer = setInterval(() => {
-            if (!isOpen || document.hidden) return;
-            advanceGameClock(GAME_MINS_PER_REAL_SEC);
-          }, 1000);
+          resetClockBeat();
+          clockTickTimer = setInterval(tickSmoothGameClock, 200);
           syncPondAmbientAudio();
         }
 
@@ -12636,6 +12687,9 @@
           clearInterval(catRoamTimer); catRoamTimer = null;
           clearInterval(farmTickTimer); farmTickTimer = null;
           clearInterval(clockTickTimer); clockTickTimer = null;
+          clockAnchorRealMs = 0;
+          clockAccumMs = 0;
+          clockPendingCatchupMins = 0;
           clearInterval(pondAmbientTimer); pondAmbientTimer = null;
         }
 

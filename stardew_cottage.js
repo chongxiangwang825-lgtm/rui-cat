@@ -11,7 +11,11 @@
     interior: './sprites/stardew/map_interior.webp',
     farm: './sprites/stardew/map_farm.webp',
     interior_portrait: './sprites/stardew/map_interior_portrait.webp',
-    farm_portrait: './sprites/stardew/map_farm_portrait.webp'
+    farm_portrait: './sprites/stardew/map_farm_portrait.webp',
+    nezha_yard_spring: './sprites/stardew/map_nezha_yard_spring.webp?v=32',
+    nezha_yard_summer: './sprites/stardew/map_nezha_yard_summer.webp?v=32',
+    nezha_yard_autumn: './sprites/stardew/map_nezha_yard_autumn.webp?v=32',
+    nezha_yard_winter: './sprites/stardew/map_nezha_yard_winter.webp?v=32'
   };
 
   // Canonical 800x600 world-space rectangles covered by each native portrait map:
@@ -22,7 +26,7 @@
     balcony:    { x: 80, y: 0, w: 640, h: 600 },
     kitchen:    { x: 64, y: 0, w: 672, h: 600 },
     pond:       { x: 80, y: 0, w: 640, h: 600 },
-    nezha_yard: { x: 80, y: 0, w: 640, h: 600 },
+    nezha_yard: { x: 64, y: 0, w: 672, h: 600 },
     nezha_home: { x: 80, y: 0, w: 640, h: 600 }
   };
 
@@ -33,7 +37,7 @@
     balcony:    { x: 80, y: 0, w: 640, h: 600 },
     kitchen:    { x: 64, y: 0, w: 672, h: 600 },
     pond:       { x: 80, y: 0, w: 640, h: 600 },
-    nezha_yard: { x: 80, y: 0, w: 640, h: 600 },
+    nezha_yard: { x: 64, y: 0, w: 672, h: 600 },
     nezha_home: { x: 80, y: 0, w: 640, h: 600 }
   };
 
@@ -731,6 +735,17 @@
     loadImg('map_farm', MAP_URLS.farm);
     loadImg('map_interior_portrait', MAP_URLS.interior_portrait);
     loadImg('map_farm_portrait', MAP_URLS.farm_portrait);
+    loadImg('map_nezha_yard_spring', MAP_URLS.nezha_yard_spring);
+    loadImg('map_nezha_yard_summer', MAP_URLS.nezha_yard_summer);
+    loadImg('map_nezha_yard_autumn', MAP_URLS.nezha_yard_autumn);
+    loadImg('map_nezha_yard_winter', MAP_URLS.nezha_yard_winter);
+    function getNezhaYardImg() {
+      const k = 'map_nezha_yard_' + (season || 'spring');
+      if (imgOk(k)) return images[k];
+      if (imgOk('map_nezha_yard_summer')) return images.map_nezha_yard_summer;
+      if (imgOk('map_nezha_yard_spring')) return images.map_nezha_yard_spring;
+      return null;
+    }
     Object.keys(OUTFIT_SPRITE_URLS).forEach(k => loadImg('out_' + k, OUTFIT_SPRITE_URLS[k]));
     Object.keys(RUI_OUTFIT_SPRITE_URLS).forEach(k => loadImg('rui_' + k, RUI_OUTFIT_SPRITE_URLS[k]));
     Object.keys(CAT_SPRITE_URLS).forEach(k => loadImg('cat_' + k, CAT_SPRITE_URLS[k]));
@@ -6303,95 +6318,118 @@
     }
 
     function drawNezhaYardSurroundings(visL, visT, visR, visB) {
-      const vw = visR - visL;
-      const isNight = dayTime === 'night';
-      const isSunset = dayTime === 'sunset';
-      const isWinter = season === 'winter';
-      const isAutumn = season === 'autumn';
-      const sg = ctx.createLinearGradient(0, 0, 0, 148);
-      if (isNight) { sg.addColorStop(0, '#0f1838'); sg.addColorStop(1, '#2b406e'); }
-      else if (isSunset) { sg.addColorStop(0, '#cb665a'); sg.addColorStop(1, '#ffdfa3'); }
-      else if (isWinter) { sg.addColorStop(0, '#89b4d4'); sg.addColorStop(1, '#eaf2f7'); }
-      else { sg.addColorStop(0, '#62bceb'); sg.addColorStop(1, '#dff4e3'); }
-      ctx.fillStyle = sg;
-      ctx.fillRect(visL, visT, vw, Math.max(0, 152 - visT));
-      // Seamless lush seasonal bamboo & bush treeline behind courtyard wall across ultra-wide sides
-      const treeDk = isNight ? '#143022' : (isWinter ? '#3a5459' : (isAutumn ? '#594a24' : '#2d6b38'));
-      const treeMid = isNight ? '#1f4731' : (isWinter ? '#597a80' : (isAutumn ? '#8a6f2e' : '#438f44'));
-      const startX = Math.floor(visL / 40) * 40;
-      for (let tx = startX; tx < visR + 40; tx += 40) {
-        const h = 44 + ((Math.abs(tx) * 7) % 18);
-        drawPixelRect(tx, 134 - h, 42, h, treeDk);
-        drawPixelRect(tx + 4, 138 - h, 34, Math.max(8, h - 12), treeMid);
+      const nyImg = getNezhaYardImg();
+      if (nyImg) {
+        const vw = visR - visL;
+        const vh = visB - visT;
+        // Seamless horizontal mirrored edge-tiling matching map_farm.webp in landscape!
+        const stripW = 96;
+        if (visL < 0) {
+          let x = 0;
+          let flip = true;
+          while (x > visL) {
+            ctx.save();
+            if (flip) {
+              ctx.translate(x, 0);
+              ctx.scale(-1, 1);
+              ctx.drawImage(nyImg, 0, 0, stripW, MAP_H, 0, 0, stripW, MAP_H);
+            } else {
+              ctx.drawImage(nyImg, 0, 0, stripW, MAP_H, x - stripW, 0, stripW, MAP_H);
+            }
+            ctx.restore();
+            x -= stripW;
+            flip = !flip;
+          }
+        }
+        if (visR > MAP_W) {
+          let x = MAP_W;
+          let flip = true;
+          while (x < visR) {
+            ctx.save();
+            if (flip) {
+              ctx.translate(x + stripW, 0);
+              ctx.scale(-1, 1);
+              ctx.drawImage(nyImg, MAP_W - stripW, 0, stripW, MAP_H, 0, 0, stripW, MAP_H);
+            } else {
+              ctx.drawImage(nyImg, MAP_W - stripW, 0, stripW, MAP_H, x, 0, stripW, MAP_H);
+            }
+            ctx.restore();
+            x += stripW;
+            flip = !flip;
+          }
+        }
+        if (visT < 0) {
+          ctx.fillStyle = season === 'winter' ? '#17303d' : (season === 'autumn' ? '#2e1c14' : '#183820');
+          ctx.fillRect(visL, visT, vw, -visT + 2);
+        }
+        if (visB > MAP_H) {
+          ctx.fillStyle = season === 'winter' ? '#d4e5f0' : (season === 'autumn' ? '#635927' : '#2a5926');
+          ctx.fillRect(visL, MAP_H - 2, vw, visB - MAP_H + 4);
+        }
+        return;
       }
-      const wallCol = isNight ? '#6e767d' : (isSunset ? '#e5d4be' : '#ece9df');
-      const tileCol = isNight ? '#2a3340' : '#4d5761';
-      const tileDk = isNight ? '#1b222c' : '#353e47';
-      const grassCol = isNight ? (isWinter ? '#5c6e78' : '#22452b') : (isWinter ? '#dce9f0' : (isAutumn ? '#8c8a45' : '#63a64a'));
-      drawPixelRect(visL, 130, vw, 12, tileCol);
-      drawPixelRect(visL, 142, vw, 4, tileDk);
-      if (isWinter) drawPixelRect(visL, 128, vw, 5, isNight ? '#b5cee0' : '#f2f8fc');
-      drawPixelRect(visL, 146, vw, 122, wallCol);
-      drawPixelRect(visL, 266, vw, Math.max(0, visB - 266), grassCol);
+      const vw = visR - visL;
+      ctx.fillStyle = season === 'winter' ? '#c8dce8' : '#3a6e38';
+      ctx.fillRect(visL, visT, vw, visB - visT);
     }
 
     function drawNezhaYardDynamic() {
       const isNight = dayTime === 'night';
-      // 1. Sky stars/moon or sun/clouds
+      // 1. Subtle night firefly-like stars sparkling softly near the top canopy
       if (isNight) {
-        for (let s = 0; s < 26; s++) {
-          const sx = 90 + hash2(s + 31) * 620;
-          const sy = 10 + hash2(s + 71) * 76;
-          const tw = 0.35 + 0.65 * Math.abs(Math.sin(time * 2.1 + s * 1.5));
+        for (let s = 0; s < 14; s++) {
+          const sx = 96 + hash2(s + 31) * 608;
+          const sy = 14 + hash2(s + 71) * 70;
+          const tw = 0.28 + 0.62 * Math.abs(Math.sin(time * 2.1 + s * 1.5));
           ctx.fillStyle = `rgba(255, 250, 210, ${tw.toFixed(2)})`;
           ctx.fillRect(Math.round(sx), Math.round(sy), 3, 3);
         }
-      } else {
-        // Gentle drifting sky clouds
-        for (let cl = 0; cl < 3; cl++) {
-          const cx = ((cl * 260 + time * (6 + cl * 2)) % 880) - 40;
-          const cy = 22 + cl * 16;
-          drawPixelRect(cx, cy, 48, 10, 'rgba(255,255,255,0.68)');
-          drawPixelRect(cx + 10, cy - 6, 26, 6, 'rgba(255,255,255,0.82)');
-        }
       }
 
-      // 2. Swimming Koi Fish & Seasonal Lotus Pads in the Left Courtyard Pond!
+      // 2. Live Swimming Koi Fish & Delicate Water Shimmer inside the Painted Stone Lotus Pond (x=140..272, y=336..406)!
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(206, 371, 66, 34, 0, 0, Math.PI * 2);
+      ctx.clip();
+      // Subtle animated water shimmer pixels
+      for (let g = 0; g < 6; g++) {
+        const gx = 152 + ((g * 23 + Math.sin(time * 1.1 + g) * 8) % 108);
+        const gy = 346 + (g % 3) * 18 + Math.cos(time * 1.3 + g * 2) * 3;
+        const ga = 0.22 + 0.26 * (0.5 + 0.5 * Math.sin(time * 2.6 + g * 1.7));
+        drawPixelRect(gx, gy, 8, 2, `rgba(225, 252, 246, ${ga.toFixed(2)})`);
+      }
       yardKoi.forEach((k) => {
-        const wag = Math.sin(time * 5 + k.phase) * 2;
+        const wag = Math.sin(time * 5.2 + k.phase) * 2;
         const dir = k.vx >= 0 ? 1 : -1;
         const kx = Math.round(k.x), ky = Math.round(k.y);
-        drawPixelRect(kx - 7, ky - 3, 14, 6, k.col);
-        drawPixelRect(kx - 3 * dir, ky - 2, 5, 4, k.spot);
-        drawPixelRect(kx - 10 * dir, ky - 2 + Math.round(wag * 0.5), 4, 4, k.col);
+        // Subtle submerged shadow beneath koi
+        drawPixelRect(kx - 6, ky + 1, 12, 4, 'rgba(18, 56, 54, 0.35)');
+        drawPixelRect(kx - 6, ky - 2, 12, 5, k.col);
+        drawPixelRect(kx - 2 * dir, ky - 1, 4, 3, k.spot);
+        drawPixelRect(kx - 9 * dir, ky - 1 + Math.round(wag * 0.5), 4, 3, k.col);
       });
-      // Floating emerald lotus pads & seasonal blooming lotus flowers (most lush in summer!)
-      const showLotusBloom = (season !== 'winter');
-      [[146, 336, true], [198, 344, season === 'summer'], [242, 368, true], [164, 392, season === 'summer'], [218, 404, true]].forEach(([lx, ly, bloom], idx) => {
-        const bob = Math.round(Math.sin(time * 1.6 + idx) * 1.2);
-        drawPixelRect(lx - 11, ly - 5 + bob, 22, 10, isNight ? '#1f4f33' : (season === 'autumn' ? '#5e7a41' : '#3a8c4a'));
-        drawPixelRect(lx - 9, ly - 4 + bob, 18, 6, isNight ? '#2d6b44' : (season === 'autumn' ? '#7a944e' : '#5cb85c'));
-        drawPixelRect(lx + 6, ly - 2 + bob, 5, 3, isNight ? '#14383b' : '#338c7c'); // leaf notch
-        if (bloom && showLotusBloom) {
-          drawPixelRect(lx - 4, ly - 9 + bob, 8, 6, idx % 2 === 0 ? '#ff9ec4' : '#fff5e4');
-          drawPixelRect(lx - 2, ly - 11 + bob, 4, 4, idx % 2 === 0 ? '#ffd4e6' : '#ffffff');
-          drawPixelRect(lx - 1, ly - 8 + bob, 2, 2, '#ffe066');
-        }
-      });
+      ctx.restore();
 
-      // 3. Wooden Martial-Arts Training Post (练功木桩, x=668, y=428) with wobble when tapped or sparred by Xiaohei!
+      // 3. Wooden Martial-Arts Training Post (练功木桩, x=676, y=432) with warm pixel shading & wobble on tap!
       const wob = nezhaState.trainingWobble > 0 ? Math.sin(time * 36) * nezhaState.trainingWobble * 5 : 0;
-      const px = Math.round(668 + wob), py = 432;
-      drawPixelRect(px - 12, py - 2, 24, 8, 'rgba(20, 32, 20, 0.32)');
-      drawPixelRect(px - 8, py - 58, 16, 60, '#4a2e1a');
-      drawPixelRect(px - 6, py - 56, 12, 56, '#9c6c42');
-      drawPixelRect(px - 4, py - 54, 4, 52, '#bd8958');
-      drawPixelRect(px - 9, py - 42, 18, 12, '#d4bd8c');
-      drawPixelRect(px - 9, py - 38, 18, 2, '#9e8455');
-      drawPixelRect(px - 22, py - 46, 14, 5, '#6e4729');
-      drawPixelRect(px + 8, py - 36, 14, 5, '#6e4729');
+      const px = Math.round(676 + wob), py = 432;
+      ctx.fillStyle = 'rgba(20, 32, 18, 0.34)';
+      ctx.beginPath(); ctx.ellipse(px, py + 2, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+      drawPixelRect(px - 8, py - 58, 16, 60, '#3d2412');
+      drawPixelRect(px - 6, py - 56, 12, 56, '#8f5d34');
+      drawPixelRect(px - 4, py - 54, 4, 52, '#b88250');
+      drawPixelRect(px - 9, py - 42, 18, 12, '#cfb482');
+      drawPixelRect(px - 9, py - 38, 18, 2, '#8c7246');
+      drawPixelRect(px - 9, py - 34, 18, 2, '#8c7246');
+      drawPixelRect(px - 22, py - 47, 15, 6, '#4a2d17');
+      drawPixelRect(px - 20, py - 45, 13, 3, '#a67244');
+      drawPixelRect(px + 7, py - 37, 15, 6, '#4a2d17');
+      drawPixelRect(px + 8, py - 35, 12, 3, '#a67244');
+      if (season === 'winter') {
+        drawPixelRect(px - 7, py - 60, 14, 4, 'rgba(246, 252, 255, 0.90)');
+      }
 
-      // 4. Teleportation Rune Portal back to Cottage (x=162, y=520)
+      // 4. Teleportation Rune Portal back to Cottage on lower-left bluestone patio (x=162, y=520)
       drawTeleportPortal(162, 520, true);
     }
 
@@ -6402,8 +6440,8 @@
       const bounce = nezhaState.npcBounce.luye > 0 ? Math.sin(nezhaState.npcBounce.luye * Math.PI) * 10 : Math.sin(time * 2.2) * 1.1;
       const sittingTea = (!luyeAI.moving && luyeAI.spotId === 'pavilion_tea');
 
-      // Soft ground shadow
-      ctx.fillStyle = 'rgba(18, 30, 22, 0.30)';
+      // Soft warm ground contact shadow matching Stardew courtyard lighting
+      ctx.fillStyle = 'rgba(22, 28, 20, 0.34)';
       ctx.beginPath(); ctx.ellipse(lx, ly + 2, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
 
       const im = images.nz_luye;
@@ -6418,19 +6456,17 @@
         ctx.drawImage(im, Math.round(-dw / 2), Math.round(-dh), dw, dh);
         ctx.restore();
       }
-      // Small ceramic teacup prop when enjoying tea in the pavilion!
       if (sittingTea) {
         const cx = lx + 14 * luyeAI.facing, cy = ly - 44;
         drawPixelRect(cx - 4, cy, 8, 6, '#e8f4ec');
         drawPixelRect(cx - 3, cy + 1, 6, 3, '#6eb87a');
       }
-      // Subtle activity status icon above Luye when settled at a scenic spot
       if (!luyeAI.moving && luyeAI.icon) {
         const iy = Math.round(ly - 116 + Math.sin(time * 2.5) * 2);
         ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(luyeAI.icon, lx + 20, iy);
       }
-      drawNpcNameTag(lx, ly + 8, '鹿野', 'rgba(232, 242, 248, 0.94)', '#3f5266', '#26394d');
+      drawNpcNameTag(lx, ly + 8, '鹿野', 'rgba(236, 244, 248, 0.94)', '#3f5266', '#26394d');
     }
 
     function drawXiaohei() {
@@ -6443,13 +6479,11 @@
         ? -Math.abs(Math.sin(time * 5.2)) * 5 : 0;
       const bounce = nezhaState.npcBounce.xiaohei > 0 ? Math.sin(nezhaState.npcBounce.xiaohei * Math.PI) * 12 : Math.sin(time * 2.8 + 1.1) * 1.2;
 
-      // Ground shadow scaled to current form & pose!
       const shW = form === 'beast' ? (xiaoheiAI.lying ? 86 : 76) : (form === 'cat' ? 22 : 24);
       const shH = form === 'beast' ? 22 : 8;
-      ctx.fillStyle = 'rgba(14, 22, 18, 0.36)';
+      ctx.fillStyle = 'rgba(18, 26, 20, 0.36)';
       ctx.beginPath(); ctx.ellipse(xhX, xhY + 4, shW, shH, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Subtle emerald spirit aura under giant demon cat beast!
       if (form === 'beast') {
         const a = 0.25 + 0.12 * Math.sin(time * 4.5);
         ctx.strokeStyle = `rgba(92, 235, 168, ${a.toFixed(2)})`;
@@ -6467,20 +6501,18 @@
         if (walkRot !== 0) ctx.rotate(walkRot);
         if (xiaoheiAI.facing < 0 && form !== 'beast') ctx.scale(-1, 1);
         else if (xiaoheiAI.facing > 0 && form === 'beast') ctx.scale(-1, 1);
-        // Natural crouching/lounging pose when cat or beast lies down to rest!
         if (!xiaoheiAI.moving && xiaoheiAI.lying) {
           const breathe = Math.sin(time * 2.2) * 0.022;
           ctx.scale(1.09, (form === 'beast' ? 0.80 : 0.84) + breathe);
         } else if (!xiaoheiAI.moving && form === 'boy' && xiaoheiAI.spotId === 'pond_fish') {
-          ctx.scale(1.04, 0.91); // leaning forward curiously peering at koi!
+          ctx.scale(1.04, 0.91);
         }
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(im, Math.round(-dw / 2), Math.round(-dh), dw, dh);
         ctx.restore();
       }
 
-      // Playful golden courtyard butterfly hovering near Xiaohei when chasing!
-      if (form !== 'beast' && xiaoheiAI.spotId === 'chase_butterfly' && dayTime !== 'night' && weather !== 'rainy' && weather !== 'snowy') {
+      if (form !== 'beast' && xiaoheiAI.spotId === 'chase_butterfly' && dayTime !== 'night' && weather !== 'rainy' && weather !== 'snowy' && season !== 'winter') {
         const bx = Math.round(xiaoheiAI.bfX), by = Math.round(xiaoheiAI.bfY);
         const flap = Math.sin(xiaoheiAI.bfPhase) > 0 ? 4 : 2;
         drawPixelRect(bx - flap - 1, by - 2, flap, 4, '#ffe978');
@@ -6488,7 +6520,6 @@
         drawPixelRect(bx - 1, by - 2, 2, 4, '#4a2b12');
       }
 
-      // Morphing smoke cloud puff overlay right during transformation!
       if (nezhaState.morphFx > 0) {
         const f = nezhaState.morphFx;
         ctx.save();
@@ -6517,16 +6548,17 @@
       if (dayTime === 'night' || dayTime === 'sunset') {
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
-        const k = dayTime === 'night' ? 0.92 : 0.45;
-        [[358, 168, 62], [514, 168, 72], [102, 344, 46], [288, 396, 46]].forEach(([gx, gy, gr]) => {
-          const rad = ctx.createRadialGradient(gx, gy, 3, gx, gy, gr);
-          rad.addColorStop(0, `rgba(255, 226, 138, ${(0.68 * k).toFixed(2)})`);
-          rad.addColorStop(1, 'rgba(255, 180, 82, 0)');
+        const k = dayTime === 'night' ? 0.92 : 0.44;
+        // Warm glow aligned to stone lantern (264,398), pavilion (154,236), house door (358,224), and wide bookshelf window (538,216)
+        [[264, 398, 56], [154, 236, 62], [358, 224, 68], [538, 216, 108]].forEach(([gx, gy, gr]) => {
+          const rad = ctx.createRadialGradient(gx, gy, 4, gx, gy, gr);
+          rad.addColorStop(0, `rgba(255, 222, 134, ${(0.64 * k).toFixed(2)})`);
+          rad.addColorStop(1, 'rgba(255, 176, 78, 0)');
           ctx.fillStyle = rad;
           ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill();
         });
         ctx.restore();
-        if (weather !== 'rainy') {
+        if (weather !== 'rainy' && weather !== 'snowy' && season !== 'winter') {
           fireflies.forEach((f, idx) => {
             const fx = 110 + ((f.x * 1.15 + idx * 29) % 580);
             const fy = 260 + ((f.y * 0.8 + idx * 17) % 190);
@@ -6664,23 +6696,46 @@
       pr(667, 287, 18, 8, lm === 'gaming' ? '#8c5cff' : (lm === 'movie' ? '#4a4e5c' : '#ffd866'));
       pr(667, 298, 7, 7, '#68c481'); pr(678, 298, 7, 7, '#58a6d8');
 
-      // 6. Warm Modern Wood Plank Floor (y = 276..600)
+      // 6. Warm Modern Wood Plank Floor with subtle grain, staggered joints & soft wall-base ambient shadow (y = 276..600)
       const flA = lm === 'movie' ? '#6e523a' : '#9c7754';
       const flB = lm === 'movie' ? '#634933' : '#8f6b49';
+      const flHi = lm === 'movie' ? 'rgba(255, 224, 184, 0.05)' : 'rgba(255, 232, 192, 0.11)';
       const flLine = lm === 'movie' ? '#4f3927' : '#735336';
       pr(0, 276, MAP_W, 324, flA);
-      for (let fy = 276; fy < MAP_H; fy += 24) {
-        if ((fy / 24) % 2 === 0) pr(0, fy, MAP_W, 24, flB);
+      for (let row = 0, fy = 276; fy < MAP_H; fy += 24, row++) {
+        if (row % 2 === 0) pr(0, fy, MAP_W, 24, flB);
         pr(0, fy, MAP_W, 2, flLine);
+        pr(0, fy + 3, MAP_W, 3, flHi);
+        // Staggered horizontal plank end-joints & subtle wood knots
+        const off = (row % 3) * 68 + 34;
+        for (let jx = off; jx < MAP_W; jx += 180) {
+          pr(jx, fy + 2, 2, 22, flLine);
+          pr(jx + 28, fy + 10, 14, 2, 'rgba(72, 46, 24, 0.16)');
+        }
       }
+      // Sleek modern charcoal baseboard + soft wall-floor ambient occlusion gradient
+      pr(0, 270, MAP_W, 8, '#262326');
+      const wallAO = b.createLinearGradient(0, 278, 0, 304);
+      wallAO.addColorStop(0, 'rgba(22, 14, 10, 0.34)');
+      wallAO.addColorStop(1, 'rgba(22, 14, 10, 0)');
+      b.fillStyle = wallAO;
+      b.fillRect(0, 278, MAP_W, 26);
+      // Grounded shadow beneath TV console, tower speakers, bookshelf & soda fridge
+      b.fillStyle = 'rgba(18, 12, 8, 0.24)';
+      b.fillRect(86, 274, 204, 8);
+      b.fillRect(516, 266, 178, 12);
 
-      // 7. Large Round Cream Plush Living Rug (米白圆形长毛地毯 — straight from nezha_sheet_1 & ref-35.jpg!)
+      // 7. Large Round Cream Plush Living Rug with soft contact shadow & cozy wool weave
       b.save();
+      b.beginPath(); b.ellipse(396, 417, 210, 97, 0, 0, Math.PI * 2); b.closePath();
+      b.fillStyle = 'rgba(32, 20, 12, 0.22)'; b.fill();
       b.beginPath(); b.ellipse(396, 412, 206, 94, 0, 0, Math.PI * 2); b.closePath();
       b.fillStyle = lm === 'movie' ? '#9e927c' : '#d6cbb4'; b.fill();
       b.beginPath(); b.ellipse(396, 410, 198, 88, 0, 0, Math.PI * 2); b.closePath();
       b.fillStyle = lm === 'movie' ? '#bfb39b' : '#f2ead7'; b.fill();
-      // Subtle plush texture speckles
+      b.beginPath(); b.ellipse(396, 408, 186, 80, 0, 0, Math.PI * 2); b.closePath();
+      b.strokeStyle = lm === 'movie' ? 'rgba(145, 134, 114, 0.5)' : 'rgba(206, 193, 166, 0.65)';
+      b.lineWidth = 2; b.stroke();
       b.fillStyle = lm === 'movie' ? '#b0a38b' : '#e6dcc5';
       for (let rx = 230; rx < 560; rx += 26) {
         for (let ry = 350; ry < 470; ry += 22) {
@@ -6692,14 +6747,17 @@
       b.restore();
 
       // 8. Traditional Wooden Shoji Lattice Exit Doorway on Lower-Left (🚪 出院子, x=104..202, y=496..576)
+      b.fillStyle = 'rgba(24, 14, 8, 0.28)';
+      b.fillRect(102, 568, 102, 10);
       pr(104, 496, 98, 76, '#3d2717');
       pr(108, 500, 90, 68, '#7a5233');
       pr(114, 506, 78, 56, '#efe6cf');
       for (let lx = 134; lx <= 174; lx += 20) pr(lx, 506, 3, 56, '#5c3c24');
       for (let ly = 524; ly <= 544; ly += 20) pr(114, ly, 78, 3, '#5c3c24');
-      // Subtle wooden floor mat inside doorway
-      pr(118, 480, 70, 14, '#6b8c63');
-      pr(122, 483, 62, 8, '#87ab7d');
+      // Cozy woven entry mat inside doorway
+      pr(116, 478, 74, 16, '#4c6947');
+      pr(118, 480, 70, 12, '#6b8c63');
+      pr(122, 483, 62, 6, '#87ab7d');
 
       nezhaHomeStaticCanvas = c;
       nezhaHomeStaticMode = modeKey;
@@ -6727,27 +6785,38 @@
       const isNight = dayTime === 'night';
       const isSunset = dayTime === 'sunset';
 
-      // 1. Panoramic Glass Window Courtyard View + Motorized Sliding Charcoal Curtains (x=296..504, y=84..252)
+      // 1. Panoramic Glass Window showing the REAL handcrafted seasonal pixel-art courtyard outside! (x=298..502, y=84..250)
       const wx = 298, wy = 84, ww = 204, wh = 166;
-      // Outside sky & seasonal maple/sakura/bamboo/snow garden visible through the panoramic window!
-      drawPixelRect(wx, wy, ww, 72, isNight ? '#16244a' : (isSunset ? '#f09f68' : (season === 'winter' ? '#b3d1e6' : '#8ed9f5')));
-      drawPixelRect(wx, wy + 72, ww, 94, isNight ? '#1b3d28' : (season === 'winter' ? '#dce9f2' : (season === 'autumn' ? '#8c8a45' : (isSunset ? '#587d38' : '#66ab4e'))));
-      // Distant white courtyard wall & seasonal branches framing window
-      drawPixelRect(wx + 12, wy + 52, 180, 44, isNight ? '#5c6670' : '#ece9df');
-      drawPixelRect(wx + 10, wy + 46, 184, 8, season === 'winter' ? '#edf6fc' : '#4a545e');
-      // Seasonal left foliage (Spring pink cherry / Summer emerald / Autumn orange-red maple / Winter snow)
-      const winLeafA = season === 'spring' ? '#e888a8' : (season === 'summer' ? '#369948' : (season === 'winter' ? '#d8e8f2' : '#e05b32'));
-      const winLeafB = season === 'spring' ? '#ffbfd4' : (season === 'summer' ? '#6ad168' : (season === 'winter' ? '#ffffff' : '#f29b38'));
-      drawPixelRect(wx + 4, wy + 18, 72, 48, isNight ? '#1f4a2e' : (season === 'winter' ? '#6a8a94' : '#4fa346'));
-      drawPixelRect(wx + 16, wy + 28, 46, 30, isNight ? '#6e2e20' : winLeafA);
-      drawPixelRect(wx + 24, wy + 24, 24, 14, isNight ? '#874832' : winLeafB);
-      drawPixelRect(wx + 140, wy + 24, 58, 96, isNight ? '#1c4f31' : (season === 'winter' ? '#7a9ca6' : '#58b84e'));
-      drawPixelRect(wx + 154, wy + 42, 34, 62, isNight ? '#2b6b42' : (season === 'winter' ? '#e6f3fa' : '#82d667'));
-      if (isNight) {
-        drawPixelRect(wx + 88, wy + 20, 4, 4, '#fff8c4');
-        drawPixelRect(wx + 124, wy + 34, 3, 3, '#fff8c4');
+      const nyImg = getNezhaYardImg();
+      if (nyImg) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(wx, wy, ww, wh);
+        ctx.clip();
+        ctx.imageSmoothingEnabled = false;
+        // Frame the lush pavilion, moon gate, lotus pond & seasonal canopy cleanly through the panoramic window!
+        ctx.drawImage(nyImg, 36, 40, 310, 252, wx, wy, ww, wh);
+        if (isNight) {
+          ctx.fillStyle = 'rgba(14, 24, 58, 0.52)';
+          ctx.fillRect(wx, wy, ww, wh);
+          drawPixelRect(wx + 86, wy + 18, 3, 3, '#fff8c4');
+          drawPixelRect(wx + 126, wy + 30, 3, 3, '#fff8c4');
+        } else if (isSunset) {
+          ctx.fillStyle = 'rgba(255, 132, 60, 0.22)';
+          ctx.fillRect(wx, wy, ww, wh);
+        }
+        // Subtle diagonal glass pane sheen
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.beginPath();
+        ctx.moveTo(wx + 14, wy); ctx.lineTo(wx + 56, wy);
+        ctx.lineTo(wx + 12, wy + wh); ctx.lineTo(wx - 20, wy + wh);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      } else {
+        drawPixelRect(wx, wy, ww, 72, isNight ? '#16244a' : (isSunset ? '#f09f68' : '#8ed9f5'));
+        drawPixelRect(wx, wy + 72, ww, 94, isNight ? '#1b3d28' : '#66ab4e');
       }
-      // Subtle glass mullions
+      // Sleek dark window mullions
       drawPixelRect(wx + 68, wy, 3, wh, '#2a2c33');
       drawPixelRect(wx + 136, wy, 3, wh, '#2a2c33');
 
@@ -8546,10 +8615,10 @@
         yardKoi.forEach(k => {
           k.x += k.vx * dt;
           k.y += k.vy * dt;
-          if (k.x < 138) { k.x = 138; k.vx = Math.abs(k.vx); }
-          if (k.x > 262) { k.x = 262; k.vx = -Math.abs(k.vx); }
-          if (k.y < 334) { k.y = 334; k.vy = Math.abs(k.vy); }
-          if (k.y > 406) { k.y = 406; k.vy = -Math.abs(k.vy); }
+          if (k.x < 154) { k.x = 154; k.vx = Math.abs(k.vx); }
+          if (k.x > 256) { k.x = 256; k.vx = -Math.abs(k.vx); }
+          if (k.y < 348) { k.y = 348; k.vy = Math.abs(k.vy); }
+          if (k.y > 394) { k.y = 394; k.vy = -Math.abs(k.vy); }
         });
       }
 
@@ -9750,18 +9819,19 @@
       if (!isOut) return;
 
       ctx.save();
+      const tintMul = (currentMap === 'nezha_yard' && getNezhaYardImg()) ? 0.28 : 1.0;
       // Subtle harmonious seasonal color atmosphere
       if (season === 'spring') {
-        ctx.fillStyle = 'rgba(195, 245, 200, 0.045)';
+        ctx.fillStyle = `rgba(195, 245, 200, ${(0.045 * tintMul).toFixed(3)})`;
         ctx.fillRect(visL, visT, visR - visL, visB - visT);
       } else if (season === 'summer') {
-        ctx.fillStyle = 'rgba(255, 236, 150, 0.05)';
+        ctx.fillStyle = `rgba(255, 236, 150, ${(0.05 * tintMul).toFixed(3)})`;
         ctx.fillRect(visL, visT, visR - visL, visB - visT);
       } else if (season === 'autumn') {
-        ctx.fillStyle = 'rgba(232, 138, 48, 0.105)';
+        ctx.fillStyle = `rgba(232, 138, 48, ${(0.105 * tintMul).toFixed(3)})`;
         ctx.fillRect(visL, visT, visR - visL, visB - visT);
       } else if (season === 'winter') {
-        ctx.fillStyle = 'rgba(182, 214, 245, 0.13)';
+        ctx.fillStyle = `rgba(182, 214, 245, ${(0.13 * tintMul).toFixed(3)})`;
         ctx.fillRect(visL, visT, visR - visL, visB - visT);
       }
 
@@ -10340,7 +10410,12 @@
       } else if (currentMap === 'nezha_yard') {
         if (!isPortraitView()) drawNezhaYardSurroundings(visL, visT, visR, visB);
         else if (visT < -1 || visB > MAP_H + 1) drawWarmTimberVineBorder(visL, visT, visR, visB, { x: 0, y: 0, w: MAP_W, h: MAP_H });
-        ctx.drawImage(ensureNezhaYardStaticCanvas(), 0, 0, MAP_W, MAP_H);
+        const nyBg = getNezhaYardImg();
+        if (nyBg) {
+          ctx.drawImage(nyBg, 0, 0, MAP_W, MAP_H);
+        } else {
+          ctx.drawImage(ensureNezhaYardStaticCanvas(), 0, 0, MAP_W, MAP_H);
+        }
         drawNezhaYardDynamic();
       } else if (currentMap === 'nezha_home') {
         if (!isPortraitView()) drawNezhaHomeSurroundings(visL, visT, visR, visB);
