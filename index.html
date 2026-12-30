@@ -10968,7 +10968,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=36';
+            s.src = './stardew_cottage.js?v=37';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -11270,24 +11270,24 @@
         // ==================== v36 SNACK STREET BUY BUTTON & SHOP META ====================
         const SNACK_SHOP_UI = {
           beagle: {
-            avatar: './sprites/stardew/px_shop_beagle.webp?v=36',
+            avatar: './sprites/stardew/px_shop_beagle.webp?v=37',
             food: '热腾腾红汤麻辣烫', emoji: '🍢', cost: 12, color: '#c44a24',
-            buyLine: '比格多栋犬翻着死鱼眼把一大碗红汤串串推出来：「喏，趁热吃，吃完赶紧走。」崇宝和蕊吸溜吸溜吃得超香！（🍃-12，💚+2）🍢🔥'
+            buyLine: '比格多栋犬翻着死鱼眼把一大碗红汤串串推出来：「喏，趁热吃，吃完赶紧走。」崇宝和蕊走到红伞桌旁，端着碗夹菜呼呼吹气吃得超香！（🍃-12，💚+2）🍢🔥'
           },
           hajimi: {
-            avatar: './sprites/stardew/px_shop_hajimi.webp?v=36',
+            avatar: './sprites/stardew/px_shop_hajimi.webp?v=37',
             food: '哈基米南北绿豆糕', emoji: '🍡', cost: 8, color: '#4c9436',
-            buyLine: '哈基米晃晃绿豆小叶递出一盒冰凉软糯的南北绿豆糕：「哈基米～南北绿豆！甜而不腻哦♪」崇宝喂蕊吃了一口！（🍃-8，💚+2）🌿🍡'
+            buyLine: '哈基米晃晃绿豆小叶递出一盒冰凉软糯的南北绿豆糕：「哈基米～南北绿豆！甜而不腻哦♪」崇宝和蕊拿着绿豆糕你一口我一口！（🍃-8，💚+2）🌿🍡'
           },
           spongebob: {
-            avatar: './sprites/stardew/px_shop_spongebob.webp?v=36',
+            avatar: './sprites/stardew/px_shop_spongebob.webp?v=37',
             food: '麦当劳汉堡薯条套餐', emoji: '🍔', cost: 12, color: '#d48715',
-            buyLine: '海绵宝宝元气满满举起托盘：「我准备好了！现煎双层巨无霸配金黄脆薯条出炉啦！」两人咯吱咯吱啃得超满足！（🍃-12，💚+2）🍔🍟'
+            buyLine: '海绵宝宝元气满满举起托盘：「我准备好了！现煎双层巨无霸配金黄脆薯条出炉啦！」两人双手捧着大汉堡啊呜啃得超满足！（🍃-12，💚+2）🍔🍟'
           },
           patrick: {
-            avatar: './sprites/stardew/px_shop_patrick.webp?v=36',
+            avatar: './sprites/stardew/px_shop_patrick.webp?v=37',
             food: '蜜雪冰城雪王甜筒', emoji: '🍦', cost: 6, color: '#d9303b',
-            buyLine: '派大星哼着「你爱我我爱你蜜雪冰城甜蜜蜜～」打出两支高高胖胖的雪王甜筒！冰冰甜甜的真幸福！（🍃-6，💚+2）🍦👑'
+            buyLine: '派大星哼着「你爱我我爱你蜜雪冰城甜蜜蜜～」打出两支高高胖胖的雪王甜筒！两人并肩舔着冰激凌甜筒好幸福！（🍃-6，💚+2）🍦👑'
           }
         };
         let activeSnackBuyShopId = null;
@@ -13724,34 +13724,34 @@
                   setDialogue(
                     '比格多栋犬 · 不卖了！！',
                     '「不卖了！！」比格多栋犬头顶刷地冒出两根触须、四脚着地，顶着死鱼眼气呼呼扭头走掉了！！等它消气一会儿自己走回来吧 😂🌶️',
-                    './sprites/stardew/px_shop_beagle_walk.webp?v=36', '不卖了!', '#b3341b'
+                    './sprites/stardew/px_shop_beagle_walk.webp?v=37', '不卖了!', '#b3341b'
                   );
                 } else if (info.kind === 'beagle_closed') {
                   hideSnackBuyBtn();
                   setDialogue(
                     '比格多栋犬麻辣烫 · 暂歇',
                     '红汤锅还在咕嘟冒着泡泡，店主比格多栋犬刚气得四脚着地走掉了～过一会儿消完气就会自己走回来恢复营业啦 🌶️💨',
-                    './sprites/stardew/px_shop_beagle_walk.webp?v=36', '歇业中', '#9c4d35'
+                    './sprites/stardew/px_shop_beagle_walk.webp?v=37', '歇业中', '#9c4d35'
                   );
                 } else if (info.kind === 'beagle_returned') {
                   setDialogue(
                     '比格多栋犬 · 恢复营业',
                     '比格多栋犬慢悠悠踱回摊位后面重新抱起胳膊：「哼，回来继续煮串了。这次好好买麻辣烫，别再乱戳我了。」🌶️😒',
-                    './sprites/stardew/px_shop_beagle.webp?v=36', '回来了', '#c44a24'
+                    './sprites/stardew/px_shop_beagle.webp?v=37', '回来了', '#c44a24'
                   );
                 } else if (info.kind === 'hajimi_sing') {
                   showSnackBuyBtn('hajimi');
                   setDialogue(
                     '哈基米 · 现场献唱《蓝莲哈》',
                     '🎸 哈基米抱着小吉他深情开唱《蓝莲哈》！「哈基米南北绿豆～♪」（放完自动停；播放中再点哈基米一次立即关掉，声音设置里可调「蓝莲哈音量」）',
-                    './sprites/stardew/px_shop_hajimi.webp?v=36', '演唱中♪', '#3d8f2c'
+                    './sprites/stardew/px_shop_hajimi.webp?v=37', '演唱中♪', '#3d8f2c'
                   );
                 } else if (info.kind === 'hajimi_stop') {
                   showSnackBuyBtn('hajimi');
                   setDialogue(
                     '哈基米 · 演奏暂停',
                     '哈基米利落地按住吉他琴弦收音：「好嘞！《蓝莲哈》先唱到这儿，想再听的话再点我 5 次就行哦 🎸🌿」',
-                    './sprites/stardew/px_shop_hajimi.webp?v=36', '已关掉', '#4c9436'
+                    './sprites/stardew/px_shop_hajimi.webp?v=37', '已关掉', '#4c9436'
                   );
                 } else if (info.kind === 'vacant') {
                   hideSnackBuyBtn();
@@ -14656,6 +14656,7 @@
           getParkState: () => (engine && engine.getParkState) ? engine.getParkState() : null,
           getSnackState: () => (engine && engine.getSnackState) ? engine.getSnackState() : null,
           buySnack: (shopId) => buySnackFromShop(shopId),
+          debugSetEatingStage: (shopId, t) => (engine && engine.debugSetEatingStage) ? engine.debugSetEatingStage(shopId, t) : false,
           triggerBeagleWalkOff: () => (engine && engine.triggerBeagleWalkOff) ? engine.triggerBeagleWalkOff() : false,
           getLaoWuSfxCount: () => laoWuSfxCount,
           resetLaoWuSfxCount: () => { laoWuSfxCount = 0; },

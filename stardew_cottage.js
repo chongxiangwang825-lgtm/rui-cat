@@ -102,13 +102,13 @@
     orange_arch: './sprites/stardew/px_park_orange_arch.webp?v=35'
   };
 
-  // v36 Snack Street Food Court Shopkeepers & Official Pixel Brand Logos
+  // v37 Unified Stardew 16-bit Snack Street Shopkeepers & Official Pixel Brand Logos
   const SNACK_SPRITE_URLS = {
-    beagle: './sprites/stardew/px_shop_beagle.webp?v=36',
-    beagle_walk: './sprites/stardew/px_shop_beagle_walk.webp?v=36',
-    hajimi: './sprites/stardew/px_shop_hajimi.webp?v=36',
-    spongebob: './sprites/stardew/px_shop_spongebob.webp?v=36',
-    patrick: './sprites/stardew/px_shop_patrick.webp?v=36',
+    beagle: './sprites/stardew/px_shop_beagle.webp?v=37',
+    beagle_walk: './sprites/stardew/px_shop_beagle_walk.webp?v=37',
+    hajimi: './sprites/stardew/px_shop_hajimi.webp?v=37',
+    spongebob: './sprites/stardew/px_shop_spongebob.webp?v=37',
+    patrick: './sprites/stardew/px_shop_patrick.webp?v=37',
     logo_mcdonalds: './sprites/stardew/logo_mcdonalds.webp?v=36',
     logo_mixue: './sprites/stardew/logo_mixue.webp?v=36'
   };
@@ -8213,26 +8213,30 @@
       }
     }
 
-    // ==================== v36 SNACK STREET FOOD COURT (snack_street) ====================
+    // ==================== v37 SNACK STREET FOOD COURT (snack_street) ====================
     const SNACK_SHOPS = {
       beagle: {
         id: 'beagle', name: '比格多栋犬麻辣烫', keeper: '比格多栋犬', foodName: '热腾腾红汤麻辣烫', cost: 12,
-        cx: 160, cy: 198, standX: 160, standY: 280, eatX: 160, eatY: 344,
+        cx: 178, cy: 196, standX: 162, standY: 278,
+        tableX: 156, tableY: 316, eatX: 192, eatY: 364, ruiEatX: 240, ruiEatY: 364,
         sign: { x: 102, y: 94, w: 116, h: 26 }
       },
       hajimi: {
         id: 'hajimi', name: '哈基米南北绿豆糕', keeper: '哈基米', foodName: '哈基米南北绿豆糕', cost: 8,
-        cx: 320, cy: 198, standX: 320, standY: 280, eatX: 320, eatY: 344,
+        cx: 324, cy: 196, standX: 320, standY: 278,
+        tableX: 340, tableY: 316, eatX: 316, eatY: 364, ruiEatX: 364, ruiEatY: 364,
         sign: { x: 262, y: 94, w: 116, h: 26 }
       },
       spongebob: {
         id: 'spongebob', name: "海绵宝宝 McDonald's 汉堡", keeper: '海绵宝宝', foodName: '麦当劳汉堡薯条套餐', cost: 12,
-        cx: 480, cy: 198, standX: 480, standY: 280, eatX: 480, eatY: 344,
+        cx: 486, cy: 196, standX: 480, standY: 278,
+        tableX: 518, tableY: 316, eatX: 494, eatY: 364, ruiEatX: 542, ruiEatY: 364,
         sign: { x: 422, y: 94, w: 116, h: 26 }
       },
       patrick: {
         id: 'patrick', name: '派大星蜜雪冰城冰激凌', keeper: '派大星', foodName: '蜜雪冰城雪王甜筒', cost: 6,
-        cx: 640, cy: 198, standX: 640, standY: 280, eatX: 640, eatY: 344,
+        cx: 642, cy: 196, standX: 636, standY: 278,
+        tableX: 640, tableY: 316, eatX: 556, eatY: 364, ruiEatX: 604, ruiEatY: 364,
         sign: { x: 582, y: 94, w: 116, h: 26 }
       }
     };
@@ -8251,19 +8255,30 @@
       '🎶 蓝莲哈——自由飞翔♪'
     ];
 
+    const SNACK_EAT_ACTIVE_DUR = 6.4; // 4 progressive shrinking stages (1.6s each)
+    const SNACK_EAT_TOTAL_DUR  = 7.8; // + 1.4s blissful finished-hearts celebration!
+
     const snackState = {
       pending: null,       // { kind, id, tx, ty }
       activeShop: null,    // last visited shop id
-      eating: { active: false, shopId: null, timer: 0, duration: 5.5 },
-      beagle: { tapCount: 0, mode: 'open', timer: 0, x: 160, y: 198, facing: 1, quip: '', quipTimer: 0 },
+      eating: { active: false, shopId: null, phase: 'idle', timer: 0, eatTimer: 0, duration: SNACK_EAT_TOTAL_DUR, stage: 0, finishBurstDone: false },
+      beagle: { tapCount: 0, mode: 'open', timer: 0, x: 178, y: 196, facing: 1, quip: '', quipTimer: 0 },
       hajimi: { tapCount: 0, singing: false, lyricTimer: 0, lyricIdx: 0 }
     };
 
-    function resetSnackStateOnLeave() {
-      snackState.pending = null;
+    function cancelSnackEating() {
       snackState.eating.active = false;
       snackState.eating.shopId = null;
+      snackState.eating.phase = 'idle';
       snackState.eating.timer = 0;
+      snackState.eating.eatTimer = 0;
+      snackState.eating.stage = 0;
+      snackState.eating.finishBurstDone = false;
+    }
+
+    function resetSnackStateOnLeave() {
+      snackState.pending = null;
+      cancelSnackEating();
       if (snackState.hajimi.singing) {
         snackState.hajimi.singing = false;
         callbacks.stopLanLianHaAudio();
@@ -8284,12 +8299,12 @@
       snackState.beagle.tapCount = 0;
       snackState.beagle.mode = 'walking_away';
       snackState.beagle.timer = 0;
-      snackState.beagle.x = 160;
-      snackState.beagle.y = 202;
+      snackState.beagle.x = 178;
+      snackState.beagle.y = 204;
       snackState.beagle.facing = -1;
       snackState.beagle.quip = '不卖了！！';
       snackState.beagle.quipTimer = 3.2;
-      spawnParticles(160, 174, 10, '#ff6b4a', 110, -110, -40, 4, 0.7);
+      spawnParticles(178, 168, 10, '#ff6b4a', 110, -110, -40, 4, 0.7);
       callbacks.playSfx('escape');
       return true;
     }
@@ -8301,16 +8316,37 @@
         callbacks.onSnackInteract({ kind: 'beagle_closed' });
         return false;
       }
+      snackState.pending = null;
       snackState.eating.active = true;
       snackState.eating.shopId = shopId;
+      snackState.eating.phase = 'walking';
       snackState.eating.timer = 0;
-      snackState.eating.duration = 5.5;
-      // Walk gently to a clear eating spot right beside the stall's umbrella table
-      const eatX = Math.max(120, Math.min(680, sh.cx - 14));
-      const eatY = 266;
-      startWalkTo(eatX, eatY);
-      spawnParticles(sh.cx, sh.cy - 20, 12, '#ffe066', 120, -120, -40, 5, 0.8);
+      snackState.eating.eatTimer = 0;
+      snackState.eating.duration = SNACK_EAT_TOTAL_DUR;
+      snackState.eating.stage = 0;
+      snackState.eating.finishBurstDone = false;
+      // Walk together to the shop's color-matched umbrella dining table!
+      startWalkTo(sh.eatX, sh.eatY);
+      spawnParticles(sh.cx, sh.cy - 24, 12, '#ffe066', 120, -120, -40, 5, 0.8);
       callbacks.playSfx('catch');
+      return true;
+    }
+
+    function debugSetEatingStage(shopId, eatTimerSec) {
+      const sh = SNACK_SHOPS[shopId];
+      if (!sh || currentMap !== 'snack_street') return false;
+      snackState.pending = null;
+      actor.x = sh.eatX; actor.y = sh.eatY; actor.tx = sh.eatX; actor.ty = sh.eatY; actor.moving = false; actor.facing = 1;
+      rui.x = sh.ruiEatX; rui.y = sh.ruiEatY; rui.tx = sh.ruiEatX; rui.ty = sh.ruiEatY; rui.moving = false; rui.facing = -1;
+      const t = Math.max(0, Math.min(SNACK_EAT_TOTAL_DUR - 0.1, Number(eatTimerSec) || 0));
+      snackState.eating.active = true;
+      snackState.eating.shopId = shopId;
+      snackState.eating.timer = t;
+      snackState.eating.eatTimer = t;
+      snackState.eating.duration = SNACK_EAT_TOTAL_DUR;
+      snackState.eating.phase = t >= SNACK_EAT_ACTIVE_DUR ? 'finished' : 'eating';
+      snackState.eating.stage = t >= SNACK_EAT_ACTIVE_DUR ? 4 : Math.min(3, Math.floor((t / SNACK_EAT_ACTIVE_DUR) * 4));
+      snackState.eating.finishBurstDone = (t >= SNACK_EAT_ACTIVE_DUR);
       return true;
     }
 
@@ -8319,10 +8355,10 @@
       if (hitRect(pt, HOTSPOTS.snackExitPark)) return { kind: 'door', target: 'park', rx: 674, ry: 306 };
       if (hitRect(pt, HOTSPOTS.snackRoadWest)) return { kind: 'snack_road', dir: 'west', rx: 126, ry: 306 };
       if (hitRect(pt, HOTSPOTS.snackRoadSouth)) return { kind: 'snack_road', dir: 'south', rx: 400, ry: 566 };
-      if (hitRect(pt, HOTSPOTS.snackShopBeagle)) return { kind: 'snack_shop', id: 'beagle', rx: 160, ry: 184 };
-      if (hitRect(pt, HOTSPOTS.snackShopHajimi)) return { kind: 'snack_shop', id: 'hajimi', rx: 320, ry: 184 };
-      if (hitRect(pt, HOTSPOTS.snackShopSpongeBob)) return { kind: 'snack_shop', id: 'spongebob', rx: 480, ry: 184 };
-      if (hitRect(pt, HOTSPOTS.snackShopPatrick)) return { kind: 'snack_shop', id: 'patrick', rx: 640, ry: 184 };
+      if (hitRect(pt, HOTSPOTS.snackShopBeagle)) return { kind: 'snack_shop', id: 'beagle', rx: 164, ry: 184 };
+      if (hitRect(pt, HOTSPOTS.snackShopHajimi)) return { kind: 'snack_shop', id: 'hajimi', rx: 324, ry: 184 };
+      if (hitRect(pt, HOTSPOTS.snackShopSpongeBob)) return { kind: 'snack_shop', id: 'spongebob', rx: 486, ry: 184 };
+      if (hitRect(pt, HOTSPOTS.snackShopPatrick)) return { kind: 'snack_shop', id: 'patrick', rx: 642, ry: 184 };
       for (let i = 0; i < SNACK_VACANTS.length; i++) {
         if (hitRect(pt, SNACK_VACANTS[i].rect)) {
           return { kind: 'snack_vacant', id: SNACK_VACANTS[i].id, rx: SNACK_VACANTS[i].x, ry: SNACK_VACANTS[i].y };
@@ -8349,7 +8385,7 @@
         }
         snackState.beagle.quip = `不耐烦 ${snackState.beagle.tapCount}/5`;
         snackState.beagle.quipTimer = 2.0;
-        spawnParticles(160, 172, 6, '#ff8855', 70, -80, -30, 3, 0.55);
+        spawnParticles(178, 162, 6, '#ff8855', 70, -80, -30, 3, 0.55);
         callbacks.onSnackInteract({ kind: 'shop', id: 'beagle', tapCount: snackState.beagle.tapCount, shop: sh });
         return;
       }
@@ -8369,12 +8405,12 @@
           snackState.hajimi.singing = true;
           snackState.hajimi.lyricTimer = 0;
           snackState.hajimi.lyricIdx = 0;
-          spawnParticles(320, 164, 14, '#7be058', 120, -130, -40, 4, 0.85);
+          spawnParticles(324, 158, 14, '#7be058', 120, -130, -40, 4, 0.85);
           callbacks.syncLanLianHaAudio(true);
           callbacks.onSnackInteract({ kind: 'hajimi_sing', shop: sh });
           return;
         }
-        spawnParticles(320, 170, 6, '#ffe066', 80, -90, -30, 3, 0.55);
+        spawnParticles(324, 164, 6, '#ffe066', 80, -90, -30, 3, 0.55);
         callbacks.onSnackInteract({ kind: 'shop', id: 'hajimi', tapCount: snackState.hajimi.tapCount, shop: sh });
         return;
       }
@@ -8384,6 +8420,7 @@
 
     function onSnackDecorTap(hit) {
       if (currentMap !== 'snack_street') return;
+      if (snackState.eating.active) cancelSnackEating();
       if (hit.kind === 'snack_road') {
         const dst = hit.dir === 'west' ? { x: 120, y: 312 } : { x: 400, y: 506 };
         startWalkTo(dst.x, dst.y);
@@ -8403,16 +8440,16 @@
         const sh = SNACK_SHOPS[hit.id];
         if (!sh) return;
         // If already standing right in front of this shop, trigger immediately so rapid 5-taps feel snappy!
-        if (Math.hypot(actor.x - sh.standX, actor.y - sh.standY) < 72) {
+        if (Math.hypot(actor.x - sh.standX, actor.y - sh.standY) < 76) {
           actor.tx = actor.x; actor.ty = actor.y; actor.moving = false;
-          actor.tapRing = { x: sh.cx, y: sh.cy - 10, life: 0.45 };
+          actor.tapRing = { x: sh.cx, y: sh.cy - 12, life: 0.45 };
           callbacks.playSfx('step');
           handleSnackShopArrival(sh.id);
           return;
         }
         snackState.pending = { kind: 'shop', id: sh.id, tx: sh.standX, ty: sh.standY };
         startWalkTo(sh.standX, sh.standY);
-        actor.tapRing = { x: sh.cx, y: sh.cy - 10, life: 0.55 };
+        actor.tapRing = { x: sh.cx, y: sh.cy - 12, life: 0.55 };
         callbacks.playSfx('step');
       }
     }
@@ -8430,13 +8467,40 @@
         }
       }
 
-      // 2. Eating together timer
-      if (snackState.eating.active) {
-        snackState.eating.timer += dt;
-        if (snackState.eating.timer >= snackState.eating.duration) {
-          snackState.eating.active = false;
-          snackState.eating.shopId = null;
-          snackState.eating.timer = 0;
+      // 2. Real progressive couple eating state machine (walking to umbrella table -> 4 shrinking stages -> blissful hearts!)
+      const eat = snackState.eating;
+      if (eat.active) {
+        const sh = SNACK_SHOPS[eat.shopId];
+        eat.timer += dt;
+        if (eat.phase === 'walking') {
+          if (!sh || !actor.moving || Math.hypot(actor.x - sh.eatX, actor.y - sh.eatY) < 18) {
+            eat.phase = 'eating';
+            eat.eatTimer = 0;
+            actor.tx = actor.x; actor.ty = actor.y; actor.moving = false;
+            actor.facing = 1;
+          }
+        } else {
+          eat.eatTimer += dt;
+          actor.facing = 1;
+          if (eat.eatTimer >= SNACK_EAT_ACTIVE_DUR) {
+            eat.phase = 'finished';
+            eat.stage = 4;
+            if (!eat.finishBurstDone) {
+              eat.finishBurstDone = true;
+              const mx = Math.round((actor.x + rui.x) * 0.5);
+              const my = Math.round(Math.min(actor.y, rui.y) - 96);
+              spawnParticles(actor.x, actor.y - 68, 8, '#ff7aa8', 65, -90, -30, 4, 0.9);
+              spawnParticles(rui.x, rui.y - 68, 8, '#66cc78', 65, -90, -30, 4, 0.9);
+              spawnBurst(mx, my, '💗 好满足～', '#d94c7a');
+              callbacks.playSfx('catch');
+            }
+          } else {
+            eat.phase = 'eating';
+            eat.stage = Math.min(3, Math.floor((eat.eatTimer / SNACK_EAT_ACTIVE_DUR) * 4));
+          }
+          if (eat.eatTimer >= eat.duration) {
+            cancelSnackEating();
+          }
         }
       }
 
@@ -8445,7 +8509,7 @@
       if (bg.quipTimer > 0) bg.quipTimer = Math.max(0, bg.quipTimer - dt);
       if (bg.mode === 'walking_away') {
         bg.timer += dt;
-        // Phase A: hop out from behind counter down to promenade (y: 202 -> 258), then march west off-screen (x: 160 -> 36)!
+        // Phase A: hop out from behind counter down to promenade (y: 204 -> 256), then march west off-screen!
         if (bg.y < 256) {
           bg.y = Math.min(256, bg.y + 84 * dt);
           bg.facing = -1;
@@ -8470,13 +8534,13 @@
         }
       } else if (bg.mode === 'returning') {
         bg.timer += dt;
-        if (bg.x < 160) {
-          bg.x = Math.min(160, bg.x + 76 * dt);
+        if (bg.x < 178) {
+          bg.x = Math.min(178, bg.x + 76 * dt);
           bg.facing = 1;
-        } else if (bg.y > 198) {
-          bg.y = Math.max(198, bg.y - 84 * dt);
+        } else if (bg.y > 196) {
+          bg.y = Math.max(196, bg.y - 84 * dt);
         } else {
-          bg.x = 160; bg.y = 198; bg.facing = 1;
+          bg.x = 178; bg.y = 196; bg.facing = 1;
           bg.mode = 'open';
           bg.tapCount = 0;
           bg.timer = 0;
@@ -8649,130 +8713,338 @@
       ctx.restore();
     }
 
+    // Grounded behind-counter helper: draws warm recessed stall shadow + clips shopkeeper cleanly at counter top edge (ZERO floating feet!)
+    function drawGroundedShopkeeper(key, cx, footY, dh, clipY, bounceY, tilt, facing, stallLeft, stallRight) {
+      ctx.save();
+      // Clip strictly inside the stall interior ABOVE the front counter top edge!
+      ctx.beginPath();
+      ctx.rect(stallLeft, 128, stallRight - stallLeft, clipY - 128);
+      ctx.clip();
+
+      // Shaded interior floor & contact shadow grounding the shopkeeper solidly behind the counter
+      ctx.fillStyle = 'rgba(34, 20, 10, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(Math.round(cx), Math.round(clipY - 1), 22, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawSnackShopkeeperSprite(key, cx, footY, dh, bounceY, tilt, facing);
+      ctx.restore();
+
+      // Crisp 2px counter top rim contact shadow so the counter sits cleanly IN FRONT of the shopkeeper!
+      ctx.save();
+      ctx.fillStyle = 'rgba(42, 24, 12, 0.24)';
+      ctx.fillRect(Math.round(cx - 22), Math.round(clipY - 1), 44, 2);
+      ctx.restore();
+    }
+
     function drawSnackShopkeepersBehindCounters() {
       if (currentMap !== 'snack_street') return;
 
-      // 1. Beagle behind Malatang counter (only when open!)
+      // 1. Beagle standing grounded behind Malatang counter right beside the bubbling red soup pot (x=138)!
       if (snackState.beagle.mode === 'open') {
-        const bgBob = Math.sin(time * 2.6) * 1.1;
-        const annoyedShake = snackState.beagle.tapCount > 0 ? Math.sin(time * 20) * (snackState.beagle.tapCount * 0.35) : 0;
-        drawSnackShopkeeperSprite('beagle', 164 + annoyedShake, 198, 52, bgBob, 0, 1);
+        const bgBob = Math.sin(time * 2.5) * 0.9;
+        const annoyedShake = snackState.beagle.tapCount > 0 ? Math.sin(time * 22) * (snackState.beagle.tapCount * 0.4) : 0;
+        drawGroundedShopkeeper('beagle', 178 + annoyedShake, 214, 72, 193, bgBob, 0, 1, 102, 220);
+
+        // Live working animation: bamboo ladle dipping & stirring the bubbling red broth pot at (142, 190)!
+        const stir = Math.sin(time * 2.6);
+        const lx = Math.round(143 + stir * 5);
+        const ly = Math.round(189 + Math.abs(stir) * 2);
+        ctx.save();
+        ctx.strokeStyle = '#3b2010'; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 11, ly - 12); ctx.stroke();
+        ctx.strokeStyle = '#c88d48'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 11, ly - 12); ctx.stroke();
+        ctx.restore();
+
         if (snackState.beagle.quip && snackState.beagle.quipTimer > 0) {
-          drawDramaBubble(164, 140, snackState.beagle.quip, 'rgba(255, 245, 232, 0.96)', '#8f2b16', '#691c0d', 0.5);
+          drawDramaBubble(178, 134, snackState.beagle.quip, 'rgba(255, 245, 232, 0.96)', '#8f2b16', '#691c0d', 0.5);
         }
       }
 
-      // 2. Hajimi behind Mung Bean Cake counter (bounces & plays guitar with floating notes when singing 《蓝莲哈》!)
+      // 2. Hajimi standing grounded behind Mung Bean Cake counter (strums guitar; bounces joyfully when singing 《蓝莲哈》!)
       const isSing = snackState.hajimi.singing;
-      const hjBob = isSing ? -Math.abs(Math.sin(time * 9.5)) * 5.0 : Math.sin(time * 3.2 + 1) * 1.4;
-      const hjTilt = isSing ? Math.sin(time * 9.5) * 0.11 : Math.sin(time * 2.2) * 0.025;
-      drawSnackShopkeeperSprite('hajimi', 320, 198, 54, hjBob, hjTilt, 1);
+      const hjBob = isSing ? -Math.abs(Math.sin(time * 9.5)) * 4.2 : Math.sin(time * 3.0 + 1) * 1.1;
+      const hjTilt = isSing ? Math.sin(time * 9.5) * 0.09 : Math.sin(time * 2.4) * 0.025;
+      drawGroundedShopkeeper('hajimi', 324, 216, 74, 194, hjBob, hjTilt, 1, 260, 382);
+      if (isSing || Math.sin(time * 4.2) > 0.72) {
+        drawPixelRect(322 + Math.round(Math.sin(time * 12) * 2), 184, 2, 2, isSing ? '#ffe85e' : '#f4e09a');
+      }
       if (isSing) {
-        // Floating colorful music notes around Hajimi's stall!
         const notes = ['🎵', '🎶', '✨', '🎵'];
         ctx.save();
         ctx.font = 'bold 13px sans-serif';
         ctx.textAlign = 'center';
         for (let i = 0; i < 4; i++) {
           const nt = (time * 0.9 + i * 0.25) % 1;
-          const nx = 294 + i * 18 + Math.sin(time * 4 + i * 1.5) * 6;
-          const ny = 158 - nt * 30;
+          const nx = 296 + i * 18 + Math.sin(time * 4 + i * 1.5) * 6;
+          const ny = 154 - nt * 28;
           ctx.globalAlpha = Math.max(0, 1 - nt);
           ctx.fillText(notes[i], nx, ny);
         }
         ctx.restore();
         const lyr = HAJIMI_LYRICS[snackState.hajimi.lyricIdx % HAJIMI_LYRICS.length];
-        drawDramaBubble(320, 136, lyr, 'rgba(255, 252, 224, 0.97)', '#2d7a2b', '#1c541b', 0.6);
+        drawDramaBubble(324, 130, lyr, 'rgba(255, 252, 224, 0.97)', '#2d7a2b', '#1c541b', 0.6);
       }
 
-      // 3. SpongeBob behind McDonald's Burger counter!
-      const sbBob = -Math.abs(Math.sin(time * 4.4)) * 2.2;
-      const sbTilt = Math.sin(time * 4.4) * 0.035;
-      drawSnackShopkeeperSprite('spongebob', 480, 198, 56, sbBob, sbTilt, 1);
+      // 3. SpongeBob standing grounded behind McDonald's counter flipping sizzling burgers on grill (x=448)!
+      const sbFlipCycle = time % 2.4;
+      const sbFlip = sbFlipCycle < 0.55 ? Math.sin((sbFlipCycle / 0.55) * Math.PI) : 0;
+      const sbBob = -Math.abs(Math.sin(time * 4.2)) * 1.6 - sbFlip * 1.5;
+      const sbTilt = Math.sin(time * 4.2) * 0.03 - sbFlip * 0.05;
+      drawGroundedShopkeeper('spongebob', 488, 215, 72, 194, sbBob, sbTilt, 1, 420, 542);
+      // Silver pixel spatula reaching over the burger griddle & tossing a sizzling patty!
+      const spX = Math.round(456 + (1 - sbFlip) * 8);
+      const spY = Math.round(191 - sbFlip * 5);
+      ctx.save();
+      ctx.strokeStyle = '#332014'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(474, 185); ctx.lineTo(spX, spY); ctx.stroke();
+      ctx.strokeStyle = '#d4dce6'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(474, 185); ctx.lineTo(spX, spY); ctx.stroke();
+      drawPixelRect(spX - 4, spY - 1, 7, 3, '#aeb8c6');
+      if (sbFlip > 0.15) {
+        const py = Math.round(189 - sbFlip * 14);
+        drawPixelRect(spX - 4, py, 8, 4, '#5a2b14');
+        drawPixelRect(spX - 3, py + 1, 6, 2, '#8c4420');
+      }
+      ctx.restore();
 
-      // 4. Normal Patrick Star behind Mixue Ice Cream counter!
-      const ptBob = Math.sin(time * 3.0 + 2.2) * 1.6;
-      const ptTilt = Math.sin(time * 2.1 + 1) * 0.03;
-      drawSnackShopkeeperSprite('patrick', 640, 199, 58, ptBob, ptTilt, 1);
+      // 4. Patrick Star standing grounded behind Mixue counter swirling a tall Snow King cone by the dispenser (x=602)!
+      const ptSwirl = Math.sin(time * 3.1);
+      const ptBob = Math.sin(time * 2.8 + 1.5) * 1.2;
+      const ptTilt = ptSwirl * 0.035;
+      drawGroundedShopkeeper('patrick', 642, 216, 74, 195, ptBob, ptTilt, 1, 580, 702);
+      const icX = Math.round(612 + ptSwirl * 2);
+      const icY = Math.round(188 - Math.abs(ptSwirl) * 3);
+      drawPixelRect(icX - 3, icY + 1, 6, 6, '#3b2010');
+      drawPixelRect(icX - 2, icY + 2, 4, 4, '#e6a64c');
+      drawPixelRect(icX - 4, icY - 3, 8, 4, '#3b2010');
+      drawPixelRect(icX - 3, icY - 2, 6, 3, '#ffffff');
+      drawPixelRect(icX - 2, icY - 5, 4, 3, '#fff6fa');
     }
 
     function drawWalkingBeagle() {
       if (currentMap !== 'snack_street') return;
       const bg = snackState.beagle;
       if (bg.mode !== 'walking_away' && bg.mode !== 'returning') return;
-      const hop = -Math.abs(Math.sin(time * 12)) * 3.0;
-      const tilt = Math.sin(time * 12) * 0.07;
-      // Ground shadow
+      const hop = -Math.abs(Math.sin(time * 12)) * 2.8;
+      const tilt = Math.sin(time * 12) * 0.065;
       ctx.save();
-      ctx.fillStyle = 'rgba(38, 22, 10, 0.28)';
-      ctx.beginPath(); ctx.ellipse(Math.round(bg.x), Math.round(bg.y + 2), 18, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(38, 22, 10, 0.30)';
+      ctx.beginPath(); ctx.ellipse(Math.round(bg.x), Math.round(bg.y + 1), 19, 5.5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
-      // Note: px_shop_beagle_walk faces LEFT natively! Flip when walking right (returning)
-      drawSnackShopkeeperSprite('beagle_walk', bg.x, bg.y, 48, hop, tilt, bg.facing > 0 ? -1 : 1);
+      drawSnackShopkeeperSprite('beagle_walk', bg.x, bg.y, 46, hop, tilt, bg.facing > 0 ? -1 : 1);
       if (bg.quip && bg.quipTimer > 0) {
         drawDramaBubble(bg.x, bg.y - 52, bg.quip, 'rgba(255, 245, 232, 0.97)', '#8f2b16', '#5e1609', 1.2);
       }
     }
 
-    // Crisp pixel-art snack item held by Chongbao & Rui when eating together!
-    function drawSnackHeldFood(cx, cy, shopId, biteProg) {
-      const liftY = biteProg > 0 ? -Math.round(Math.sin(biteProg * Math.PI) * 4) : 0;
-      const x = Math.round(cx), y = Math.round(cy + liftY);
+    // ==================== v37 REALISTIC 4-FOOD PROGRESSIVE EATING ANIMATIONS ====================
+    function drawSnackPersonEating(px, py, facing, shopId, stage, phase, phaseOffset) {
+      const x0 = Math.round(px);
+      const y0 = Math.round(py);
+
+      // Finished blissful state: rosy satisfied cheeks + floating happy hearts!
+      if (phase === 'finished' || stage >= 4) {
+        const hb = Math.sin(time * 5 + phaseOffset) * 2.5;
+        drawPixelRect(x0 - 11, y0 - 54, 4, 2, 'rgba(246, 128, 152, 0.72)');
+        drawPixelRect(x0 + 7,  y0 - 54, 4, 2, 'rgba(246, 128, 152, 0.72)');
+        const ht = (time * 1.1 + phaseOffset * 0.5) % 1;
+        ctx.save();
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.globalAlpha = Math.max(0, 1 - ht * 0.85);
+        ctx.fillText(facing > 0 ? '💗' : '💚', x0 + Math.round(Math.sin(time * 3 + phaseOffset) * 5), Math.round(y0 - 82 - ht * 16 + hb));
+        ctx.restore();
+        return;
+      }
+
+      const handX = x0 + facing * 7;
+      const handY = y0 - 33;
+      const mouthX = x0 + facing * 4;
+      const mouthY = y0 - 48;
+      const isActivelyEating = (phase === 'eating');
+
       if (shopId === 'beagle') {
-        // Steaming red Malatang bowl + skewers
-        drawPixelRect(x - 8, y - 3, 16, 8, '#3b2010');
-        drawPixelRect(x - 7, y - 2, 14, 6, '#e8e2d5');
-        drawPixelRect(x - 6, y - 3, 12, 3, '#d93824');
-        drawPixelRect(x - 3, y - 8, 2, 6, '#c48b42');
-        drawPixelRect(x + 2, y - 8, 2, 6, '#c48b42');
-        drawPixelRect(x - 4, y - 6, 3, 3, '#62b846');
-        drawPixelRect(x + 1, y - 6, 3, 3, '#f29a3e');
+        // 1) 麻辣烫: 端碗 + 夹菜 + 吹气 (hold steaming ceramic bowl, dip chopsticks, lift skewer, blow cooling steam puffs!)
+        const cyc = isActivelyEating ? ((time + phaseOffset) % 2.1) / 2.1 : 0;
+        const bx = handX, by = handY + 2;
+        drawPixelRect(bx - 9, by - 3, 18, 9, '#331d12');
+        drawPixelRect(bx - 8, by - 2, 16, 7, '#f5efe2');
+        drawPixelRect(bx - 7, by + 3, 14, 2, '#d8ccb8');
+        if (stage < 3) {
+          const brothH = stage === 0 ? 4 : (stage === 1 ? 3 : 2);
+          drawPixelRect(bx - 7, by - 2, 14, brothH, '#d93824');
+          drawPixelRect(bx - 5, by - 2, 5, 1, '#ff7d52');
+          if (stage === 0) {
+            drawPixelRect(bx - 6, by - 4, 3, 3, '#5db846');
+            drawPixelRect(bx - 1, by - 4, 3, 3, '#f29e44');
+            drawPixelRect(bx + 3, by - 4, 3, 3, '#ffe285');
+          } else if (stage === 1) {
+            drawPixelRect(bx - 4, by - 3, 3, 2, '#5db846');
+            drawPixelRect(bx + 2, by - 3, 3, 2, '#f29e44');
+          } else if (stage === 2) {
+            drawPixelRect(bx - 1, by - 3, 3, 2, '#f29e44');
+          }
+        } else {
+          drawPixelRect(bx - 5, by, 10, 2, '#c84b36');
+        }
+        const st = (time * 1.8 + phaseOffset) % 1;
+        drawPixelRect(bx - 2 + Math.round(Math.sin(time * 4) * 2), by - 6 - Math.round(st * 10), 2, 2, `rgba(255,252,244,${(0.75 * (1 - st)).toFixed(2)})`);
+
+        if (isActivelyEating) {
+          let biteX = bx, biteY = by - 4;
+          let blowing = false;
+          if (cyc < 0.25) {
+            biteX = bx; biteY = by - 3;
+          } else if (cyc < 0.55) {
+            const u = (cyc - 0.25) / 0.30;
+            biteX = Math.round(bx + (mouthX + facing * 6 - bx) * u);
+            biteY = Math.round((by - 4) + (mouthY + 3 - (by - 4)) * u);
+          } else if (cyc < 0.80) {
+            biteX = mouthX + facing * 6;
+            biteY = mouthY + 3;
+            blowing = true;
+          } else {
+            const u = (cyc - 0.80) / 0.20;
+            biteX = Math.round((mouthX + facing * 6) + (mouthX - (mouthX + facing * 6)) * u);
+            biteY = Math.round((mouthY + 3) + (mouthY - (mouthY + 3)) * u);
+          }
+          ctx.save();
+          ctx.strokeStyle = '#331d12'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(biteX + facing * 9, biteY - 7); ctx.lineTo(biteX, biteY); ctx.stroke();
+          ctx.strokeStyle = '#d4a052'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(biteX + facing * 9, biteY - 7); ctx.lineTo(biteX, biteY); ctx.stroke();
+          ctx.restore();
+          drawPixelRect(biteX - 2, biteY - 2, 4, 4, '#331d12');
+          drawPixelRect(biteX - 1, biteY - 1, 2, 2, (stage % 2 === 0) ? '#64c24a' : '#f2953a');
+
+          if (blowing) {
+            const bp = ((cyc - 0.55) / 0.25);
+            for (let k = 0; k < 3; k++) {
+              const pxB = Math.round(mouthX + facing * (2 + bp * 9 + k * 3));
+              const pyB = Math.round(mouthY + 1 + (k - 1) * 2 - bp * 2);
+              drawPixelRect(pxB, pyB, 3, 2, `rgba(255, 255, 255, ${(0.88 - bp * 0.45).toFixed(2)})`);
+            }
+          }
+        }
       } else if (shopId === 'hajimi') {
-        // Yellow-green Hajimi Mung Bean Cake box + golden cubes
-        drawPixelRect(x - 8, y - 5, 16, 10, '#2a5926');
-        drawPixelRect(x - 7, y - 4, 14, 8, '#f8e03b');
-        drawPixelRect(x - 7, y + 1, 14, 3, '#4aa83b');
-        drawPixelRect(x - 4, y - 3, 4, 4, '#f2c852');
-        drawPixelRect(x + 1, y - 3, 4, 4, '#ffe17a');
+        // 2) 哈基米南北绿豆糕: 拿着咬 (hold pistachio-gold square cake in green paper, raise to mouth, bite notches + crumbs!)
+        const cyc = isActivelyEating ? ((time + phaseOffset) % 1.6) / 1.6 : 0;
+        const lift = isActivelyEating && cyc > 0.25 && cyc < 0.78 ? Math.sin(((cyc - 0.25) / 0.53) * Math.PI) : 0;
+        const fx = Math.round(handX + (mouthX - handX) * lift * 0.55);
+        const fy = Math.round(handY + (mouthY + 4 - handY) * lift * 0.85);
+        const cw = stage === 0 ? 11 : (stage === 1 ? 9 : (stage === 2 ? 7 : 5));
+        const ch = stage === 0 ? 9  : (stage === 1 ? 8 : (stage === 2 ? 6 : 4));
+        const ox = Math.round(fx - cw * 0.5), oy = Math.round(fy - ch * 0.5);
+        drawPixelRect(ox - 1, oy + ch - 3, cw + 2, 4, '#367a2e');
+        drawPixelRect(ox - 1, oy - 1, cw + 2, ch + 1, '#331d12');
+        drawPixelRect(ox, oy, cw, ch - 1, '#dce87c');
+        drawPixelRect(ox, oy, Math.max(2, cw - 2), 2, '#eef5a4');
+        if (stage === 0) drawPixelRect(ox + 4, oy + 3, 3, 2, '#92b84a');
+        if (lift > 0.65) {
+          drawPixelRect(fx + facing * 4, fy + 4, 2, 2, '#eedb6e');
+          drawPixelRect(fx - facing * 3, fy + 6, 2, 2, '#c8de68');
+        }
       } else if (shopId === 'spongebob') {
-        // Golden McDonald's sesame burger + tiny red fries box
-        drawPixelRect(x - 9, y - 6, 11, 10, '#3b2010');
-        drawPixelRect(x - 8, y - 5, 9, 3, '#e89d3c'); // top bun
-        drawPixelRect(x - 8, y - 2, 9, 2, '#5ec446'); // lettuce
-        drawPixelRect(x - 8, y,     9, 2, '#6e3418'); // patty
-        drawPixelRect(x - 8, y + 2, 9, 2, '#e89d3c'); // bottom bun
-        drawPixelRect(x + 3, y - 4, 7, 8, '#d6221c'); // red fry cup
-        drawPixelRect(x + 4, y - 7, 2, 4, '#ffda47');
-        drawPixelRect(x + 7, y - 7, 2, 4, '#ffda47');
+        // 3) 麦当劳汉堡: 双手捧着咬 (BOTH hands gripping sesame burger, lift to mouth, shrinks across stages 0..3!)
+        const cyc = isActivelyEating ? ((time + phaseOffset) % 1.75) / 1.75 : 0;
+        const lift = isActivelyEating && cyc > 0.22 && cyc < 0.78 ? Math.sin(((cyc - 0.22) / 0.56) * Math.PI) : 0;
+        const fx = Math.round(x0 + facing * 4);
+        const fy = Math.round((y0 - 34) + (mouthY + 4 - (y0 - 34)) * lift * 0.88);
+        const bw = stage === 0 ? 14 : (stage === 1 ? 11 : (stage === 2 ? 8 : 6));
+        const ox = Math.round(fx - bw * 0.5);
+        drawPixelRect(ox - 1, fy - 6, bw + 2, 11, '#331d12');
+        drawPixelRect(ox, fy - 5, bw, 3, '#e89d3c');
+        if (bw >= 8) { drawPixelRect(ox + 2, fy - 4, 1, 1, '#fff6d6'); drawPixelRect(ox + bw - 3, fy - 4, 1, 1, '#fff6d6'); }
+        drawPixelRect(ox, fy - 2, bw, 2, '#5cc446');
+        drawPixelRect(ox, fy,     bw, 1, '#ffd43b');
+        drawPixelRect(ox, fy + 1, bw, 2, '#6e3418');
+        drawPixelRect(ox, fy + 3, bw, 2, '#e29434');
+        // TWO little pixel hands gripping BOTH sides of the burger!
+        drawPixelRect(ox - 3, fy - 1, 3, 4, '#331d12');
+        drawPixelRect(ox - 2, fy,     2, 2, '#f8d2b4');
+        drawPixelRect(ox + bw, fy - 1, 3, 4, '#331d12');
+        drawPixelRect(ox + bw, fy,     2, 2, '#f8d2b4');
+        if (lift > 0.68) {
+          drawPixelRect(fx - 3, fy + 7, 2, 2, '#f0b254');
+          drawPixelRect(fx + 4, fy + 6, 2, 2, '#64c24a');
+        }
       } else {
-        // Tall swirly white Mixue soft-serve ice cream cone!
-        drawPixelRect(x - 4, y - 1, 8, 8, '#4a2610');
-        drawPixelRect(x - 3, y,     6, 6, '#e6a64c'); // waffle cone
-        drawPixelRect(x - 6, y - 5, 12, 5, '#4a2610');
-        drawPixelRect(x - 5, y - 4, 10, 4, '#ffffff'); // bottom swirl
-        drawPixelRect(x - 4, y - 8, 8, 4, '#fff8fc');  // mid swirl
-        drawPixelRect(x - 2, y - 11, 4, 3, '#ffffff'); // peak tip
+        // 4) 蜜雪冰城冰激凌: 舔着吃 (waffle cone + tall Snow King white swirl tilting to mouth, tiers shrink 3 -> 2 -> 1 -> cone tip!)
+        const cyc = isActivelyEating ? ((time + phaseOffset) % 1.4) / 1.4 : 0;
+        const lick = isActivelyEating && cyc > 0.25 && cyc < 0.78 ? Math.sin(((cyc - 0.25) / 0.53) * Math.PI) : 0;
+        const fx = Math.round(handX + (mouthX - handX) * lick * 0.62);
+        const fy = Math.round(handY + (mouthY + 6 - handY) * lick * 0.85);
+        ctx.save();
+        ctx.translate(fx, fy);
+        if (lick > 0.1) ctx.rotate(-facing * lick * 0.28);
+        drawPixelRect(-4, 0, 8, 9, '#331d12');
+        drawPixelRect(-3, 1, 6, 7, '#e6a64c');
+        drawPixelRect(-2, 3, 4, 2, '#c8802a');
+        if (stage === 0) {
+          drawPixelRect(-6, -5, 12, 6, '#331d12');
+          drawPixelRect(-5, -4, 10, 4, '#ffffff');
+          drawPixelRect(-5, -9, 10, 5, '#331d12');
+          drawPixelRect(-4, -8, 8, 4, '#fff8fc');
+          drawPixelRect(-3, -12, 6, 4, '#331d12');
+          drawPixelRect(-2, -11, 4, 3, '#ffffff');
+        } else if (stage === 1) {
+          drawPixelRect(-6, -5, 12, 6, '#331d12');
+          drawPixelRect(-5, -4, 10, 4, '#ffffff');
+          drawPixelRect(-4, -9, 8, 5, '#331d12');
+          drawPixelRect(-3, -8, 6, 4, '#fff8fc');
+        } else if (stage === 2) {
+          drawPixelRect(-5, -5, 10, 6, '#331d12');
+          drawPixelRect(-4, -4, 8, 4, '#ffffff');
+        } else {
+          drawPixelRect(-4, -2, 8, 3, '#331d12');
+          drawPixelRect(-3, -1, 6, 2, '#ffffff');
+        }
+        if (lick > 0.65) {
+          drawPixelRect(-facing * 2, -6, 3, 2, '#ff8eb0');
+        }
+        ctx.restore();
       }
     }
 
     function drawSnackEatingOverlay() {
       if (currentMap !== 'snack_street' || !snackState.eating.active) return;
-      const shId = snackState.eating.shopId;
-      const cCycle = time % 1.9;
-      const cBite = cCycle < 0.45 ? cCycle / 0.45 : 0;
-      const rCycle = (time + 0.95) % 1.9;
-      const rBite = rCycle < 0.45 ? rCycle / 0.45 : 0;
+      const eat = snackState.eating;
+      const shId = eat.shopId;
+      const sh = SNACK_SHOPS[shId];
 
-      drawSnackHeldFood(actor.x + actor.facing * 8, actor.y - 34, shId, cBite);
-      drawSnackHeldFood(rui.x + rui.facing * 8, rui.y - 32, shId, rBite);
+      // Shared side-item on the wooden umbrella table between them while eating!
+      if (sh && eat.phase !== 'walking' && eat.stage < 4) {
+        const tx = Math.round((actor.x + rui.x) * 0.5);
+        const ty = Math.round(sh.tableY + 2);
+        if (shId === 'spongebob') {
+          drawPixelRect(tx - 6, ty - 6, 12, 10, '#331d12');
+          drawPixelRect(tx - 5, ty - 4, 10, 7, '#d6221c');
+          drawPixelRect(tx - 4, ty - 9, 2, 5, '#ffda47');
+          drawPixelRect(tx - 1, ty - 10, 2, 6, '#ffe570');
+          drawPixelRect(tx + 2, ty - 9, 2, 5, '#ffda47');
+        } else if (shId === 'hajimi') {
+          drawPixelRect(tx - 8, ty - 5, 16, 10, '#2a5926');
+          drawPixelRect(tx - 7, ty - 4, 14, 8, '#f8e03b');
+          drawPixelRect(tx - 7, ty + 1, 14, 3, '#48a83b');
+        } else if (shId === 'beagle') {
+          drawPixelRect(tx - 6, ty - 3, 12, 6, '#331d12');
+          drawPixelRect(tx - 5, ty - 2, 10, 4, '#f5efe2');
+          drawPixelRect(tx - 3, ty - 1, 6, 2, '#d6321c');
+        }
+      }
 
-      if (Math.sin(time * 3.0) > 0.15) {
-        ctx.save();
-        ctx.font = '14px sans-serif';
-        ctx.textAlign = 'center';
-        const em = shId === 'beagle' ? '🍢' : (shId === 'hajimi' ? '🍡' : (shId === 'spongebob' ? '🍔' : '🍦'));
-        ctx.fillText(em + '💚', Math.round((actor.x + rui.x) * 0.5), Math.round(Math.min(actor.y, rui.y) - 96));
-        ctx.restore();
+      drawSnackPersonEating(actor.x, actor.y, actor.facing, shId, eat.stage, eat.phase, 0);
+      drawSnackPersonEating(rui.x, rui.y, rui.facing, shId, eat.stage, eat.phase, 0.72);
+
+      if (eat.phase === 'eating') {
+        const em = shId === 'beagle' ? '🍢 呼呼吹凉~' : (shId === 'hajimi' ? '🍡 咬一口~' : (shId === 'spongebob' ? '🍔 啊呜~' : '🍦 舔舔甜筒~'));
+        if (Math.sin(time * 2.4) > -0.15) {
+          drawDramaBubble(Math.round((actor.x + rui.x) * 0.5), Math.round(Math.min(actor.y, rui.y) - 96), em, 'rgba(255, 250, 236, 0.94)', '#8a5220', '#5a3210', 0.4);
+        }
+      } else if (eat.phase === 'finished') {
+        drawDramaBubble(Math.round((actor.x + rui.x) * 0.5), Math.round(Math.min(actor.y, rui.y) - 98), '💗 好满足～💚', 'rgba(255, 244, 248, 0.97)', '#d94c7a', '#9c2550', 0.6);
       }
     }
 
@@ -8947,6 +9219,15 @@
         }
         const side = actor.x > 480 ? -52 : 52;
         const cl = clampWalkPoint(actor.x + side, actor.y + 6);
+        return { x: cl.x, y: cl.y, facing: cl.x > actor.x ? -1 : 1 };
+      }
+      if (currentMap === 'snack_street') {
+        if (snackState.eating.active) {
+          const sh = SNACK_SHOPS[snackState.eating.shopId];
+          if (sh) return { x: sh.ruiEatX, y: sh.ruiEatY, facing: -1 };
+        }
+        const side = actor.x > 520 ? -48 : 48;
+        const cl = clampWalkPoint(actor.x + side, actor.y + 4);
         return { x: cl.x, y: cl.y, facing: cl.x > actor.x ? -1 : 1 };
       }
       return { x: actor.x + 54, y: actor.y + 6, facing: -1 };
@@ -10055,6 +10336,9 @@
         exitNezhaSofa(false);
       } else if (parkState.seat || parkState.pending) {
         exitParkSeat(false);
+      } else if (snackState.eating.active || snackState.pending) {
+        cancelSnackEating();
+        snackState.pending = null;
       } else if (st.activity && st.activity !== 'daydream') {
         actor.reactType = null;
         actor.reactTimer = 0;
@@ -11336,6 +11620,10 @@
       else if (currentMap === 'nezha_home' && nezhaState.sofaSitting) {
         oy = Math.sin(time * 10) * 1.2;
       }
+      else if (currentMap === 'snack_street' && snackState.eating.active && snackState.eating.phase !== 'walking') {
+        oy = snackState.eating.phase === 'finished' ? -Math.abs(Math.sin(time * 7)) * 3.5 : Math.sin(time * 9.5) * 1.8;
+        rot = Math.sin(time * 5.2) * 0.035;
+      }
       else if (!isSleepingInBed) oy = Math.sin(time * 3.1) * 2;
 
       if (!isSleepingInBed) {
@@ -11539,6 +11827,9 @@
         rot = Math.sin(time * 6.0) * 0.04;
       } else if (currentMap === 'nezha_home' && nezhaState.sofaSitting) {
         oy = Math.sin(time * 10 + 0.9) * 1.2;
+      } else if (currentMap === 'snack_street' && snackState.eating.active && snackState.eating.phase !== 'walking') {
+        oy = snackState.eating.phase === 'finished' ? -Math.abs(Math.sin(time * 7 + 0.6)) * 3.5 : Math.sin(time * 9.5 + 0.8) * 1.8;
+        rot = Math.sin(time * 5.2 + 0.9) * 0.035;
       } else {
         oy = Math.sin(time * 2.9 + 1.2) * 1.8;
       }
@@ -12642,7 +12933,10 @@
         eating: {
           active: snackState.eating.active,
           shopId: snackState.eating.shopId,
-          timer: Number(snackState.eating.timer.toFixed(2))
+          phase: snackState.eating.phase,
+          stage: snackState.eating.stage,
+          timer: Number(snackState.eating.timer.toFixed(2)),
+          eatTimer: Number(snackState.eating.eatTimer.toFixed(2))
         },
         beagle: {
           tapCount: snackState.beagle.tapCount,
@@ -12659,6 +12953,8 @@
         }
       }),
       buySnackFood,
+      cancelSnackEating,
+      debugSetEatingStage,
       setHajimiSinging,
       triggerBeagleWalkOff,
       SNACK_SHOPS,

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rui-cat-pwa-v36';
+const CACHE_NAME = 'rui-cat-pwa-v37';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -47,7 +47,7 @@ const CORE_ASSETS = [
   './sprites/anim/xiaoman_fly0.webp',
   './sprites/anim/xiaoman_fly1.webp',
   './sprites/stardew/promo_thumb.webp',
-  './stardew_cottage.js?v=36',
+  './stardew_cottage.js?v=37',
   './sprites/stardew/map_interior.webp',
   './sprites/stardew/map_farm.webp',
   './sprites/stardew/map_interior_portrait.webp',
@@ -75,11 +75,11 @@ const CORE_ASSETS = [
   './sprites/stardew/px_park_orange_sit.webp?v=35',
   './sprites/stardew/px_park_orange_nap.webp?v=35',
   './sprites/stardew/px_park_orange_arch.webp?v=35',
-  './sprites/stardew/px_shop_beagle.webp?v=36',
-  './sprites/stardew/px_shop_beagle_walk.webp?v=36',
-  './sprites/stardew/px_shop_hajimi.webp?v=36',
-  './sprites/stardew/px_shop_spongebob.webp?v=36',
-  './sprites/stardew/px_shop_patrick.webp?v=36',
+  './sprites/stardew/px_shop_beagle.webp?v=37',
+  './sprites/stardew/px_shop_beagle_walk.webp?v=37',
+  './sprites/stardew/px_shop_hajimi.webp?v=37',
+  './sprites/stardew/px_shop_spongebob.webp?v=37',
+  './sprites/stardew/px_shop_patrick.webp?v=37',
   './sprites/stardew/logo_mcdonalds.webp?v=36',
   './sprites/stardew/logo_mixue.webp?v=36',
   './sprites/stardew/px_butler.webp',
