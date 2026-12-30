@@ -22,32 +22,38 @@
     park_spring: './sprites/stardew/map_park_spring.webp?v=34',
     park_summer: './sprites/stardew/map_park_summer.webp?v=34',
     park_autumn: './sprites/stardew/map_park_autumn.webp?v=34',
-    park_winter: './sprites/stardew/map_park_winter.webp?v=34'
+    park_winter: './sprites/stardew/map_park_winter.webp?v=34',
+    snack_spring: './sprites/stardew/map_snack_spring.webp?v=36',
+    snack_summer: './sprites/stardew/map_snack_summer.webp?v=36',
+    snack_autumn: './sprites/stardew/map_snack_autumn.webp?v=36',
+    snack_winter: './sprites/stardew/map_snack_winter.webp?v=36'
   };
 
   // Canonical 800x600 world-space rectangles covered by each native portrait map:
   // Every desk, bed, blanket, plot, well, lamp & cat coordinate aligns pixel-for-pixel automatically!
   const PORTRAIT_BOUNDS = {
-    interior:   { x: 38, y: 34, w: 724, h: 678 },
-    farm:       { x: 114, y: -46, w: 664, h: 646 },
-    balcony:    { x: 80, y: 0, w: 640, h: 600 },
-    kitchen:    { x: 44, y: 0, w: 712, h: 600 },
-    pond:       { x: 80, y: 0, w: 640, h: 600 },
-    nezha_yard: { x: 64, y: 0, w: 672, h: 600 },
-    nezha_home: { x: 80, y: 0, w: 640, h: 600 },
-    park:       { x: 64, y: 0, w: 672, h: 600 }
+    interior:     { x: 38, y: 34, w: 724, h: 678 },
+    farm:         { x: 114, y: -46, w: 664, h: 646 },
+    balcony:      { x: 80, y: 0, w: 640, h: 600 },
+    kitchen:      { x: 44, y: 0, w: 712, h: 600 },
+    pond:         { x: 80, y: 0, w: 640, h: 600 },
+    nezha_yard:   { x: 64, y: 0, w: 672, h: 600 },
+    nezha_home:   { x: 80, y: 0, w: 640, h: 600 },
+    park:         { x: 64, y: 0, w: 672, h: 600 },
+    snack_street: { x: 64, y: 0, w: 672, h: 600 }
   };
 
   // v23 Portrait expanded camera framing (full room width visible, zero side clipping, all bottom doorways clean!)
   const PORTRAIT_CAMERA_BOUNDS = {
-    interior:   { x: 46, y: 50, w: 708, h: 660 },
-    farm:       { x: 114, y: -46, w: 664, h: 646 },
-    balcony:    { x: 80, y: 0, w: 640, h: 600 },
-    kitchen:    { x: 44, y: 0, w: 712, h: 600 },
-    pond:       { x: 80, y: 0, w: 640, h: 600 },
-    nezha_yard: { x: 64, y: 0, w: 672, h: 600 },
-    nezha_home: { x: 80, y: 0, w: 640, h: 600 },
-    park:       { x: 64, y: 0, w: 672, h: 600 }
+    interior:     { x: 46, y: 50, w: 708, h: 660 },
+    farm:         { x: 114, y: -46, w: 664, h: 646 },
+    balcony:      { x: 80, y: 0, w: 640, h: 600 },
+    kitchen:      { x: 44, y: 0, w: 712, h: 600 },
+    pond:         { x: 80, y: 0, w: 640, h: 600 },
+    nezha_yard:   { x: 64, y: 0, w: 672, h: 600 },
+    nezha_home:   { x: 80, y: 0, w: 640, h: 600 },
+    park:         { x: 64, y: 0, w: 672, h: 600 },
+    snack_street: { x: 64, y: 0, w: 672, h: 600 }
   };
 
   const OUTFIT_SPRITE_URLS = {
@@ -94,6 +100,17 @@
     orange_sit: './sprites/stardew/px_park_orange_sit.webp?v=35',
     orange_nap: './sprites/stardew/px_park_orange_nap.webp?v=35',
     orange_arch: './sprites/stardew/px_park_orange_arch.webp?v=35'
+  };
+
+  // v36 Snack Street Food Court Shopkeepers & Official Pixel Brand Logos
+  const SNACK_SPRITE_URLS = {
+    beagle: './sprites/stardew/px_shop_beagle.webp?v=36',
+    beagle_walk: './sprites/stardew/px_shop_beagle_walk.webp?v=36',
+    hajimi: './sprites/stardew/px_shop_hajimi.webp?v=36',
+    spongebob: './sprites/stardew/px_shop_spongebob.webp?v=36',
+    patrick: './sprites/stardew/px_shop_patrick.webp?v=36',
+    logo_mcdonalds: './sprites/stardew/logo_mcdonalds.webp?v=36',
+    logo_mixue: './sprites/stardew/logo_mixue.webp?v=36'
   };
 
   const FARM_PLOTS = [
@@ -176,7 +193,19 @@
     parkPicnic:            { x: 144, y: 364, w: 108, h: 62 },
     parkBench:             { x: 320, y: 348, w: 72,  h: 54 },
     parkLaoWuBench:        { x: 552, y: 368, w: 96,  h: 52 },
-    parkLaoWuCats:         { x: 550, y: 422, w: 100, h: 66 }
+    parkLaoWuCats:         { x: 550, y: 422, w: 100, h: 66 },
+    // v36 小吃街美食城 (snack_street) — 4 flagship shops + 4 vacant booths + 3 town road exits
+    snackExitPark:         { x: 642, y: 266, w: 158, h: 88 },
+    snackRoadWest:         { x: 0,   y: 266, w: 156, h: 88 },
+    snackRoadSouth:        { x: 348, y: 522, w: 104, h: 78 },
+    snackShopBeagle:       { x: 92,  y: 86,  w: 138, h: 150 },
+    snackShopHajimi:       { x: 250, y: 86,  w: 138, h: 150 },
+    snackShopSpongeBob:    { x: 410, y: 86,  w: 138, h: 150 },
+    snackShopPatrick:      { x: 570, y: 86,  w: 138, h: 150 },
+    snackVacant1:          { x: 88,  y: 418, w: 122, h: 112 },
+    snackVacant2:          { x: 222, y: 418, w: 124, h: 112 },
+    snackVacant3:          { x: 454, y: 418, w: 124, h: 112 },
+    snackVacant4:          { x: 588, y: 418, w: 122, h: 112 }
   };
 
   const ACT_SPOTS = {
@@ -283,7 +312,21 @@
       park_picnic:      { x: 196, y: 404 },
       park_swing:       { x: 546, y: 168 },
       park_fitness:     { x: 600, y: 252 },
-      park_laowu:       { x: 598, y: 410 }
+      park_laowu:       { x: 598, y: 410 },
+      from_snack:       { x: 168, y: 294 }
+    },
+    snack_street: {
+      writing:          { x: 400, y: 318 },
+      working:          { x: 400, y: 318 },
+      studying:         { x: 400, y: 318 },
+      daydream:         { x: 400, y: 318 },
+      resting:          { x: 400, y: 318 },
+      sleeping:         { x: 400, y: 318 },
+      from_park:        { x: 642, y: 314 },
+      shop_beagle:      { x: 160, y: 254 },
+      shop_hajimi:      { x: 320, y: 254 },
+      shop_spongebob:   { x: 480, y: 254 },
+      shop_patrick:     { x: 640, y: 254 }
     }
   };
 
@@ -318,6 +361,9 @@
     ],
     park: [
       { x: 400, y: 448 }, { x: 306, y: 302 }, { x: 494, y: 302 }
+    ],
+    snack_street: [
+      { x: 400, y: 318 }, { x: 240, y: 318 }, { x: 560, y: 318 }
     ]
   };
 
@@ -345,6 +391,12 @@
     park: [
       { x: 300, y: 198, r: 96 }, { x: 500, y: 198, r: 96 },
       { x: 300, y: 382, r: 96 }, { x: 500, y: 382, r: 96 }
+    ],
+    snack_street: [
+      { x: 238, y: 182, r: 108 }, { x: 560, y: 182, r: 108 },
+      { x: 72,  y: 316, r: 110 }, { x: 728, y: 316, r: 110 },
+      { x: 160, y: 188, r: 76 },  { x: 320, y: 188, r: 76 },
+      { x: 480, y: 188, r: 76 },  { x: 640, y: 188, r: 76 }
     ]
   };
 
@@ -710,6 +762,9 @@
       onParkInteract: opts.onParkInteract || function () {},
       syncLaoWuAudio: opts.syncLaoWuAudio || function () {},
       stopLaoWuSfx: opts.stopLaoWuSfx || function () {},
+      onSnackInteract: opts.onSnackInteract || function () {},
+      syncLanLianHaAudio: opts.syncLanLianHaAudio || function () {},
+      stopLanLianHaAudio: opts.stopLanLianHaAudio || function () {},
       playSfx: opts.playSfx || function () {}
     };
 
@@ -759,7 +814,7 @@
       });
     }
     function isProceduralMap(m) {
-      return m === 'balcony' || m === 'kitchen' || m === 'pond' || m === 'nezha_yard' || m === 'nezha_home' || m === 'park';
+      return m === 'balcony' || m === 'kitchen' || m === 'pond' || m === 'nezha_yard' || m === 'nezha_home' || m === 'park' || m === 'snack_street';
     }
     function mapsReady() {
       if (isProceduralMap(currentMap)) return true;
@@ -779,7 +834,7 @@
     }
     function drawBgPlaceholder(x, y, w, h) {
       const night = dayTime === 'night';
-      const farm = currentMap === 'farm' || currentMap === 'park';
+      const farm = currentMap === 'farm' || currentMap === 'park' || currentMap === 'snack_street';
       const c1 = farm ? (night ? '#1a2e2a' : '#5d8f48') : (night ? '#2a1f1a' : '#8a6038');
       const c2 = farm ? (night ? '#0e1c19' : '#3f6a34') : (night ? '#1c1411' : '#5e3f24');
       const g = ctx.createLinearGradient(0, y, 0, y + h);
@@ -806,6 +861,10 @@
     loadImg('map_park_summer', MAP_URLS.park_summer);
     loadImg('map_park_autumn', MAP_URLS.park_autumn);
     loadImg('map_park_winter', MAP_URLS.park_winter);
+    loadImg('map_snack_spring', MAP_URLS.snack_spring);
+    loadImg('map_snack_summer', MAP_URLS.snack_summer);
+    loadImg('map_snack_autumn', MAP_URLS.snack_autumn);
+    loadImg('map_snack_winter', MAP_URLS.snack_winter);
     function getNezhaYardImg() {
       const k = 'map_nezha_yard_' + (season || 'spring');
       if (imgOk(k)) return images[k];
@@ -820,11 +879,19 @@
       if (imgOk('map_park_summer')) return images.map_park_summer;
       return null;
     }
+    function getSnackImg() {
+      const k = 'map_snack_' + (season || 'spring');
+      if (imgOk(k)) return images[k];
+      if (imgOk('map_snack_spring')) return images.map_snack_spring;
+      if (imgOk('map_snack_summer')) return images.map_snack_summer;
+      return null;
+    }
     Object.keys(OUTFIT_SPRITE_URLS).forEach(k => loadImg('out_' + k, OUTFIT_SPRITE_URLS[k]));
     Object.keys(RUI_OUTFIT_SPRITE_URLS).forEach(k => loadImg('rui_' + k, RUI_OUTFIT_SPRITE_URLS[k]));
     Object.keys(CAT_SPRITE_URLS).forEach(k => loadImg('cat_' + k, CAT_SPRITE_URLS[k]));
     Object.keys(NEZHA_CHAR_SPRITE_URLS).forEach(k => loadImg('nz_' + k, NEZHA_CHAR_SPRITE_URLS[k]));
     Object.keys(PARK_CAT_SPRITE_URLS).forEach(k => loadImg('pkcat_' + k, PARK_CAT_SPRITE_URLS[k]));
+    Object.keys(SNACK_SPRITE_URLS).forEach(k => loadImg('snack_' + k, SNACK_SPRITE_URLS[k]));
 
     // Viewport metrics (Landscape: untouched v12 complete-scene contain-fit; Portrait: native 1:1 full-bleed cover!)
     let zoom = 1;
@@ -7548,7 +7615,7 @@
       }
       if (hitRect(pt, HOTSPOTS.parkExitHome)) return { kind: 'door', target: 'farm', rx: 400, ry: 560 };
       if (hitRect(pt, HOTSPOTS.parkRoadNorth)) return { kind: 'park_road', dir: 'north', rx: 400, ry: 42 };
-      if (hitRect(pt, HOTSPOTS.parkRoadWest)) return { kind: 'park_road', dir: 'west', rx: 132, ry: 294 };
+      if (hitRect(pt, HOTSPOTS.parkRoadWest)) return { kind: 'door', target: 'snack_street', rx: 132, ry: 294 };
       if (hitRect(pt, HOTSPOTS.parkRoadEast)) return { kind: 'park_road', dir: 'east', rx: 668, ry: 294 };
       if (hitRect(pt, HOTSPOTS.parkLaoWuBench)) return { kind: 'park_laowu', via: 'bench', rx: 600, ry: 394 };
       if (hitRect(pt, HOTSPOTS.parkBench)) return { kind: 'park_bench', rx: 356, ry: 374 };
@@ -8146,6 +8213,598 @@
       }
     }
 
+    // ==================== v36 SNACK STREET FOOD COURT (snack_street) ====================
+    const SNACK_SHOPS = {
+      beagle: {
+        id: 'beagle', name: '比格多栋犬麻辣烫', keeper: '比格多栋犬', foodName: '热腾腾红汤麻辣烫', cost: 12,
+        cx: 160, cy: 198, standX: 160, standY: 280, eatX: 160, eatY: 344,
+        sign: { x: 102, y: 94, w: 116, h: 26 }
+      },
+      hajimi: {
+        id: 'hajimi', name: '哈基米南北绿豆糕', keeper: '哈基米', foodName: '哈基米南北绿豆糕', cost: 8,
+        cx: 320, cy: 198, standX: 320, standY: 280, eatX: 320, eatY: 344,
+        sign: { x: 262, y: 94, w: 116, h: 26 }
+      },
+      spongebob: {
+        id: 'spongebob', name: "海绵宝宝 McDonald's 汉堡", keeper: '海绵宝宝', foodName: '麦当劳汉堡薯条套餐', cost: 12,
+        cx: 480, cy: 198, standX: 480, standY: 280, eatX: 480, eatY: 344,
+        sign: { x: 422, y: 94, w: 116, h: 26 }
+      },
+      patrick: {
+        id: 'patrick', name: '派大星蜜雪冰城冰激凌', keeper: '派大星', foodName: '蜜雪冰城雪王甜筒', cost: 6,
+        cx: 640, cy: 198, standX: 640, standY: 280, eatX: 640, eatY: 344,
+        sign: { x: 582, y: 94, w: 116, h: 26 }
+      }
+    };
+
+    const SNACK_VACANTS = [
+      { id: 1, x: 148, y: 444, wx: 148, wy: 400, rect: HOTSPOTS.snackVacant1 },
+      { id: 2, x: 282, y: 444, wx: 282, wy: 400, rect: HOTSPOTS.snackVacant2 },
+      { id: 3, x: 518, y: 444, wx: 518, wy: 400, rect: HOTSPOTS.snackVacant3 },
+      { id: 4, x: 652, y: 444, wx: 652, wy: 400, rect: HOTSPOTS.snackVacant4 }
+    ];
+
+    const HAJIMI_LYRICS = [
+      '🎵 哈基米南北绿豆～',
+      '🎶 阿西嘎呀库奶龙～',
+      '🎵 哈基米～南北绿豆糕♪',
+      '🎶 蓝莲哈——自由飞翔♪'
+    ];
+
+    const snackState = {
+      pending: null,       // { kind, id, tx, ty }
+      activeShop: null,    // last visited shop id
+      eating: { active: false, shopId: null, timer: 0, duration: 5.5 },
+      beagle: { tapCount: 0, mode: 'open', timer: 0, x: 160, y: 198, facing: 1, quip: '', quipTimer: 0 },
+      hajimi: { tapCount: 0, singing: false, lyricTimer: 0, lyricIdx: 0 }
+    };
+
+    function resetSnackStateOnLeave() {
+      snackState.pending = null;
+      snackState.eating.active = false;
+      snackState.eating.shopId = null;
+      snackState.eating.timer = 0;
+      if (snackState.hajimi.singing) {
+        snackState.hajimi.singing = false;
+        callbacks.stopLanLianHaAudio();
+      }
+    }
+
+    function setHajimiSinging(isSinging) {
+      snackState.hajimi.singing = !!isSinging;
+      if (!isSinging) {
+        snackState.hajimi.lyricTimer = 0;
+      } else {
+        snackState.hajimi.lyricTimer = 0;
+        snackState.hajimi.lyricIdx = 0;
+      }
+    }
+
+    function triggerBeagleWalkOff() {
+      snackState.beagle.tapCount = 0;
+      snackState.beagle.mode = 'walking_away';
+      snackState.beagle.timer = 0;
+      snackState.beagle.x = 160;
+      snackState.beagle.y = 202;
+      snackState.beagle.facing = -1;
+      snackState.beagle.quip = '不卖了！！';
+      snackState.beagle.quipTimer = 3.2;
+      spawnParticles(160, 174, 10, '#ff6b4a', 110, -110, -40, 4, 0.7);
+      callbacks.playSfx('escape');
+      return true;
+    }
+
+    function buySnackFood(shopId) {
+      const sh = SNACK_SHOPS[shopId];
+      if (!sh || currentMap !== 'snack_street') return false;
+      if (shopId === 'beagle' && snackState.beagle.mode !== 'open') {
+        callbacks.onSnackInteract({ kind: 'beagle_closed' });
+        return false;
+      }
+      snackState.eating.active = true;
+      snackState.eating.shopId = shopId;
+      snackState.eating.timer = 0;
+      snackState.eating.duration = 5.5;
+      // Walk gently to a clear eating spot right beside the stall's umbrella table
+      const eatX = Math.max(120, Math.min(680, sh.cx - 14));
+      const eatY = 266;
+      startWalkTo(eatX, eatY);
+      spawnParticles(sh.cx, sh.cy - 20, 12, '#ffe066', 120, -120, -40, 5, 0.8);
+      callbacks.playSfx('catch');
+      return true;
+    }
+
+    function hitSnackDecor(pt) {
+      if (currentMap !== 'snack_street') return null;
+      if (hitRect(pt, HOTSPOTS.snackExitPark)) return { kind: 'door', target: 'park', rx: 674, ry: 306 };
+      if (hitRect(pt, HOTSPOTS.snackRoadWest)) return { kind: 'snack_road', dir: 'west', rx: 126, ry: 306 };
+      if (hitRect(pt, HOTSPOTS.snackRoadSouth)) return { kind: 'snack_road', dir: 'south', rx: 400, ry: 566 };
+      if (hitRect(pt, HOTSPOTS.snackShopBeagle)) return { kind: 'snack_shop', id: 'beagle', rx: 160, ry: 184 };
+      if (hitRect(pt, HOTSPOTS.snackShopHajimi)) return { kind: 'snack_shop', id: 'hajimi', rx: 320, ry: 184 };
+      if (hitRect(pt, HOTSPOTS.snackShopSpongeBob)) return { kind: 'snack_shop', id: 'spongebob', rx: 480, ry: 184 };
+      if (hitRect(pt, HOTSPOTS.snackShopPatrick)) return { kind: 'snack_shop', id: 'patrick', rx: 640, ry: 184 };
+      for (let i = 0; i < SNACK_VACANTS.length; i++) {
+        if (hitRect(pt, SNACK_VACANTS[i].rect)) {
+          return { kind: 'snack_vacant', id: SNACK_VACANTS[i].id, rx: SNACK_VACANTS[i].x, ry: SNACK_VACANTS[i].y };
+        }
+      }
+      return null;
+    }
+
+    function handleSnackShopArrival(shopId) {
+      const sh = SNACK_SHOPS[shopId];
+      if (!sh) return;
+      snackState.activeShop = shopId;
+
+      if (shopId === 'beagle') {
+        if (snackState.beagle.mode !== 'open') {
+          callbacks.onSnackInteract({ kind: 'beagle_closed' });
+          return;
+        }
+        snackState.beagle.tapCount++;
+        if (snackState.beagle.tapCount >= 5) {
+          triggerBeagleWalkOff();
+          callbacks.onSnackInteract({ kind: 'beagle_walkoff', tapCount: 5 });
+          return;
+        }
+        snackState.beagle.quip = `不耐烦 ${snackState.beagle.tapCount}/5`;
+        snackState.beagle.quipTimer = 2.0;
+        spawnParticles(160, 172, 6, '#ff8855', 70, -80, -30, 3, 0.55);
+        callbacks.onSnackInteract({ kind: 'shop', id: 'beagle', tapCount: snackState.beagle.tapCount, shop: sh });
+        return;
+      }
+
+      if (shopId === 'hajimi') {
+        // If already singing 《蓝莲哈》, tapping Hajimi once IMMEDIATELY stops the song!
+        if (snackState.hajimi.singing) {
+          snackState.hajimi.singing = false;
+          snackState.hajimi.tapCount = 0;
+          callbacks.stopLanLianHaAudio();
+          callbacks.onSnackInteract({ kind: 'hajimi_stop', shop: sh });
+          return;
+        }
+        snackState.hajimi.tapCount++;
+        if (snackState.hajimi.tapCount >= 5) {
+          snackState.hajimi.tapCount = 0;
+          snackState.hajimi.singing = true;
+          snackState.hajimi.lyricTimer = 0;
+          snackState.hajimi.lyricIdx = 0;
+          spawnParticles(320, 164, 14, '#7be058', 120, -130, -40, 4, 0.85);
+          callbacks.syncLanLianHaAudio(true);
+          callbacks.onSnackInteract({ kind: 'hajimi_sing', shop: sh });
+          return;
+        }
+        spawnParticles(320, 170, 6, '#ffe066', 80, -90, -30, 3, 0.55);
+        callbacks.onSnackInteract({ kind: 'shop', id: 'hajimi', tapCount: snackState.hajimi.tapCount, shop: sh });
+        return;
+      }
+
+      callbacks.onSnackInteract({ kind: 'shop', id: shopId, tapCount: 0, shop: sh });
+    }
+
+    function onSnackDecorTap(hit) {
+      if (currentMap !== 'snack_street') return;
+      if (hit.kind === 'snack_road') {
+        const dst = hit.dir === 'west' ? { x: 120, y: 312 } : { x: 400, y: 506 };
+        startWalkTo(dst.x, dst.y);
+        callbacks.playSfx('step');
+        callbacks.onSnackInteract({ kind: 'road_teaser', dir: hit.dir });
+        return;
+      }
+      if (hit.kind === 'snack_vacant') {
+        const vb = SNACK_VACANTS.find(v => v.id === hit.id) || SNACK_VACANTS[0];
+        startWalkTo(vb.wx, vb.wy);
+        actor.tapRing = { x: vb.x, y: vb.y, life: 0.55 };
+        callbacks.playSfx('step');
+        callbacks.onSnackInteract({ kind: 'vacant', id: vb.id });
+        return;
+      }
+      if (hit.kind === 'snack_shop') {
+        const sh = SNACK_SHOPS[hit.id];
+        if (!sh) return;
+        // If already standing right in front of this shop, trigger immediately so rapid 5-taps feel snappy!
+        if (Math.hypot(actor.x - sh.standX, actor.y - sh.standY) < 72) {
+          actor.tx = actor.x; actor.ty = actor.y; actor.moving = false;
+          actor.tapRing = { x: sh.cx, y: sh.cy - 10, life: 0.45 };
+          callbacks.playSfx('step');
+          handleSnackShopArrival(sh.id);
+          return;
+        }
+        snackState.pending = { kind: 'shop', id: sh.id, tx: sh.standX, ty: sh.standY };
+        startWalkTo(sh.standX, sh.standY);
+        actor.tapRing = { x: sh.cx, y: sh.cy - 10, life: 0.55 };
+        callbacks.playSfx('step');
+      }
+    }
+
+    function updateSnackStreet(dt) {
+      if (currentMap !== 'snack_street') return;
+
+      // 1. Pending walk-to shop arrival
+      if (snackState.pending) {
+        const p = snackState.pending;
+        if (!actor.moving || Math.hypot(actor.x - p.tx, actor.y - p.ty) < 22) {
+          snackState.pending = null;
+          actor.tx = actor.x; actor.ty = actor.y; actor.moving = false;
+          handleSnackShopArrival(p.id);
+        }
+      }
+
+      // 2. Eating together timer
+      if (snackState.eating.active) {
+        snackState.eating.timer += dt;
+        if (snackState.eating.timer >= snackState.eating.duration) {
+          snackState.eating.active = false;
+          snackState.eating.shopId = null;
+          snackState.eating.timer = 0;
+        }
+      }
+
+      // 3. Beagle 5-tap angry antenna-walk Easter egg state machine!
+      const bg = snackState.beagle;
+      if (bg.quipTimer > 0) bg.quipTimer = Math.max(0, bg.quipTimer - dt);
+      if (bg.mode === 'walking_away') {
+        bg.timer += dt;
+        // Phase A: hop out from behind counter down to promenade (y: 202 -> 258), then march west off-screen (x: 160 -> 36)!
+        if (bg.y < 256) {
+          bg.y = Math.min(256, bg.y + 84 * dt);
+          bg.facing = -1;
+        } else {
+          bg.x -= 72 * dt;
+          bg.facing = -1;
+          if (bg.x <= 32) {
+            bg.mode = 'gone';
+            bg.timer = 0;
+          }
+        }
+      } else if (bg.mode === 'gone') {
+        bg.timer += dt;
+        if (bg.timer >= 8.5) {
+          bg.mode = 'returning';
+          bg.timer = 0;
+          bg.x = 34;
+          bg.y = 256;
+          bg.facing = 1;
+          bg.quip = '哼，还是回来煮串吧…';
+          bg.quipTimer = 2.6;
+        }
+      } else if (bg.mode === 'returning') {
+        bg.timer += dt;
+        if (bg.x < 160) {
+          bg.x = Math.min(160, bg.x + 76 * dt);
+          bg.facing = 1;
+        } else if (bg.y > 198) {
+          bg.y = Math.max(198, bg.y - 84 * dt);
+        } else {
+          bg.x = 160; bg.y = 198; bg.facing = 1;
+          bg.mode = 'open';
+          bg.tapCount = 0;
+          bg.timer = 0;
+          bg.quip = '恢复营业！别再乱戳了';
+          bg.quipTimer = 2.2;
+          callbacks.onSnackInteract({ kind: 'beagle_returned' });
+        }
+      }
+
+      // 4. Hajimi 《蓝莲哈》 singing lyric rotation
+      if (snackState.hajimi.singing) {
+        snackState.hajimi.lyricTimer += dt;
+        if (snackState.hajimi.lyricTimer >= 3.2) {
+          snackState.hajimi.lyricTimer = 0;
+          snackState.hajimi.lyricIdx = (snackState.hajimi.lyricIdx + 1) % HAJIMI_LYRICS.length;
+        }
+      }
+    }
+
+    function drawSnackSurroundings(visL, visT, visR, visB) {
+      const sImg = getSnackImg();
+      if (!sImg) return;
+      const vw = visR - visL;
+      const stripW = 96;
+      if (visL < 0) {
+        let x = 0, flip = true;
+        while (x > visL) {
+          ctx.save();
+          if (flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(sImg, 0, 0, stripW, MAP_H, 0, 0, stripW, MAP_H); }
+          else { ctx.drawImage(sImg, 0, 0, stripW, MAP_H, x - stripW, 0, stripW, MAP_H); }
+          ctx.restore();
+          x -= stripW; flip = !flip;
+        }
+      }
+      if (visR > MAP_W) {
+        let x = MAP_W, flip = true;
+        while (x < visR) {
+          ctx.save();
+          if (flip) { ctx.translate(x + stripW, 0); ctx.scale(-1, 1); ctx.drawImage(sImg, MAP_W - stripW, 0, stripW, MAP_H, 0, 0, stripW, MAP_H); }
+          else { ctx.drawImage(sImg, MAP_W - stripW, 0, stripW, MAP_H, x, 0, stripW, MAP_H); }
+          ctx.restore();
+          x += stripW; flip = !flip;
+        }
+      }
+      const edgeCol = season === 'winter' ? '#1c3645' : (season === 'autumn' ? '#362114' : '#183a1e');
+      if (visT < 0) { ctx.fillStyle = edgeCol; ctx.fillRect(visL, visT, vw, -visT + 2); }
+      if (visB > MAP_H) { ctx.fillStyle = edgeCol; ctx.fillRect(visL, MAP_H - 1, vw, visB - MAP_H + 2); }
+    }
+
+    function drawSnackSignboardsAndProps() {
+      if (currentMap !== 'snack_street') return;
+
+      ctx.save();
+      // ---- 1. Shop 1 Signboard: 比格麻辣烫 (Warm Spicy Crimson + Gold Trim) ----
+      const s1 = SNACK_SHOPS.beagle.sign;
+      ctx.fillStyle = '#b9261b';
+      ctx.strokeStyle = '#4a1b0e';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(s1.x, s1.y, s1.w, s1.h, 4); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#f8cf68'; ctx.lineWidth = 1;
+      ctx.strokeRect(s1.x + 2, s1.y + 2, s1.w - 4, s1.h - 4);
+      ctx.fillStyle = '#fff6dc';
+      ctx.font = 'bold 12px "PingFang SC", "Hiragino Sans GB", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('🌶️ 比格麻辣烫', s1.x + s1.w * 0.5, s1.y + s1.h * 0.5 + 0.5);
+
+      // Animated bubbling spicy red Malatang broth & steam over pot (138, 194)!
+      for (let i = 0; i < 3; i++) {
+        const bt = (time * 2.4 + i * 0.33) % 1;
+        drawPixelRect(130 + i * 7, 191 - Math.round(bt * 3), 3, 3, bt < 0.5 ? '#ff784f' : '#ffd070');
+        const sy = 184 - bt * 18;
+        const sx = 134 + i * 5 + Math.sin(time * 3.2 + i) * 3;
+        drawPixelRect(sx, sy, 3, 3, `rgba(255, 250, 240, ${(0.72 * (1 - bt)).toFixed(2)})`);
+      }
+
+      // ---- 2. Shop 2 Signboard: 哈基米绿豆糕 (Packaging Sunny Yellow + Mung-Bean Green!) ----
+      const s2 = SNACK_SHOPS.hajimi.sign;
+      ctx.fillStyle = '#f8e03b';
+      ctx.strokeStyle = '#2d6e2c';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(s2.x, s2.y, s2.w, s2.h, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#48a83b';
+      ctx.fillRect(s2.x + 2, s2.y + s2.h - 6, s2.w - 4, 4);
+      ctx.fillStyle = '#1f5e24';
+      ctx.font = 'bold 12px "PingFang SC", "Hiragino Sans GB", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('🌿 哈基米绿豆糕', s2.x + s2.w * 0.5, s2.y + s2.h * 0.5 - 1);
+
+      // ---- 3. Shop 3 Signboard: Golden Arches M + Full "McDonald's" (matching user charcoal signboard style!) ----
+      const s3 = SNACK_SHOPS.spongebob.sign;
+      ctx.fillStyle = '#24272d';
+      ctx.strokeStyle = '#141518';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(s3.x, s3.y, s3.w, s3.h, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#d6221c';
+      ctx.fillRect(s3.x + 2, s3.y + s3.h - 4, s3.w - 4, 2);
+      const mcdLogo = images.snack_logo_mcdonalds;
+      if (mcdLogo && mcdLogo.complete && mcdLogo.naturalWidth) {
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(mcdLogo, s3.x + 4, s3.y + 3, 24, 18);
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12.5px "Arial", "Helvetica Neue", sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText("McDonald's", s3.x + 31, s3.y + s3.h * 0.5 + 0.5);
+
+      // Animated sizzling burger griddle steam at (448, 194)!
+      for (let i = 0; i < 2; i++) {
+        const st2 = (time * 1.9 + i * 0.5) % 1;
+        drawPixelRect(442 + i * 10 + Math.sin(time * 3 + i) * 2, 186 - st2 * 16, 3, 3, `rgba(255, 250, 236, ${(0.65 * (1 - st2)).toFixed(2)})`);
+      }
+
+      // ---- 4. Shop 4 Signboard: Snow King LOGO + Full "蜜雪冰城" on Iconic Bright Red! ----
+      const s4 = SNACK_SHOPS.patrick.sign;
+      ctx.fillStyle = '#e0141c';
+      ctx.strokeStyle = '#6e0d12';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(s4.x, s4.y, s4.w, s4.h, 4); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#fff5f5'; ctx.lineWidth = 1;
+      ctx.strokeRect(s4.x + 2, s4.y + 2, s4.w - 4, s4.h - 4);
+      const mixLogo = images.snack_logo_mixue;
+      if (mixLogo && mixLogo.complete && mixLogo.naturalWidth) {
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(mixLogo, s4.x + 5, s4.y + 2, 22, 22);
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px "PingFang SC", "Hiragino Sans GB", sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText('蜜雪冰城', s4.x + 32, s4.y + s4.h * 0.5 + 0.5);
+
+      // ---- 5. Bottom 4 Reserved Vacant Booth Plaques: "敬请期待·新店筹备中" ----
+      SNACK_VACANTS.forEach(vb => {
+        const bw = 104, bh = 22;
+        const bx = Math.round(vb.x - bw * 0.5), by = Math.round(vb.y - bh * 0.5);
+        ctx.fillStyle = '#f5e7c8';
+        ctx.strokeStyle = '#6b4423';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#5c3718';
+        ctx.font = 'bold 9.5px "PingFang SC", "Hiragino Sans GB", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('敬请期待·新店筹备中', vb.x, vb.y + 0.5);
+      });
+
+      // If Beagle walked off angrily, put a funny tiny "歇业中" wooden plaque on his counter!
+      if (snackState.beagle.mode !== 'open') {
+        ctx.fillStyle = '#fff5dc';
+        ctx.strokeStyle = '#7a2b1a';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.roundRect(116, 178, 88, 22, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#8f2414';
+        ctx.font = 'bold 10px "PingFang SC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('店主气走了·歇业中', 160, 189.5);
+      }
+
+      ctx.restore();
+    }
+
+    function drawSnackShopkeeperSprite(key, cx, cy, dh, bounceY, tilt, facing) {
+      const img = images['snack_' + key];
+      if (!img || !img.complete || !img.naturalWidth) return;
+      const dw = Math.round(img.naturalWidth * (dh / img.naturalHeight));
+      ctx.save();
+      ctx.translate(Math.round(cx), Math.round(cy + bounceY));
+      if (tilt) ctx.rotate(tilt);
+      if (facing < 0) ctx.scale(-1, 1);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, Math.round(-dw * 0.5), Math.round(-dh), dw, dh);
+      ctx.restore();
+    }
+
+    function drawSnackShopkeepersBehindCounters() {
+      if (currentMap !== 'snack_street') return;
+
+      // 1. Beagle behind Malatang counter (only when open!)
+      if (snackState.beagle.mode === 'open') {
+        const bgBob = Math.sin(time * 2.6) * 1.1;
+        const annoyedShake = snackState.beagle.tapCount > 0 ? Math.sin(time * 20) * (snackState.beagle.tapCount * 0.35) : 0;
+        drawSnackShopkeeperSprite('beagle', 164 + annoyedShake, 198, 52, bgBob, 0, 1);
+        if (snackState.beagle.quip && snackState.beagle.quipTimer > 0) {
+          drawDramaBubble(164, 140, snackState.beagle.quip, 'rgba(255, 245, 232, 0.96)', '#8f2b16', '#691c0d', 0.5);
+        }
+      }
+
+      // 2. Hajimi behind Mung Bean Cake counter (bounces & plays guitar with floating notes when singing 《蓝莲哈》!)
+      const isSing = snackState.hajimi.singing;
+      const hjBob = isSing ? -Math.abs(Math.sin(time * 9.5)) * 5.0 : Math.sin(time * 3.2 + 1) * 1.4;
+      const hjTilt = isSing ? Math.sin(time * 9.5) * 0.11 : Math.sin(time * 2.2) * 0.025;
+      drawSnackShopkeeperSprite('hajimi', 320, 198, 54, hjBob, hjTilt, 1);
+      if (isSing) {
+        // Floating colorful music notes around Hajimi's stall!
+        const notes = ['🎵', '🎶', '✨', '🎵'];
+        ctx.save();
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        for (let i = 0; i < 4; i++) {
+          const nt = (time * 0.9 + i * 0.25) % 1;
+          const nx = 294 + i * 18 + Math.sin(time * 4 + i * 1.5) * 6;
+          const ny = 158 - nt * 30;
+          ctx.globalAlpha = Math.max(0, 1 - nt);
+          ctx.fillText(notes[i], nx, ny);
+        }
+        ctx.restore();
+        const lyr = HAJIMI_LYRICS[snackState.hajimi.lyricIdx % HAJIMI_LYRICS.length];
+        drawDramaBubble(320, 136, lyr, 'rgba(255, 252, 224, 0.97)', '#2d7a2b', '#1c541b', 0.6);
+      }
+
+      // 3. SpongeBob behind McDonald's Burger counter!
+      const sbBob = -Math.abs(Math.sin(time * 4.4)) * 2.2;
+      const sbTilt = Math.sin(time * 4.4) * 0.035;
+      drawSnackShopkeeperSprite('spongebob', 480, 198, 56, sbBob, sbTilt, 1);
+
+      // 4. Normal Patrick Star behind Mixue Ice Cream counter!
+      const ptBob = Math.sin(time * 3.0 + 2.2) * 1.6;
+      const ptTilt = Math.sin(time * 2.1 + 1) * 0.03;
+      drawSnackShopkeeperSprite('patrick', 640, 199, 58, ptBob, ptTilt, 1);
+    }
+
+    function drawWalkingBeagle() {
+      if (currentMap !== 'snack_street') return;
+      const bg = snackState.beagle;
+      if (bg.mode !== 'walking_away' && bg.mode !== 'returning') return;
+      const hop = -Math.abs(Math.sin(time * 12)) * 3.0;
+      const tilt = Math.sin(time * 12) * 0.07;
+      // Ground shadow
+      ctx.save();
+      ctx.fillStyle = 'rgba(38, 22, 10, 0.28)';
+      ctx.beginPath(); ctx.ellipse(Math.round(bg.x), Math.round(bg.y + 2), 18, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      // Note: px_shop_beagle_walk faces LEFT natively! Flip when walking right (returning)
+      drawSnackShopkeeperSprite('beagle_walk', bg.x, bg.y, 48, hop, tilt, bg.facing > 0 ? -1 : 1);
+      if (bg.quip && bg.quipTimer > 0) {
+        drawDramaBubble(bg.x, bg.y - 52, bg.quip, 'rgba(255, 245, 232, 0.97)', '#8f2b16', '#5e1609', 1.2);
+      }
+    }
+
+    // Crisp pixel-art snack item held by Chongbao & Rui when eating together!
+    function drawSnackHeldFood(cx, cy, shopId, biteProg) {
+      const liftY = biteProg > 0 ? -Math.round(Math.sin(biteProg * Math.PI) * 4) : 0;
+      const x = Math.round(cx), y = Math.round(cy + liftY);
+      if (shopId === 'beagle') {
+        // Steaming red Malatang bowl + skewers
+        drawPixelRect(x - 8, y - 3, 16, 8, '#3b2010');
+        drawPixelRect(x - 7, y - 2, 14, 6, '#e8e2d5');
+        drawPixelRect(x - 6, y - 3, 12, 3, '#d93824');
+        drawPixelRect(x - 3, y - 8, 2, 6, '#c48b42');
+        drawPixelRect(x + 2, y - 8, 2, 6, '#c48b42');
+        drawPixelRect(x - 4, y - 6, 3, 3, '#62b846');
+        drawPixelRect(x + 1, y - 6, 3, 3, '#f29a3e');
+      } else if (shopId === 'hajimi') {
+        // Yellow-green Hajimi Mung Bean Cake box + golden cubes
+        drawPixelRect(x - 8, y - 5, 16, 10, '#2a5926');
+        drawPixelRect(x - 7, y - 4, 14, 8, '#f8e03b');
+        drawPixelRect(x - 7, y + 1, 14, 3, '#4aa83b');
+        drawPixelRect(x - 4, y - 3, 4, 4, '#f2c852');
+        drawPixelRect(x + 1, y - 3, 4, 4, '#ffe17a');
+      } else if (shopId === 'spongebob') {
+        // Golden McDonald's sesame burger + tiny red fries box
+        drawPixelRect(x - 9, y - 6, 11, 10, '#3b2010');
+        drawPixelRect(x - 8, y - 5, 9, 3, '#e89d3c'); // top bun
+        drawPixelRect(x - 8, y - 2, 9, 2, '#5ec446'); // lettuce
+        drawPixelRect(x - 8, y,     9, 2, '#6e3418'); // patty
+        drawPixelRect(x - 8, y + 2, 9, 2, '#e89d3c'); // bottom bun
+        drawPixelRect(x + 3, y - 4, 7, 8, '#d6221c'); // red fry cup
+        drawPixelRect(x + 4, y - 7, 2, 4, '#ffda47');
+        drawPixelRect(x + 7, y - 7, 2, 4, '#ffda47');
+      } else {
+        // Tall swirly white Mixue soft-serve ice cream cone!
+        drawPixelRect(x - 4, y - 1, 8, 8, '#4a2610');
+        drawPixelRect(x - 3, y,     6, 6, '#e6a64c'); // waffle cone
+        drawPixelRect(x - 6, y - 5, 12, 5, '#4a2610');
+        drawPixelRect(x - 5, y - 4, 10, 4, '#ffffff'); // bottom swirl
+        drawPixelRect(x - 4, y - 8, 8, 4, '#fff8fc');  // mid swirl
+        drawPixelRect(x - 2, y - 11, 4, 3, '#ffffff'); // peak tip
+      }
+    }
+
+    function drawSnackEatingOverlay() {
+      if (currentMap !== 'snack_street' || !snackState.eating.active) return;
+      const shId = snackState.eating.shopId;
+      const cCycle = time % 1.9;
+      const cBite = cCycle < 0.45 ? cCycle / 0.45 : 0;
+      const rCycle = (time + 0.95) % 1.9;
+      const rBite = rCycle < 0.45 ? rCycle / 0.45 : 0;
+
+      drawSnackHeldFood(actor.x + actor.facing * 8, actor.y - 34, shId, cBite);
+      drawSnackHeldFood(rui.x + rui.facing * 8, rui.y - 32, shId, rBite);
+
+      if (Math.sin(time * 3.0) > 0.15) {
+        ctx.save();
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        const em = shId === 'beagle' ? '🍢' : (shId === 'hajimi' ? '🍡' : (shId === 'spongebob' ? '🍔' : '🍦'));
+        ctx.fillText(em + '💚', Math.round((actor.x + rui.x) * 0.5), Math.round(Math.min(actor.y, rui.y) - 96));
+        ctx.restore();
+      }
+    }
+
+    function drawSnackGlow() {
+      if (currentMap !== 'snack_street') return;
+      if (dayTime === 'night' || dayTime === 'sunset') {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const k = dayTime === 'night' ? 0.96 : 0.48;
+        // Street lamps + warm shop counter pools -> 夜晚灯火通明 while keeping shopkeepers crisp!
+        NIGHT_LIGHTS.snack_street.forEach(lm => {
+          const rad = ctx.createRadialGradient(lm.x, lm.y, 4, lm.x, lm.y, lm.r);
+          rad.addColorStop(0, `rgba(255, 236, 162, ${(0.38 * k).toFixed(2)})`);
+          rad.addColorStop(0.5, `rgba(255, 204, 114, ${(0.16 * k).toFixed(2)})`);
+          rad.addColorStop(1, 'rgba(255, 178, 76, 0)');
+          ctx.fillStyle = rad;
+          ctx.beginPath(); ctx.arc(lm.x, lm.y, lm.r, 0, Math.PI * 2); ctx.fill();
+        });
+        // Warm overhead fairy-light bulbs glowing along the top cable (y ~ 72)!
+        for (let bx = 104; bx <= 696; bx += 26) {
+          const tw = 0.72 + 0.28 * Math.sin(time * 3.5 + bx * 0.15);
+          const by = 72 + Math.round(Math.sin(bx * 0.04) * 3);
+          const brad = ctx.createRadialGradient(bx, by, 1, bx, by, 16);
+          brad.addColorStop(0, `rgba(255, 246, 194, ${(0.92 * k * tw).toFixed(2)})`);
+          brad.addColorStop(1, 'rgba(255, 200, 96, 0)');
+          ctx.fillStyle = brad;
+          ctx.beginPath(); ctx.arc(bx, by, 16, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
     function catRestIndex(c) {
       if (c.zone !== currentMap) return -1;
       if (Math.hypot(c.tx - c.x, c.ty - c.y) > 2.5) return -1;
@@ -8376,7 +9035,7 @@
     }
 
     function setMap(newMap, instantSnap) {
-      if (newMap !== 'interior' && newMap !== 'farm' && newMap !== 'balcony' && newMap !== 'kitchen' && newMap !== 'pond' && newMap !== 'nezha_yard' && newMap !== 'nezha_home' && newMap !== 'park') return;
+      if (newMap !== 'interior' && newMap !== 'farm' && newMap !== 'balcony' && newMap !== 'kitchen' && newMap !== 'pond' && newMap !== 'nezha_yard' && newMap !== 'nezha_home' && newMap !== 'park' && newMap !== 'snack_street') return;
       const prevMap = currentMap;
       const changed = currentMap !== newMap;
       currentMap = newMap;
@@ -8400,6 +9059,9 @@
         } else if (newMap === 'park') {
           resetParkLaoWuCycle(4.2);
         }
+        if (prevMap === 'snack_street' && newMap !== 'snack_street') {
+          resetSnackStateOnLeave();
+        }
         if (fishing.active && newMap !== 'pond') cancelFishing();
         if (newMap !== 'interior') {
           resetBlanketState();
@@ -8422,8 +9084,12 @@
         spot = ACT_SPOTS.farm.from_nezha;
       } else if (changed && newMap === 'farm' && prevMap === 'park') {
         spot = ACT_SPOTS.farm.from_park;
+      } else if (changed && newMap === 'park' && prevMap === 'snack_street') {
+        spot = ACT_SPOTS.park.from_snack;
       } else if (changed && newMap === 'park') {
         spot = ACT_SPOTS.park.from_farm;
+      } else if (changed && newMap === 'snack_street') {
+        spot = ACT_SPOTS.snack_street.from_park;
       } else if (changed && newMap === 'pond') {
         spot = ACT_SPOTS.pond.from_farm;
       } else if (changed && newMap === 'nezha_yard' && prevMap === 'nezha_home') {
@@ -8748,6 +9414,14 @@
         }
         return { x: cx, y: cy };
       }
+      if (currentMap === 'snack_street') {
+        // South road corridor between the vacant booths (x=358..442, y=390..542)
+        if (y > 394 && x >= 344 && x <= 456) {
+          return { x: Math.max(362, Math.min(438, x)), y: Math.max(394, Math.min(540, y)) };
+        }
+        // Wide cobblestone pedestrian promenade + shopfront apron (x=96..704, y=242..394)
+        return { x: Math.max(96, Math.min(704, x)), y: Math.max(242, Math.min(394, y)) };
+      }
       // Farm: allow normal yard + upper-right town road corridor (x=636..712, y=160..366)
       if (x >= 624 && y < 366) {
         return { x: Math.max(638, Math.min(710, x)), y: Math.max(166, Math.min(366, y)) };
@@ -8891,13 +9565,18 @@
           return { kind: 'balcony_lamp', rx: pt.mapX, ry: 274 };
         }
       }
+      if (currentMap === 'snack_street' && pt.mapY <= 232) {
+        const sHit = hitSnackDecor(pt);
+        if (sHit && sHit.kind === 'snack_shop') return sHit;
+      }
 
       const overDecor = (currentMap === 'interior' && hitDecor(pt))
         || (currentMap === 'farm' && (hitFarmDecor(pt) || hitRect(pt, HOTSPOTS.farmPortal) || hitRect(pt, HOTSPOTS.farmParkExit)))
         || (currentMap === 'balcony' && hitBalconyDecor(pt))
         || (currentMap === 'kitchen' && hitKitchenDecor(pt))
         || ((currentMap === 'nezha_yard' || currentMap === 'nezha_home') && hitNezhaDecor(pt))
-        || (currentMap === 'park' && hitParkDecor(pt));
+        || (currentMap === 'park' && hitParkDecor(pt))
+        || (currentMap === 'snack_street' && hitSnackDecor(pt));
       if (hitRect(pt, getActorRect(!!overDecor))) {
         if (isSleepingInBed) return { kind: 'bed_lift', rx: actor.x, ry: actor.y - 44 };
         if (isOnSwing) return { kind: 'farm_swing', rx: 196, ry: 404 };
@@ -9152,10 +9831,27 @@
           addCand(distToRect(pt, HOTSPOTS.parkRoadNorth), 14, 3, { kind: 'park_road', dir: 'north', rx: 400, ry: 42 });
         }
         if (pt.mapX <= 176) {
-          addCand(distToRect(pt, HOTSPOTS.parkRoadWest), 14, 3, { kind: 'park_road', dir: 'west', rx: 132, ry: 294 });
+          addCand(distToRect(pt, HOTSPOTS.parkRoadWest), 16, 3, { kind: 'door', target: 'snack_street', rx: 132, ry: 294 });
         }
         if (pt.mapX >= 624) {
           addCand(distToRect(pt, HOTSPOTS.parkRoadEast), 14, 3, { kind: 'park_road', dir: 'east', rx: 668, ry: 294 });
+        }
+      } else if (currentMap === 'snack_street') {
+        addCand(distToRect(pt, HOTSPOTS.snackShopBeagle), 14, 1, { kind: 'snack_shop', id: 'beagle', rx: 160, ry: 184 });
+        addCand(distToRect(pt, HOTSPOTS.snackShopHajimi), 14, 1, { kind: 'snack_shop', id: 'hajimi', rx: 320, ry: 184 });
+        addCand(distToRect(pt, HOTSPOTS.snackShopSpongeBob), 14, 1, { kind: 'snack_shop', id: 'spongebob', rx: 480, ry: 184 });
+        addCand(distToRect(pt, HOTSPOTS.snackShopPatrick), 14, 1, { kind: 'snack_shop', id: 'patrick', rx: 640, ry: 184 });
+        SNACK_VACANTS.forEach(vb => {
+          addCand(distToRect(pt, vb.rect), 12, 2, { kind: 'snack_vacant', id: vb.id, rx: vb.x, ry: vb.y });
+        });
+        if (pt.mapX >= 628) {
+          addCand(distToRect(pt, HOTSPOTS.snackExitPark), 16, 3, { kind: 'door', target: 'park', rx: 674, ry: 306 });
+        }
+        if (pt.mapX <= 172) {
+          addCand(distToRect(pt, HOTSPOTS.snackRoadWest), 14, 3, { kind: 'snack_road', dir: 'west', rx: 126, ry: 306 });
+        }
+        if (pt.mapY >= 512) {
+          addCand(distToRect(pt, HOTSPOTS.snackRoadSouth), 14, 3, { kind: 'snack_road', dir: 'south', rx: 400, ry: 566 });
         }
       }
 
@@ -9303,6 +9999,10 @@
         }
         if (hit.kind === 'park_cat' || hit.kind === 'park_road' || hit.kind === 'park_bench' || hit.kind === 'park_picnic' || hit.kind === 'park_swing' || hit.kind === 'park_fitness' || hit.kind === 'park_laowu' || hit.kind === 'park_lake') {
           onParkDecorTap(hit);
+          return;
+        }
+        if (hit.kind === 'snack_shop' || hit.kind === 'snack_vacant' || hit.kind === 'snack_road') {
+          onSnackDecorTap(hit);
           return;
         }
         if (hit.kind === 'door') {
@@ -9665,8 +10365,9 @@
 
       // 4. Clouds, smoke, steam, butterflies, fireflies, pond shadows, rain/snow/petals (strictly active-map only!)
       updatePark(dt);
+      updateSnackStreet(dt);
       updateHomeCatStandoff(dt);
-      const isOutdoorMap = (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond' || currentMap === 'nezha_yard' || currentMap === 'park');
+      const isOutdoorMap = (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond' || currentMap === 'nezha_yard' || currentMap === 'park' || currentMap === 'snack_street');
       const butterfliesAllowed = (dayTime !== 'night' && weather !== 'rainy' && weather !== 'snowy' && season !== 'winter');
 
       if (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond' || currentMap === 'park') {
@@ -10606,7 +11307,7 @@
       if (!sprite || !sprite.complete || !sprite.naturalWidth) return;
 
       const isFarmLedge = (currentMap === 'farm' && actor.y < 290);
-      const targetH = isSleepingInBed ? 104 : (currentMap === 'interior' ? 118 : (currentMap === 'kitchen' ? 114 : (currentMap === 'balcony' ? 112 : (currentMap === 'pond' ? 108 : (currentMap === 'nezha_home' ? 102 : (currentMap === 'nezha_yard' ? 100 : (currentMap === 'park' ? 92 : (isFarmLedge ? 74 : 98))))))));
+      const targetH = isSleepingInBed ? 104 : (currentMap === 'interior' ? 118 : (currentMap === 'kitchen' ? 114 : (currentMap === 'balcony' ? 112 : (currentMap === 'pond' ? 108 : (currentMap === 'nezha_home' ? 102 : (currentMap === 'nezha_yard' ? 100 : ((currentMap === 'park' || currentMap === 'snack_street') ? 92 : (isFarmLedge ? 74 : 98))))))));
       const scale = targetH / sprite.naturalHeight;
       const drawW = Math.round(sprite.naturalWidth * scale);
       const drawH = Math.round(targetH);
@@ -10786,7 +11487,7 @@
         }
       }
 
-      if (currentMap !== 'pond' && currentMap !== 'nezha_yard' && currentMap !== 'nezha_home' && currentMap !== 'park' && !(fishing.active && (fishing.phase === 'bite' || fishing.phase === 'charging' || fishing.phase === 'reeling'))) {
+      if (currentMap !== 'pond' && currentMap !== 'nezha_yard' && currentMap !== 'nezha_home' && currentMap !== 'park' && currentMap !== 'snack_street' && !(fishing.active && (fishing.phase === 'bite' || fishing.phase === 'charging' || fishing.phase === 'reeling'))) {
         drawEmoteBubble(isSleepingInBed ? (actor.x - 6) : actor.x, actor.y - drawH + (isSleepingInBed ? 8 : -4), mood, activity);
       }
     }
@@ -10818,7 +11519,7 @@
       if (!sprite || !sprite.complete || !sprite.naturalWidth) return;
 
       const isFarmLedge = (currentMap === 'farm' && rui.y < 290);
-      const baseH = currentMap === 'interior' ? 113 : (currentMap === 'kitchen' ? 109 : (currentMap === 'balcony' ? 107 : (currentMap === 'pond' ? 102 : (currentMap === 'nezha_home' ? 98 : (currentMap === 'nezha_yard' ? 96 : (currentMap === 'park' ? 88 : (isFarmLedge ? 71 : 94)))))));
+      const baseH = currentMap === 'interior' ? 113 : (currentMap === 'kitchen' ? 109 : (currentMap === 'balcony' ? 107 : (currentMap === 'pond' ? 102 : (currentMap === 'nezha_home' ? 98 : (currentMap === 'nezha_yard' ? 96 : ((currentMap === 'park' || currentMap === 'snack_street') ? 88 : (isFarmLedge ? 71 : 94)))))));
       const scale = baseH / sprite.naturalHeight;
       const drawW = Math.round(sprite.naturalWidth * scale);
       const drawH = Math.round(baseH);
@@ -10945,7 +11646,7 @@
     // v28/v29/v30/v31 Shared Couple Pixel Umbrella when raining or snowing outdoors!
     function drawSharedUmbrella() {
       if (weather !== 'rainy' && weather !== 'snowy') return;
-      if (currentMap !== 'farm' && currentMap !== 'balcony' && currentMap !== 'pond' && currentMap !== 'nezha_yard' && currentMap !== 'park') return;
+      if (currentMap !== 'farm' && currentMap !== 'balcony' && currentMap !== 'pond' && currentMap !== 'nezha_yard' && currentMap !== 'park' && currentMap !== 'snack_street') return;
       if (currentMap === 'farm' && swingState.sitting) return;
       if (currentMap === 'balcony' && balconySeat.kind === 'chair') return;
       if (currentMap === 'park' && (parkState.seat === 'swing' || parkState.seat === 'bench' || parkState.seat === 'picnic' || parkState.seat === 'laowu')) return;
@@ -11002,11 +11703,11 @@
 
     // v31 Four-Season Visual Overlay (Spring blossoms, Summer lush glow, Autumn maple leaves, Winter snow caps — pure overlay, base maps untouched!)
     function drawSeasonalOverlay(visL, visT, visR, visB) {
-      const isOut = (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond' || currentMap === 'nezha_yard' || currentMap === 'park');
+      const isOut = (currentMap === 'farm' || currentMap === 'balcony' || currentMap === 'pond' || currentMap === 'nezha_yard' || currentMap === 'park' || currentMap === 'snack_street');
       if (!isOut) return;
 
       ctx.save();
-      const tintMul = ((currentMap === 'nezha_yard' && getNezhaYardImg()) || (currentMap === 'park' && getParkImg())) ? 0.24 : 1.0;
+      const tintMul = ((currentMap === 'nezha_yard' && getNezhaYardImg()) || (currentMap === 'park' && getParkImg()) || (currentMap === 'snack_street' && getSnackImg())) ? 0.24 : 1.0;
       // Subtle harmonious seasonal color atmosphere
       if (season === 'spring') {
         ctx.fillStyle = `rgba(195, 245, 200, ${(0.045 * tintMul).toFixed(3)})`;
@@ -11619,6 +12320,17 @@
           drawBgPlaceholder(0, 0, MAP_W, MAP_H);
         }
         drawParkDynamic();
+      } else if (currentMap === 'snack_street') {
+        if (!isPortraitView()) drawSnackSurroundings(visL, visT, visR, visB);
+        else if (visT < -1 || visB > MAP_H + 1) drawWarmTimberVineBorder(visL, visT, visR, visB, { x: 0, y: 0, w: MAP_W, h: MAP_H });
+        const sBg = getSnackImg();
+        if (sBg) {
+          ctx.drawImage(sBg, 0, 0, MAP_W, MAP_H);
+        } else {
+          drawBgPlaceholder(0, 0, MAP_W, MAP_H);
+        }
+        drawSnackSignboardsAndProps();
+        drawSnackShopkeepersBehindCounters();
       } else if (currentMap === 'kitchen') {
         const kRect = { x: 40, y: 36, w: 720, h: 524 };
         if (imgOk('map_kitchen')) {
@@ -11723,12 +12435,17 @@
           const seatY = parkState.seat === 'swing' ? 156 : (parkState.seat === 'bench' ? 386 : (parkState.seat === 'laowu' ? 404 : 408));
           drawables.push({ y: seatY, draw: () => drawParkSeatedCouple(st) });
         }
+      } else if (currentMap === 'snack_street') {
+        if (snackState.beagle.mode === 'walking_away' || snackState.beagle.mode === 'returning') {
+          drawables.push({ y: snackState.beagle.y, draw: drawWalkingBeagle });
+        }
       }
       drawables.sort((a, b) => a.y - b.y);
       drawables.forEach(d => d.draw());
 
       if (currentMap === 'farm') drawHomeCatStandoffBubbles();
       if (currentMap === 'park') drawParkLaoWuBubbles();
+      if (currentMap === 'snack_street') drawSnackEatingOverlay();
       if (currentMap === 'pond') drawPondForegroundReeds();
 
       // Shared couple umbrella rendered cleanly above Chongbao & Rui in outdoor rain/snow!
@@ -11776,8 +12493,12 @@
       } else if (currentMap === 'park') {
         drawDoorSign(400, 562, '🏡 回小屋');
         drawDoorSign(400, 38, '🎡 敬请期待');
-        drawDoorSign(132, 294, '🍢 敬请期待');
+        drawDoorSign(132, 294, '🍢 去小吃街');
         drawDoorSign(668, 294, '🛍️ 敬请期待');
+      } else if (currentMap === 'snack_street') {
+        drawDoorSign(674, 306, '🌳 回公园');
+        drawDoorSign(126, 306, '🎠 敬请期待');
+        drawDoorSign(400, 566, '🏮 敬请期待');
       }
 
       drawSeasonalOverlay(visL, visT, visR, visB);
@@ -11791,6 +12512,7 @@
       drawNezhaYardGlow();
       drawNezhaHomeGlow();
       drawParkGlow();
+      drawSnackGlow();
       drawParticles();
       if (tapRipples.length) {
         tapRipples.forEach(rp => {
@@ -11865,6 +12587,7 @@
       cancelHomeCatStandoff();
       resetParkLaoWuCycle(4.2);
       callbacks.stopLaoWuSfx();
+      resetSnackStateOnLeave();
       resetBlanketState();
       fadeState.phase = 'idle';
       fadeState.alpha = 0;
@@ -11914,6 +12637,31 @@
         parkCats: parkCats.map(c => ({ id: c.id, x: Math.round(c.x), y: Math.round(c.y), activity: c.activity, facing: c.facing })),
         homeDramaActive: homeDrama.active
       }),
+      getSnackState: () => ({
+        activeShop: snackState.activeShop,
+        eating: {
+          active: snackState.eating.active,
+          shopId: snackState.eating.shopId,
+          timer: Number(snackState.eating.timer.toFixed(2))
+        },
+        beagle: {
+          tapCount: snackState.beagle.tapCount,
+          mode: snackState.beagle.mode,
+          x: Math.round(snackState.beagle.x),
+          y: Math.round(snackState.beagle.y),
+          facing: snackState.beagle.facing,
+          timer: Number(snackState.beagle.timer.toFixed(2))
+        },
+        hajimi: {
+          tapCount: snackState.hajimi.tapCount,
+          singing: snackState.hajimi.singing,
+          lyricIdx: snackState.hajimi.lyricIdx
+        }
+      }),
+      buySnackFood,
+      setHajimiSinging,
+      triggerBeagleWalkOff,
+      SNACK_SHOPS,
       triggerParkLaoWu,
       triggerHomeCatStandoff: () => startHomeCatStandoff(true),
       isBusy: () => !!(pendingWater || pendingFarm || pendingBalcony || kitchenState.phase === 'cooking' || kitchenState.phase === 'serving' || actor.moving),

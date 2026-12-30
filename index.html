@@ -2709,6 +2709,21 @@
             </div>
             <input id="mixer-laowu-slider" type="range" min="0" max="100" step="1" value="35" class="audio-slider" aria-label="老吴音量">
           </div>
+
+          <!-- v36 Dedicated LanLianHa Volume Row -->
+          <div class="rounded-2xl border border-[#cde0bd] px-3.5 py-3" style="background: rgba(242, 250, 234, 0.88);">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <button id="mixer-lanlianha-mute-btn" type="button" class="w-7 h-7 rounded-xl bg-white border border-[#c3dab0] flex items-center justify-center text-sm cursor-pointer shadow-2xs active:scale-95 transition" title="静音/恢复蓝莲哈原声">🎸</button>
+                <div>
+                  <div class="text-xs font-bold text-[#2f5220] leading-tight">蓝莲哈音量</div>
+                  <div class="text-[10px] text-[#557a43] leading-tight mt-0.5">小吃街哈基米《蓝莲哈》原声（放完即停，总静音优先）</div>
+                </div>
+              </div>
+              <span id="mixer-lanlianha-pct" class="text-xs font-bold text-[#3f6f2c] bg-white/90 border border-[#c3dab0] px-2 py-0.5 rounded-full tabular-nums">55%</span>
+            </div>
+            <input id="mixer-lanlianha-slider" type="range" min="0" max="100" step="1" value="55" class="audio-slider" aria-label="蓝莲哈音量">
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2 mb-2.5">
@@ -2758,7 +2773,7 @@
             <button id="cottage-orient-btn" type="button" class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition" title="切换竖屏/横屏" aria-label="切换竖屏或横屏">
               🔄横屏
             </button>
-            <button id="cottage-sound-btn" type="button" class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] cursor-pointer active:scale-95 transition" title="声音设置与老吴音量" aria-label="声音设置与老吴音量">🔊</button>
+            <button id="cottage-sound-btn" type="button" class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] cursor-pointer active:scale-95 transition" title="声音设置（BGM / 老吴 / 蓝莲哈音量）" aria-label="声音设置">🔊</button>
             <button id="close-cottage-btn" type="button" class="sdv-hud-pill px-1 py-1 rounded-full text-[10px] font-extrabold cursor-pointer active:scale-95 transition" aria-label="退出">
               ✕
             </button>
@@ -2829,6 +2844,7 @@
               <div class="flex items-center gap-1.5">
                 <span id="cottage-dialog-speaker" class="text-[11px] font-extrabold text-[#5a2f10] truncate">崇宝 · 写字中</span>
                 <span id="cottage-mood-badge" class="px-1.5 py-0.5 rounded-full bg-[#4a8b5f] text-white text-[9px] font-bold shrink-0 leading-none">开心</span>
+                <button id="cottage-snack-buy-btn" type="button" class="hidden ml-auto px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 cursor-pointer active:scale-95 transition" style="background: linear-gradient(180deg, #ef8336, #cf5d1c); color: #fff8eb; border: 1.5px solid #8a380a; box-shadow: 0 1px 0 rgba(0,0,0,0.2);">买一份</button>
               </div>
               <p id="cottage-dialog-text" class="text-[11px] text-[#3e2410] leading-snug font-medium mt-0.5">
                 欢迎蕊蕊回家～点地板走动、点我互动、点床睡觉还能掀被子哦 💚
@@ -3485,9 +3501,11 @@
               bgmVolume: clamp01(p.bgmVolume, 0.72),
               sfxVolume: clamp01(p.sfxVolume, 1.0),
               laowuVolume: clamp01(p.laowuVolume, 0.35),
+              lanlianhaVolume: clamp01(p.lanlianhaVolume, 0.55),
               bgmMuted: Boolean(p.bgmMuted),
               sfxMuted: Boolean(p.sfxMuted),
               laowuMuted: Boolean(p.laowuMuted),
+              lanlianhaMuted: Boolean(p.lanlianhaMuted),
               cottage: (p.cottage && typeof p.cottage === 'object') ? p.cottage : null
             };
           }
@@ -3501,9 +3519,11 @@
           bgmVolume: 0.72,
           sfxVolume: 1.0,
           laowuVolume: 0.35,
+          lanlianhaVolume: 0.55,
           bgmMuted: false,
           sfxMuted: false,
           laowuMuted: false,
+          lanlianhaMuted: false,
           cottage: null
         };
       }
@@ -3532,6 +3552,12 @@
       function getEffectiveLaoWuVolume() {
         if (isGlobalMuted() || state.laowuMuted) return 0;
         const v = clamp01(state.laowuVolume, 0.35);
+        return v <= 0.004 ? 0 : v;
+      }
+
+      function getEffectiveLanLianHaVolume() {
+        if (isGlobalMuted() || state.lanlianhaMuted) return 0;
+        const v = clamp01(state.lanlianhaVolume, 0.55);
         return v <= 0.004 ? 0 : v;
       }
 
@@ -9279,9 +9305,11 @@
         const bgmEff = getEffectiveBgmVolume();
         const sfxEff = getEffectiveSfxVolume();
         const laowuEff = getEffectiveLaoWuVolume();
+        const lanEff = getEffectiveLanLianHaVolume();
         const bgmPct = Math.round(bgmEff * 100);
         const sfxPct = Math.round(sfxEff * 100);
         const laowuPct = Math.round(laowuEff * 100);
+        const lanPct = Math.round(lanEff * 100);
         const anyOn = hasAnyAudioEnabled();
 
         // Main header & runner top-bar icon
@@ -9299,19 +9327,24 @@
         setSliderVisual(document.getElementById('mixer-bgm-slider'), bgmPct);
         setSliderVisual(document.getElementById('mixer-sfx-slider'), sfxPct);
         setSliderVisual(document.getElementById('mixer-laowu-slider'), laowuPct);
+        setSliderVisual(document.getElementById('mixer-lanlianha-slider'), lanPct);
         const mBgmPct = document.getElementById('mixer-bgm-pct');
         const mSfxPct = document.getElementById('mixer-sfx-pct');
         const mLaoWuPct = document.getElementById('mixer-laowu-pct');
+        const mLanPct = document.getElementById('mixer-lanlianha-pct');
         const mBgmMute = document.getElementById('mixer-bgm-mute-btn');
         const mSfxMute = document.getElementById('mixer-sfx-mute-btn');
         const mLaoWuMute = document.getElementById('mixer-laowu-mute-btn');
+        const mLanMute = document.getElementById('mixer-lanlianha-mute-btn');
         const mMuteAll = document.getElementById('mixer-mute-all-btn');
         if (mBgmPct) mBgmPct.textContent = bgmPct + '%';
         if (mSfxPct) mSfxPct.textContent = sfxPct + '%';
         if (mLaoWuPct) mLaoWuPct.textContent = laowuPct + '%';
+        if (mLanPct) mLanPct.textContent = lanPct + '%';
         if (mBgmMute) mBgmMute.textContent = bgmPct === 0 ? '🔇' : '🎵';
         if (mSfxMute) mSfxMute.textContent = sfxPct === 0 ? '🔇' : '🔔';
         if (mLaoWuMute) mLaoWuMute.textContent = laowuPct === 0 ? '🔇' : '🐱';
+        if (mLanMute) mLanMute.textContent = lanPct === 0 ? '🔇' : '🎸';
         if (mMuteAll) mMuteAll.textContent = anyOn ? '🔇 全部静音' : '🔊 恢复声音';
 
         // Pause overlay inline sliders (kept 100% two-way synced)
@@ -9356,6 +9389,13 @@
         applyAudioSettings(persist);
       }
 
+      function setLanLianHaPercent(pct, persist = true) {
+        const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+        state.lanlianhaVolume = clamped / 100;
+        state.lanlianhaMuted = clamped === 0;
+        applyAudioSettings(persist);
+      }
+
       function toggleBgmMute() {
         if (getEffectiveBgmVolume() > 0) {
           state.bgmMuted = true;
@@ -9390,23 +9430,39 @@
         applyAudioSettings(true);
       }
 
+      function toggleLanLianHaMute() {
+        if (getEffectiveLanLianHaVolume() > 0) {
+          state.lanlianhaMuted = true;
+        } else {
+          state.lanlianhaMuted = false;
+          if (state.lanlianhaVolume <= 0.02) state.lanlianhaVolume = 0.55;
+          if (isGlobalMuted()) {
+            showToast('🔇 当前处于全部静音状态，先点「恢复声音」即可听到《蓝莲哈》哦');
+          }
+        }
+        applyAudioSettings(true);
+      }
+
       function toggleMuteAll() {
         if (hasAnyAudioEnabled()) {
           state.bgmMuted = true;
           state.sfxMuted = true;
           state.laowuMuted = true;
+          state.lanlianhaMuted = true;
           applyAudioSettings(true);
           showToast('🔇 已全部静音');
         } else {
           state.bgmMuted = false;
           state.sfxMuted = false;
           state.laowuMuted = false;
+          state.lanlianhaMuted = false;
           if (state.bgmVolume <= 0.02) state.bgmVolume = 0.72;
           if (state.sfxVolume <= 0.02) state.sfxVolume = 1.0;
           if (state.laowuVolume <= 0.02) state.laowuVolume = 0.35;
+          if (state.lanlianhaVolume <= 0.02) state.lanlianhaVolume = 0.55;
           applyAudioSettings(true);
           playPickupSound('coin');
-          showToast('🔊 已恢复背景音乐、音效与老吴原声');
+          showToast('🔊 已恢复全部声音与彩蛋原声');
         }
       }
 
@@ -9817,6 +9873,8 @@
         document.getElementById('mixer-bgm-mute-btn').addEventListener('click', toggleBgmMute);
         document.getElementById('mixer-sfx-mute-btn').addEventListener('click', toggleSfxMute);
         document.getElementById('mixer-laowu-mute-btn').addEventListener('click', toggleLaoWuMute);
+        const mLanMuteBtn = document.getElementById('mixer-lanlianha-mute-btn');
+        if (mLanMuteBtn) mLanMuteBtn.addEventListener('click', toggleLanLianHaMute);
         document.getElementById('pause-bgm-mute-btn').addEventListener('click', toggleBgmMute);
         document.getElementById('pause-sfx-mute-btn').addEventListener('click', toggleSfxMute);
         document.getElementById('mixer-mute-all-btn').addEventListener('click', toggleMuteAll);
@@ -9848,6 +9906,11 @@
         if (laowuSlider) {
           laowuSlider.addEventListener('input', (e) => setLaoWuPercent(e.target.value, false));
           laowuSlider.addEventListener('change', (e) => setLaoWuPercent(e.target.value, true));
+        }
+        const lanSlider = document.getElementById('mixer-lanlianha-slider');
+        if (lanSlider) {
+          lanSlider.addEventListener('input', (e) => setLanLianHaPercent(e.target.value, false));
+          lanSlider.addEventListener('change', (e) => setLanLianHaPercent(e.target.value, true));
         }
         document.getElementById('replay-cover-btn').addEventListener('click', showCoverAgain);
         document.getElementById('open-editor-btn').addEventListener('click', () => openEditor('basic'));
@@ -10330,7 +10393,13 @@
           park: [
             '小镇公园好大好热闹呀～去湖边看鱼、荡秋千、野餐垫坐会儿，还是去右下角看猫吵架？🌳💗',
             '沿着林荫步道散步吹风好舒服呀，喷泉水花闪闪的，路灯晚上亮起来一定更浪漫 ✨🌿',
-            '听说前面几条小路以后还会通向小吃街和游乐场，好期待和崇宝一起逛遍整个小镇呀 🎡🍢'
+            '往西边走就是香喷喷的小吃街美食城啦！要不要和崇宝一起去吃麻辣烫和蜜雪冰城？🍢🍦'
+          ],
+          snack_street: [
+            '哇～小吃街好热闹好香呀！麻辣烫、哈基米绿豆糕、麦当劳汉堡、蜜雪冰城甜筒全都有 🍢🍔🍦',
+            '哈哈比格多栋犬抱臂翻白眼的样子太好笑了，多戳它几下会不会气得不卖了呀 😆🌶️',
+            '哈基米戴着绿豆头套抱小吉他好可爱，听说多点它几下还会现场唱《蓝莲哈》呢 🎸🌿',
+            '海绵宝宝煎汉堡超认真，派大星打甜筒还会唱甜蜜蜜，崇宝快买一份咱俩分着吃 💗🍦'
           ],
           park_laowu: [
             '前排「吃瓜群众」正式就位！快咬一口冰西瓜，它俩背弓得像开了龙影形态横着走，又开始叫「老吴——」了 😂🍉',
@@ -10787,7 +10856,7 @@
           c.weather = c.clock.weather;
 
           if (typeof c.fortuneCount !== 'number') c.fortuneCount = 0;
-          if (c.lastMap !== 'interior' && c.lastMap !== 'farm' && c.lastMap !== 'balcony' && c.lastMap !== 'kitchen' && c.lastMap !== 'pond' && c.lastMap !== 'nezha_yard' && c.lastMap !== 'nezha_home' && c.lastMap !== 'park') c.lastMap = 'interior';
+          if (c.lastMap !== 'interior' && c.lastMap !== 'farm' && c.lastMap !== 'balcony' && c.lastMap !== 'kitchen' && c.lastMap !== 'pond' && c.lastMap !== 'nezha_yard' && c.lastMap !== 'nezha_home' && c.lastMap !== 'park' && c.lastMap !== 'snack_street') c.lastMap = 'interior';
           if (typeof c.panelCollapsed !== 'boolean') c.panelCollapsed = false;
           if (!c.nezha || typeof c.nezha !== 'object') {
             c.nezha = { xiaoheiForm: 'boy', xiaoheiPets: 0, curtainsOpen: true, lightMode: 'warm' };
@@ -10899,7 +10968,7 @@
           if (loader) loader.classList.remove('hidden');
           engineLoadingPromise = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = './stardew_cottage.js?v=35';
+            s.src = './stardew_cottage.js?v=36';
             s.async = true;
             s.onload = () => { if (loader) loader.classList.add('hidden'); resolve(window.StardewCottageEngine); };
             s.onerror = (err) => { if (loader) loader.classList.add('hidden'); engineLoadingPromise = null; reject(err); };
@@ -11096,6 +11165,172 @@
           syncLaoWuAudio(false);
         }
 
+        // ==================== v36 STREAMED NON-LOOPING 《蓝莲哈》 AUDIO (Dedicated Volume + Global Mute Priority) ====================
+        const LAN_LIAN_HA_AUDIO_URL = './lanlianha.mp3?v=36';
+        let lanLianHaAudioEl = null;
+        let lanLianHaWantPlay = false;
+        let lanLianHaPendingGesture = false;
+        let lanLianHaPlayCount = 0;
+
+        function ensureLanLianHaAudioEl() {
+          if (typeof Audio === 'undefined') return null;
+          if (!lanLianHaAudioEl) {
+            lanLianHaAudioEl = new Audio();
+            lanLianHaAudioEl.src = LAN_LIAN_HA_AUDIO_URL;
+            lanLianHaAudioEl.preload = 'metadata';
+            lanLianHaAudioEl.loop = false;
+            lanLianHaAudioEl.setAttribute('playsinline', '');
+            lanLianHaAudioEl.setAttribute('webkit-playsinline', '');
+            lanLianHaAudioEl.addEventListener('ended', () => {
+              lanLianHaWantPlay = false;
+              lanLianHaPendingGesture = false;
+              try { lanLianHaAudioEl.currentTime = 0; } catch (e) {}
+              if (engine && engine.setHajimiSinging) engine.setHajimiSinging(false);
+              if (cottageBgmEl) cottageBgmEl.volume = targetCottageBgmVol();
+            });
+            lanLianHaAudioEl.addEventListener('error', () => {
+              lanLianHaWantPlay = false;
+              lanLianHaPendingGesture = false;
+              if (engine && engine.setHajimiSinging) engine.setHajimiSinging(false);
+              if (cottageBgmEl) cottageBgmEl.volume = targetCottageBgmVol();
+            });
+          }
+          return lanLianHaAudioEl;
+        }
+
+        function targetLanLianHaAudioVol() {
+          if (typeof getEffectiveLanLianHaVolume !== 'function') return 0.55;
+          return Math.min(1, Math.max(0, getEffectiveLanLianHaVolume() * 0.96));
+        }
+
+        function syncLanLianHaAudio(startFresh) {
+          if (startFresh === true) {
+            lanLianHaWantPlay = true;
+          } else if (startFresh === false) {
+            lanLianHaWantPlay = false;
+          }
+          const vol = targetLanLianHaAudioVol();
+          const shouldPlay = Boolean(
+            isOpen &&
+            currentMap === 'snack_street' &&
+            lanLianHaWantPlay &&
+            !document.hidden &&
+            !cottageBgmPausedByRunner &&
+            vol > 0.002
+          );
+          if (!shouldPlay) {
+            lanLianHaPendingGesture = false;
+            if (lanLianHaAudioEl) {
+              if (!lanLianHaAudioEl.paused) {
+                try { lanLianHaAudioEl.pause(); } catch (e) {}
+              }
+              if (!isOpen || currentMap !== 'snack_street' || !lanLianHaWantPlay) {
+                try { lanLianHaAudioEl.currentTime = 0; } catch (e) {}
+              }
+            }
+            if (cottageBgmEl) cottageBgmEl.volume = targetCottageBgmVol();
+            return;
+          }
+          const el = ensureLanLianHaAudioEl();
+          if (!el) return;
+          el.loop = false;
+          el.volume = vol;
+          if (startFresh === true) {
+            try { el.currentTime = 0; } catch (e) {}
+            lanLianHaPlayCount++;
+          } else if (!el.paused) {
+            lanLianHaPendingGesture = false;
+            if (cottageBgmEl) cottageBgmEl.volume = targetCottageBgmVol();
+            return;
+          }
+          if (cottageBgmEl) cottageBgmEl.volume = targetCottageBgmVol();
+          try {
+            const pr = el.play();
+            if (pr && typeof pr.then === 'function') {
+              pr.then(() => { lanLianHaPendingGesture = false; }).catch(() => { lanLianHaPendingGesture = true; });
+            } else {
+              lanLianHaPendingGesture = false;
+            }
+          } catch (e) {
+            lanLianHaPendingGesture = true;
+          }
+        }
+
+        function stopLanLianHaAudio() {
+          lanLianHaWantPlay = false;
+          lanLianHaPendingGesture = false;
+          if (lanLianHaAudioEl) {
+            try { lanLianHaAudioEl.pause(); } catch (e) {}
+            try { lanLianHaAudioEl.currentTime = 0; } catch (e) {}
+          }
+          if (engine && engine.setHajimiSinging) engine.setHajimiSinging(false);
+          if (cottageBgmEl) cottageBgmEl.volume = targetCottageBgmVol();
+        }
+
+        // ==================== v36 SNACK STREET BUY BUTTON & SHOP META ====================
+        const SNACK_SHOP_UI = {
+          beagle: {
+            avatar: './sprites/stardew/px_shop_beagle.webp?v=36',
+            food: '热腾腾红汤麻辣烫', emoji: '🍢', cost: 12, color: '#c44a24',
+            buyLine: '比格多栋犬翻着死鱼眼把一大碗红汤串串推出来：「喏，趁热吃，吃完赶紧走。」崇宝和蕊吸溜吸溜吃得超香！（🍃-12，💚+2）🍢🔥'
+          },
+          hajimi: {
+            avatar: './sprites/stardew/px_shop_hajimi.webp?v=36',
+            food: '哈基米南北绿豆糕', emoji: '🍡', cost: 8, color: '#4c9436',
+            buyLine: '哈基米晃晃绿豆小叶递出一盒冰凉软糯的南北绿豆糕：「哈基米～南北绿豆！甜而不腻哦♪」崇宝喂蕊吃了一口！（🍃-8，💚+2）🌿🍡'
+          },
+          spongebob: {
+            avatar: './sprites/stardew/px_shop_spongebob.webp?v=36',
+            food: '麦当劳汉堡薯条套餐', emoji: '🍔', cost: 12, color: '#d48715',
+            buyLine: '海绵宝宝元气满满举起托盘：「我准备好了！现煎双层巨无霸配金黄脆薯条出炉啦！」两人咯吱咯吱啃得超满足！（🍃-12，💚+2）🍔🍟'
+          },
+          patrick: {
+            avatar: './sprites/stardew/px_shop_patrick.webp?v=36',
+            food: '蜜雪冰城雪王甜筒', emoji: '🍦', cost: 6, color: '#d9303b',
+            buyLine: '派大星哼着「你爱我我爱你蜜雪冰城甜蜜蜜～」打出两支高高胖胖的雪王甜筒！冰冰甜甜的真幸福！（🍃-6，💚+2）🍦👑'
+          }
+        };
+        let activeSnackBuyShopId = null;
+
+        function hideSnackBuyBtn() {
+          activeSnackBuyShopId = null;
+          const btn = document.getElementById('cottage-snack-buy-btn');
+          if (btn) btn.classList.add('hidden');
+        }
+
+        function showSnackBuyBtn(shopId) {
+          const btn = document.getElementById('cottage-snack-buy-btn');
+          const meta = SNACK_SHOP_UI[shopId];
+          if (!btn || !meta || currentMap !== 'snack_street') { hideSnackBuyBtn(); return; }
+          activeSnackBuyShopId = shopId;
+          btn.textContent = `${meta.emoji} 买一份 🍃${meta.cost}`;
+          btn.classList.remove('hidden');
+        }
+
+        function buySnackFromShop(shopId) {
+          const id = shopId || activeSnackBuyShopId;
+          const meta = SNACK_SHOP_UI[id];
+          if (!meta || currentMap !== 'snack_street') return false;
+          if (id === 'beagle' && engine && engine.getSnackState && engine.getSnackState().beagle.mode !== 'open') {
+            setDialogue('比格多栋犬麻辣烫 · 歇业中', '比格多栋犬气呼呼扭头走掉了，炉子先小火温着，等它消气自己走回来再买吧 🌶️💨', meta.avatar, '气走了', '#9c4d35');
+            hideSnackBuyBtn();
+            return false;
+          }
+          const c = ensureCottageState();
+          if (c.leaves < meta.cost) {
+            playTone(340, 0, 0.08, 'triangle', 0.08);
+            showToast(`🍃 叶子还差 ${meta.cost - c.leaves} 片，去菜园收菜或钓鱼赚点叶子吧！`);
+            return false;
+          }
+          c.leaves -= meta.cost;
+          c.bond += 2;
+          if (engine && engine.buySnackFood) engine.buySnackFood(id);
+          saveState();
+          renderHud();
+          setDialogue(`崇宝 & 蕊 · 品尝${meta.food}`, meta.buyLine, meta.avatar, '开吃+2', meta.color);
+          return true;
+        }
+
         function playEngineSfx(kind) {
           if (kind === 'step') playTone(440, 0, 0.03, 'triangle', 0.04);
           else if (kind === 'yank') { playTone(740, 0, 0.055, 'sine', 0.10); playTone(560, 0.04, 0.06, 'sine', 0.08); }
@@ -11244,10 +11479,11 @@
           setTxt('cottage-fish-dex-mini', `${caughtSpecies}/${totalSpecies}`);
           setTxt('cottage-map-toggle-btn',
             currentMap === 'interior' ? '🏡院子'
-              : ((currentMap === 'pond' || currentMap === 'park') ? '🏡回院子'
-                : (currentMap === 'nezha_home' ? '🌿回庭院'
-                  : (currentMap === 'nezha_yard' ? '🌀回小屋'
-                    : ((currentMap === 'balcony' || currentMap === 'kitchen') ? '🪵回屋里' : '🪵木屋')))));
+              : (currentMap === 'snack_street' ? '🌳回公园'
+                : ((currentMap === 'pond' || currentMap === 'park') ? '🏡回院子'
+                  : (currentMap === 'nezha_home' ? '🌿回庭院'
+                    : (currentMap === 'nezha_yard' ? '🌀回小屋'
+                      : ((currentMap === 'balcony' || currentMap === 'kitchen') ? '🪵回屋里' : '🪵木屋'))))));
 
           const envHintEl = document.getElementById('cottage-fish-env-hint');
           if (envHintEl) {
@@ -11300,8 +11536,12 @@
               pStatus.textContent = '🎮 哪吒家超现代客厅 · 点冰箱拿汽水、点窗帘/智能灯、坐绿沙发陪哪吒无限打游戏！';
             } else if (currentMap === 'park') {
               pStatus.textContent = isRainy
-                ? '🌧️ 雨中小镇公园 · 共撑一把伞逛湖边、坐长椅，右下角两只猫还在雨里吵架！'
-                : '🌳 小镇公园 · 湖边看鱼、长椅、秋千、健身器材、野餐垫，右下角围观「老吴」对峙！';
+                ? '🌧️ 雨中小镇公园 · 西边小路「去小吃街」吃热汤麻辣烫，右下角两只猫还在雨里吵架！'
+                : '🌳 小镇公园 · 西边小路「去小吃街」，湖边/秋千/健身/野餐，右下角围观「老吴」对峙！';
+            } else if (currentMap === 'snack_street') {
+              pStatus.textContent = isRainy
+                ? '🌧️ 雨夜小吃街 · 共撑一把伞吃红汤麻辣烫、绿豆糕、麦当劳和蜜雪冰城，东边回公园！'
+                : '🍢 小吃街美食城 · 比格麻辣烫 / 哈基米绿豆糕 / 海绵宝宝麦当劳 / 派大星蜜雪冰城，多点店主有彩蛋！';
             } else {
               pStatus.textContent = isRainy
                 ? '🌧️ 雨中院子 · 崇宝和蕊共撑一把伞，右上小道去公园、点池塘钓鱼！'
@@ -11337,8 +11577,12 @@
         }
 
         function setMap(newMap, instantSnap = false, focusTarget = null) {
-          const validMap = (newMap === 'farm' || newMap === 'balcony' || newMap === 'kitchen' || newMap === 'pond' || newMap === 'nezha_yard' || newMap === 'nezha_home' || newMap === 'park') ? newMap : 'interior';
+          const validMap = (newMap === 'farm' || newMap === 'balcony' || newMap === 'kitchen' || newMap === 'pond' || newMap === 'nezha_yard' || newMap === 'nezha_home' || newMap === 'park' || newMap === 'snack_street') ? newMap : 'interior';
           if (validMap !== 'park') stopLaoWuSfx();
+          if (validMap !== 'snack_street') {
+            stopLanLianHaAudio();
+            hideSnackBuyBtn();
+          }
           currentMap = validMap;
           const c = ensureCottageState();
           c.lastMap = currentMap;
@@ -12877,7 +13121,14 @@
                   }
                 } else if (targetMap === 'park') {
                   if (mode !== 'room') setMode('room', true, true);
-                  setDialogue('崇宝 · 来到小镇公园', '顺着院子右上角的小路走进小镇公园啦！喷泉、湖边、秋千、健身器材还有野餐垫全都有，右下角好像还有两只猫在对峙？🌳🐱', getCurrentAvatarForMood(), '逛公园', '#3d8b55');
+                  if (prevMap === 'snack_street') {
+                    setDialogue('崇宝 · 从小吃街回公园', '吃饱喝足顺着东边石板小路走回绿意盎然的小镇公园啦～再去吹吹风消消食吧 🌳🍢', getCurrentAvatarForMood(), '回公园', '#3d8b55');
+                  } else {
+                    setDialogue('崇宝 · 来到小镇公园', '顺着院子右上角的小路走进小镇公园啦！西边小路能去小吃街，右下角还有两只常驻猫哦 🌳🐱', getCurrentAvatarForMood(), '逛公园', '#3d8b55');
+                  }
+                } else if (targetMap === 'snack_street') {
+                  if (mode !== 'room') setMode('room', true, true);
+                  setDialogue('崇宝 & 蕊 · 小吃街美食城', '走进灯火热闹的小吃街啦！比格麻辣烫、哈基米绿豆糕、海绵宝宝麦当劳、派大星蜜雪冰城都在营业，点店主聊天买吃的吧 🍢🍔🍦', getCurrentAvatarForMood(), '逛小吃街', '#d96b27');
                 } else if (targetMap === 'pond') {
                   if (mode !== 'fish') setMode('fish', true);
                   setDialogue('崇宝 · 秘密钓鱼池塘', '来到钓鱼小池塘啦！先选喜欢的鱼饵，按住「甩杆」或直接按住水面蓄力把鱼漂抛出去吧 🎣💚', getCurrentAvatarForMood(), '钓鱼中', '#2b7bb9');
@@ -13120,7 +13371,8 @@
                 let pool = RUI_TAP_LINES.general;
                 if (ctxInfo && ctxInfo.fishing) pool = RUI_TAP_LINES.fishing;
                 else if (ctxInfo && (ctxInfo.cooking === 'cooking' || ctxInfo.cooking === 'serving')) pool = RUI_TAP_LINES.cooking;
-                else if (c.weather === 'rainy' && ctxInfo && (ctxInfo.map === 'farm' || ctxInfo.map === 'balcony' || ctxInfo.map === 'pond' || ctxInfo.map === 'nezha_yard' || ctxInfo.map === 'park')) pool = RUI_TAP_LINES.rain;
+                else if (c.weather === 'rainy' && ctxInfo && (ctxInfo.map === 'farm' || ctxInfo.map === 'balcony' || ctxInfo.map === 'pond' || ctxInfo.map === 'nezha_yard' || ctxInfo.map === 'park' || ctxInfo.map === 'snack_street')) pool = RUI_TAP_LINES.rain;
+                else if (ctxInfo && ctxInfo.map === 'snack_street') pool = RUI_TAP_LINES.snack_street;
                 else if (ctxInfo && ctxInfo.map === 'park' && ctxInfo.parkSeat === 'laowu') pool = RUI_TAP_LINES.park_laowu;
                 else if (ctxInfo && ctxInfo.map === 'park') pool = RUI_TAP_LINES.park;
                 else if (ctxInfo && ctxInfo.map === 'nezha_yard') pool = RUI_TAP_LINES.nezha_yard;
@@ -13428,8 +13680,98 @@
                   setDialogue(t[0], t[1], getCurrentAvatarForMood(), '敬请期待', '#8a6236');
                 }
               },
+              onSnackInteract: (info) => {
+                unlockAllIosAudio(true);
+                if (!info) return;
+                if (info.kind === 'shop') {
+                  const id = info.id;
+                  const meta = SNACK_SHOP_UI[id];
+                  if (!meta) return;
+                  showSnackBuyBtn(id);
+                  if (id === 'beagle') {
+                    const tc = info.tapCount || 1;
+                    const lines = [
+                      '比格多栋犬抱着胳膊翻了个死鱼眼：「看什么看，麻辣烫 🍃12 一碗，要微辣还是特辣？赶紧点。」（不耐烦 1/5）🌶️',
+                      '比格多栋犬皱眉叹气：「啧，你光戳我不点单是吧？红汤锅都要熬干了…」（不耐烦 2/5）😒',
+                      '比格多栋犬耳朵都气垂下来了：「喂！再戳我真要急眼了啊，买不买痛快点！」（不耐烦 3/5）💢',
+                      '比格多栋犬眼神彻底失去高光：「最后警告一次！再点我一下我就真不卖了！！」🌶️😤（4/5）'
+                    ];
+                    setDialogue('比格多栋犬 · 麻辣烫', lines[Math.min(lines.length - 1, Math.max(0, tc - 1))], meta.avatar, `不耐烦 ${tc}/5`, '#c44a24');
+                  } else if (id === 'hajimi') {
+                    const tc = info.tapCount || 1;
+                    const lines = [
+                      '哈基米晃了晃绿豆头套上的小叶子：「欢迎光临哈基米南北绿豆糕！🍃8 一盒，清甜爽口哦～」（点歌蓄力 1/5）🌿',
+                      '哈基米轻轻拨了两下怀里的小吉他：「噔噔～买盒绿豆糕吗？听说连点我有惊喜哦♪」（2/5）🎸',
+                      '哈基米把耳机往耳朵上一扣，眼睛亮晶晶的：「噢？想听我现场来一首吗？再来两下！」（3/5）🎧',
+                      '哈基米清了清嗓子、扫了一个大横按和弦：「咳咳…哈基米南北绿豆——还差最后一下就开唱啦！」（4/5）🎶'
+                    ];
+                    setDialogue('哈基米 · 南北绿豆糕', lines[Math.min(lines.length - 1, Math.max(0, tc - 1))], meta.avatar, `蓄力 ${tc}/5`, '#4c9436');
+                  } else if (id === 'spongebob') {
+                    const lines = [
+                      '海绵宝宝元气满满举起锅铲：「我准备好了！我准备好了！欢迎光临 McDonald\'s，现煎多汁汉堡配脆薯条只要 🍃12 哦！」🍔✨',
+                      '海绵宝宝咧嘴大笑露出两颗大门牙：「滋啦滋啦～刚出炉的金色薯条超酥脆，要给蕊来一份套餐吗？」🍟💛'
+                    ];
+                    setDialogue("海绵宝宝 · McDonald's", lines[ruiTapIdx++ % lines.length], meta.avatar, '元气营业', '#d48715');
+                  } else if (id === 'patrick') {
+                    const lines = [
+                      '派大星顶着圆滚滚粉肚皮开心招手：「你爱我，我爱你，蜜雪冰城甜蜜蜜～🍃6 一支雪王甜筒，超划算哦！」🍦👑',
+                      '派大星一边打冰激凌一边挠头傻笑：「哇塞这个甜筒转圈圈好好看！快和崇宝一人一支吧～」🍦💗'
+                    ];
+                    setDialogue('派大星 · 蜜雪冰城', lines[ruiTapIdx++ % lines.length], meta.avatar, '甜蜜蜜', '#d9303b');
+                  }
+                } else if (info.kind === 'beagle_walkoff') {
+                  hideSnackBuyBtn();
+                  setDialogue(
+                    '比格多栋犬 · 不卖了！！',
+                    '「不卖了！！」比格多栋犬头顶刷地冒出两根触须、四脚着地，顶着死鱼眼气呼呼扭头走掉了！！等它消气一会儿自己走回来吧 😂🌶️',
+                    './sprites/stardew/px_shop_beagle_walk.webp?v=36', '不卖了!', '#b3341b'
+                  );
+                } else if (info.kind === 'beagle_closed') {
+                  hideSnackBuyBtn();
+                  setDialogue(
+                    '比格多栋犬麻辣烫 · 暂歇',
+                    '红汤锅还在咕嘟冒着泡泡，店主比格多栋犬刚气得四脚着地走掉了～过一会儿消完气就会自己走回来恢复营业啦 🌶️💨',
+                    './sprites/stardew/px_shop_beagle_walk.webp?v=36', '歇业中', '#9c4d35'
+                  );
+                } else if (info.kind === 'beagle_returned') {
+                  setDialogue(
+                    '比格多栋犬 · 恢复营业',
+                    '比格多栋犬慢悠悠踱回摊位后面重新抱起胳膊：「哼，回来继续煮串了。这次好好买麻辣烫，别再乱戳我了。」🌶️😒',
+                    './sprites/stardew/px_shop_beagle.webp?v=36', '回来了', '#c44a24'
+                  );
+                } else if (info.kind === 'hajimi_sing') {
+                  showSnackBuyBtn('hajimi');
+                  setDialogue(
+                    '哈基米 · 现场献唱《蓝莲哈》',
+                    '🎸 哈基米抱着小吉他深情开唱《蓝莲哈》！「哈基米南北绿豆～♪」（放完自动停；播放中再点哈基米一次立即关掉，声音设置里可调「蓝莲哈音量」）',
+                    './sprites/stardew/px_shop_hajimi.webp?v=36', '演唱中♪', '#3d8f2c'
+                  );
+                } else if (info.kind === 'hajimi_stop') {
+                  showSnackBuyBtn('hajimi');
+                  setDialogue(
+                    '哈基米 · 演奏暂停',
+                    '哈基米利落地按住吉他琴弦收音：「好嘞！《蓝莲哈》先唱到这儿，想再听的话再点我 5 次就行哦 🎸🌿」',
+                    './sprites/stardew/px_shop_hajimi.webp?v=36', '已关掉', '#4c9436'
+                  );
+                } else if (info.kind === 'vacant') {
+                  hideSnackBuyBtn();
+                  setDialogue(
+                    `小吃街 ${info.id} 号空摊位`,
+                    '木牌上写着「敬请期待·新店筹备中」～这里已经给未来入驻的新朋友留好黄金旺铺啦！🔨✨',
+                    getCurrentAvatarForMood(), '筹备中', '#8a6236'
+                  );
+                } else if (info.kind === 'road_teaser') {
+                  hideSnackBuyBtn();
+                  const msg = info.dir === 'west'
+                    ? '西边这条石板小路通往未来的小镇游乐场，摩天轮和旋转木马正在建设中，敬请期待哦 🎠✨'
+                    : '南边这条挂着灯笼的小路通往未来的夜市庙会广场，敬请期待更多新地图连成一片哦 🏮🌿';
+                  setDialogue('路牌 · 敬请期待', msg, getCurrentAvatarForMood(), '敬请期待', '#8a6236');
+                }
+              },
               syncLaoWuAudio,
               stopLaoWuSfx,
+              syncLanLianHaAudio,
+              stopLanLianHaAudio,
               playSfx: playEngineSfx
             });
             const initState = ensureCottageState();
@@ -13671,7 +14013,9 @@
         }
 
         function targetCottageBgmVol() {
-          return Math.min(1, Math.max(0, getEffectiveBgmVolume() * 0.45));
+          const base = Math.min(1, Math.max(0, getEffectiveBgmVolume() * 0.45));
+          const duckForLan = Boolean(lanLianHaWantPlay && currentMap === 'snack_street' && getEffectiveLanLianHaVolume() > 0.002);
+          return duckForLan ? base * 0.22 : base;
         }
 
         function startCottageBgm() {
@@ -13711,6 +14055,7 @@
           const vol = targetCottageBgmVol();
           if (cottageBgmEl) cottageBgmEl.volume = vol;
           syncLaoWuAudio();
+          syncLanLianHaAudio();
           if (!isOpen || cottageBgmPausedByRunner) return;
           if (state.bgmMuted || vol <= 0.002) pauseCottageBgm();
           else startCottageBgm();
@@ -13736,6 +14081,7 @@
           cottageBgmPausedByRunner = true;
           pauseCottageBgm();
           syncLaoWuAudio();
+          syncLanLianHaAudio();
         }
 
         function resumeBgmAfterRunner() {
@@ -13743,6 +14089,7 @@
           if (isOpen) {
             startCottageBgm();
             syncLaoWuAudio();
+            syncLanLianHaAudio();
           }
         }
 
@@ -13762,9 +14109,10 @@
           syncOrientationLayout();
           setPanelCollapsed(!!c.panelCollapsed, false);
 
-          // Safely restore lastMap (interior / farm / balcony / kitchen / pond / nezha_yard / nezha_home / park); fallback to interior on legacy/invalid saves
-          const savedMap = (c.lastMap === 'balcony' || c.lastMap === 'farm' || c.lastMap === 'kitchen' || c.lastMap === 'pond' || c.lastMap === 'nezha_yard' || c.lastMap === 'nezha_home' || c.lastMap === 'park') ? c.lastMap : 'interior';
+          // Safely restore lastMap (interior / farm / balcony / kitchen / pond / nezha_yard / nezha_home / park / snack_street); fallback to interior on legacy/invalid saves
+          const savedMap = (c.lastMap === 'balcony' || c.lastMap === 'farm' || c.lastMap === 'kitchen' || c.lastMap === 'pond' || c.lastMap === 'nezha_yard' || c.lastMap === 'nezha_home' || c.lastMap === 'park' || c.lastMap === 'snack_street') ? c.lastMap : 'interior';
           currentMap = savedMap;
+          hideSnackBuyBtn();
           if (savedMap !== 'interior' && activity === 'sleeping') activity = 'daydream';
           if (savedMap !== 'farm' && activity === 'swinging') activity = 'daydream';
           if (savedMap !== 'balcony' && (activity === 'balcony_tea' || activity === 'balcony_chair')) activity = 'daydream';
@@ -13787,7 +14135,10 @@
             setDialogue('哪吒的家 · 现代客厅', '欢迎回到哪吒家的超现代客厅～拿罐冰汽水、切换智能灯光，或坐绿沙发一起开黑吧 🎮🥤', getCurrentAvatarForMood(), '做客中', '#2f8266', { silentPreview: true });
             setMode('room', true, true);
           } else if (savedMap === 'park') {
-            setDialogue('崇宝 · 小镇公园', '欢迎回到小镇公园～湖边看鱼、坐长椅、荡秋千、健身、野餐，右下角还能围观「老吴」对峙 🌳🐱', getCurrentAvatarForMood(), '逛公园', '#3d8b55', { silentPreview: true });
+            setDialogue('崇宝 · 小镇公园', '欢迎回到小镇公园～西边小路能去小吃街，右下角还有两只常驻猫哦 🌳🐱', getCurrentAvatarForMood(), '逛公园', '#3d8b55', { silentPreview: true });
+            setMode('room', true, true);
+          } else if (savedMap === 'snack_street') {
+            setDialogue('崇宝 & 蕊 · 小吃街美食城', '欢迎回到热闹的小吃街～比格麻辣烫、哈基米绿豆糕、海绵宝宝麦当劳和派大星蜜雪冰城都在营业，东边小路回公园 🍢🍔🍦', getCurrentAvatarForMood(), '逛小吃街', '#d96b27', { silentPreview: true });
             setMode('room', true, true);
           } else if (savedMap === 'farm') {
             setDialogue(`崇宝 · ${act.label}中`, '欢迎回到田园院子～种菜、去钓鱼池塘、荡秋千，或点左下发光法阵去哪吒家玩吧 🏡🌀', getCurrentAvatarForMood(), getMoodMeta().short, getMoodMeta().color, { silentPreview: true });
@@ -13823,6 +14174,8 @@
           isOpen = false;
           pauseCottageBgm();
           stopLaoWuSfx();
+          stopLanLianHaAudio();
+          hideSnackBuyBtn();
           nightLitWatered = false;
           syncRitualGlow();
           stopTimers();
@@ -13866,19 +14219,30 @@
             cModal.addEventListener('pointerdown', () => {
               if (cottageBgmPendingGesture && isOpen && !state.bgmMuted) startCottageBgm();
               if (laoWuPendingGesture && isOpen && currentMap === 'park' && laoWuWantPlay) syncLaoWuAudio(true);
+              if (lanLianHaPendingGesture && isOpen && currentMap === 'snack_street' && lanLianHaWantPlay) syncLanLianHaAudio();
             }, { passive: true });
           }
           document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
               pauseCottageBgm();
               syncLaoWuAudio();
+              syncLanLianHaAudio();
             } else if (isOpen && !cottageBgmPausedByRunner) {
               if (!state.bgmMuted) startCottageBgm();
               syncLaoWuAudio();
+              syncLanLianHaAudio();
             }
           });
           document.getElementById('open-cottage-btn').addEventListener('click', open);
           document.getElementById('close-cottage-btn').addEventListener('click', close);
+          const snackBuyBtn = document.getElementById('cottage-snack-buy-btn');
+          if (snackBuyBtn) {
+            snackBuyBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              unlockAllIosAudio(true);
+              buySnackFromShop();
+            });
+          }
           document.getElementById('cottage-sound-btn').addEventListener('click', () => {
             unlockAllIosAudio(true);
             openAudioMixer();
@@ -13977,6 +14341,12 @@
 
           document.getElementById('cottage-map-toggle-btn').addEventListener('click', () => {
             unlockAllIosAudio(true); playTone(580, 0, 0.06, 'sine', 0.08);
+            if (currentMap === 'snack_street') {
+              const goPark = () => { setMap('park', true); };
+              if (engine && engine.fadeTransition) engine.fadeTransition(goPark);
+              else goPark();
+              return;
+            }
             if (currentMap === 'pond' || currentMap === 'park') {
               const goFarm = () => { setMode('farm', true); };
               if (engine && engine.fadeTransition) engine.fadeTransition(goFarm);
@@ -14276,12 +14646,17 @@
               badges: FISH_BADGES.map(b => ({ id: b.id, name: b.name, earned: b.check(getFishStats()) })),
               cats: (engine && engine.getCatsInfo) ? engine.getCatsInfo() : [],
               park: (engine && engine.getParkState) ? engine.getParkState() : null,
-              laoWuSfxCount
+              snack: (engine && engine.getSnackState) ? engine.getSnackState() : null,
+              laoWuSfxCount,
+              lanLianHaPlayCount
             };
           },
           triggerHomeCatStandoff: () => (engine && engine.triggerHomeCatStandoff) ? engine.triggerHomeCatStandoff() : false,
           triggerParkLaoWu: (mode) => (engine && engine.triggerParkLaoWu) ? engine.triggerParkLaoWu(mode) : false,
           getParkState: () => (engine && engine.getParkState) ? engine.getParkState() : null,
+          getSnackState: () => (engine && engine.getSnackState) ? engine.getSnackState() : null,
+          buySnack: (shopId) => buySnackFromShop(shopId),
+          triggerBeagleWalkOff: () => (engine && engine.triggerBeagleWalkOff) ? engine.triggerBeagleWalkOff() : false,
           getLaoWuSfxCount: () => laoWuSfxCount,
           resetLaoWuSfxCount: () => { laoWuSfxCount = 0; },
           setLaoWuVolume: (pct) => { setLaoWuPercent(pct, true); },
@@ -14298,6 +14673,22 @@
             laowuMuted: !!state.laowuMuted,
             globalMuted: isGlobalMuted(),
             currentTime: laoWuAudioEl ? laoWuAudioEl.currentTime : 0
+          }),
+          setLanLianHaVolume: (pct) => { setLanLianHaPercent(pct, true); },
+          getLanLianHaVolume: () => Math.round(clamp01(state.lanlianhaVolume, 0.55) * 100),
+          getLanLianHaAudioState: () => ({
+            hasEl: !!lanLianHaAudioEl,
+            src: lanLianHaAudioEl ? lanLianHaAudioEl.src : '',
+            loop: lanLianHaAudioEl ? lanLianHaAudioEl.loop : false,
+            paused: lanLianHaAudioEl ? lanLianHaAudioEl.paused : true,
+            wantPlay: !!lanLianHaWantPlay,
+            volume: lanLianHaAudioEl ? lanLianHaAudioEl.volume : 0,
+            sliderPct: Math.round(clamp01(state.lanlianhaVolume, 0.55) * 100),
+            effectivePct: Math.round(getEffectiveLanLianHaVolume() * 100),
+            lanlianhaMuted: !!state.lanlianhaMuted,
+            globalMuted: isGlobalMuted(),
+            playCount: lanLianHaPlayCount,
+            currentTime: lanLianHaAudioEl ? lanLianHaAudioEl.currentTime : 0
           }),
           openAudioMixer: () => openAudioMixer(),
           worldToClient: (wx, wy) => (engine && engine.worldToClient) ? engine.worldToClient(wx, wy) : null,
