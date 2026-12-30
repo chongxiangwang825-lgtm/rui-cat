@@ -102,13 +102,13 @@
     orange_arch: './sprites/stardew/px_park_orange_arch.webp?v=35'
   };
 
-  // v37 Unified Stardew 16-bit Snack Street Shopkeepers & Official Pixel Brand Logos
+  // v38 Harmonized v36 Snack Street Shopkeepers & Official Pixel Brand Logos
   const SNACK_SPRITE_URLS = {
-    beagle: './sprites/stardew/px_shop_beagle.webp?v=37',
-    beagle_walk: './sprites/stardew/px_shop_beagle_walk.webp?v=37',
-    hajimi: './sprites/stardew/px_shop_hajimi.webp?v=37',
-    spongebob: './sprites/stardew/px_shop_spongebob.webp?v=37',
-    patrick: './sprites/stardew/px_shop_patrick.webp?v=37',
+    beagle: './sprites/stardew/px_shop_beagle.webp?v=38',
+    beagle_walk: './sprites/stardew/px_shop_beagle_walk.webp?v=38',
+    hajimi: './sprites/stardew/px_shop_hajimi.webp?v=38',
+    spongebob: './sprites/stardew/px_shop_spongebob.webp?v=38',
+    patrick: './sprites/stardew/px_shop_patrick.webp?v=38',
     logo_mcdonalds: './sprites/stardew/logo_mcdonalds.webp?v=36',
     logo_mixue: './sprites/stardew/logo_mixue.webp?v=36'
   };
@@ -8700,61 +8700,92 @@
       ctx.restore();
     }
 
-    function drawSnackShopkeeperSprite(key, cx, cy, dh, bounceY, tilt, facing) {
+    function drawSnackShopkeeperSprite(key, cx, cy, dh, bounceY, tilt, facing, breathScaleY) {
       const img = images['snack_' + key];
       if (!img || !img.complete || !img.naturalWidth) return;
       const dw = Math.round(img.naturalWidth * (dh / img.naturalHeight));
+      const sy = breathScaleY || 1;
+      const sx = (facing < 0 ? -1 : 1) * (1 / Math.sqrt(sy));
       ctx.save();
       ctx.translate(Math.round(cx), Math.round(cy + bounceY));
       if (tilt) ctx.rotate(tilt);
-      if (facing < 0) ctx.scale(-1, 1);
+      ctx.scale(sx, sy);
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(img, Math.round(-dw * 0.5), Math.round(-dh), dw, dh);
       ctx.restore();
     }
 
-    // Grounded behind-counter helper: draws warm recessed stall shadow + clips shopkeeper cleanly at counter top edge (ZERO floating feet!)
-    function drawGroundedShopkeeper(key, cx, footY, dh, clipY, bounceY, tilt, facing, stallLeft, stallRight) {
+    // Grounded behind-counter helper: warm recessed stall floor shadow + clean behind-counter clip + soft awning shade
+    // so restored v36 sprites blend naturally into the wooden stalls with zero floating feet or sticker contrast!
+    function drawGroundedShopkeeper(key, cx, footY, dh, clipY, bounceY, tilt, facing, stallLeft, stallRight, breathScaleY) {
       ctx.save();
       // Clip strictly inside the stall interior ABOVE the front counter top edge!
       ctx.beginPath();
-      ctx.rect(stallLeft, 128, stallRight - stallLeft, clipY - 128);
+      ctx.rect(stallLeft, 134, stallRight - stallLeft, clipY - 134);
       ctx.clip();
 
-      // Shaded interior floor & contact shadow grounding the shopkeeper solidly behind the counter
-      ctx.fillStyle = 'rgba(34, 20, 10, 0.28)';
+      // Warm recessed floor & drop shadow grounding the shopkeeper solidly behind the counter
+      ctx.fillStyle = 'rgba(32, 18, 8, 0.34)';
       ctx.beginPath();
-      ctx.ellipse(Math.round(cx), Math.round(clipY - 1), 22, 6, 0, 0, Math.PI * 2);
+      ctx.ellipse(Math.round(cx), Math.round(clipY - 1), 24, 6.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      drawSnackShopkeeperSprite(key, cx, footY, dh, bounceY, tilt, facing);
+      drawSnackShopkeeperSprite(key, cx, footY, dh, bounceY, tilt, facing, breathScaleY);
+
+      // Soft awning overhang shadow across upper booth interior (unifies shopkeeper lighting with stall wood!)
+      const awnGrad = ctx.createLinearGradient(0, 144, 0, 164);
+      awnGrad.addColorStop(0, 'rgba(38, 22, 10, 0.28)');
+      awnGrad.addColorStop(1, 'rgba(38, 22, 10, 0)');
+      ctx.fillStyle = awnGrad;
+      ctx.fillRect(stallLeft, 144, stallRight - stallLeft, 20);
+
+      // Subtle counter-depth warm shadow band right along the lower edge behind counter
+      const rimGrad = ctx.createLinearGradient(0, clipY - 10, 0, clipY);
+      rimGrad.addColorStop(0, 'rgba(38, 22, 10, 0)');
+      rimGrad.addColorStop(1, 'rgba(38, 22, 10, 0.24)');
+      ctx.fillStyle = rimGrad;
+      ctx.fillRect(Math.round(cx - 28), Math.round(clipY - 10), 56, 10);
       ctx.restore();
 
-      // Crisp 2px counter top rim contact shadow so the counter sits cleanly IN FRONT of the shopkeeper!
+      // Crisp 2px counter top lip contact shadow so the counter sits cleanly IN FRONT of the shopkeeper!
       ctx.save();
-      ctx.fillStyle = 'rgba(42, 24, 12, 0.24)';
-      ctx.fillRect(Math.round(cx - 22), Math.round(clipY - 1), 44, 2);
+      ctx.fillStyle = 'rgba(42, 24, 12, 0.26)';
+      ctx.fillRect(Math.round(cx - 24), Math.round(clipY - 1), 48, 2);
       ctx.restore();
     }
 
     function drawSnackShopkeepersBehindCounters() {
       if (currentMap !== 'snack_street') return;
 
-      // 1. Beagle standing grounded behind Malatang counter right beside the bubbling red soup pot (x=138)!
-      if (snackState.beagle.mode === 'open') {
-        const bgBob = Math.sin(time * 2.5) * 0.9;
-        const annoyedShake = snackState.beagle.tapCount > 0 ? Math.sin(time * 22) * (snackState.beagle.tapCount * 0.4) : 0;
-        drawGroundedShopkeeper('beagle', 178 + annoyedShake, 214, 72, 193, bgBob, 0, 1, 102, 220);
+      // Helper: smooth periodic left/right glancing (turns toward Chongbao if right in front, otherwise naturally looks around)
+      const glanceFacing = (shopX, defaultDir, period, phaseOff) => {
+        if (Math.hypot(actor.x - shopX, actor.y - 260) < 95) {
+          return actor.x < shopX - 10 ? -1 : 1;
+        }
+        const cyc = ((time + phaseOff) % period) / period;
+        return (cyc > 0.62 && cyc < 0.88) ? -defaultDir : defaultDir;
+      };
 
-        // Live working animation: bamboo ladle dipping & stirring the bubbling red broth pot at (142, 190)!
-        const stir = Math.sin(time * 2.6);
-        const lx = Math.round(143 + stir * 5);
-        const ly = Math.round(189 + Math.abs(stir) * 2);
+      // 1. 比格多栋犬 (v36 big-head crossed-arms deadpan Beagle): breathing + impatiently glancing at pot + stirring Malatang!
+      if (snackState.beagle.mode === 'open') {
+        const bgBreath = 1 + Math.sin(time * 2.3) * 0.022;
+        const bgBob = Math.sin(time * 2.3) * 0.7;
+        const annoyedShake = snackState.beagle.tapCount > 0 ? Math.sin(time * 22) * (snackState.beagle.tapCount * 0.45) : 0;
+        const bgLook = snackState.beagle.tapCount > 0 ? 1 : glanceFacing(178, 1, 7.2, 0.4);
+        const bgTilt = Math.sin(time * 1.4) * 0.022;
+        drawGroundedShopkeeper('beagle', 178 + annoyedShake, 195, 48, 194, bgBob, bgTilt, bgLook, 102, 220, bgBreath);
+
+        // Fluid circular ladle stirring inside the bubbling red Malatang pot (x=142, y=190)!
+        const stirA = time * 2.7;
+        const lx = Math.round(142 + Math.cos(stirA) * 5.5);
+        const ly = Math.round(190 + Math.sin(stirA) * 2.2);
         ctx.save();
         ctx.strokeStyle = '#3b2010'; ctx.lineWidth = 3.2;
-        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 11, ly - 12); ctx.stroke();
-        ctx.strokeStyle = '#c88d48'; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 11, ly - 12); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 11, ly - 13); ctx.stroke();
+        ctx.strokeStyle = '#d1954d'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 11, ly - 13); ctx.stroke();
+        // Tiny red broth ripple ring around ladle tip
+        drawPixelRect(lx - 2, ly - 1, 4, 2, '#ff8552');
         ctx.restore();
 
         if (snackState.beagle.quip && snackState.beagle.quipTimer > 0) {
@@ -8762,13 +8793,25 @@
         }
       }
 
-      // 2. Hajimi standing grounded behind Mung Bean Cake counter (strums guitar; bounces joyfully when singing 《蓝莲哈》!)
+      // 2. 哈基米 (v36 mung-bean leaf hood + headphones + guitar mascot): strumming guitar rhythmically + breathing + glancing!
       const isSing = snackState.hajimi.singing;
-      const hjBob = isSing ? -Math.abs(Math.sin(time * 9.5)) * 4.2 : Math.sin(time * 3.0 + 1) * 1.1;
-      const hjTilt = isSing ? Math.sin(time * 9.5) * 0.09 : Math.sin(time * 2.4) * 0.025;
-      drawGroundedShopkeeper('hajimi', 324, 216, 74, 194, hjBob, hjTilt, 1, 260, 382);
-      if (isSing || Math.sin(time * 4.2) > 0.72) {
-        drawPixelRect(322 + Math.round(Math.sin(time * 12) * 2), 184, 2, 2, isSing ? '#ffe85e' : '#f4e09a');
+      const hjBreath = 1 + Math.sin(time * (isSing ? 8.5 : 3.2) + 0.8) * (isSing ? 0.045 : 0.025);
+      const hjBob = isSing ? -Math.abs(Math.sin(time * 9.5)) * 4.2 : Math.sin(time * 3.2 + 0.8) * 1.1;
+      const hjTilt = isSing ? Math.sin(time * 9.5) * 0.10 : Math.sin(time * 2.4) * 0.035;
+      const hjLook = isSing ? 1 : glanceFacing(324, 1, 8.4, 2.1);
+      drawGroundedShopkeeper('hajimi', 324, 197, 52, 194, hjBob, hjTilt, hjLook, 260, 382, hjBreath);
+      // Animated acoustic guitar strum sparkles & occasional idle music note!
+      if (isSing || Math.sin(time * 4.8) > 0.55) {
+        const strX = 324 + Math.round(Math.sin(time * 13) * 3);
+        drawPixelRect(strX, 184, 2, 2, isSing ? '#ffe85e' : '#f4e09a');
+        if (!isSing && (time % 4.6) < 1.2) {
+          const nt = (time % 4.6) / 1.2;
+          ctx.save();
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillStyle = `rgba(62, 138, 48, ${(1 - nt).toFixed(2)})`;
+          ctx.fillText('♪', 338 + Math.round(Math.sin(nt * 5) * 3), Math.round(166 - nt * 16));
+          ctx.restore();
+        }
       }
       if (isSing) {
         const notes = ['🎵', '🎶', '✨', '🎵'];
@@ -8787,35 +8830,52 @@
         drawDramaBubble(324, 130, lyr, 'rgba(255, 252, 224, 0.97)', '#2d7a2b', '#1c541b', 0.6);
       }
 
-      // 3. SpongeBob standing grounded behind McDonald's counter flipping sizzling burgers on grill (x=448)!
-      const sbFlipCycle = time % 2.4;
-      const sbFlip = sbFlipCycle < 0.55 ? Math.sin((sbFlipCycle / 0.55) * Math.PI) : 0;
-      const sbBob = -Math.abs(Math.sin(time * 4.2)) * 1.6 - sbFlip * 1.5;
-      const sbTilt = Math.sin(time * 4.2) * 0.03 - sbFlip * 0.05;
-      drawGroundedShopkeeper('spongebob', 488, 215, 72, 194, sbBob, sbTilt, 1, 420, 542);
-      // Silver pixel spatula reaching over the burger griddle & tossing a sizzling patty!
-      const spX = Math.round(456 + (1 - sbFlip) * 8);
-      const spY = Math.round(191 - sbFlip * 5);
+      // 3. 海绵宝宝 (v36 SpongeBob grounded behind McDonald's counter — feet hidden behind counter, zero floating shoes!):
+      // Smoothly glances at the burger griddle while flipping sizzling patties with a silver spatula!
+      const sbFlipCycle = time % 2.6;
+      const sbFlip = sbFlipCycle < 0.60 ? Math.sin((sbFlipCycle / 0.60) * Math.PI) : 0;
+      const sbBreath = 1 + Math.sin(time * 3.6 + 1.2) * 0.025;
+      const sbBob = -Math.abs(Math.sin(time * 3.8)) * 1.4 - sbFlip * 1.8;
+      const sbTilt = Math.sin(time * 3.8) * 0.028 - sbFlip * 0.055;
+      const sbLook = sbFlip > 0.12 ? -1 : glanceFacing(486, 1, 6.8, 1.5);
+      drawGroundedShopkeeper('spongebob', 486, 208, 61, 194, sbBob, sbTilt, sbLook, 420, 542, sbBreath);
+      // Silver pixel spatula sliding over the burger griddle (x=448) & flipping a juicy patty!
+      const spX = Math.round(454 + (1 - sbFlip) * 10);
+      const spY = Math.round(191 - sbFlip * 6);
       ctx.save();
       ctx.strokeStyle = '#332014'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(474, 185); ctx.lineTo(spX, spY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(474, 184); ctx.lineTo(spX, spY); ctx.stroke();
       ctx.strokeStyle = '#d4dce6'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(474, 185); ctx.lineTo(spX, spY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(474, 184); ctx.lineTo(spX, spY); ctx.stroke();
       drawPixelRect(spX - 4, spY - 1, 7, 3, '#aeb8c6');
-      if (sbFlip > 0.15) {
-        const py = Math.round(189 - sbFlip * 14);
+      if (sbFlip > 0.12) {
+        const py = Math.round(189 - sbFlip * 15);
         drawPixelRect(spX - 4, py, 8, 4, '#5a2b14');
-        drawPixelRect(spX - 3, py + 1, 6, 2, '#8c4420');
+        drawPixelRect(spX - 3, py + 1, 6, 2, '#944a24');
+        // Golden sizzle spark above grill!
+        drawPixelRect(spX + 5, 187 - Math.round(sbFlip * 6), 2, 2, '#ffe066');
       }
       ctx.restore();
 
-      // 4. Patrick Star standing grounded behind Mixue counter swirling a tall Snow King cone by the dispenser (x=602)!
-      const ptSwirl = Math.sin(time * 3.1);
-      const ptBob = Math.sin(time * 2.8 + 1.5) * 1.2;
-      const ptTilt = ptSwirl * 0.035;
-      drawGroundedShopkeeper('patrick', 642, 216, 74, 195, ptBob, ptTilt, 1, 580, 702);
-      const icX = Math.round(612 + ptSwirl * 2);
-      const icY = Math.round(188 - Math.abs(ptSwirl) * 3);
+      // 4. 派大星 (v36 normal white-eyed Patrick grounded behind Mixue counter — feet hidden behind counter!):
+      // Cheerfully breathes, glances toward the soft-serve machine, pulls handle & swirls tall Snow King cones!
+      const ptCycle = (time + 0.9) % 3.4;
+      const ptPull = ptCycle < 1.3 ? Math.sin((ptCycle / 1.3) * Math.PI) : 0;
+      const ptSwirl = Math.sin(time * 4.2);
+      const ptBreath = 1 + Math.sin(time * 2.6 + 2.0) * 0.025;
+      const ptBob = Math.sin(time * 2.6 + 1.5) * 1.1 - ptPull * 1.2;
+      const ptTilt = ptSwirl * 0.032 - ptPull * 0.04;
+      const ptLook = ptPull > 0.15 ? -1 : glanceFacing(642, 1, 7.6, 3.2);
+      drawGroundedShopkeeper('patrick', 642, 209, 63, 195, ptBob, ptTilt, ptLook, 580, 702, ptBreath);
+      // Soft-serve machine lever pull + swirling Snow King cone at dispenser (x=608)!
+      const icX = Math.round(610 + ptSwirl * 2.2);
+      const icY = Math.round(188 - ptPull * 4);
+      // Tiny silver machine dispenser lever dipping down when Patrick pulls!
+      drawPixelRect(603, 174 + Math.round(ptPull * 4), 4, 5, '#465260');
+      if (ptPull > 0.18) {
+        // Creamy soft-serve stream pouring from nozzle into cone!
+        drawPixelRect(icX - 1, 179, 2, Math.max(2, icY - 183), '#ffffff');
+      }
       drawPixelRect(icX - 3, icY + 1, 6, 6, '#3b2010');
       drawPixelRect(icX - 2, icY + 2, 4, 4, '#e6a64c');
       drawPixelRect(icX - 4, icY - 3, 8, 4, '#3b2010');
